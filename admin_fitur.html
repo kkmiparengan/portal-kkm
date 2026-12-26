@@ -1,7 +1,4 @@
-<?php
-// admin_fitur.php - Panel Pengaturan Akses Multi-Tenant (Khusus KKM)
-$gasExecUrl = getenv('GAS_EXEC_URL') ?: 'https://script.google.com/macros/s/AKfycbwCA4qn25IZDHRD-oIeFz7fZJiICa2W2PK4PF4tLSABCaL61aBv4c5QjMf2mdlTamIv/exec';
-?>
+const GAS_EXEC_URL = 'https://script.google.com/macros/s/AKfycbwCA4qn25IZDHRD-oIeFz7fZJiICa2W2PK4PF4tLSABCaL61aBv4c5QjMf2mdlTamIv/exec';
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -37,7 +34,7 @@ $gasExecUrl = getenv('GAS_EXEC_URL') ?: 'https://script.google.com/macros/s/AKfy
     <div><strong>Panel Pengaturan Akses Multi-Tenant</strong> — Khusus KKM</div>
     <div class="row">
       <button type="button" class="ghost hidden" id="logoutBtn" onclick="logoutAdmin()">Keluar</button>
-      <a href="index.php" style="color:#fff;text-decoration:none;font-size:13px;">Kembali ke Dashboard</a>
+      <a href="index.html" style="color:#fff;text-decoration:none;font-size:13px;">Kembali ke Dashboard</a>
     </div>
   </div>
 

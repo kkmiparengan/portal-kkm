@@ -1,0 +1,933 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kalender Pendidikan (Kaldik) Madrasah</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="js/api.js"></script>
+  <style>
+    .paper-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 20px;
+      padding-bottom: 40px;
+    }
+    .paper-kaldik {
+      width: 330mm;
+      min-height: 215mm;
+      background: #fff;
+      padding: 8mm 10mm;
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.12);
+      font-family: "Times New Roman", Times, serif;
+      color: #000;
+      page-break-inside: avoid;
+    }
+    .paper-sk {
+      width: 215mm;
+      min-height: 330mm;
+      background: #fff;
+      padding: 15mm 18mm;
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.12);
+      font-family: "Times New Roman", Times, serif;
+      color: #000;
+      font-size: 11pt;
+      line-height: 1.5;
+      box-sizing: border-box;
+    }
+    .sk-kop {
+      text-align: center;
+      border-bottom: 3px double #000;
+      padding-bottom: 7px;
+      margin-bottom: 14px;
+    }
+    .sk-kop-flex {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .sk-kop-flex img {
+      width: 64px;
+      height: 64px;
+      object-fit: contain;
+      flex-shrink: 0;
+    }
+    .sk-kop-text { flex: 1; text-align: center; line-height: 1.25; }
+    .sk-meta-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 6px 0 12px;
+      font-size: 10.5pt;
+      line-height: 1.45;
+    }
+    .sk-meta-table td {
+      border: none;
+      padding: 2.5px 4px;
+      vertical-align: top;
+      text-align: justify;
+    }
+    .sk-meta-table td.label-col {
+      width: 124px;
+      text-align: left;
+      white-space: nowrap;
+    }
+    .sk-meta-table td.sep-col {
+      width: 14px;
+      text-align: center;
+    }
+    .sk-list-item {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 3px;
+      text-align: justify;
+    }
+    .sk-list-num {
+      min-width: 18px;
+      flex-shrink: 0;
+    }
+    .sk-tembusan-item {
+      display: flex;
+      gap: 6px;
+      line-height: 1.35;
+    }
+    .sk-lamp-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 8px;
+      font-size: 9.5pt;
+      line-height: 1.35;
+    }
+    .sk-lamp-table thead { display: table-header-group; }
+    .sk-lamp-table tr { break-inside: avoid; page-break-inside: avoid; }
+    .sk-lamp-table th, .sk-lamp-table td {
+      border: 1px solid #000;
+      padding: 5px 7px;
+      vertical-align: top;
+    }
+    .sk-lamp-table th { background: #f1f5f9; font-weight: bold; text-align: center; }
+    .sk-lamp-table tbody tr:nth-child(even) { background: #fafafa; }
+
+    .kop {
+      display: flex;
+      align-items: center;
+      border-bottom: 3px double #000;
+      padding-bottom: 5px;
+      margin-bottom: 8px;
+      text-align: center;
+    }
+    .kop img {
+      width: 56px;
+      height: 56px;
+      object-fit: contain;
+      margin-right: 12px;
+      flex-shrink: 0;
+    }
+    .kop-text { flex: 1; line-height: 1.2; }
+    .kop-text .yayasan { font-size: 9.5pt; font-weight: bold; text-transform: uppercase; }
+    .kop-text .madrasah { font-size: 13pt; font-weight: bold; text-transform: uppercase; }
+    .kop-text .info { font-size: 8pt; }
+
+    .judul-doc { text-align: center; margin-bottom: 8px; font-weight: bold; font-size: 10.5pt; }
+    .judul-doc .sub { font-weight: normal; font-size: 8.5pt; }
+
+    .grid-months {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .month-card {
+      border: 1px solid #000;
+      font-size: 7pt;
+      line-height: 1.15;
+    }
+    .month-title {
+      background: #065f46;
+      color: #fff;
+      text-align: center;
+      font-weight: bold;
+      padding: 2px;
+      font-size: 8pt;
+      text-transform: uppercase;
+    }
+    table.cal-mini {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+    }
+    table.cal-mini th, table.cal-mini td {
+      border: 0.5px solid #cbd5e1;
+      text-align: center;
+      padding: 1.5px 1px;
+      height: 15px;
+    }
+    table.cal-mini th {
+      background: #f1f5f9;
+      font-weight: bold;
+      font-size: 6pt;
+    }
+    .cal-legend {
+      padding: 2.5px 3.5px;
+      font-size: 6pt;
+      border-top: 1px solid #000;
+      min-height: 24px;
+      background: #fafafa;
+    }
+    .rekap-mini {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 8px;
+      font-size: 7pt;
+    }
+    .rekap-mini th, .rekap-mini td {
+      border: 0.5px solid #000;
+      padding: 2px 3px;
+      text-align: center;
+    }
+    .rekap-mini th {
+      background: #e2e8f0;
+      font-weight: bold;
+    }
+
+    .footer-grid {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      margin-top: 10px;
+      gap: 12px;
+    }
+    .ttd-box { width: 230px; font-size: 10pt; line-height: 1.35; flex-shrink: 0; text-align: left; }
+    .paper-kaldik .ttd-box { width: 210px; font-size: 8.5pt; line-height: 1.25; }
+    .ttd-space { height: 48px; }
+    .paper-kaldik .ttd-space { height: 38px; }
+
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #fff !important; }
+      .paper-wrap { gap: 0; padding: 0; }
+      .paper-kaldik,
+      .paper-sk {
+        width: auto;
+        min-height: auto;
+        box-shadow: none;
+        padding: 0;
+        margin: 0;
+      }
+      @page {
+        size: 330mm 215mm;
+        margin: 6mm 8mm 6mm 8mm;
+      }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen">
+
+  <!-- Header -->
+  <header class="bg-emerald-700 text-white shadow-md no-print sticky top-0 z-40">
+    <div class="max-w-7xl mx-auto px-4 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div>
+        <h1 class="text-xl font-bold tracking-tight">Kalender Pendidikan (Kaldik) Madrasah</h1>
+        <p id="hdrSub" class="text-emerald-100 text-sm">Memuat profil madrasah...</p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <button type="button" onclick="navigatePage('beranda')" class="px-3 py-1.5 rounded-lg bg-emerald-800 hover:bg-emerald-900 text-sm font-medium transition">&larr; Beranda</button>
+        <button onclick="loadData()" class="px-3 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-sm font-medium transition">Muat Ulang</button>
+        <button type="button" id="btnSimpanHeader" onclick="simpanProfilKaldik()" class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-sm font-bold shadow-sm transition">Simpan ke Sheet</button>
+        <button onclick="sinkronKeAbsensi()" id="btnSinkron" class="px-3 py-1.5 rounded-lg bg-sky-500 hover:bg-sky-600 text-white text-sm font-semibold transition">Sinkron ke Hari Libur</button>
+        <button type="button" onclick="cetakSkSaja()" class="px-3 py-1.5 rounded-lg bg-amber-100 text-amber-900 hover:bg-amber-200 text-sm font-bold transition">Cetak SK (Portrait)</button>
+        <button onclick="cetakKaldik()" class="px-3 py-1.5 rounded-lg bg-white text-emerald-800 hover:bg-emerald-50 text-sm font-bold transition">Cetak / PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <div id="toast" class="fixed bottom-4 right-4 z-50 hidden px-4 py-3 rounded-lg shadow-lg text-sm font-medium text-white no-print"></div>
+
+  <main class="max-w-7xl mx-auto px-4 py-6 no-print">
+    <div class="flex flex-wrap gap-2 border-b border-slate-200 pb-3 mb-6">
+      <button data-tab="panduan" onclick="switchTab('panduan')" class="tab-btn px-4 py-2 rounded-lg text-sm font-semibold bg-emerald-600 text-white">1. Panduan &amp; Prompt AI</button>
+      <button data-tab="upload" onclick="switchTab('upload')" class="tab-btn px-4 py-2 rounded-lg text-sm font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-100">2. Unggah &amp; Pengaturan Lembaga</button>
+      <button data-tab="revisi" onclick="switchTab('revisi')" class="tab-btn px-4 py-2 rounded-lg text-sm font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-100">3. Revisi Agenda Madrasah</button>
+      <button data-tab="kalender" onclick="switchTab('kalender')" class="tab-btn px-4 py-2 rounded-lg text-sm font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-100">4. Bulanan &amp; Rekap Hari Efektif</button>
+      <button data-tab="sk" onclick="switchTab('sk')" class="tab-btn px-4 py-2 rounded-lg text-sm font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-100">5. SK Kaldik</button>
+    </div>
+
+    <div id="loadingBox" class="bg-white rounded-xl p-8 text-center shadow-sm border border-slate-200">
+      <div id="loadingSpinner" class="inline-block w-7 h-7 border-4 border-emerald-200 border-t-emerald-600 rounded-full animate-spin mb-2"></div>
+      <p id="loadingText" class="text-sm text-slate-500">Mengambil data Kalender Pendidikan...</p>
+      <button id="btnRetry" onclick="loadData()" class="hidden mt-4 px-4 py-2 rounded-lg bg-emerald-600 text-white text-sm font-semibold hover:bg-emerald-700">Coba Lagi</button>
+    </div>
+
+    <section id="tab-panduan" class="tab-panel hidden space-y-5">
+      <div class="bg-white rounded-xl p-5 shadow-sm border border-slate-200 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-sm font-bold text-slate-800">Prompt Konversi Kaldik untuk Gemini (Auto-Download CSV)</h3>
+            <p class="text-xs text-slate-500">Salin prompt berikut untuk mengekstrak SK Kaldik mentah menjadi CSV siap unggah.</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="bukaGeminiDenganPrompt()" id="btnOpenGemini" class="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition">Buka Gemini (Auto-Salin Prompt)</button>
+            <button type="button" onclick="salinPromptAi()" id="btnCopyPrompt" class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">Salin Prompt Lengkap</button>
+          </div>
+        </div>
+        <textarea id="boxPromptAi" readonly rows="12" class="w-full rounded-xl border border-slate-300 bg-slate-900 text-emerald-300 font-mono text-xs p-4 leading-relaxed">Tolong ekstrak seluruh jadwal kegiatan, awal masuk, efektif fakultatif, rentang ASAS/UM, penyerahan rapor, dan hari libur dari dokumen Kaldik terlampir ke file .CSV (UTF-8) dengan header: Tanggal Mulai,Tanggal Selesai,Kegiatan,Kategori,Semester (format YYYY-MM-DD).</textarea>
+      </div>
+    </section>
+
+    <section id="tab-upload" class="tab-panel hidden space-y-5">
+      <div class="bg-white rounded-xl p-5 shadow-sm border border-emerald-200 space-y-4">
+        <h2 class="text-base font-bold text-slate-800">Pengaturan Libur Mingguan &amp; Sistem Hari Kerja Lembaga</h2>
+        <select id="fHariLiburRutin" onchange="simpanPengaturanLokal(true);renderMonthlyPreview();renderTabelRekapTahunan();renderDoc();" class="w-full md:w-1/2 rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white font-semibold text-emerald-800">
+          <option value="0">6 Hari Kerja &mdash; Libur Hari Minggu saja</option>
+          <option value="0,6">5 Hari Kerja &mdash; Libur Hari Sabtu &amp; Minggu</option>
+          <option value="5">6 Hari Kerja (Pesantren) &mdash; Libur Hari Jumat saja</option>
+          <option value="5,6">5 Hari Kerja (Pesantren) &mdash; Libur Hari Jumat &amp; Sabtu</option>
+        </select>
+      </div>
+
+      <div class="bg-white rounded-xl p-5 shadow-sm border border-slate-200 space-y-4">
+        <div class="flex flex-wrap items-start justify-between gap-2">
+          <h2 class="text-base font-bold text-slate-800">Identitas Kop &amp; Pengesahan Kaldik</h2>
+          <button type="button" id="btnSimpanProfilKaldik" onclick="simpanProfilKaldik()" class="px-4 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition">Simpan Identitas ke Sheet</button>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div><label class="block text-xs font-semibold text-slate-600 mb-1">Nama Yayasan</label><input id="fYayasan" oninput="renderDoc()" type="text" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" /></div>
+          <div><label class="block text-xs font-semibold text-slate-600 mb-1">Nama Madrasah</label><input id="fMadrasah" oninput="renderDoc()" type="text" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" /></div>
+          <div><label class="block text-xs font-semibold text-slate-600 mb-1">Tahun Pelajaran</label><input id="fTapel" oninput="initBulanDropdown();renderDoc();renderMonthlyPreview();renderTabelRekapTahunan()" type="text" value="2026/2027" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" /></div>
+          <div><label class="block text-xs font-semibold text-slate-600 mb-1">Kota Ditetapkan</label><input id="fKota" oninput="renderDoc()" type="text" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" /></div>
+          <div><label class="block text-xs font-semibold text-slate-600 mb-1">Tanggal Pengesahan</label><input id="fTanggal" oninput="renderDoc()" type="date" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" /></div>
+          <div><label class="block text-xs font-semibold text-slate-600 mb-1">Kepala Madrasah</label><input id="fKepala" oninput="renderDoc()" type="text" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" /></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-revisi" class="tab-panel hidden space-y-5">
+      <div class="bg-white rounded-xl p-5 shadow-sm border border-slate-200 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h3 class="text-sm font-bold text-slate-800">Daftar Agenda Kalender Pendidikan (<span id="countAgenda">0</span> item)</h3>
+          <input id="cariAgenda" oninput="renderTabelAgenda()" type="text" placeholder="Cari kegiatan..." class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs w-56" />
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-100 text-slate-600 uppercase">
+                <th class="p-2 border-b">Tanggal</th>
+                <th class="p-2 border-b">Semester</th>
+                <th class="p-2 border-b">Kegiatan / Keterangan</th>
+                <th class="p-2 border-b">Kategori</th>
+                <th class="p-2 border-b">Sumber</th>
+              </tr>
+            </thead>
+            <tbody id="bodyAgenda" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-kalender" class="tab-panel hidden space-y-5">
+      <div class="bg-white rounded-xl p-5 shadow-sm border border-slate-200 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="text-base font-bold text-slate-800">Pratinjau Interaktif Kalender Bulanan</h2>
+          <select id="filterBulan" onchange="renderMonthlyPreview()" class="rounded-lg border border-slate-300 px-3 py-1.5 text-sm bg-white"></select>
+        </div>
+        <div id="interactiveCalBox"></div>
+      </div>
+      <div class="bg-white rounded-xl p-5 shadow-sm border border-slate-200 space-y-3">
+        <h2 class="text-base font-bold text-slate-800">Rekapitulasi Hari Efektif (<span id="lblPolaKerja" class="text-emerald-700">6 Hari Kerja</span>)</h2>
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs text-center border-collapse">
+            <thead class="bg-emerald-700 text-white">
+              <tr>
+                <th class="p-2 border text-left">Bulan / Tahun</th>
+                <th class="p-2 border">Jml Hari</th>
+                <th class="p-2 border">Libur Rutin</th>
+                <th class="p-2 border">Libur Umum/Sem</th>
+                <th class="p-2 border">Fakultatif</th>
+                <th class="p-2 border">Ujian/Rapor</th>
+                <th class="p-2 border bg-emerald-900">HEB</th>
+              </tr>
+            </thead>
+            <tbody id="bodyRekapTahunan" class="divide-y divide-slate-200"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-sk" class="tab-panel hidden space-y-5">
+      <div class="bg-white rounded-xl p-5 shadow-sm border border-slate-200 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-bold text-slate-800">Surat Keputusan (SK) &amp; Lampiran Kalender Pendidikan</h2>
+            <p class="text-xs text-slate-500">Tersimpan di sheet <b>Kaldik_SK</b> per Tahun Pelajaran.</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="isiLampiranOtomatisSk(true)" class="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold">Auto-Isi Lampiran dari Kaldik</button>
+            <button type="button" onclick="cetakSkSaja()" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold">Cetak SK (Portrait)</button>
+            <button type="button" id="btnSimpanSk" onclick="simpanSkKaldik()" class="px-4 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">Simpan SK ke Sheet</button>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div><label class="block text-xs font-semibold text-slate-600 mb-1">Jenjang SK (cth: MTs / MI / MA)</label><input id="skJenjang" oninput="renderDoc()" type="text" placeholder="MI" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" /></div>
+          <div><label class="block text-xs font-semibold text-slate-600 mb-1">Nomor SK</label><input id="skNomor" oninput="renderDoc()" type="text" placeholder=".../MI.xx.xx/PP.00.x/MM/YYYY" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" /></div>
+          <div><label class="block text-xs font-semibold text-slate-600 mb-1">Tanggal Rapat Dewan Guru</label><input id="skTglRapat" oninput="renderDoc()" type="date" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" /></div>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div><label class="block text-xs font-semibold text-slate-600 mb-1">NSM / NPSN (opsional, timpa profil)</label><input id="skNsmNpsn" oninput="renderDoc()" type="text" placeholder="NSM: ... | NPSN: ..." class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" /></div>
+          <div><label class="block text-xs font-semibold text-slate-600 mb-1">Tembusan (1 baris = 1 poin)</label><textarea id="skTembusan" oninput="renderDoc()" rows="2" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs font-mono">Kepala Kantor Kementerian Agama Kab./Kota (Cq. Kasi Pendma)
+Ketua Yayasan / Badan Penyelenggara
+Arsip</textarea></div>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div><label class="block text-xs font-semibold text-slate-600 mb-1">Menimbang (1 baris = 1 poin)</label><textarea id="skMenimbang" oninput="renderDoc()" rows="4" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs font-mono">bahwa dalam rangka memberikan pedoman pengaturan waktu bagi kegiatan pembelajaran di madrasah selama satu tahun pelajaran, perlu ditetapkan Kalender Pendidikan (Kaldik);
+bahwa penetapan Kalender Pendidikan perlu mengacu pada pedoman kalender pendidikan dari Kementerian Agama dan kebijakan daerah yang berlaku;
+bahwa berdasarkan pertimbangan tersebut, perlu menetapkan Keputusan Kepala Madrasah tentang Kalender Pendidikan Madrasah.</textarea></div>
+          <div><label class="block text-xs font-semibold text-slate-600 mb-1">Mengingat (1 baris = 1 poin)</label><textarea id="skMengingat" oninput="renderDoc()" rows="4" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs font-mono">Undang-Undang Nomor 20 Tahun 2003 tentang Sistem Pendidikan Nasional;
+Undang-Undang Nomor 14 Tahun 2005 tentang Guru dan Dosen;
+Peraturan Pemerintah Nomor 4 Tahun 2022 tentang Perubahan atas PP Nomor 57 Tahun 2021 tentang Standar Nasional Pendidikan;
+Keputusan Menteri Agama (KMA) / Edaran Dirjen Pendidikan Islam yang berlaku tentang Pedoman Kurikulum dan Kalender Pendidikan Madrasah;
+Keputusan Kepala Kanwil Kementerian Agama Provinsi setempat tentang Kalender Pendidikan Madrasah.</textarea></div>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div><label class="block text-xs font-semibold text-slate-600 mb-1">Lampiran A &mdash; Waktu Pembelajaran</label><textarea id="skWaktuBelajar" oninput="renderDoc()" rows="4" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs font-mono"></textarea></div>
+          <div><label class="block text-xs font-semibold text-slate-600 mb-1">Lampiran B &mdash; Agenda Utama</label><textarea id="skAgendaUtama" oninput="renderDoc()" rows="4" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs font-mono"></textarea></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="no-print text-center text-xs font-semibold text-slate-500 uppercase tracking-wider mb-3">
+    Pratinjau Dokumen Kaldik &amp; SK Siap Cetak
+  </div>
+  <div id="paperWrap" class="paper-wrap overflow-x-auto px-2"></div>
+
+  <script>
+    wajibLogin();
+
+    function navigatePage(pageKey) {
+      if (!pageKey || pageKey === 'beranda' || pageKey === 'index') window.location.href = 'index.html';
+      else window.location.href = pageKey + '.html';
+    }
+
+    const BULAN_NAMA = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+    const HARI_PENDEK = ['Min','Sen','Sel','Rab','Kam','Jum','Sab'];
+
+    const STATE = { profil: {}, items: [], editId: '' };
+    let ACTIVE_TAB = 'sk';
+
+    function el(id) { return document.getElementById(id); }
+    function val(id) { return el(id) ? String(el(id).value || '').trim() : ''; }
+    function esc(str) {
+      return String(str == null ? '' : str)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+    function sanitizeColor(hex) {
+      const s = String(hex || '').trim();
+      return /^#[0-9a-fA-F]{3,8}$/.test(s) ? s : '#047857';
+    }
+
+    function showToast(msg, isError) {
+      const t = el('toast');
+      t.textContent = msg;
+      t.className = 'fixed bottom-4 right-4 z-50 px-4 py-3 rounded-lg shadow-lg text-sm font-medium text-white no-print ' + (isError ? 'bg-rose-600' : 'bg-emerald-600');
+      t.classList.remove('hidden');
+      setTimeout(() => t.classList.add('hidden'), 4000);
+    }
+
+    function getLiburMingguan() {
+      const raw = val('fHariLiburRutin') || '0';
+      return raw.split(',').map(Number).filter(n => !isNaN(n));
+    }
+
+    function perbaruiLabelPolaKerja() {
+      const sel = el('fHariLiburRutin');
+      if (sel && el('lblPolaKerja') && sel.options[sel.selectedIndex]) {
+        el('lblPolaKerja').textContent = sel.options[sel.selectedIndex].text;
+      }
+    }
+
+    function simpanPengaturanLokal(kirimKeSheet) {
+      const nilai = val('fHariLiburRutin') || '0';
+      try { localStorage.setItem('kaldik_libur_rutin', nilai); } catch (e) {}
+      perbaruiLabelPolaKerja();
+      if (kirimKeSheet) {
+        callBackend('saveKaldikLiburRutin', [nilai])
+          .then(res => { if (res && res.ok) showToast(res.message || 'Pola hari kerja tersimpan.'); })
+          .catch(() => {});
+      }
+    }
+
+    function muatPengaturanLokal() {
+      try {
+        const saved = localStorage.getItem('kaldik_libur_rutin');
+        if (saved && el('fHariLiburRutin')) el('fHariLiburRutin').value = saved;
+      } catch (e) {}
+      perbaruiLabelPolaKerja();
+    }
+
+    function simpanProfilKaldik() {
+      const btnCard = el('btnSimpanProfilKaldik');
+      const btnHdr = el('btnSimpanHeader');
+      if (btnCard) { btnCard.disabled = true; btnCard.textContent = 'Menyimpan...'; }
+      if (btnHdr) { btnHdr.disabled = true; btnHdr.textContent = 'Menyimpan...'; }
+
+      const payload = {
+        nama_yayasan: val('fYayasan'),
+        nama_madrasah: val('fMadrasah'),
+        tahun_pelajaran: val('fTapel'),
+        kabupaten_kota: val('fKota'),
+        kepala_madrasah: val('fKepala')
+      };
+
+      const resetBtns = () => {
+        if (btnCard) { btnCard.disabled = false; btnCard.textContent = 'Simpan Identitas ke Sheet'; }
+        if (btnHdr) { btnHdr.disabled = false; btnHdr.textContent = 'Simpan ke Sheet'; }
+      };
+
+      callBackend('saveProfilMadrasah', [payload])
+        .then(res => {
+          resetBtns();
+          if (res && res.ok) {
+            STATE.profil = Object.assign({}, STATE.profil, {
+              yayasan: payload.nama_yayasan,
+              namaMadrasah: payload.nama_madrasah,
+              tahunPelajaran: payload.tahun_pelajaran,
+              kota: payload.kabupaten_kota,
+              kepalaMadrasah: payload.kepala_madrasah
+            });
+            el('hdrSub').textContent = (STATE.profil.namaMadrasah || 'Madrasah') + ' • TA ' + (STATE.profil.tahunPelajaran || '2026/2027');
+            renderDoc();
+            showToast(res.message || 'Identitas kop tersimpan.');
+          } else {
+            showToast((res && res.message) || 'Gagal menyimpan identitas.', true);
+          }
+        })
+        .catch(err => {
+          resetBtns();
+          showToast(err && err.message ? err.message : 'Gagal menyimpan identitas.', true);
+        });
+    }
+
+    function salinPromptAi() {
+      const ta = el('boxPromptAi');
+      navigator.clipboard?.writeText(ta.value).catch(() => { ta.select(); document.execCommand('copy'); });
+      showToast('Prompt disalin!');
+    }
+
+    function bukaGeminiDenganPrompt() {
+      salinPromptAi();
+      window.open('https://gemini.google.com/app', '_blank', 'noopener,noreferrer');
+    }
+
+    function formatTanggalIndo(iso) {
+      if (!iso) return '-';
+      const p = String(iso).split('-').map(Number);
+      if (p.length !== 3 || isNaN(p[0])) return iso;
+      return `${p[2]} ${BULAN_NAMA[p[1] - 1] || ''} ${p[0]}`;
+    }
+
+    function switchTab(tabName) {
+      ACTIVE_TAB = tabName;
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      const target = el('tab-' + tabName);
+      if (target) target.classList.remove('hidden');
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.className = btn.dataset.tab === tabName
+          ? 'tab-btn px-4 py-2 rounded-lg text-sm font-semibold bg-emerald-600 text-white'
+          : 'tab-btn px-4 py-2 rounded-lg text-sm font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-100';
+      });
+      if (tabName === 'kalender') { renderMonthlyPreview(); renderTabelRekapTahunan(); }
+      else if (tabName === 'sk') {
+        if (!val('skWaktuBelajar') && !val('skAgendaUtama')) isiLampiranOtomatisSk(false);
+        renderDoc();
+      }
+    }
+
+    function loadSkData(tp) {
+      const targetTp = tp || val('fTapel') || '2026/2027';
+      callBackend('getKaldikSk', [targetTp])
+        .then(res => {
+          const sk = res && res.sk ? res.sk : null;
+          if (sk) {
+            if (el('skJenjang')) el('skJenjang').value = sk.jenjang || '';
+            if (el('skNomor')) el('skNomor').value = sk.nomorSk || '';
+            if (el('skTglRapat')) el('skTglRapat').value = sk.tanggalRapat || '';
+            if (el('skNsmNpsn')) el('skNsmNpsn').value = sk.nsmNpsn || '';
+            if (el('skTembusan') && sk.tembusan) el('skTembusan').value = sk.tembusan;
+            if (el('skMenimbang') && sk.menimbang) el('skMenimbang').value = sk.menimbang;
+            if (el('skMengingat') && sk.mengingat) el('skMengingat').value = sk.mengingat;
+            if (el('skWaktuBelajar')) el('skWaktuBelajar').value = sk.waktuBelajar || '';
+            if (el('skAgendaUtama')) el('skAgendaUtama').value = sk.agendaUtama || '';
+          }
+          if (!val('skWaktuBelajar') && !val('skAgendaUtama')) isiLampiranOtomatisSk(false);
+          else renderDoc();
+        })
+        .catch(() => { if (!val('skWaktuBelajar') && !val('skAgendaUtama')) isiLampiranOtomatisSk(false); });
+    }
+
+    function loadData() {
+      muatPengaturanLokal();
+      el('loadingBox').classList.remove('hidden');
+      callBackend('getKaldikData', [])
+        .then(res => {
+          STATE.profil = (res && res.profil) || {};
+          STATE.items = Array.isArray(res && res.items) ? res.items : [];
+          if (res && res.liburRutin) {
+            const lr = String(res.liburRutin).trim();
+            if (el('fHariLiburRutin')) el('fHariLiburRutin').value = lr;
+            perbaruiLabelPolaKerja();
+          }
+          const tpAktif = STATE.profil.tahunPelajaran || '2026/2027';
+          el('hdrSub').textContent = (STATE.profil.namaMadrasah || 'Madrasah') + ' • TA ' + tpAktif;
+          el('fYayasan').value = STATE.profil.yayasan || 'YAYASAN PENDIDIKAN ISLAM';
+          el('fMadrasah').value = STATE.profil.namaMadrasah || '';
+          el('fTapel').value = tpAktif;
+          el('fKota').value = STATE.profil.kota || 'Bojonegoro';
+          el('fKepala').value = STATE.profil.kepalaMadrasah || '';
+
+          initBulanDropdown();
+          renderTabelAgenda();
+          renderMonthlyPreview();
+          renderTabelRekapTahunan();
+          renderDoc();
+
+          el('loadingBox').classList.add('hidden');
+          switchTab(ACTIVE_TAB);
+          loadSkData(tpAktif);
+        })
+        .catch(err => {
+          el('loadingSpinner').classList.add('hidden');
+          el('loadingText').textContent = 'Gagal memuat data: ' + (err && err.message ? err.message : err);
+          el('btnRetry').classList.remove('hidden');
+        });
+    }
+
+    function renderTabelAgenda() {
+      const q = val('cariAgenda').toLowerCase();
+      const list = STATE.items.filter(x => !q || String(x.kegiatan || '').toLowerCase().includes(q) || String(x.kategori || '').toLowerCase().includes(q));
+      el('countAgenda').textContent = list.length;
+      el('bodyAgenda').innerHTML = list.length
+        ? list.map(x => `<tr><td class="p-2 whitespace-nowrap">${formatTanggalIndo(x.tanggalMulai)}</td><td class="p-2">${esc(x.semester)}</td><td class="p-2 font-semibold">${esc(x.kegiatan)}</td><td class="p-2">${esc(x.kategori)}</td><td class="p-2">${esc(x.sumber)}</td></tr>`).join('')
+        : `<tr><td colspan="5" class="p-5 text-center text-slate-400">Belum ada agenda.</td></tr>`;
+    }
+
+    function getEventsForDate(iso) {
+      return STATE.items.filter(x => iso >= x.tanggalMulai && iso <= (x.tanggalSelesai || x.tanggalMulai));
+    }
+
+    function hitungRekapBulan(year, month) {
+      const daysInMonth = new Date(year, month, 0).getDate();
+      const liburRutinArr = getLiburMingguan();
+      let liburRutin = 0, liburKhusus = 0, fakultatif = 0, ujianRapor = 0, heb = 0;
+      for (let d = 1; d <= daysInMonth; d++) {
+        const dow = new Date(year, month - 1, d).getDay();
+        const iso = `${year}-${String(month).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+        if (liburRutinArr.includes(dow)) { liburRutin++; continue; }
+        const cats = getEventsForDate(iso).map(e => String(e.kategori || '').toLowerCase());
+        if (cats.some(c => c.includes('libur'))) liburKhusus++;
+        else if (cats.some(c => c.includes('fakultatif'))) fakultatif++;
+        else if (cats.some(c => c.includes('asas') || c.includes('ujian') || c.includes('rapor'))) ujianRapor++;
+        else heb++;
+      }
+      return { year, month, total: daysInMonth, liburRutin, liburKhusus, fakultatif, ujianRapor, heb };
+    }
+
+    function getYearRange() {
+      const p = (val('fTapel') || '2026/2027').split('/').map(Number);
+      return [p[0] || 2026, p[1] || ((p[0] || 2026) + 1)];
+    }
+
+    function initBulanDropdown() {
+      const [y1, y2] = getYearRange();
+      const months = [[y1,7],[y1,8],[y1,9],[y1,10],[y1,11],[y1,12],[y2,1],[y2,2],[y2,3],[y2,4],[y2,5],[y2,6]];
+      el('filterBulan').innerHTML = months.map(([y, m]) => `<option value="${y}-${m}">${BULAN_NAMA[m - 1]} ${y}</option>`).join('');
+    }
+
+    function buildMonthHtml(year, month) {
+      const firstDay = new Date(year, month - 1, 1).getDay();
+      const daysInMonth = new Date(year, month, 0).getDate();
+      const liburRutinArr = getLiburMingguan();
+      const eventsInMonth = [];
+      let rowsHtml = '', day = 1;
+      for (let w = 0; w < 6; w++) {
+        let cells = '';
+        for (let d = 0; d < 7; d++) {
+          if ((w === 0 && d < firstDay) || day > daysInMonth) cells += '<td class="bg-slate-50"></td>';
+          else {
+            const iso = `${year}-${String(month).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
+            const evs = getEventsForDate(iso);
+            const isRutin = liburRutinArr.includes(d);
+            let style = isRutin ? 'color:#dc2626;font-weight:bold;background:#fef2f2;' : '';
+            if (evs.length) {
+              const color = sanitizeColor(evs[0].warna);
+              style = `background:${color};color:#fff;font-weight:bold;`;
+              evs.forEach(ev => { if (!eventsInMonth.some(e => e.idKaldik === ev.idKaldik)) eventsInMonth.push(ev); });
+            }
+            cells += `<td style="${style}">${day}</td>`;
+            day++;
+          }
+        }
+        rowsHtml += `<tr>${cells}</tr>`;
+        if (day > daysInMonth) break;
+      }
+      const legendHtml = eventsInMonth.map(e => `<div><span style="display:inline-block;width:6px;height:6px;background:${sanitizeColor(e.warna)};margin-right:3px;"></span>${esc(e.kegiatan)}</div>`).join('') || '<span style="color:#94a3b8;">-</span>';
+      return `<div class="month-card"><div class="month-title">${BULAN_NAMA[month - 1]} ${year}</div><table class="cal-mini"><thead><tr>${HARI_PENDEK.map((h,i)=>`<th style="${liburRutinArr.includes(i)?'color:#dc2626;':''}">${h}</th>`).join('')}</tr></thead><tbody>${rowsHtml}</tbody></table><div class="cal-legend">${legendHtml}</div></div>`;
+    }
+
+    function renderMonthlyPreview() {
+      const valBm = val('filterBulan');
+      if (!valBm) return;
+      const [y, m] = valBm.split('-').map(Number);
+      el('interactiveCalBox').innerHTML = buildMonthHtml(y, m);
+    }
+
+    function renderTabelRekapTahunan() {
+      const [y1, y2] = getYearRange();
+      const months = [[y1,7],[y1,8],[y1,9],[y1,10],[y1,11],[y1,12],[y2,1],[y2,2],[y2,3],[y2,4],[y2,5],[y2,6]];
+      let rows = '', tot = { total:0, liburRutin:0, liburKhusus:0, fakultatif:0, ujianRapor:0, heb:0 };
+      months.forEach(([y, m]) => {
+        const r = hitungRekapBulan(y, m);
+        Object.keys(tot).forEach(k => tot[k] += r[k]);
+        rows += `<tr><td class="p-2 border text-left font-semibold">${BULAN_NAMA[m-1]} ${y}</td><td class="p-2 border">${r.total}</td><td class="p-2 border">${r.liburRutin}</td><td class="p-2 border">${r.liburKhusus}</td><td class="p-2 border">${r.fakultatif}</td><td class="p-2 border">${r.ujianRapor}</td><td class="p-2 border font-bold bg-emerald-50">${r.heb}</td></tr>`;
+      });
+      if (el('bodyRekapTahunan')) el('bodyRekapTahunan').innerHTML = rows;
+    }
+
+    function buildRekapMiniHtml(monthsList, labelSem) {
+      let tot = { total:0, liburRutin:0, liburKhusus:0, fakultatif:0, ujianRapor:0, heb:0 };
+      const bodyRows = monthsList.map(([y, m]) => {
+        const r = hitungRekapBulan(y, m);
+        Object.keys(tot).forEach(k => tot[k] += r[k]);
+        return `<tr><td style="text-align:left;font-weight:bold;">${BULAN_NAMA[m-1].slice(0,3)} ${y}</td><td>${r.total}</td><td>${r.liburRutin}</td><td>${r.liburKhusus}</td><td>${r.fakultatif}</td><td>${r.ujianRapor}</td><td style="font-weight:bold;background:#ecfdf5;">${r.heb}</td></tr>`;
+      }).join('');
+      return `<table class="rekap-mini"><thead><tr><th style="text-align:left;">Bulan (${labelSem})</th><th>Hari</th><th>Lbr Rutin</th><th>Lbr Umum/Sem</th><th>Fakultatif</th><th>Ujian/Rapor</th><th>Efektif (HEB)</th></tr></thead><tbody>${bodyRows}</tbody></table>`;
+    }
+
+    function totalHebSemester(monthsList) {
+      let heb = 0;
+      monthsList.forEach(([y, m]) => { heb += hitungRekapBulan(y, m).heb; });
+      const hariKerja = 7 - getLiburMingguan().length;
+      return { heb, minggu: (heb / Math.max(1, hariKerja)).toFixed(1) };
+    }
+
+    function isiLampiranOtomatisSk(notify) {
+      const [y1, y2] = getYearRange();
+      const g = totalHebSemester([[y1,7],[y1,8],[y1,9],[y1,10],[y1,11],[y1,12]]);
+      const n = totalHebSemester([[y2,1],[y2,2],[y2,3],[y2,4],[y2,5],[y2,6]]);
+      if (el('skWaktuBelajar')) el('skWaktuBelajar').value = `Semester Ganjil : Juli ${y1} s.d. Desember ${y1} (${g.heb} hari efektif / ±${g.minggu} minggu efektif)
+Semester Genap  : Januari ${y2} s.d. Juni ${y2} (${n.heb} hari efektif / ±${n.minggu} minggu efektif)`;
+      if (el('skAgendaUtama')) el('skAgendaUtama').value = `Awal Tahun Ajaran / MATSAMA : Mengikuti kalender madrasah
+Asesmen Sumatif Akhir Semester : Sesuai jadwal agenda
+Penyerahan Rapor & Libur       : Sesuai penetapan`;
+      renderDoc();
+      if (notify) showToast('Lampiran SK diperbarui otomatis.');
+    }
+
+    function simpanSkKaldik() {
+      const tp = val('fTapel') || '2026/2027';
+      const payload = {
+        tahunPelajaran: tp, jenjang: val('skJenjang'), nomorSk: val('skNomor'),
+        tanggalRapat: val('skTglRapat'), nsmNpsn: val('skNsmNpsn'),
+        tembusan: el('skTembusan')?.value || '', menimbang: el('skMenimbang')?.value || '',
+        mengingat: el('skMengingat')?.value || '', waktuBelajar: el('skWaktuBelajar')?.value || '',
+        agendaUtama: el('skAgendaUtama')?.value || ''
+      };
+      callBackend('saveKaldikSk', [payload])
+        .then(res => showToast((res && res.message) || 'SK tersimpan.'))
+        .catch(err => showToast(err?.message || 'Gagal simpan SK.', true));
+    }
+
+    function getIdentitasKop() {
+      const kota = val('fKota') || 'Bojonegoro';
+      const nsmNpsn = val('skNsmNpsn') || (
+        (STATE.profil.nsm || STATE.profil.npsn)
+          ? `NSM: ${STATE.profil.nsm || '................'} | NPSN: ${STATE.profil.npsn || '................'}`
+          : ''
+      );
+      const alamat = STATE.profil.alamat || `Jl. .........., Kec. .........., Kab. ${kota}`;
+      return { kota, nsmNpsn, alamat };
+    }
+
+    function kopHtml() {
+      const id = getIdentitasKop();
+      return `
+        <div class="kop">
+          ${STATE.profil.logoUrl ? `<img src="${esc(STATE.profil.logoUrl)}" alt="Logo">` : ''}
+          <div class="kop-text">
+            <div class="yayasan">${esc(val('fYayasan'))}</div>
+            <div class="madrasah">${esc(val('fMadrasah'))}</div>
+            ${id.nsmNpsn ? `<div class="info">${esc(id.nsmNpsn)}</div>` : ''}
+            <div class="info">${esc(id.alamat)}</div>
+          </div>
+        </div>`;
+    }
+
+    function ttdHtml() {
+      const nipLabel = STATE.profil.nipKepala ? `NIP/PegID. ${esc(STATE.profil.nipKepala)}` : 'NIP. ...........................';
+      return `
+        <div class="ttd-box">
+          ${esc(val('fKota') || '-')}, ${formatTanggalIndo(val('fTanggal'))}<br>
+          Kepala Madrasah,<br>
+          <div class="ttd-space"></div>
+          <b><u>${esc(val('fKepala') || '..............................')}</u></b><br>
+          ${nipLabel}
+        </div>`;
+    }
+
+    function buildSkPageHtml() {
+      const tp = val('fTapel') || '2026/2027';
+      const jenjang = val('skJenjang') || 'MADRASAH';
+      const noSk = val('skNomor') || '.../MI.xx.xx/PP.00.x/MM/YYYY';
+      const tglRapat = formatTanggalIndo(val('skTglRapat')) || '[DD Bulan YYYY]';
+      const tglSah = formatTanggalIndo(val('fTanggal')) || '[DD Bulan YYYY]';
+      const id = getIdentitasKop();
+      const nsmNpsn = id.nsmNpsn || 'NSM: [................] | NPSN: [................]';
+
+      const huruf = ['a', 'b', 'c', 'd', 'e', 'f'];
+      const menimbangHtml = (el('skMenimbang')?.value || '')
+        .split('
+').map(s => s.trim()).filter(Boolean)
+        .map((line, i) => `<div class="sk-list-item"><span class="sk-list-num">${huruf[i] || (i+1)}.</span><span>${esc(line)}</span></div>`)
+        .join('');
+
+      const mengingatHtml = (el('skMengingat')?.value || '')
+        .split('
+').map(s => s.trim()).filter(Boolean)
+        .map((line, i) => `<div class="sk-list-item"><span class="sk-list-num">${i + 1}.</span><span>${esc(line)}</span></div>`)
+        .join('');
+
+      const tembusanHtml = (el('skTembusan')?.value || '')
+        .split('
+').map(s => s.trim()).filter(Boolean)
+        .map((line, i) => `<div class="sk-tembusan-item"><span>${i + 1}.</span><span>${esc(line)}</span></div>`).join('');
+
+      const kopSk = `
+        <div class="sk-kop">
+          <div class="sk-kop-flex">
+            ${STATE.profil.logoUrl ? `<img src="${esc(STATE.profil.logoUrl)}" alt="Logo">` : ''}
+            <div class="sk-kop-text">
+              <div style="font-size:10.5pt;font-weight:bold;text-transform:uppercase;">${esc(val('fYayasan'))}</div>
+              <div style="font-size:14pt;font-weight:bold;text-transform:uppercase;">${esc(val('fMadrasah'))}</div>
+              <div style="font-size:9pt;">${esc(nsmNpsn)}</div>
+              <div style="font-size:9pt;">Alamat: ${esc(id.alamat)}</div>
+            </div>
+          </div>
+        </div>`;
+
+      const hal1 = `
+        <div class="paper-sk" style="page-break-before:always;">
+          ${kopSk}
+          <div style="text-align:center;font-weight:bold;margin:10px 0 14px;line-height:1.4;">
+            <div>KEPUTUSAN KEPALA MADRASAH ${esc(jenjang.toUpperCase())}</div>
+            <div style="font-weight:normal;font-size:10.5pt;">Nomor: ${esc(noSk)}</div>
+            <div style="margin-top:8px;">TENTANG<br>PENETAPAN KALENDER PENDIDIKAN (KALDIK) MADRASAH<br>TAHUN PELAJARAN ${esc(tp)}</div>
+          </div>
+          <div style="text-align:center;font-size:10pt;margin-bottom:10px;line-height:1.35;">
+            <div><b>DENGAN RAHMAT TUHAN YANG MAHA ESA</b></div>
+            <div><b>KEPALA MADRASAH ${esc(jenjang.toUpperCase())} ${esc((val('fMadrasah') || '').toUpperCase())}</b>,</div>
+          </div>
+          <table class="sk-meta-table">
+            <tr><td class="label-col"><b>Menimbang</b></td><td class="sep-col">:</td><td>${menimbangHtml}</td></tr>
+            <tr><td class="label-col"><b>Mengingat</b></td><td class="sep-col">:</td><td>${mengingatHtml}</td></tr>
+            <tr><td class="label-col"><b>Memperhatikan</b></td><td class="sep-col">:</td><td>Hasil Rapat Dewan Guru dan Tenaga Kependidikan Madrasah pada tanggal ${esc(tglRapat)} tentang penyusunan program kerja dan kalender akademik madrasah.</td></tr>
+          </table>
+          <div style="text-align:center;font-weight:bold;margin:12px 0 8px;letter-spacing:1px;">MEMUTUSKAN:</div>
+          <table class="sk-meta-table">
+            <tr><td class="label-col"><b>Menetapkan</b></td><td class="sep-col">:</td><td><b>KEPUTUSAN KEPALA MADRASAH TENTANG KALENDER PENDIDIKAN MADRASAH TAHUN PELAJARAN ${esc(tp)}.</b></td></tr>
+            <tr><td class="label-col"><b>KESATU</b></td><td class="sep-col">:</td><td>Kalender Pendidikan Madrasah Tahun Pelajaran ${esc(tp)} sebagaimana tercantum dalam Lampiran yang merupakan bagian tidak terpisahkan dari Keputusan ini.</td></tr>
+            <tr><td class="label-col"><b>KEDUA</b></td><td class="sep-col">:</td><td>Kalender Pendidikan sebagaimana dimaksud pada Diktum KESATU menjadi acuan bagi guru, peserta didik, wali murid, dan tenaga kependidikan dalam mengatur waktu efektif belajar, penilaian, kegiatan ekstrakurikuler, jeda semester, dan libur madrasah.</td></tr>
+            <tr><td class="label-col"><b>KETIGA</b></td><td class="sep-col">:</td><td>Hal-hal yang belum diatur atau memerlukan penyesuaian akibat kebijakan pemerintah/instansi terkait akan ditetapkan kemudian.</td></tr>
+            <tr><td class="label-col"><b>KEEMPAT</b></td><td class="sep-col">:</td><td>Keputusan ini mulai berlaku pada tanggal ditetapkan, dengan ketentuan apabila terdapat kekeliruan akan diperbaiki sebagaimana mestinya.</td></tr>
+          </table>
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-top:20px;gap:20px;">
+            <div style="font-size:9.5pt;flex:1;"><b>Tembusan:</b>${tembusanHtml}</div>
+            ${ttdHtml()}
+          </div>
+        </div>`;
+
+      const lampRows = (STATE.items || []).map((it, idx) => {
+        const tgl = it.tanggalSelesai && it.tanggalSelesai !== it.tanggalMulai
+          ? `${formatTanggalIndo(it.tanggalMulai)} s.d. ${formatTanggalIndo(it.tanggalSelesai)}`
+          : formatTanggalIndo(it.tanggalMulai);
+        return `<tr><td style="text-align:center;">${idx + 1}</td><td>${esc(tgl)}</td><td style="text-align:center;">${esc(it.semester || '')}</td><td>${esc(it.kategori || '')}</td><td>${esc(it.kegiatan || '')}</td></tr>`;
+      }).join('') || `<tr><td colspan="5" style="text-align:center;color:#64748b;">Belum ada rincian agenda.</td></tr>`;
+
+      const hal2 = `
+        <div class="paper-sk" style="page-break-before:always;">
+          <div style="font-size:10pt;margin-bottom:12px;line-height:1.4;">
+            <div><b>LAMPIRAN KEPUTUSAN KEPALA MADRASAH ${esc(jenjang.toUpperCase())}</b></div>
+            <div>Nomor &nbsp;&nbsp;: ${esc(noSk)}</div>
+            <div>Tanggal : ${esc(tglSah)}</div>
+          </div>
+          <div style="text-align:center;font-weight:bold;margin:10px 0 14px;">
+            RINCIAN KALENDER PENDIDIKAN TAHUN PELAJARAN ${esc(tp)}
+          </div>
+          <div style="font-weight:bold;margin-top:8px;">A. Waktu Pembelajaran</div>
+          <div style="white-space:pre-line;font-size:10.5pt;margin:4px 0 12px 14px;">${esc(el('skWaktuBelajar')?.value || '')}</div>
+          <div style="font-weight:bold;margin-top:8px;">B. Agenda Utama</div>
+          <div style="white-space:pre-line;font-size:10.5pt;margin:4px 0 14px 14px;">${esc(el('skAgendaUtama')?.value || '')}</div>
+          <div style="font-weight:bold;margin-top:10px;">C. Daftar Rincian Kegiatan &amp; Libur</div>
+          <table class="sk-lamp-table">
+            <thead>
+              <tr><th style="width:36px;">No</th><th style="width:145px;">Tanggal</th><th style="width:72px;">Sem.</th><th style="width:115px;">Kategori</th><th>Kegiatan</th></tr>
+            </thead>
+            <tbody>${lampRows}</tbody>
+          </table>
+          <div style="display:flex;justify-content:flex-end;margin-top:20px;">${ttdHtml()}</div>
+        </div>`;
+
+      return hal1 + hal2;
+    }
+
+    function cetakSkSaja() {
+      renderDoc();
+      const skNodes = Array.from(document.querySelectorAll('#paperWrap .paper-sk'));
+      if (!skNodes.length) return showToast('Halaman SK belum tersedia.', true);
+      const win = window.open('', '_blank', 'width=900,height=700');
+      if (!win) return showToast('Izinkan pop-up browser untuk mencetak SK Portrait.', true);
+
+      const htmlSk = skNodes.map(n => n.outerHTML).join('');
+      win.document.write(`<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8"><title>SK Kalender Pendidikan</title><style>
+        body { margin: 0; font-family: "Times New Roman", Times, serif; color: #000; }
+        .paper-sk { width: 215mm; min-height: 330mm; padding: 14mm 16mm; box-sizing: border-box; page-break-after: always; font-size: 11pt; line-height: 1.5; }
+        .paper-sk:last-child { page-break-after: auto; }
+        .sk-kop { text-align: center; border-bottom: 3px double #000; padding-bottom: 7px; margin-bottom: 14px; }
+        .sk-kop-flex { display: flex; align-items: center; gap: 12px; }
+        .sk-kop-flex img { width: 64px; height: 64px; object-fit: contain; }
+        .sk-kop-text { flex: 1; text-align: center; line-height: 1.25; }
+        .sk-meta-table { width: 100%; border-collapse: collapse; margin: 6px 0 12px; font-size: 10.5pt; line-height: 1.45; }
+        .sk-meta-table td { border: none; padding: 2.5px 4px; vertical-align: top; text-align: justify; }
+        .sk-meta-table td.label-col { width: 124px; text-align: left; white-space: nowrap; }
+        .sk-meta-table td.sep-col { width: 14px; text-align: center; }
+        .sk-list-item { display: flex; gap: 6px; margin-bottom: 3px; text-align: justify; }
+        .sk-list-num { min-width: 18px; flex-shrink: 0; }
+        .sk-tembusan-item { display: flex; gap: 6px; line-height: 1.35; }
+        .sk-lamp-table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 9.5pt; line-height: 1.35; }
+        .sk-lamp-table thead { display: table-header-group; }
+        .sk-lamp-table tr { break-inside: avoid; }
+        .sk-lamp-table th, .sk-lamp-table td { border: 1px solid #000; padding: 5px 7px; vertical-align: top; }
+        .sk-lamp-table th { background: #f1f5f9; font-weight: bold; text-align: center; }
+        .ttd-box { width: 230px; font-size: 10pt; line-height: 1.35; text-align: left; }
+        .ttd-space { height: 48px; }
+        @page { size: 215mm 330mm portrait; margin: 10mm; }
+      </style></head><body>${htmlSk}</body></html>`);
+      win.document.close();
+      win.focus();
+      setTimeout(() => win.print(), 250);
+    }
+
+    function renderDoc() {
+      const [y1, y2] = getYearRange();
+      const tp = val('fTapel') || `${y1}/${y2}`;
+      const semGasal = [[y1,7],[y1,8],[y1,9],[y1,10],[y1,11],[y1,12]];
+      const semGenap = [[y2,1],[y2,2],[y2,3],[y2,4],[y2,5],[y2,6]];
+
+      const page1 = `<div class="paper-kaldik">${kopHtml()}<div class="judul-doc">KALENDER PENDIDIKAN TAHUN AJARAN ${esc(tp)} &mdash; SEMESTER GASAL<div class="sub">Berdasarkan Pedoman Kalender Pendidikan Madrasah &amp; Penyesuaian Satuan Pendidikan</div></div><div class="grid-months">${semGasal.map(([y,m]) => buildMonthHtml(y, m)).join('')}</div><div class="footer-grid"><div style="flex:1;">${buildRekapMiniHtml(semGasal, 'Gasal')}</div>${ttdHtml()}</div></div>`;
+      const page2 = `<div class="paper-kaldik" style="page-break-before:always;">${kopHtml()}<div class="judul-doc">KALENDER PENDIDIKAN TAHUN AJARAN ${esc(tp)} &mdash; SEMESTER GENAP<div class="sub">Berdasarkan Pedoman Kalender Pendidikan Madrasah &amp; Penyesuaian Satuan Pendidikan</div></div><div class="grid-months">${semGenap.map(([y,m]) => buildMonthHtml(y, m)).join('')}</div><div class="footer-grid"><div style="flex:1;">${buildRekapMiniHtml(semGenap, 'Genap')}</div>${ttdHtml()}</div></div>`;
+      el('paperWrap').innerHTML = page1 + page2 + buildSkPageHtml();
+    }
+
+    function cetakKaldik() { renderDoc(); window.print(); }
+    window.addEventListener('DOMContentLoaded', loadData);
+  </script>
+</body>
+</html>

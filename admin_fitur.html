@@ -1,0 +1,443 @@
+<?php
+// admin_fitur.php - Panel Pengaturan Akses Multi-Tenant (Khusus KKM)
+$gasExecUrl = getenv('GAS_EXEC_URL') ?: 'https://script.google.com/macros/s/AKfycbwCA4qn25IZDHRD-oIeFz7fZJiICa2W2PK4PF4tLSABCaL61aBv4c5QjMf2mdlTamIv/exec';
+?>
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pengaturan Akses KKM</title>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; margin: 0; background: #f4f7f5; color: #1f2937; }
+    .topbar { background: #0f5132; color: #fff; padding: 14px 20px; display: flex; justify-content: space-between; align-items: center; }
+    .container { max-width: 1180px; margin: 20px auto; padding: 0 16px; }
+    .card { background: #fff; border-radius: 10px; padding: 16px; box-shadow: 0 2px 8px rgba(0,0,0,.06); margin-bottom: 16px; }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    input, select, button { padding: 8px 12px; border-radius: 6px; border: 1px solid #cbd5e1; font-size: 14px; }
+    button { background: #0f5132; color: #fff; border: none; cursor: pointer; font-weight: 600; }
+    button.secondary { background: #475569; }
+    button.ghost { background: #e2e8f0; color: #0f172a; }
+    .tabs { display: flex; gap: 8px; margin-bottom: 12px; }
+    .tab-btn.active { outline: 2px solid #0f5132; background: #198754; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { border-bottom: 1px solid #e2e8f0; padding: 8px; text-align: left; vertical-align: top; }
+    th { background: #f8fafc; position: sticky; top: 0; }
+    .checks { display: flex; flex-wrap: wrap; gap: 8px; }
+    .checks label { display: inline-flex; gap: 4px; align-items: center; background: #f1f5f9; padding: 3px 7px; border-radius: 5px; font-size: 12px; }
+    .badge-all { display: inline-block; background: #dcfce7; color: #166534; font-size: 11px; font-weight: 700; padding: 2px 6px; border-radius: 4px; margin-left: 6px; }
+    .msg { margin-top: 10px; font-size: 13px; font-weight: 600; white-space: pre-wrap; }
+    .msg.error { color: #b91c1c; }
+    .msg.ok { color: #0f5132; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div><strong>Panel Pengaturan Akses Multi-Tenant</strong> — Khusus KKM</div>
+    <div class="row">
+      <button type="button" class="ghost hidden" id="logoutBtn" onclick="logoutAdmin()">Keluar</button>
+      <a href="index.php" style="color:#fff;text-decoration:none;font-size:13px;">Kembali ke Dashboard</a>
+    </div>
+  </div>
+
+  <div class="container">
+    <div class="card" id="loginCard">
+      <h3>Login Pengurus KKM</h3>
+      <form class="row" onsubmit="event.preventDefault(); loadMatrix();">
+        <input type="text" id="admUser" placeholder="Username (mis. kkm007)" autocomplete="username" required />
+        <input type="password" id="admPass" placeholder="Password" autocomplete="current-password" required />
+        <button type="submit">Masuk &amp; Muat Data</button>
+      </form>
+      <div class="msg" id="loginMsg"></div>
+    </div>
+
+    <div id="panelArea" class="hidden">
+      <div class="card">
+        <div class="row" style="justify-content:space-between;">
+          <div class="tabs">
+            <button type="button" class="tab-btn active" id="tabFiturBtn" onclick="switchTab('fitur')">FITUR_CONFIG</button>
+            <button type="button" class="tab-btn ghost" id="tabLembagaBtn" onclick="switchTab('lembaga')">Akses Lembaga (DATA_LEMBAGA)</button>
+          </div>
+          <div class="row">
+            <button type="button" class="secondary" onclick="loadMatrix()">Muat Ulang</button>
+            <button type="button" onclick="saveActiveTab()">Simpan &amp; Refresh Cache</button>
+          </div>
+        </div>
+        <div class="msg" id="panelMsg"></div>
+      </div>
+
+      <div class="card" id="fiturSection">
+        <div class="row" style="margin-bottom:10px;">
+          <button type="button" class="ghost" onclick="addFiturRow()">+ Tambah Modul (Default MEMBER)</button>
+          <button type="button" class="ghost" onclick="cleanupUnmappedRows(true)">Bersihkan unmapped</button>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th style="width:200px;">menu_key</th>
+              <th style="width:180px;">label</th>
+              <th style="width:120px;">status_gate</th>
+              <th>aksi_gas (pisah koma)</th>
+              <th style="width:80px;">Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="fiturBody"></tbody>
+        </table>
+      </div>
+
+      <div class="card hidden" id="lembagaSection">
+        <table>
+          <thead>
+            <tr>
+              <th>Lembaga</th>
+              <th style="width:120px;">status</th>
+              <th style="width:190px;">Preset Cepat</th>
+              <th>Modul MEMBER Diizinkan (FITUR_AKSES)</th>
+            </tr>
+          </thead>
+          <tbody id="lembagaBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const GAS_EXEC_URL = <?= json_encode($gasExecUrl, JSON_UNESCAPED_SLASHES) ?>;
+    let state = { auth: null, fiturConfig: [], lembaga: [] };
+
+    function setMsg(el, text, type = '') {
+      el.textContent = text || '';
+      el.className = 'msg' + (type ? ' ' + type : '');
+    }
+
+    async function callGas(action, args = []) {
+      if (!GAS_EXEC_URL || GAS_EXEC_URL.includes('GANTI_DENGAN_URL_WEB_APP_GAS') || !/^https?:\/\//i.test(GAS_EXEC_URL)) {
+        throw new Error('GAS_EXEC_URL belum diatur ke URL Web App Google Apps Script (/exec).');
+      }
+
+      const res = await fetch(GAS_EXEC_URL, {
+        method: 'POST',
+        redirect: 'follow',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action, args })
+      });
+
+      const rawText = await res.text();
+      let json;
+      try {
+        json = JSON.parse(rawText);
+      } catch (e) {
+        const snippet = rawText.replace(/\s+/g, ' ').trim().slice(0, 180);
+        throw new Error(`Respons server bukan JSON valid (HTTP ${res.status}): ${snippet}`);
+      }
+
+      if (!res.ok || !json.ok) {
+        throw new Error(json.error || json.message || `Gagal menghubungi server (HTTP ${res.status}).`);
+      }
+      return json.data;
+    }
+
+    function logoutAdmin() {
+      state = { auth: null, fiturConfig: [], lembaga: [] };
+      document.getElementById('admPass').value = '';
+      document.getElementById('panelArea').classList.add('hidden');
+      document.getElementById('logoutBtn').classList.add('hidden');
+      document.getElementById('loginCard').classList.remove('hidden');
+      setMsg(document.getElementById('loginMsg'), '');
+    }
+
+    function switchTab(tab) {
+      const isFitur = tab === 'fitur';
+      document.getElementById('fiturSection').classList.toggle('hidden', !isFitur);
+      document.getElementById('lembagaSection').classList.toggle('hidden', isFitur);
+      document.getElementById('tabFiturBtn').className = 'tab-btn ' + (isFitur ? 'active' : 'ghost');
+      document.getElementById('tabLembagaBtn').className = 'tab-btn ' + (!isFitur ? 'active' : 'ghost');
+    }
+
+    async function loadMatrix() {
+      const isLoggedIn = Boolean(state.auth);
+      const username = isLoggedIn ? state.auth.username : document.getElementById('admUser').value.trim();
+      const password = isLoggedIn ? state.auth.password : document.getElementById('admPass').value.trim();
+      const auth = { username, password };
+      const msgEl = isLoggedIn ? document.getElementById('panelMsg') : document.getElementById('loginMsg');
+
+      if (!username || !password) {
+        setMsg(msgEl, 'Username dan password wajib diisi.', 'error');
+        return;
+      }
+
+      setMsg(msgEl, 'Memuat data...');
+
+      try {
+        const data = await callGas('getAdminAccessMatrix', [auth]);
+        state.auth = auth;
+        state.fiturConfig = Array.isArray(data.fiturConfig) ? data.fiturConfig : [];
+        state.lembaga = Array.isArray(data.lembaga) ? data.lembaga : [];
+        document.getElementById('loginCard').classList.add('hidden');
+        document.getElementById('panelArea').classList.remove('hidden');
+        document.getElementById('logoutBtn').classList.remove('hidden');
+        renderFitur();
+        renderLembaga();
+        setMsg(document.getElementById('panelMsg'), 'Data berhasil dimuat.', 'ok');
+      } catch (err) {
+        if (!isLoggedIn) state.auth = null;
+        setMsg(msgEl, err.message, 'error');
+      }
+    }
+
+    function normalizeActionList_(csv) {
+      return Array.from(new Set(
+        String(csv || '')
+          .split(',')
+          .map(s => s.trim())
+          .filter(Boolean)
+      ));
+    }
+
+    function cleanupUnmappedRows(shouldRender = false) {
+      const mappedActions = new Set();
+      state.fiturConfig.forEach(row => {
+        const key = String(row.menuKey || '').trim().toLowerCase();
+        if (!key || key.startsWith('unmapped_')) return;
+        normalizeActionList_(row.aksiGas).forEach(a => mappedActions.add(a));
+      });
+
+      const berandaRow = state.fiturConfig.find(r => String(r.menuKey || '').trim().toLowerCase() === 'beranda');
+      if (berandaRow) {
+        const bActions = normalizeActionList_(berandaRow.aksiGas);
+        if (!bActions.includes('getProfilMadrasah')) bActions.push('getProfilMadrasah');
+        berandaRow.aksiGas = bActions.join(',');
+        mappedActions.add('getProfilMadrasah');
+      }
+
+      let removedCount = 0;
+      state.fiturConfig = state.fiturConfig.filter(row => {
+        const key = String(row.menuKey || '').trim().toLowerCase();
+        if (!key.startsWith('unmapped_')) return true;
+        const remaining = normalizeActionList_(row.aksiGas).filter(a => !mappedActions.has(a));
+        if (remaining.length === 0) {
+          removedCount++;
+          return false;
+        }
+        row.aksiGas = remaining.join(',');
+        return true;
+      });
+
+      if (shouldRender) {
+        renderFitur();
+        renderLembaga();
+        setMsg(
+          document.getElementById('panelMsg'),
+          `Pembersihan selesai (${removedCount} baris unmapped dihapus, getProfilMadrasah digabung ke beranda). Klik Simpan & Refresh Cache.`,
+          'ok'
+        );
+      }
+    }
+
+    function renderFitur() {
+      const tbody = document.getElementById('fiturBody');
+      tbody.innerHTML = '';
+
+      state.fiturConfig.forEach((row, idx) => {
+        const tr = document.createElement('tr');
+
+        const tdKey = document.createElement('td');
+        const inpKey = document.createElement('input');
+        inpKey.value = row.menuKey || '';
+        inpKey.style.width = '100%';
+        inpKey.addEventListener('input', e => { state.fiturConfig[idx].menuKey = e.target.value; });
+        tdKey.appendChild(inpKey);
+
+        const tdLabel = document.createElement('td');
+        const inpLabel = document.createElement('input');
+        inpLabel.value = row.label || '';
+        inpLabel.style.width = '100%';
+        inpLabel.addEventListener('input', e => { state.fiturConfig[idx].label = e.target.value; });
+        tdLabel.appendChild(inpLabel);
+
+        const tdGate = document.createElement('td');
+        const selGate = document.createElement('select');
+        ['FREE', 'MEMBER'].forEach(g => {
+          const opt = document.createElement('option');
+          opt.value = g;
+          opt.textContent = g;
+          if ((row.statusGate || 'FREE') === g) opt.selected = true;
+          selGate.appendChild(opt);
+        });
+        selGate.addEventListener('change', e => {
+          state.fiturConfig[idx].statusGate = e.target.value;
+          renderLembaga();
+        });
+        tdGate.appendChild(selGate);
+
+        const tdAksi = document.createElement('td');
+        const inpAksi = document.createElement('input');
+        inpAksi.value = row.aksiGas || '';
+        inpAksi.style.width = '100%';
+        inpAksi.addEventListener('input', e => { state.fiturConfig[idx].aksiGas = e.target.value; });
+        tdAksi.appendChild(inpAksi);
+
+        const tdDel = document.createElement('td');
+        const btnDel = document.createElement('button');
+        btnDel.type = 'button';
+        btnDel.className = 'ghost';
+        btnDel.textContent = 'Hapus';
+        btnDel.addEventListener('click', () => removeFiturRow(idx));
+        tdDel.appendChild(btnDel);
+
+        tr.append(tdKey, tdLabel, tdGate, tdAksi, tdDel);
+        tbody.appendChild(tr);
+      });
+    }
+
+    function addFiturRow() {
+      state.fiturConfig.push({ menuKey: '', label: '', statusGate: 'MEMBER', aksiGas: '' });
+      renderFitur();
+    }
+
+    function removeFiturRow(idx) {
+      const target = state.fiturConfig[idx];
+      const label = (target && (target.menuKey || target.label)) || 'baris ini';
+      if (!confirm(`Hapus modul "${label}"?`)) return;
+      state.fiturConfig.splice(idx, 1);
+      renderFitur();
+      renderLembaga();
+    }
+
+    function getMemberMenus() {
+      return Array.from(new Set(
+        state.fiturConfig
+          .filter(f => f.statusGate === 'MEMBER' && String(f.menuKey || '').trim() !== '')
+          .map(f => String(f.menuKey).trim())
+      ));
+    }
+
+    function renderLembaga() {
+      const memberMenus = getMemberMenus();
+      const tbody = document.getElementById('lembagaBody');
+      tbody.innerHTML = '';
+
+      state.lembaga.forEach((item, idx) => {
+        const raw = String(item.fiturAkses || '').trim().toLowerCase();
+        const isAll = raw === 'all' || raw === '*';
+        const selected = isAll
+          ? new Set(memberMenus)
+          : new Set(raw.split(',').map(s => s.trim()).filter(Boolean));
+
+        const tr = document.createElement('tr');
+
+        const tdNama = document.createElement('td');
+        tdNama.innerHTML = `<strong>${esc(item.namaLembaga)}</strong><br><small>${esc(item.username)}</small>`;
+        if (isAll) {
+          const badge = document.createElement('span');
+          badge.className = 'badge-all';
+          badge.textContent = 'ALL';
+          tdNama.appendChild(badge);
+        }
+
+        const tdStatus = document.createElement('td');
+        const selStatus = document.createElement('select');
+        ['AKTIF', 'NONAKTIF'].forEach(st => {
+          const opt = document.createElement('option');
+          opt.value = st;
+          opt.textContent = st;
+          if ((item.status || 'AKTIF') === st) opt.selected = true;
+          selStatus.appendChild(opt);
+        });
+        selStatus.addEventListener('change', e => { state.lembaga[idx].status = e.target.value; });
+        tdStatus.appendChild(selStatus);
+
+        const tdPreset = document.createElement('td');
+        tdPreset.className = 'row';
+        const btnAll = document.createElement('button');
+        btnAll.type = 'button';
+        btnAll.className = 'ghost';
+        btnAll.textContent = 'ALL';
+        btnAll.addEventListener('click', () => setPreset(idx, 'ALL'));
+        const btnEmpty = document.createElement('button');
+        btnEmpty.type = 'button';
+        btnEmpty.className = 'ghost';
+        btnEmpty.textContent = 'Kosong';
+        btnEmpty.addEventListener('click', () => setPreset(idx, ''));
+        tdPreset.append(btnAll, btnEmpty);
+
+        const tdChecks = document.createElement('td');
+        const checksDiv = document.createElement('div');
+        checksDiv.className = 'checks';
+
+        if (!memberMenus.length) {
+          checksDiv.innerHTML = '<small>Tidak ada modul MEMBER</small>';
+        } else {
+          memberMenus.forEach(mk => {
+            const lbl = document.createElement('label');
+            const cb = document.createElement('input');
+            cb.type = 'checkbox';
+            cb.checked = selected.has(mk);
+            cb.addEventListener('change', e => toggleLembagaMenu(idx, mk, e.target.checked));
+            lbl.append(cb, document.createTextNode(' ' + mk));
+            checksDiv.appendChild(lbl);
+          });
+        }
+        tdChecks.appendChild(checksDiv);
+
+        tr.append(tdNama, tdStatus, tdPreset, tdChecks);
+        tbody.appendChild(tr);
+      });
+    }
+
+    function setPreset(idx, val) {
+      state.lembaga[idx].fiturAkses = val;
+      renderLembaga();
+    }
+
+    function toggleLembagaMenu(idx, menuKey, checked) {
+      const memberMenus = getMemberMenus();
+      const raw = String(state.lembaga[idx].fiturAkses || '').trim().toLowerCase();
+      const set = (raw === 'all' || raw === '*')
+        ? new Set(memberMenus)
+        : new Set(raw.split(',').map(s => s.trim()).filter(Boolean));
+
+      if (checked) set.add(menuKey);
+      else set.delete(menuKey);
+
+      state.lembaga[idx].fiturAkses = Array.from(set).join(',');
+      renderLembaga();
+    }
+
+    async function saveActiveTab() {
+      const msgEl = document.getElementById('panelMsg');
+      setMsg(msgEl, 'Menyimpan...');
+      const isFitur = !document.getElementById('fiturSection').classList.contains('hidden');
+
+      try {
+        let res;
+        if (isFitur) {
+          cleanupUnmappedRows(false);
+          const cleanFitur = state.fiturConfig
+            .map(r => ({
+              menuKey: String(r.menuKey || '').trim(),
+              label: String(r.label || '').trim(),
+              statusGate: String(r.statusGate || 'FREE').trim().toUpperCase() === 'MEMBER' ? 'MEMBER' : 'FREE',
+              aksiGas: normalizeActionList_(r.aksiGas).join(',')
+            }))
+            .filter(r => r.menuKey !== '');
+          res = await callGas('saveFiturConfigRows', [state.auth, cleanFitur]);
+        } else {
+          res = await callGas('saveLembagaAccessBatch', [state.auth, state.lembaga]);
+        }
+        setMsg(msgEl, res.message || 'Tersimpan.', 'ok');
+        await loadMatrix();
+      } catch (err) {
+        setMsg(msgEl, err.message, 'error');
+      }
+    }
+
+    function esc(s) {
+      return String(s || '').replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+  </script>
+</body>
+</html>

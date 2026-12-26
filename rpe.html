@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Rincian Pekan Efektif (RPE) &amp; Generator Prompt</title>
+  <title>RPE &amp; Generator Perangkat Ajar (JSON + Gemini)</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="js/api.js"></script>
   <style>
@@ -124,13 +124,14 @@
   <header class="bg-emerald-700 text-white shadow-md sticky top-0 z-40 no-print">
     <div class="max-w-7xl mx-auto px-4 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
       <div>
-        <h1 class="text-xl font-bold tracking-tight">Rincian Pekan Efektif (RPE) &amp; Prompt Perangkat Ajar</h1>
-        <p id="hdrSub" class="text-emerald-100 text-sm">Terintegrasi Kaldik, Checklist Hari Mengajar &amp; Generator Prompt...</p>
+        <h1 class="text-xl font-bold tracking-tight">RPE &amp; Generator Perangkat Ajar</h1>
+        <p id="hdrSub" class="text-emerald-100 text-sm">Terintegrasi Kaldik, Checklist Hari Mengajar &amp; Gemini JSON...</p>
       </div>
       <div class="flex flex-wrap items-center gap-2">
         <button type="button" onclick="navigatePage('beranda')" class="px-3 py-1.5 rounded-lg bg-emerald-800 hover:bg-emerald-900 text-sm font-medium transition">&larr; Beranda</button>
         <button type="button" onclick="loadData()" class="px-3 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-sm font-medium transition">Muat Ulang</button>
         <button type="button" id="btnSimpanTop" onclick="simpanRpe()" class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-sm font-bold shadow-sm transition">Simpan RPE</button>
+        <button type="button" onclick="downloadWord()" class="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-sm font-bold transition">Download Word</button>
         <button type="button" onclick="window.print()" class="px-3 py-1.5 rounded-lg bg-white text-emerald-800 hover:bg-emerald-50 text-sm font-bold transition">Cetak / PDF</button>
       </div>
     </div>
@@ -143,7 +144,7 @@
     <div class="flex flex-wrap gap-2 border-b border-slate-200 pb-3 mb-6">
       <button data-tab="form" onclick="switchTab('form')" class="tab-btn px-4 py-2 rounded-lg text-sm font-semibold bg-emerald-600 text-white">1. Form &amp; Hitung RPE</button>
       <button data-tab="riwayat" onclick="switchTab('riwayat')" class="tab-btn px-4 py-2 rounded-lg text-sm font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-100">2. Riwayat RPE Tersimpan</button>
-      <button data-tab="prompt" onclick="switchTab('prompt')" class="tab-btn px-4 py-2 rounded-lg text-sm font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-100">3. Generator Prompt (CP, TP/ATP, Prota, Promes, Modul)</button>
+      <button data-tab="prompt" onclick="switchTab('prompt')" class="tab-btn px-4 py-2 rounded-lg text-sm font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-100">3. Generator Prompt &amp; Import JSON</button>
     </div>
 
     <!-- Loading Box -->
@@ -220,27 +221,13 @@
             <button type="button" onclick="clearHariChecked()" class="text-[11px] font-semibold text-sky-700 hover:underline">Kosongkan Centang</button>
           </div>
           <div class="flex flex-wrap gap-2 pt-1">
-            <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-sky-300 cursor-pointer text-xs font-semibold text-slate-700 hover:bg-sky-100">
-              <input type="checkbox" class="chk-hari accent-emerald-600" value="0" onchange="onChangeHariChecklist()" /> Minggu
-            </label>
-            <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-sky-300 cursor-pointer text-xs font-semibold text-slate-700 hover:bg-sky-100">
-              <input type="checkbox" class="chk-hari accent-emerald-600" value="1" onchange="onChangeHariChecklist()" /> Senin
-            </label>
-            <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-sky-300 cursor-pointer text-xs font-semibold text-slate-700 hover:bg-sky-100">
-              <input type="checkbox" class="chk-hari accent-emerald-600" value="2" onchange="onChangeHariChecklist()" /> Selasa
-            </label>
-            <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-sky-300 cursor-pointer text-xs font-semibold text-slate-700 hover:bg-sky-100">
-              <input type="checkbox" class="chk-hari accent-emerald-600" value="3" onchange="onChangeHariChecklist()" /> Rabu
-            </label>
-            <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-sky-300 cursor-pointer text-xs font-semibold text-slate-700 hover:bg-sky-100">
-              <input type="checkbox" class="chk-hari accent-emerald-600" value="4" onchange="onChangeHariChecklist()" /> Kamis
-            </label>
-            <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-sky-300 cursor-pointer text-xs font-semibold text-slate-700 hover:bg-sky-100">
-              <input type="checkbox" class="chk-hari accent-emerald-600" value="5" onchange="onChangeHariChecklist()" /> Jumat
-            </label>
-            <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-sky-300 cursor-pointer text-xs font-semibold text-slate-700 hover:bg-sky-100">
-              <input type="checkbox" class="chk-hari accent-emerald-600" value="6" onchange="onChangeHariChecklist()" /> Sabtu
-            </label>
+            <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-sky-300 cursor-pointer text-xs font-semibold text-slate-700 hover:bg-sky-100"><input type="checkbox" class="chk-hari accent-emerald-600" value="0" onchange="onChangeHariChecklist()" /> Minggu</label>
+            <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-sky-300 cursor-pointer text-xs font-semibold text-slate-700 hover:bg-sky-100"><input type="checkbox" class="chk-hari accent-emerald-600" value="1" onchange="onChangeHariChecklist()" /> Senin</label>
+            <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-sky-300 cursor-pointer text-xs font-semibold text-slate-700 hover:bg-sky-100"><input type="checkbox" class="chk-hari accent-emerald-600" value="2" onchange="onChangeHariChecklist()" /> Selasa</label>
+            <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-sky-300 cursor-pointer text-xs font-semibold text-slate-700 hover:bg-sky-100"><input type="checkbox" class="chk-hari accent-emerald-600" value="3" onchange="onChangeHariChecklist()" /> Rabu</label>
+            <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-sky-300 cursor-pointer text-xs font-semibold text-slate-700 hover:bg-sky-100"><input type="checkbox" class="chk-hari accent-emerald-600" value="4" onchange="onChangeHariChecklist()" /> Kamis</label>
+            <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-sky-300 cursor-pointer text-xs font-semibold text-slate-700 hover:bg-sky-100"><input type="checkbox" class="chk-hari accent-emerald-600" value="5" onchange="onChangeHariChecklist()" /> Jumat</label>
+            <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-sky-300 cursor-pointer text-xs font-semibold text-slate-700 hover:bg-sky-100"><input type="checkbox" class="chk-hari accent-emerald-600" value="6" onchange="onChangeHariChecklist()" /> Sabtu</label>
           </div>
         </div>
       </div>
@@ -312,13 +299,13 @@
       </div>
     </section>
 
-    <!-- TAB 3: GENERATOR PROMPT PERANGKAT AJAR -->
+    <!-- TAB 3: GENERATOR PROMPT JSON & IMPORT -->
     <section id="tab-prompt" class="tab-panel hidden space-y-5">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-        <!-- Pengaturan Prompt -->
+        <!-- Pengaturan Prompt & Distribusi Bab -->
         <div class="lg:col-span-4 space-y-4">
           <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200 space-y-3">
-            <h3 class="text-sm font-bold text-slate-800">Pengaturan Sumber &amp; Bab</h3>
+            <h3 class="text-sm font-bold text-slate-800">Pengaturan Sumber &amp; JP</h3>
             <div class="grid grid-cols-2 gap-2.5">
               <div>
                 <label class="block text-[11px] font-semibold text-slate-600 mb-1">Menit / 1 JP</label>
@@ -349,25 +336,42 @@
           </div>
         </div>
 
-        <!-- Output Prompt -->
+        <!-- Output Prompt & Kotak Paste JSON -->
         <div class="lg:col-span-8 space-y-4">
           <div class="bg-white rounded-xl p-2 shadow-sm border border-slate-200 flex flex-wrap gap-1.5">
-            <button type="button" data-ptab="cp" onclick="switchPromptTab('cp')" class="ptab-btn flex-1 min-w-[80px] px-3 py-2 rounded-lg text-xs font-bold bg-emerald-700 text-white">1. CP</button>
-            <button type="button" data-ptab="tpatp" onclick="switchPromptTab('tpatp')" class="ptab-btn flex-1 min-w-[90px] px-3 py-2 rounded-lg text-xs font-bold text-slate-600 hover:bg-slate-100">2. TP &amp; ATP</button>
-            <button type="button" data-ptab="prota" onclick="switchPromptTab('prota')" class="ptab-btn flex-1 min-w-[80px] px-3 py-2 rounded-lg text-xs font-bold text-slate-600 hover:bg-slate-100">3. Prota</button>
-            <button type="button" data-ptab="promes" onclick="switchPromptTab('promes')" class="ptab-btn flex-1 min-w-[80px] px-3 py-2 rounded-lg text-xs font-bold text-slate-600 hover:bg-slate-100">4. Promes</button>
-            <button type="button" data-ptab="modul" onclick="switchPromptTab('modul')" class="ptab-btn flex-1 min-w-[115px] px-3 py-2 rounded-lg text-xs font-bold text-slate-600 hover:bg-slate-100">5. Modul Ajar</button>
-            <button type="button" onclick="copyAllPrompts()" class="px-3 py-2 rounded-lg text-xs font-bold bg-amber-500 hover:bg-amber-600 text-white">Salin Semua</button>
+            <button type="button" data-ptab="cp" onclick="switchPromptTab('cp')" class="ptab-btn flex-1 min-w-[70px] px-3 py-2 rounded-lg text-xs font-bold bg-emerald-700 text-white">1. CP</button>
+            <button type="button" data-ptab="tpatp" onclick="switchPromptTab('tpatp')" class="ptab-btn flex-1 min-w-[85px] px-3 py-2 rounded-lg text-xs font-bold text-slate-600 hover:bg-slate-100">2. TP &amp; ATP</button>
+            <button type="button" data-ptab="prota" onclick="switchPromptTab('prota')" class="ptab-btn flex-1 min-w-[70px] px-3 py-2 rounded-lg text-xs font-bold text-slate-600 hover:bg-slate-100">3. Prota</button>
+            <button type="button" data-ptab="promes" onclick="switchPromptTab('promes')" class="ptab-btn flex-1 min-w-[75px] px-3 py-2 rounded-lg text-xs font-bold text-slate-600 hover:bg-slate-100">4. Promes</button>
+            <button type="button" data-ptab="modul" onclick="switchPromptTab('modul')" class="ptab-btn flex-1 min-w-[100px] px-3 py-2 rounded-lg text-xs font-bold text-slate-600 hover:bg-slate-100">5. Modul Ajar</button>
           </div>
+
           <div id="promptCards" class="space-y-4"></div>
+
+          <!-- Kotak Import JSON dari Gemini -->
+          <div class="bg-white rounded-xl p-4 shadow-sm border-2 border-indigo-200 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="text-sm font-bold text-indigo-900">Paste Hasil JSON dari Gemini di Sini</h3>
+                <p class="text-[11px] text-slate-500">Setelah Gemini membalas JSON, copy-paste ke kotak ini lalu klik <b>Terapkan &amp; Pratinjau Cetak</b>.</p>
+              </div>
+              <button type="button" onclick="resetPreviewKeRpe()" class="text-[11px] font-semibold text-slate-600 hover:underline">Kembali ke Pratinjau RPE</button>
+            </div>
+            <textarea id="jsonInputArea" rows="6" placeholder='{ "jenis": "tpatp", "judul": "...", "rows": [ ... ] }' class="w-full rounded-lg border border-indigo-300 bg-indigo-50/30 p-3 text-xs font-mono focus:border-indigo-500 outline-none"></textarea>
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" onclick="terapkanJsonKePratinjau()" class="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition">Terapkan &amp; Pratinjau Cetak</button>
+              <button type="button" onclick="downloadWord()" class="px-4 py-2 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold transition">Download Word (.doc)</button>
+              <button type="button" onclick="window.print()" class="px-4 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold transition">Cetak / Simpan PDF</button>
+            </div>
+          </div>
         </div>
       </div>
     </section>
   </main>
 
   <!-- Pratinjau Dokumen Siap Cetak -->
-  <div class="no-print text-center text-xs font-semibold text-slate-500 uppercase tracking-wider mb-3">
-    Pratinjau Dokumen RPE Siap Cetak (F4 / Folio Portrait)
+  <div id="previewHeaderLabel" class="no-print text-center text-xs font-semibold text-slate-500 uppercase tracking-wider mb-3">
+    Pratinjau Dokumen Siap Cetak (F4 / Folio Portrait)
   </div>
   <div id="paperWrap" class="paper-wrap overflow-x-auto px-2"></div>
 
@@ -383,6 +387,7 @@
     const HARI_NAMA = ['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
     let ACTIVE_TAB = 'form';
     let ACTIVE_PTAB = 'cp';
+    let ACTIVE_DOC_TITLE = 'RPE';
 
     const STATE = {
       idRpe: '',
@@ -431,15 +436,20 @@
       });
     }
 
+    function salinDanBukaGemini(id) {
+      const f = buildPromptList(ACTIVE_PTAB).find(x => x.id === id);
+      if (!f) return;
+      copyText(f.text, `Prompt "${f.badge}" disalin! Membuka Gemini...`);
+      window.open('https://gemini.google.com/app', '_blank', 'noopener,noreferrer');
+    }
+
     function getCheckedDays() {
       return Array.from(document.querySelectorAll('.chk-hari:checked')).map(c => Number(c.value));
     }
-
     function clearHariChecked() {
       document.querySelectorAll('.chk-hari').forEach(c => c.checked = false);
       onChangeHariChecklist();
     }
-
     function onChangeHariChecklist() {
       STATE.overrides = {};
       const days = getCheckedDays();
@@ -473,8 +483,8 @@
       ACTIVE_PTAB = ptab;
       document.querySelectorAll('.ptab-btn').forEach(btn => {
         btn.className = btn.dataset.ptab === ptab
-          ? 'ptab-btn flex-1 min-w-[80px] px-3 py-2 rounded-lg text-xs font-bold bg-emerald-700 text-white'
-          : 'ptab-btn flex-1 min-w-[80px] px-3 py-2 rounded-lg text-xs font-bold text-slate-600 hover:bg-slate-100';
+          ? 'ptab-btn flex-1 min-w-[75px] px-3 py-2 rounded-lg text-xs font-bold bg-emerald-700 text-white'
+          : 'ptab-btn flex-1 min-w-[75px] px-3 py-2 rounded-lg text-xs font-bold text-slate-600 hover:bg-slate-100';
       });
       renderPrompts();
     }
@@ -483,15 +493,12 @@
       const p = (val('fTapel') || '2026/2027').split('/').map(Number);
       return [p[0] || 2026, p[1] || ((p[0] || 2026) + 1)];
     }
-
     function getSemesterMonths() {
       const [y1, y2] = getYearRange();
-      const sem = val('fSemester') || 'Ganjil';
-      return sem === 'Genap'
+      return (val('fSemester') || 'Ganjil') === 'Genap'
         ? [[y2,1],[y2,2],[y2,3],[y2,4],[y2,5],[y2,6]]
         : [[y1,7],[y1,8],[y1,9],[y1,10],[y1,11],[y1,12]];
     }
-
     function getEventsForDate(iso) {
       return (STATE.kaldikItems || []).filter(x => {
         const start = x.tanggalMulai || '';
@@ -499,7 +506,6 @@
         return start && iso >= start && iso <= end;
       });
     }
-
     function isNonEfektifEvent(e) {
       const k = String(e.kategori || '').toLowerCase();
       return k.includes('libur') || k.includes('fakultatif') || k.includes('asas') || k.includes('ujian') || k.includes('rapor') || k.includes('penyerahan');
@@ -516,9 +522,7 @@
         const kat = String(ev.kategori || '').toLowerCase();
         const keg = String(ev.kegiatan || '').toLowerCase();
         const start = ev.tanggalMulai || '';
-        if ((kat.includes('awal') || keg.includes('awal masuk')) && start.startsWith(ymPrefix)) {
-          awalMasukDate = start;
-        }
+        if ((kat.includes('awal') || keg.includes('awal masuk')) && start.startsWith(ymPrefix)) awalMasukDate = start;
       });
 
       if (checkedDays.length > 0) {
@@ -529,15 +533,10 @@
           totalHariTarget++;
           const iso = `${year}-${String(month).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
           if (awalMasukDate && iso < awalMasukDate) {
-            nonEfTarget++;
-            ketSet.add(`Libur sebelum masuk (${Number(awalMasukDate.slice(8))} ${BULAN_NAMA[month - 1]})`);
-            continue;
+            nonEfTarget++; ketSet.add(`Libur sebelum masuk (${Number(awalMasukDate.slice(8))} ${BULAN_NAMA[month - 1]})`); continue;
           }
           const evs = getEventsForDate(iso).filter(isNonEfektifEvent);
-          if (evs.length) {
-            nonEfTarget++;
-            evs.forEach(e => { if (e.kegiatan) ketSet.add(e.kegiatan); });
-          }
+          if (evs.length) { nonEfTarget++; evs.forEach(e => { if (e.kegiatan) ketSet.add(e.kegiatan); }); }
         }
         return { totalPekan: totalHariTarget, pekanTidakEfektif: nonEfTarget, ket: Array.from(ketSet).join('; ') };
       }
@@ -550,15 +549,10 @@
         totalHariKerja++;
         const iso = `${year}-${String(month).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
         if (awalMasukDate && iso < awalMasukDate) {
-          nonEfektifHari++;
-          ketSet.add(`Libur sebelum masuk (${Number(awalMasukDate.slice(8))} ${BULAN_NAMA[month - 1]})`);
-          continue;
+          nonEfektifHari++; ketSet.add(`Libur sebelum masuk (${Number(awalMasukDate.slice(8))} ${BULAN_NAMA[month - 1]})`); continue;
         }
         const evs = getEventsForDate(iso).filter(isNonEfektifEvent);
-        if (evs.length) {
-          nonEfektifHari++;
-          evs.forEach(e => { if (e.kegiatan) ketSet.add(e.kegiatan); });
-        }
+        if (evs.length) { nonEfektifHari++; evs.forEach(e => { if (e.kegiatan) ketSet.add(e.kegiatan); }); }
       }
       const totalPekan = Math.round(totalHariKerja / hariKerjaPerPekan);
       const pekanTidakEfektif = Math.min(totalPekan, Math.round(nonEfektifHari / hariKerjaPerPekan));
@@ -639,18 +633,15 @@
       if (opt && opt.dataset && opt.dataset.nip) el('fNipGuru').value = opt.dataset.nip;
       renderDoc(); renderPrompts();
     }
-
     function onChangeKelasAtauMapel() {
       const kelas = val('fKelas');
       const mapel = val('fMapel').toLowerCase();
       el('fFase').value = STATE.faseMapByKelas[kelas] || 'Fase A';
-
       if (kelas && mapel && STATE.tugasMengajarSk.length) {
         const matches = STATE.tugasMengajarSk.filter(t => {
           const tk = String(t.kelas || '').toLowerCase();
           const tm = String(t.mapel || t.mataPelajaran || '').toLowerCase();
-          return (tk === kelas.toLowerCase() || tk.includes(kelas.toLowerCase())) &&
-                 (tm === mapel || tm.includes(mapel) || mapel.includes(tm));
+          return (tk === kelas.toLowerCase() || tk.includes(kelas.toLowerCase())) && (tm === mapel || tm.includes(mapel) || mapel.includes(tm));
         });
         if (matches.length) {
           const totalJp = matches.reduce((sum, m) => sum + (Number(m.jp || m.jam) || 0), 0);
@@ -661,12 +652,7 @@
       }
       hitungUlangDanRender();
     }
-
-    function updateOverride(key, field, value) {
-      if (!STATE.overrides[key]) STATE.overrides[key] = {};
-      STATE.overrides[key][field] = value;
-      hitungUlangDanRender();
-    }
+    function updateOverride(key, field, value) { if (!STATE.overrides[key]) STATE.overrides[key] = {}; STATE.overrides[key][field] = value; hitungUlangDanRender(); }
     function resetOverrideKeKaldik() { STATE.overrides = {}; hitungUlangDanRender(); showToast('Hitungan direset mengikuti data Kaldik.'); }
     function resetFormBaru() { STATE.idRpe = ''; STATE.overrides = {}; el('fMapel').value = ''; hitungUlangDanRender(); showToast('Siap membuat RPE baru.'); }
 
@@ -703,14 +689,36 @@
       if (ACTIVE_TAB === 'prompt') { renderBabList(); renderPrompts(); }
     }
 
-    function renderDoc(sOpt) {
-      const s = sOpt || getRpeSummary();
+    function getKopDanTtdHtml(judulDoc) {
       const p = STATE.profil || {};
       const nsmNpsn = [p.nsm ? `NSM: ${p.nsm}` : '', p.npsn ? `NPSN: ${p.npsn}` : ''].filter(Boolean).join(' | ');
       const tglSah = formatTanggalIndo(val('fTglSah'));
       const namaGuru = val('fGuru') || '....................................';
       const nipGuru = val('fNipGuru') || '...........................';
+      return {
+        kop: `<div class="kop">
+                ${p.logoUrl ? `<img src="${esc(p.logoUrl)}" alt="Logo">` : ''}
+                <div class="kop-text">
+                  <div class="madrasah">${esc(p.namaMadrasah || 'MADRASAH')}</div>
+                  ${nsmNpsn ? `<div class="info">${esc(nsmNpsn)}</div>` : ''}
+                  <div class="info">${esc(p.alamat || '')}</div>
+                </div>
+              </div>
+              <div class="judul-doc">${judulDoc}</div>`,
+        ttd: `<div class="ttd-row">
+                <div class="ttd-box">Mengetahui,<br>Kepala Madrasah<div class="ttd-space"></div><b><u>${esc(p.kepalaMadrasah || '....................................')}</u></b><br>NIP/PegID. ${esc(p.nipKepala || '...........................')}</div>
+                <div class="ttd-box">${esc(p.kota || '-')}, ${esc(tglSah)}<br>Guru Mata Pelajaran<div class="ttd-space"></div><b><u>${esc(namaGuru)}</u></b><br>NIP/PegID. ${esc(nipGuru)}</div>
+              </div>`
+      };
+    }
+
+    function renderDoc(sOpt) {
+      ACTIVE_DOC_TITLE = `RPE_${val('fMapel') || 'Mapel'}_Kelas_${val('fKelas')}`;
+      el('previewHeaderLabel').textContent = 'Pratinjau Dokumen RPE Siap Cetak (F4 / Folio Portrait)';
+      const s = sOpt || getRpeSummary();
+      const p = STATE.profil || {};
       const infoHari = s.checkedDays.length ? ` (${s.checkedDays.map(d => HARI_NAMA[d]).join(', ')})` : '';
+      const { kop, ttd } = getKopDanTtdHtml(`RINCIAN PEKAN EFEKTIF (RPE)<br>TAHUN PELAJARAN ${esc(val('fTapel'))}`);
 
       const bodyA = s.rows.map((r, i) => `
         <tr>
@@ -724,15 +732,7 @@
 
       el('paperWrap').innerHTML = `
         <div class="paper-rpe">
-          <div class="kop">
-            ${p.logoUrl ? `<img src="${esc(p.logoUrl)}" alt="Logo">` : ''}
-            <div class="kop-text">
-              <div class="madrasah">${esc(p.namaMadrasah || 'MADRASAH')}</div>
-              ${nsmNpsn ? `<div class="info">${esc(nsmNpsn)}</div>` : ''}
-              <div class="info">${esc(p.alamat || '')}</div>
-            </div>
-          </div>
-          <div class="judul-doc">RINCIAN PEKAN EFEKTIF (RPE)<br>TAHUN PELAJARAN ${esc(val('fTapel'))}</div>
+          ${kop}
           <table class="identitas-tbl">
             <tr>
               <td style="width:140px;">Satuan Pendidikan</td><td style="width:12px;">:</td><td>${esc(p.namaMadrasah || '-')}</td>
@@ -749,52 +749,104 @@
           </table>
           <div class="section-title">A. Perhitungan Pekan Efektif</div>
           <table class="rpe-tbl">
-            <thead>
-              <tr>
-                <th style="width:34px;">No</th><th style="width:125px;">Bulan</th>
-                <th style="width:70px;">Jumlah Pekan</th><th style="width:75px;">Tidak Efektif</th>
-                <th style="width:65px;">Efektif</th><th>Keterangan</th>
-              </tr>
-            </thead>
-            <tbody>
-              ${bodyA}
-              <tr style="font-weight:bold;background:#f8fafc;">
-                <td colspan="2" style="text-align:center;">JUMLAH</td>
-                <td style="text-align:center;">${s.totPekan}</td>
-                <td style="text-align:center;">${s.totTidak}</td>
-                <td style="text-align:center;">${s.totEfektif}</td>
-                <td></td>
-              </tr>
-            </tbody>
+            <thead><tr><th style="width:34px;">No</th><th style="width:125px;">Bulan</th><th style="width:70px;">Jumlah Pekan</th><th style="width:75px;">Tidak Efektif</th><th style="width:65px;">Efektif</th><th>Keterangan</th></tr></thead>
+            <tbody>${bodyA}<tr style="font-weight:bold;background:#f8fafc;"><td colspan="2" style="text-align:center;">JUMLAH</td><td style="text-align:center;">${s.totPekan}</td><td style="text-align:center;">${s.totTidak}</td><td style="text-align:center;">${s.totEfektif}</td><td></td></tr></tbody>
           </table>
           <div class="section-title">B. Distribusi Jam Pelajaran Efektif</div>
           <table class="rpe-tbl">
             <tbody>
-              <tr>
-                <td style="width:260px;">Jumlah ${s.checkedDays.length > 1 ? 'Pertemuan' : 'Pekan'} Efektif</td>
-                <td style="width:14px;text-align:center;">:</td>
-                <td><b>${s.totEfektif} ${s.checkedDays.length > 1 ? 'pertemuan' : 'pekan'}</b></td>
-              </tr>
-              <tr>
-                <td>Alokasi Waktu</td>
-                <td style="text-align:center;">:</td>
-                <td><b>${s.checkedDays.length > 1 ? `${Number(s.jpPerPertemuan.toFixed(1))} JP / pertemuan (${s.jpMinggu} JP / minggu)` : `${s.jpMinggu} JP / minggu`}</b></td>
-              </tr>
-              <tr style="background:#ecfdf5;">
-                <td><b>Jumlah Jam Pelajaran Efektif</b></td>
-                <td style="text-align:center;">:</td>
-                <td><b>${s.totEfektif} &times; ${Number(s.jpPerPertemuan.toFixed(1))} JP = ${s.totalJp} JP</b></td>
-              </tr>
+              <tr><td style="width:260px;">Jumlah ${s.checkedDays.length > 1 ? 'Pertemuan' : 'Pekan'} Efektif</td><td style="width:14px;text-align:center;">:</td><td><b>${s.totEfektif} ${s.checkedDays.length > 1 ? 'pertemuan' : 'pekan'}</b></td></tr>
+              <tr><td>Alokasi Waktu</td><td style="text-align:center;">:</td><td><b>${s.checkedDays.length > 1 ? `${Number(s.jpPerPertemuan.toFixed(1))} JP / pertemuan (${s.jpMinggu} JP / minggu)` : `${s.jpMinggu} JP / minggu`}</b></td></tr>
+              <tr style="background:#ecfdf5;"><td><b>Jumlah Jam Pelajaran Efektif</b></td><td style="text-align:center;">:</td><td><b>${s.totEfektif} &times; ${Number(s.jpPerPertemuan.toFixed(1))} JP = ${s.totalJp} JP</b></td></tr>
             </tbody>
           </table>
-          <div class="ttd-row">
-            <div class="ttd-box">Mengetahui,<br>Kepala Madrasah<div class="ttd-space"></div><b><u>${esc(p.kepalaMadrasah || '....................................')}</u></b><br>NIP/PegID. ${esc(p.nipKepala || '...........................')}</div>
-            <div class="ttd-box">${esc(p.kota || '-')}, ${esc(tglSah)}<br>Guru Mata Pelajaran<div class="ttd-space"></div><b><u>${esc(namaGuru)}</u></b><br>NIP/PegID. ${esc(nipGuru)}</div>
-          </div>
+          ${ttd}
         </div>`;
     }
 
-    // === GENERATOR PROMPT (TAB 3) ===
+    function resetPreviewKeRpe() { renderDoc(); showToast('Pratinjau dikembalikan ke dokumen RPE.'); }
+
+    // === RENDER HASIL JSON DARI GEMINI KE PRATINJAU BER-KOP ===
+    function terapkanJsonKePratinjau() {
+      let raw = val('jsonInputArea');
+      if (!raw) return showToast('Kotak JSON masih kosong.', true);
+      raw = raw.replace(/^```(?:json)?\s*/i, '').replace(/```\s*$/i, '').trim();
+
+      let data;
+      try {
+        data = JSON.parse(raw);
+      } catch (e) {
+        return showToast('Format JSON tidak valid: ' + e.message, true);
+      }
+
+      const p = STATE.profil || {};
+      const judul = esc(data.judul || 'PERANGKAT PEMBELAJARAN');
+      ACTIVE_DOC_TITLE = (data.jenis || 'Dokumen') + '_' + (val('fMapel') || 'Mapel') + '_Kelas_' + val('fKelas');
+      el('previewHeaderLabel').textContent = `Pratinjau Dokumen Hasil JSON (${data.jenis || 'Custom'}) — Siap Cetak / Download Word`;
+
+      const { kop, ttd } = getKopDanTtdHtml(`${judul}<br>TAHUN PELAJARAN ${esc(val('fTapel'))}`);
+      const identitasHtml = `
+        <table class="identitas-tbl">
+          <tr>
+            <td style="width:140px;">Satuan Pendidikan</td><td style="width:12px;">:</td><td>${esc(p.namaMadrasah || '-')}</td>
+            <td style="width:120px;">Kelas / Fase</td><td style="width:12px;">:</td><td>${esc(val('fKelas'))} / ${esc(val('fFase'))}</td>
+          </tr>
+          <tr>
+            <td>Mata Pelajaran</td><td>:</td><td><b>${esc(val('fMapel') || '-')}</b></td>
+            <td>Semester</td><td>:</td><td>${esc(val('fSemester'))}</td>
+          </tr>
+        </table>`;
+
+      let contentHtml = '';
+
+      if (data.jenis === 'modul' || Array.isArray(data.bagian)) {
+        // Render Modul Ajar (Bagian / Paragraf / List)
+        contentHtml = (data.bagian || []).map(b => `
+          <div class="section-title" style="margin-top:12px;border-bottom:1px solid #cbd5e1;padding-bottom:2px;">${esc(b.judul || '')}</div>
+          <div style="font-size:10pt;line-height:1.45;white-space:pre-line;">${esc(b.isi || '')}</div>
+        `).join('');
+      } else if (Array.isArray(data.columns) && Array.isArray(data.rows)) {
+        // Render Tabel Generik (CP, TP/ATP, Prota, Promes)
+        const thead = `<tr>${data.columns.map(c => `<th>${esc(c)}</th>`).join('')}</tr>`;
+        const tbody = data.rows.map(r => {
+          const cells = Array.isArray(r) ? r : data.columns.map(c => r[c] != null ? r[c] : '');
+          return `<tr>${cells.map(v => `<td>${esc(v)}</td>`).join('')}</tr>`;
+        }).join('');
+        contentHtml = `<table class="rpe-tbl"><thead>${thead}</thead><tbody>${tbody}</tbody></table>`;
+      } else {
+        contentHtml = `<pre style="font-size:9pt;white-space:pre-wrap;">${esc(JSON.stringify(data, null, 2))}</pre>`;
+      }
+
+      el('paperWrap').innerHTML = `<div class="paper-rpe">${kop}${identitasHtml}${contentHtml}${ttd}</div>`;
+      el('paperWrap').scrollIntoView({ behavior: 'smooth' });
+      showToast('JSON berhasil diterapkan ke pratinjau dokumen ber-kop!');
+    }
+
+    function downloadWord() {
+      const content = el('paperWrap').innerHTML;
+      const html = `<!DOCTYPE html><html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40">
+        <head><meta charset="utf-8"><style>
+          body { font-family: "Times New Roman", serif; font-size: 10.5pt; color: #000; }
+          .kop { display: flex; border-bottom: 3px double #000; padding-bottom: 6px; margin-bottom: 12px; text-align: center; }
+          .judul-doc { text-align: center; font-weight: bold; font-size: 11.5pt; margin: 10px 0; }
+          table { width: 100%; border-collapse: collapse; margin: 6px 0 12px; font-size: 9.5pt; }
+          table.rpe-tbl th, table.rpe-tbl td { border: 1px solid #000; padding: 4px 6px; }
+          table.rpe-tbl th { background: #e2e8f0; font-weight: bold; text-align: center; }
+          .section-title { font-weight: bold; margin: 10px 0 4px; }
+        </style></head><body>${content}</body></html>`;
+      const blob = new Blob(['\ufeff', html], { type: 'application/msword' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${ACTIVE_DOC_TITLE.replace(/[^a-zA-Z0-9_-]/g, '_')}.doc`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('File Word (.doc) sedang diunduh.');
+    }
+
+    // === GENERATOR PROMPT FORMAT JSON BAKU ===
     function renderBabList() {
       const s = getRpeSummary();
       el('pBabList').innerHTML = STATE.babs.map((b, i) => `
@@ -823,43 +875,40 @@
       const fase = val('fFase') || '-';
       const sem = val('fSemester') || 'Ganjil';
       const tapel = val('fTapel') || '2026/2027';
-      const guru = val('fGuru') ? val('fGuru') : '....................';
+      const guru = val('fGuru') || '-';
       const durasi = Math.max(1, parseInt(val('pDurasiJp'), 10) || 35);
       const jpSesi = Math.max(1, parseInt(val('pJpSesi'), 10) || 2);
       const refBuku = val('pLinkBuku') || 'Sesuai Daftar Isi';
-      const daftarIsi = val('pDaftarIsi');
       const babTxt = STATE.babs.map(b => `- ${b.title} (${b.jp} JP)`).join('\n');
       const rpeSummary = s.rows.map(r => `${r.namaBulan} ${r.year}: ${r.pekanEfektif} efektif (${r.ket || '-'})`).join('; ');
-
-      const aturanBaku = `\n\nATURAN FORMAT WAJIB (AGAR SERAGAM):\n- Langsung tampilkan hasil sesuai struktur/tabel di bawah tanpa kalimat pembuka atau penutup.\n- JANGAN menambah, mengurangi, atau mengubah nama kolom maupun urutan bagian.\n- Gunakan bahasa Indonesia baku dan rapi siap salin ke Word/Excel.`;
+      const jsonRule = `\n\nATURAN MUTLAK:\n- Balas HANYA dengan 1 blok JSON valid (tanpa teks pembuka/penutup di luar JSON).\n- Jangan mengubah nama key JSON.`;
 
       if (tab === 'cp') {
         return [{
-          id: 'cp-1', badge: 'CP', title: 'Prompt CP (Format Baku Terkunci)', meta: `${mapel} • Kelas ${kelas} (${fase})`,
-          text: `Susunkan dokumen Capaian Pembelajaran (CP) Kurikulum Merdeka.\nIdentitas: ${sekolah} | Guru: ${guru} | Mapel: ${mapel} | Kelas/Fase: ${kelas} (${fase}) | Semester ${sem} TP ${tapel} | Total RPE: ${s.totalJp} JP.\nBuku Sumber: ${refBuku}\nDaftar Isi:\n${daftarIsi || babTxt}\n\nFORMAT TABEL WAJIB:\n| No | Elemen | Capaian Pembelajaran (CP) | Deskripsi Singkat |\nContoh baris:\n| 1 | Pemahaman | Peserta didik mampu... | Fokus utama pada... |${aturanBaku}`
+          id: 'cp-1', badge: 'CP (JSON)', title: 'Prompt CP — Format JSON Baku', meta: `${mapel} • Kelas ${kelas} (${fase})`,
+          text: `Buatkan Capaian Pembelajaran (CP) Kurikulum Merdeka untuk ${sekolah}, Guru: ${guru}, Mapel: ${mapel}, Kelas/Fase: ${kelas} (${fase}), Semester ${sem} TP ${tapel}.\nTotal RPE: ${s.totalJp} JP. Buku: ${refBuku}.\nDaftar Isi/Bab:\n${val('pDaftarIsi') || babTxt}\n\nFORMAT JSON WAJIB:\n{\n  "jenis": "cp",\n  "judul": "CAPAIAN PEMBELAJARAN (CP) ${mapel.toUpperCase()}",\n  "columns": ["No", "Elemen", "Capaian Pembelajaran", "Deskripsi"],\n  "rows": [\n    ["1", "Pemahaman", "Peserta didik mampu...", "Fokus utama..."]\n  ]\n}${jsonRule}`
         }];
       }
       if (tab === 'tpatp') {
         return [{
-          id: 'tpatp-1', badge: 'TP & ATP', title: 'Prompt TP & ATP (Format Baku Terkunci)', meta: `Total tepat ${s.totalJp} JP`,
-          text: `Buatkan Tujuan Pembelajaran (TP) dan Alur Tujuan Pembelajaran (ATP) untuk ${mapel} Kelas ${kelas} (${fase}), Guru: ${guru}, Semester ${sem} TP ${tapel}.\nTotal JP WAJIB tepat ${s.totalJp} JP sesuai distribusi bab:\n${babTxt}\n\nFORMAT TABEL WAJIB:\n| No | Elemen | Kode TP | Tujuan Pembelajaran (TP) | Materi Pokok / Bab | Alokasi JP | Semester |\nContoh baris:\n| 1 | Pemahaman | TP 1.1 | Peserta didik mampu... | Bab 1 | 4 JP | ${sem} |${aturanBaku}`
+          id: 'tpatp-1', badge: 'TP & ATP (JSON)', title: 'Prompt TP & ATP — Format JSON Baku', meta: `Total tepat ${s.totalJp} JP`,
+          text: `Buatkan Tujuan Pembelajaran (TP) dan Alur Tujuan Pembelajaran (ATP) untuk ${mapel} Kelas ${kelas} (${fase}), Semester ${sem} TP ${tapel}, total tepat ${s.totalJp} JP sesuai bab:\n${babTxt}\n\nFORMAT JSON WAJIB:\n{\n  "jenis": "tpatp",\n  "judul": "TUJUAN & ALUR TUJUAN PEMBELAJARAN (TP/ATP)",\n  "columns": ["No", "Elemen", "Kode TP", "Tujuan Pembelajaran", "Materi Pokok", "JP"],\n  "rows": [\n    ["1", "Pemahaman", "TP 1.1", "Peserta didik mampu...", "Bab 1", "4 JP"]\n  ]\n}${jsonRule}`
         }];
       }
       if (tab === 'prota') {
         return [{
-          id: 'prota-1', badge: 'PROTA', title: 'Prompt Prota (Format Baku Terkunci)', meta: `TP ${tapel} • ${s.totalJp} JP`,
-          text: `Buatkan Program Tahunan (Prota) ${sekolah}.\nIdentitas: Guru: ${guru} | Mapel: ${mapel} | Kelas/Fase: ${kelas} (${fase}) | TP ${tapel} | Total: ${s.totalJp} JP (1 JP = ${durasi} menit).\nDistribusi Bab:\n${babTxt}\nRincian RPE: ${rpeSummary}\n\nFORMAT TABEL WAJIB:\n| No | Semester | Bab / Lingkup Materi | Tujuan Pembelajaran (Ringkas) | Alokasi JP | Keterangan |\nContoh baris:\n| 1 | ${sem} | Bab 1 | Peserta didik mampu... | 8 JP | Selesai sebelum ASAS |${aturanBaku}`
+          id: 'prota-1', badge: 'PROTA (JSON)', title: 'Prompt Prota — Format JSON Baku', meta: `TP ${tapel} • ${s.totalJp} JP`,
+          text: `Buatkan Program Tahunan (Prota) ${mapel} Kelas ${kelas} (${fase}), TP ${tapel}, total ${s.totalJp} JP (1 JP=${durasi} menit) sesuai bab:\n${babTxt}\nRincian RPE: ${rpeSummary}\n\nFORMAT JSON WAJIB:\n{\n  "jenis": "prota",\n  "judul": "PROGRAM TAHUNAN (PROTA)",\n  "columns": ["No", "Semester", "Bab / Materi Pokok", "Tujuan Pembelajaran (Ringkas)", "Alokasi JP", "Keterangan"],\n  "rows": [\n    ["1", "${sem}", "Bab 1", "Peserta didik mampu...", "8 JP", "-"]\n  ]\n}${jsonRule}`
         }];
       }
       if (tab === 'promes') {
-        const kolomBulan = s.rows.map(r => r.namaBulan.slice(0, 3)).join(' | ');
+        const blnCols = s.rows.map(r => `"${r.namaBulan.slice(0, 3)}"`).join(', ');
         return [{
-          id: 'promes-1', badge: 'PROMES', title: 'Prompt Promes (Format Baku Terkunci)', meta: `Semester ${sem} • ${s.totEfektif} efektif`,
-          text: `Buatkan Program Semester (Promes) ${sekolah}.\nIdentitas: Guru: ${guru} | Mapel: ${mapel} | Kelas/Fase: ${kelas} (${fase}) | Semester ${sem} TP ${tapel} | Total: ${s.totalJp} JP (${s.jpMinggu} JP/minggu).\nDistribusi Bab:\n${babTxt}\nRincian Pekan Efektif:\n${rpeSummary}\n\nFORMAT TABEL WAJIB:\n| No | Bab / Materi Pokok | Jml JP | ${kolomBulan} | Keterangan |\n(Isi kolom bulan dengan angka JP yang diajarkan pada bulan tersebut atau tanda "-" jika kosong.)${aturanBaku}`
+          id: 'promes-1', badge: 'PROMES (JSON)', title: 'Prompt Promes — Format JSON Baku', meta: `Semester ${sem} • ${s.totEfektif} efektif`,
+          text: `Buatkan Program Semester (Promes) ${mapel} Kelas ${kelas} (${fase}), Semester ${sem} TP ${tapel}, total ${s.totalJp} JP sesuai bab:\n${babTxt}\nRincian Pekan Efektif: ${rpeSummary}\n\nFORMAT JSON WAJIB:\n{\n  "jenis": "promes",\n  "judul": "PROGRAM SEMESTER (PROMES) ${sem.toUpperCase()}",\n  "columns": ["No", "Bab / Materi Pokok", "Jml JP", ${blnCols}, "Keterangan"],\n  "rows": [\n    ["1", "Bab 1", "8", ${s.rows.map(() => '"-"').join(', ')}, "-"]\n  ]\n}${jsonRule}`
         }];
       }
 
-      // Modul Ajar per pertemuan (Format Baku Terkunci)
       let rem = s.totalJp, n = 1, cur = 0;
       const q = STATE.babs.map(b => ({ title: b.title, rem: b.jp }));
       const out = [];
@@ -871,9 +920,9 @@
         let bab = 'Pengayaan / Asesmen';
         if (cur < q.length) { bab = q[cur].title; q[cur].rem -= jp; }
         out.push({
-          id: `modul-${n}`, badge: `Pertemuan ${n}`, title: `Modul Ajar Pertemuan ${n} — ${bab}`,
+          id: `modul-${n}`, badge: `Modul ${n} (JSON)`, title: `Modul Ajar Pertemuan ${n} — ${bab}`,
           meta: `${jp} JP (ke-${start}–${end}) • Sisa RPE: ${rem} JP`,
-          text: `Buatkan Modul Ajar Kurikulum Merdeka lengkap untuk Pertemuan ke-${n}.\nIdentitas: ${sekolah} | Guru: ${guru} | Mapel: ${mapel} | Kelas/Fase: ${kelas} (${fase}) | Topik: ${bab} | Alokasi: ${jp} JP (${jp * durasi} menit) | Referensi: ${refBuku}.\n\nSTRUKTUR BAGIAN WAJIB (JANGAN UBAH JUDUL):\n### I. INFORMASI UMUM\n- Nama Penyusun, Satuan Pendidikan, Mapel, Kelas/Fase, Alokasi Waktu, Topik\n- Kompetensi Awal\n- Profil Pelajar Pancasila\n- Sarana & Prasarana\n\n### II. KOMPONEN INTI\n- Tujuan Pembelajaran\n- Pemahaman Bermakna\n- Pertanyaan Pemantik\n\n### III. KEGIATAN PEMBELAJARAN\n- Pendahuluan (menit & langkah)\n- Kegiatan Inti (menit & langkah)\n- Penutup (menit & langkah)\n\n### IV. ASESMEN & LKPD\n- Asesmen Formatif (soal singkat)\n- Lembar Kerja Peserta Didik (LKPD) siap cetak\n- Kunci Jawaban & Rubrik Singkat${aturanBaku}`
+          text: `Buatkan Modul Ajar lengkap untuk Pertemuan ${n} (${sekolah}, Guru: ${guru}, Mapel: ${mapel}, Kelas ${kelas} (${fase}), Topik: ${bab}, ${jp} JP = ${jp * durasi} menit, Referensi: ${refBuku}).\n\nFORMAT JSON WAJIB:\n{\n  "jenis": "modul",\n  "judul": "MODUL AJAR PERTEMUAN ${n} - ${bab.toUpperCase()}",\n  "bagian": [\n    { "judul": "I. INFORMASI UMUM", "isi": "Kompetensi Awal: ...\\nProfil Pelajar Pancasila: ...\\nSarana & Prasarana: ..." },\n    { "judul": "II. KOMPONEN INTI", "isi": "Tujuan Pembelajaran: ...\\nPemahaman Bermakna: ...\\nPertanyaan Pemantik: ..." },\n    { "judul": "III. KEGIATAN PEMBELAJARAN", "isi": "Pendahuluan (... menit): ...\\nInti (... menit): ...\\nPenutup (... menit): ..." },\n    { "judul": "IV. ASESMEN & LKPD", "isi": "Asesmen Formatif: ...\\nLKPD: ...\\nKunci Jawaban: ..." }\n  ]\n}${jsonRule}`
         });
         n++;
       }
@@ -895,7 +944,10 @@
                   <div class="text-[11px] text-slate-500">${esc(p.meta)}</div>
                 </div>
               </label>
-              <button type="button" onclick="copySinglePrompt('${p.id}')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-700 hover:bg-emerald-800 text-white">Salin Prompt</button>
+              <div class="flex flex-wrap gap-1.5">
+                <button type="button" onclick="copySinglePrompt('${p.id}')" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-emerald-700 hover:bg-emerald-800 text-white">Salin Prompt</button>
+                <button type="button" onclick="salinDanBukaGemini('${p.id}')" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white">Salin &amp; Buka Gemini &nearr;</button>
+              </div>
             </div>
             <div class="p-3"><pre class="prompt-pre text-xs bg-slate-50 border border-slate-200 rounded-lg p-3">${esc(p.text)}</pre></div>
           </article>`;
@@ -904,10 +956,6 @@
     function copySinglePrompt(id) {
       const f = buildPromptList(ACTIVE_PTAB).find(x => x.id === id);
       if (f) copyText(f.text, `Prompt "${f.badge}" disalin.`);
-    }
-    function copyAllPrompts() {
-      const list = buildPromptList(ACTIVE_PTAB);
-      copyText(list.map((p, i) => `=== ${i + 1}. ${p.title} ===\n${p.text}`).join('\n\n'), `${list.length} prompt disalin.`);
     }
 
     function simpanRpe() {

@@ -1,0 +1,2828 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SK Pembagian Tugas &amp; Jadwal Pelajaran - MI (v23)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="js/api.js"></script>
+  <style>
+    .paper-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 20px;
+      padding-bottom: 40px;
+    }
+    .paper {
+      width: 215mm;
+      min-height: 330mm;
+      background: #fff;
+      padding: 16mm 18mm;
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.12);
+      font-family: "Times New Roman", Times, serif;
+      font-size: 11pt;
+      line-height: 1.38;
+      color: #000;
+    }
+    .kop {
+      display: flex;
+      align-items: center;
+      border-bottom: 3px double #000;
+      padding-bottom: 8px;
+      margin-bottom: 14px;
+      text-align: center;
+    }
+    .kop img {
+      width: 68px;
+      height: 68px;
+      object-fit: contain;
+      margin-right: 12px;
+    }
+    .kop-text { flex: 1; }
+    .kop-text .yayasan { font-size: 11pt; font-weight: bold; text-transform: uppercase; }
+    .kop-text .madrasah { font-size: 14.5pt; font-weight: bold; text-transform: uppercase; }
+    .kop-text .info { font-size: 9pt; }
+
+    .judul-sk { text-align: center; margin-bottom: 12px; }
+    .judul-sk div { font-weight: bold; }
+    .judul-sk .nomor { font-weight: normal; margin-top: 2px; }
+
+    table.konsideran { width: 100%; border-collapse: collapse; margin-bottom: 8px; }
+    table.konsideran td { vertical-align: top; padding: 2px 0; text-align: justify; }
+    table.konsideran td.col1 { width: 105px; }
+    table.konsideran td.col2 { width: 14px; }
+    table.konsideran ol { margin: 0; padding-left: 18px; }
+    table.konsideran ol li { margin-bottom: 2px; }
+
+    .memutuskan { text-align: center; font-weight: bold; letter-spacing: 2px; margin: 12px 0 8px; }
+    .diktum-row { display: flex; margin-bottom: 5px; text-align: justify; }
+    .diktum-label { width: 92px; font-weight: bold; flex-shrink: 0; }
+    .diktum-sep { width: 14px; flex-shrink: 0; }
+    .diktum-body { flex: 1; }
+
+    .ttd-wrap { display: flex; justify-content: flex-end; margin-top: 16px; }
+    .ttd-box { width: 255px; font-size: 11pt; line-height: 1.35; }
+    .ttd-space { height: 54px; }
+
+    .lampiran-header {
+      margin-left: auto;
+      width: 58%;
+      text-align: right;
+      font-size: 10pt;
+      margin-bottom: 6px;
+      line-height: 1.25;
+    }
+    .lampiran-title {
+      text-align: center;
+      font-weight: bold;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+      font-size: 11pt;
+    }
+    table.doc-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 9.8pt;
+      margin-bottom: 10px;
+    }
+    table.doc-table th, table.doc-table td {
+      border: 1px solid #000;
+      padding: 4.5px 6px;
+      vertical-align: top;
+    }
+    table.doc-table th {
+      background: #f1f5f9;
+      text-align: center;
+      font-weight: bold;
+    }
+    .tc { text-align: center; }
+    .page-break { page-break-before: always; }
+
+    /* Lampiran IV: Matriks Kode Guru 1 Halaman Permanen */
+    .paper-jadwal {
+      width: 330mm;
+      min-height: 215mm;
+      background: #fff;
+      padding: 8mm 10mm;
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.12);
+      font-family: "Times New Roman", Times, serif;
+      color: #000;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+    .paper-jadwal.is-portrait {
+      width: 215mm;
+      min-height: 330mm;
+      padding: 8mm 8mm;
+    }
+    .paper-jadwal .lampiran-header {
+      margin-bottom: 4px;
+      font-size: 6pt;
+      line-height: 1.15;
+      text-align: right;
+    }
+    .paper-jadwal .lampiran-title {
+      font-size: 10pt;
+      margin-bottom: 4px;
+    }
+    .jadwal-kode-table {
+      width: 100%;
+      table-layout: fixed;
+      border-collapse: collapse;
+      font-size: 10pt;
+      line-height: 1.22;
+    }
+    .paper-jadwal.is-portrait .jadwal-kode-table {
+      font-size: 9.2pt;
+      line-height: 1.18;
+    }
+    .jadwal-kode-table th,
+    .jadwal-kode-table td {
+      border: 1px solid #000;
+      padding: 1.6px 2.5px;
+      vertical-align: middle;
+      word-wrap: break-word;
+      overflow: hidden;
+    }
+    .jadwal-kode-table th {
+      background: #e2e8f0;
+      text-align: center;
+      font-weight: bold;
+      font-size: 9.2pt;
+    }
+    .jadwal-kelas-cell {
+      background: #f1f5f9;
+      font-weight: bold;
+      text-align: center;
+      font-size: 9.2pt;
+    }
+    .jadwal-slot-cell {
+      background: #f8fafc;
+      font-size: 8.6pt;
+      white-space: nowrap;
+    }
+    .jadwal-break-row td {
+      background: #f1f5f9;
+      text-align: center;
+      font-weight: bold;
+      font-size: 7.4pt;
+      letter-spacing: 0.4px;
+      padding: 1.2px 3px;
+    }
+    .jadwal-libur-cell {
+      background: #f8fafc;
+      text-align: center;
+      font-weight: bold;
+      font-size: 8.2pt;
+      letter-spacing: 1px;
+    }
+    .jadwal-kode-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      margin-top: 6px;
+    }
+    .legenda-box {
+      flex: 1;
+      border: 1px solid #475569;
+      background: #f8fafc;
+      padding: 5px 7px;
+      font-size: 7.8pt;
+      line-height: 1.25;
+    }
+    .legenda-title {
+      font-weight: bold;
+      text-transform: uppercase;
+      margin-bottom: 3px;
+      font-size: 8pt;
+    }
+    .legenda-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1.5px 8px;
+    }
+    .paper-jadwal .ttd-wrap {
+      margin-top: 0;
+      flex-shrink: 0;
+    }
+    .paper-jadwal .ttd-box {
+      font-size: 8.6pt;
+      width: 210px;
+      line-height: 1.22;
+    }
+    .paper-jadwal .ttd-space {
+      height: 28px;
+    }
+
+    @media print {
+      .paper-jadwal {
+        page: landscape_f4;
+        width: auto;
+        min-height: auto;
+        padding: 0;
+        margin: 0;
+        box-shadow: none;
+      }
+      .paper-jadwal.is-portrait {
+        page: portrait_f4;
+        width: auto;
+        min-height: auto;
+      }
+      .jadwal-kode-table { font-size: 10pt; }
+      .paper-jadwal.is-portrait .jadwal-kode-table { font-size: 9.2pt; }
+    }
+
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #fff !important; }
+      .paper-wrap { gap: 0; padding: 0; }
+      .paper {
+        width: auto;
+        min-height: auto;
+        box-shadow: none;
+        padding: 0;
+        margin: 0;
+      }
+      @page {
+        size: 215mm 330mm;
+        margin: 14mm 15mm 14mm 15mm;
+      }
+      @page landscape_f4 {
+        size: 330mm 215mm;
+        margin: 8mm 10mm 8mm 10mm;
+      }
+      @page portrait_f4 {
+        size: 215mm 330mm;
+        margin: 8mm 8mm 8mm 8mm;
+      }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen">
+
+  <!-- Header -->
+  <header class="bg-emerald-700 text-white shadow-md sticky top-0 z-40 no-print">
+    <div class="max-w-7xl mx-auto px-4 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div>
+        <h1 class="text-xl font-bold tracking-tight">SK Pembagian Tugas &amp; Jadwal Pelajaran</h1>
+        <p id="hdrSub" class="text-emerald-100 text-sm">Memuat profil madrasah...</p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <button type="button" onclick="navigatePage('beranda')" class="px-3 py-1.5 rounded-lg bg-emerald-800 hover:bg-emerald-900 text-sm font-medium transition">
+          &larr; Beranda
+        </button>
+        <button onclick="loadData()" class="px-3 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-sm font-medium transition">
+          Muat Ulang
+        </button>
+        <button onclick="saveSk()" id="btnSaveTop" class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-sm font-semibold transition">
+          Simpan SK
+        </button>
+        <button type="button" onclick="bukaModalPanduan()" class="px-3 py-1.5 rounded-lg bg-sky-500 hover:bg-sky-600 text-white text-sm font-semibold transition">
+          Panduan
+        </button>
+        <button onclick="cetakSk()" class="px-3 py-1.5 rounded-lg bg-white text-emerald-800 hover:bg-emerald-50 text-sm font-bold transition">
+          Cetak / PDF
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Notifikasi Toast -->
+  <div id="toast" class="fixed bottom-4 right-4 z-50 hidden px-4 py-3 rounded-lg shadow-lg text-sm font-medium text-white no-print"></div>
+
+  <main class="max-w-7xl mx-auto px-4 py-6 no-print">
+    <!-- Tabs -->
+    <div class="flex flex-wrap gap-2 border-b border-slate-200 pb-3 mb-6">
+      <button data-tab="umum" onclick="switchTab('umum')" class="tab-btn px-4 py-2 rounded-lg text-sm font-semibold bg-emerald-600 text-white">1. Identitas &amp; Kop SK</button>
+      <button data-tab="jadwal" onclick="switchTab('jadwal')" class="tab-btn px-4 py-2 rounded-lg text-sm font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-100">2. Jadwal Pelajaran</button>
+      <button data-tab="lamp1" onclick="switchTab('lamp1')" class="tab-btn px-4 py-2 rounded-lg text-sm font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-100">3. Lampiran I (KBM)</button>
+      <button data-tab="lamp2" onclick="switchTab('lamp2')" class="tab-btn px-4 py-2 rounded-lg text-sm font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-100">4. Lampiran II (Tambahan)</button>
+      <button data-tab="lamp3" onclick="switchTab('lamp3')" class="tab-btn px-4 py-2 rounded-lg text-sm font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-100">5. Lampiran III (Piket)</button>
+      <button data-tab="riwayat" onclick="switchTab('riwayat')" class="tab-btn px-4 py-2 rounded-lg text-sm font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-100">6. Riwayat SK</button>
+    </div>
+
+    <!-- Loading Box -->
+    <div id="loadingBox" class="bg-white rounded-xl p-8 text-center shadow-sm border border-slate-200">
+      <div id="loadingSpinner" class="inline-block w-7 h-7 border-4 border-emerald-200 border-t-emerald-600 rounded-full animate-spin mb-2"></div>
+      <p id="loadingText" class="text-sm text-slate-500">Mengambil profil madrasah &amp; data guru...</p>
+      <button id="btnRetry" onclick="loadData()" class="hidden mt-4 px-4 py-2 rounded-lg bg-emerald-600 text-white text-sm font-semibold hover:bg-emerald-700">Coba Lagi</button>
+    </div>
+
+    <!-- TAB 1: IDENTITAS & KOP SK -->
+    <section id="tab-umum" class="tab-panel hidden">
+      <div class="bg-white rounded-xl p-5 shadow-sm border border-slate-200 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-bold text-slate-800">Identitas Surat &amp; Kop Madrasah</h2>
+            <p class="text-xs text-slate-500">Otomatis ditarik dari sheet <b>Profil_Madrasah</b> &amp; <b>Pengaturan</b>.</p>
+          </div>
+          <button type="button" onclick="resetBaru()" class="px-3 py-1.5 rounded-lg border border-slate-300 bg-slate-50 hover:bg-slate-100 text-xs font-semibold text-slate-700">
+            + Buat SK Baru
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Yayasan / Instansi</label>
+            <input id="fYayasan" oninput="renderDoc()" type="text" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Madrasah</label>
+            <input id="fMadrasah" oninput="renderDoc()" type="text" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Nomor SK</label>
+            <input id="fNomor" oninput="renderDoc()" type="text" placeholder="001/MI/.../VII/2026" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">NSM</label>
+            <input id="fNsm" oninput="renderDoc()" type="text" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">NPSN</label>
+            <input id="fNpsn" oninput="renderDoc()" type="text" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Alamat Lengkap</label>
+            <input id="fAlamat" oninput="renderDoc()" type="text" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Semester</label>
+            <select id="fSemester" onchange="renderDoc()" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white">
+              <option value="Ganjil">Ganjil</option>
+              <option value="Genap">Genap</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Tahun Pelajaran</label>
+            <input id="fTapel" oninput="renderDoc()" type="text" value="2026/2027" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Kota Ditetapkan</label>
+            <input id="fKota" oninput="renderDoc()" type="text" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Tanggal SK</label>
+            <input id="fTanggalSk" oninput="renderDoc()" type="date" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Tanggal Rapat Dewan Guru</label>
+            <input id="fTanggalRapat" oninput="renderDoc()" type="date" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Kepala Madrasah</label>
+            <input id="fKepala" oninput="renderDoc()" type="text" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">NIP / PegID Kepala</label>
+            <input id="fNipKepala" oninput="renderDoc()" type="text" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+          </div>
+        </div>
+
+        <!-- Pengaturan Hari Libur Umum / Mingguan -->
+        <div class="pt-4 border-t border-slate-200 space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-sm font-bold text-slate-800">Pengaturan Hari Libur Umum (Mingguan)</h3>
+              <p class="text-xs text-slate-500">Centang hari libur lembaga (misal <b>Jumat</b>, <b>Minggu</b>, atau <b>Sabtu &amp; Minggu</b>).</p>
+            </div>
+            <div class="flex flex-wrap gap-1.5 text-xs">
+              <button type="button" onclick="setLiburPreset(['Minggu'])" class="px-2.5 py-1 rounded-md border border-slate-300 bg-slate-50 hover:bg-slate-100 font-medium">Libur Minggu</button>
+              <button type="button" onclick="setLiburPreset(['Jumat'])" class="px-2.5 py-1 rounded-md border border-slate-300 bg-slate-50 hover:bg-slate-100 font-medium">Libur Jumat</button>
+              <button type="button" onclick="setLiburPreset(['Sabtu','Minggu'])" class="px-2.5 py-1 rounded-md border border-slate-300 bg-slate-50 hover:bg-slate-100 font-medium">5 Hari (Sabtu–Minggu)</button>
+            </div>
+          </div>
+          <div id="boxHariLibur" class="flex flex-wrap gap-3 pt-1"></div>
+          <p id="infoHariAktif" class="text-xs font-semibold text-emerald-700"></p>
+        </div>
+
+        <!-- Pilihan Lampiran Cetak -->
+        <div class="pt-4 border-t border-slate-200 flex flex-wrap gap-6 text-sm font-medium text-slate-700">
+          <label class="inline-flex items-center gap-2 cursor-pointer">
+            <input type="checkbox" id="cL1" checked onchange="renderDoc()" class="w-4 h-4 accent-emerald-600" />
+            <span>Cetak Lampiran I (Tugas Mengajar KBM)</span>
+          </label>
+          <label class="inline-flex items-center gap-2 cursor-pointer">
+            <input type="checkbox" id="cL2" checked onchange="renderDoc()" class="w-4 h-4 accent-emerald-600" />
+            <span>Cetak Lampiran II (Tugas Tambahan &amp; Tendik)</span>
+          </label>
+          <label class="inline-flex items-center gap-2 cursor-pointer">
+            <input type="checkbox" id="cL3" checked onchange="renderDoc()" class="w-4 h-4 accent-emerald-600" />
+            <span>Cetak Lampiran III (Jadwal Piket Guru)</span>
+          </label>
+          <label class="inline-flex items-center gap-2 cursor-pointer">
+            <input type="checkbox" id="cJadwal" checked onchange="renderDoc()" class="w-4 h-4 accent-emerald-600" />
+            <span>Cetak Lampiran IV (Jadwal Pelajaran)</span>
+          </label>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: JADWAL PELAJARAN -->
+    <section id="tab-jadwal" class="tab-panel hidden space-y-4">
+      <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-sm font-bold text-slate-800">Daftar Mata Pelajaran (Acuan KMA 450/2024 &amp; Mulok)</h3>
+            <p class="text-xs text-slate-500">Tambahkan mapel muatan lokal / ciri khas madrasah di bawah ini.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <input id="inpMapelBaru" type="text" placeholder="Contoh: Aswaja / Tahfidz / BTQ" class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs w-56" onkeydown="if(event.key==='Enter'){event.preventDefault();tambahMapelCustom();}" />
+            <button type="button" onclick="tambahMapelCustom()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold">
+              + Tambah Mapel
+            </button>
+          </div>
+        </div>
+        <div id="listMapelBadges" class="flex flex-wrap gap-1.5"></div>
+      </div>
+
+      <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-sm font-bold text-slate-800">Pengaturan Struktur Jam &amp; Kegiatan Khusus</h3>
+            <p class="text-xs text-slate-500">Atur baris jam KBM &amp; non-KBM (acuan MI: 1 JP = 35 menit).</p>
+          </div>
+          <button type="button" onclick="togglePanelSlot()" id="btnToggleSlot" class="px-3 py-1.5 rounded-lg border border-slate-300 bg-slate-50 hover:bg-slate-100 text-xs font-semibold text-slate-700">
+            &#9881; Atur Struktur Jam
+          </button>
+        </div>
+
+        <div id="panelSlotConfig" class="hidden space-y-4 pt-3 border-t border-slate-200">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-slate-50 border border-slate-200 rounded-lg p-3">
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 mb-1">Jam Mulai KBM</label>
+              <input id="fJamMulai" type="time" value="07:00" onchange="updateJamSetting('jamMulai', this.value)" class="w-full rounded border border-slate-300 px-2.5 py-1.5 text-xs bg-white font-semibold" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 mb-1">Durasi 1 JP (menit)</label>
+              <input id="fDurasiJp" type="number" min="15" max="90" value="35" onchange="updateJamSetting('durasiJp', this.value)" class="w-full rounded border border-slate-300 px-2.5 py-1.5 text-xs bg-white font-semibold" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 mb-1">Durasi Non-KBM / Istirahat (menit)</label>
+              <input id="fDurasiIstirahat" type="number" min="5" max="120" value="20" onchange="updateJamSetting('durasiIstirahat', this.value)" class="w-full rounded border border-slate-300 px-2.5 py-1.5 text-xs bg-white font-semibold" />
+            </div>
+          </div>
+          <div class="space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-xs font-bold text-slate-700 uppercase">1. Daftar Baris Jam</span>
+              <div class="flex flex-wrap gap-1.5">
+                <button type="button" onclick="tambahSlot('kbm')" class="px-2.5 py-1 rounded-md bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">+ Tambah Jam KBM</button>
+                <button type="button" onclick="tambahSlot('break')" class="px-2.5 py-1 rounded-md bg-amber-500 hover:bg-amber-600 text-white text-xs font-semibold">+ Tambah Non-KBM</button>
+                <button type="button" onclick="resetSlotDefault()" class="px-2.5 py-1 rounded-md border border-slate-300 bg-white hover:bg-slate-100 text-slate-600 text-xs font-semibold">Reset Default</button>
+              </div>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-xs text-left border-collapse">
+                <thead>
+                  <tr class="bg-slate-100 text-slate-600 uppercase">
+                    <th class="p-1.5 border border-slate-200 w-10 text-center">Urut</th>
+                    <th class="p-1.5 border border-slate-200 min-w-[180px]">Label Baris</th>
+                    <th class="p-1.5 border border-slate-200 w-36">Tipe</th>
+                    <th class="p-1.5 border border-slate-200 w-28 text-center">JP / Menit</th>
+                    <th class="p-1.5 border border-slate-200 w-28 text-center">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="bodySlotConfig"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="space-y-2 pt-3 border-t border-slate-200">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-xs font-bold text-slate-700 uppercase">2. Kegiatan Khusus di Hari Tertentu</span>
+              <button type="button" onclick="tambahAturanKhusus()" class="px-2.5 py-1 rounded-md bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold">+ Tambah Aturan Hari</button>
+            </div>
+            <div id="listAturanKhusus" class="space-y-2"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-xl p-5 shadow-sm border border-slate-200 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-bold text-slate-800">Jadwal Pelajaran Model Matriks (Ala EMIS)</h2>
+            <p class="text-xs text-slate-500">Pilih hari di bawah, lalu isi <b>Mapel &amp; Guru</b> langsung di kolom Kelas.</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <div class="relative inline-flex" id="menuGeminiWrap">
+              <button type="button" onclick="copyPromptGemini()" class="px-3 py-1.5 rounded-l-lg bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold">Copy Prompt AI</button>
+              <button type="button" onclick="toggleMenuGemini(event)" aria-label="Menu Gemini" class="px-2 py-1.5 rounded-r-lg bg-sky-700 hover:bg-sky-800 text-white text-xs font-bold border-l border-sky-500">&#9662;</button>
+              <div id="menuGeminiDropdown" class="hidden absolute right-0 top-full mt-1.5 w-60 bg-white border border-slate-200 rounded-xl shadow-xl py-1.5 z-30 text-left">
+                <button type="button" onclick="copyDanBukaGemini(false)" class="w-full px-3.5 py-2 text-xs text-slate-700 hover:bg-sky-50 flex items-center justify-between gap-2 font-medium">
+                  <span>Copy Prompt &amp; Buka Gemini</span>
+                  <span class="text-[10px] text-sky-700 font-bold">Tab Baru</span>
+                </button>
+                <button type="button" onclick="copyDanBukaGemini(true)" class="w-full px-3.5 py-2 text-xs text-slate-700 hover:bg-sky-50 flex items-center justify-between gap-2 font-medium">
+                  <span>Copy &amp; Buka Gemini (Auto-Paste)</span>
+                  <span class="text-[10px] text-indigo-700 font-bold">?q=</span>
+                </button>
+                <div class="border-t border-slate-100 my-1"></div>
+                <a href="https://gemini.google.com/app" target="_blank" rel="noopener noreferrer" onclick="tutupMenuGemini()" class="w-full px-3.5 py-2 text-xs text-slate-600 hover:bg-slate-50 flex items-center justify-between gap-2">
+                  <span>Buka Gemini Saja</span>
+                  <span class="text-[10px] text-slate-400">gemini.google.com</span>
+                </a>
+              </div>
+            </div>
+            <label class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold cursor-pointer inline-flex items-center gap-1">
+              <span>Upload File JSON</span>
+              <input type="file" id="inputJsonJadwalFile" accept=".json,.txt,application/json" class="hidden" onchange="handleUploadJsonFile(event)" />
+            </label>
+            <button type="button" onclick="bersihkanJadwal()" class="px-3 py-1.5 rounded-lg border border-rose-300 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold">Bersihkan Jadwal</button>
+            <button type="button" onclick="tarikJadwalKeL1()" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">Hitung JP &amp; Tarik ke Lampiran I</button>
+          </div>
+        </div>
+
+        <div id="jsonStagingBar" class="hidden rounded-xl border border-indigo-200 bg-indigo-50/70 p-3 space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="text-xs font-bold text-indigo-950" id="jsonStagingSummary">Draft JSON siap direview.</div>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button type="button" onclick="lompatKeDraftMasalah()" class="px-2.5 py-1 rounded-md bg-amber-500 hover:bg-amber-600 text-white text-[11px] font-bold">Lompat ke Kuning/Merah</button>
+              <button type="button" onclick="terapkanDraftTerverifikasiSaja()" class="px-2.5 py-1 rounded-md bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold">Terapkan Hijau Saja</button>
+              <button type="button" onclick="terapkanSemuaDraftJson()" class="px-2.5 py-1 rounded-md bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-bold">Terapkan Semua</button>
+              <button type="button" onclick="tutupDraftJson()" class="px-2.5 py-1 rounded-md border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 text-[11px] font-semibold">Tutup</button>
+            </div>
+          </div>
+          <div id="jsonStagingIssues" class="max-h-40 overflow-y-auto divide-y divide-indigo-100 bg-white rounded-lg border border-indigo-200"></div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-2">
+          <div id="hariTabsBar" class="flex flex-wrap gap-1.5"></div>
+          <div class="flex items-center gap-2 text-xs">
+            <span class="text-slate-500 font-medium">Highlight Guru:</span>
+            <select id="selHighlightGuru" onchange="HIGHLIGHT_GURU=this.value;renderEditors();" class="rounded-lg border border-slate-300 px-2.5 py-1 text-xs bg-white font-semibold text-slate-700">
+              <option value="">- Semua Guru -</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-[11px] text-left border-collapse">
+            <thead id="headJadwalMatrix"></thead>
+            <tbody id="bodyJadwal"></tbody>
+          </table>
+        </div>
+
+        <div id="boxRekapJpEditor" class="pt-3 border-t border-slate-200 space-y-1.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-xs font-bold text-slate-700 uppercase">Rekap Total Jam Mengajar Guru (Otomatis dari Jadwal)</h3>
+            <span id="infoTotalJpSemua" class="text-[11px] font-semibold text-emerald-700"></span>
+          </div>
+          <div id="listRekapJpBadges" class="flex flex-wrap gap-1.5"></div>
+        </div>
+
+        <div class="pt-3 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h3 class="text-xs font-bold text-slate-700 uppercase">Orientasi Kertas Cetak Jadwal (Lampiran IV)</h3>
+            <p class="text-[11px] text-slate-500">Direkomendasikan <b>Landscape F4</b> agar matriks kelas &times; hari muat 1 halaman permanen.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" id="btnOrientLandscape" onclick="setJadwalOrient('landscape')" class="px-3 py-1.5 rounded-lg text-xs font-bold border transition bg-emerald-600 text-white border-emerald-600">
+              &#9645; Landscape (Mendatar)
+            </button>
+            <button type="button" id="btnOrientPortrait" onclick="setJadwalOrient('portrait')" class="px-3 py-1.5 rounded-lg text-xs font-bold border transition bg-white text-slate-700 border-slate-300 hover:bg-slate-100">
+              &#9647; Portrait (Berdiri)
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: LAMPIRAN I -->
+    <section id="tab-lamp1" class="tab-panel hidden">
+      <div class="bg-white rounded-xl p-5 shadow-sm border border-slate-200 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-bold text-slate-800">Lampiran I — Pembagian Tugas Mengajar (KBM)</h2>
+            <p class="text-xs text-slate-500">Bisa ditarik otomatis dari <b>Jadwal Pelajaran</b> atau dari <b>Input_Data_Guru</b>.</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="tarikJadwalKeL1()" class="px-3 py-1.5 rounded-lg border border-emerald-600 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 text-xs font-semibold">Tarik dari Jadwal Pelajaran</button>
+            <button type="button" onclick="tarikGuruKeL1(true)" class="px-3 py-1.5 rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-100 text-xs font-semibold">Tarik dari Input_Data_Guru</button>
+            <button type="button" onclick="addRowL1()" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">+ Tambah Baris</button>
+          </div>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-100 text-slate-600 uppercase">
+                <th class="p-2 border border-slate-200 text-center w-9">No</th>
+                <th class="p-2 border border-slate-200 min-w-[170px]">Nama Guru</th>
+                <th class="p-2 border border-slate-200 min-w-[130px]">NIP / PegID</th>
+                <th class="p-2 border border-slate-200 w-24">Gol.</th>
+                <th class="p-2 border border-slate-200 min-w-[120px]">Jabatan</th>
+                <th class="p-2 border border-slate-200 min-w-[150px]">Mapel / Tugas</th>
+                <th class="p-2 border border-slate-200 w-24">Kelas</th>
+                <th class="p-2 border border-slate-200 w-16">JP</th>
+                <th class="p-2 border border-slate-200 w-24">Ket.</th>
+                <th class="p-2 border border-slate-200 text-center w-14">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="bodyL1"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: LAMPIRAN II -->
+    <section id="tab-lamp2" class="tab-panel hidden">
+      <div class="bg-white rounded-xl p-5 shadow-sm border border-slate-200 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-bold text-slate-800">Lampiran II — Tugas Tambahan &amp; Tenaga Kependidikan</h2>
+            <p class="text-xs text-slate-500">Contoh: Wali Kelas, Operator EMIS/Simpatika, Bendahara BOS, Pembina Ekskul, TU. Kelas wali kelas diverifikasi terhadap daftar kelas aktif siswa.</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="sinkronWaliKelasDariKelas(true)" class="px-3 py-1.5 rounded-lg border border-emerald-600 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 text-xs font-semibold">Sinkron Wali Kelas</button>
+            <button type="button" onclick="isiWaliKelasDariLampiran1()" class="px-3 py-1.5 rounded-lg border border-sky-600 bg-sky-50 text-sky-700 hover:bg-sky-100 text-xs font-semibold">Isi dari Lampiran I</button>
+            <button type="button" onclick="addRowL2()" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">+ Tambah Baris</button>
+          </div>
+        </div>
+        <div id="infoWaliKelasMismatch" class="hidden rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-900 font-medium"></div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-100 text-slate-600 uppercase">
+                <th class="p-2 border border-slate-200 text-center w-9">No</th>
+                <th class="p-2 border border-slate-200 min-w-[200px]">Nama</th>
+                <th class="p-2 border border-slate-200 min-w-[220px]">Jenis Tugas Tambahan</th>
+                <th class="p-2 border border-slate-200 min-w-[220px]">Uraian / Keterangan</th>
+                <th class="p-2 border border-slate-200 text-center w-14">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="bodyL2"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: LAMPIRAN III -->
+    <section id="tab-lamp3" class="tab-panel hidden">
+      <div class="bg-white rounded-xl p-5 shadow-sm border border-slate-200 space-y-4">
+        <div>
+          <h2 class="text-base font-bold text-slate-800">Lampiran III — Jadwal Piket Guru</h2>
+          <p class="text-xs text-slate-500">Tulis 1 nama guru per baris. Kolom hari otomatis mengikuti pengaturan <b>Hari Libur Umum</b> di Tab 1.</p>
+        </div>
+        <div id="gridPiketInput" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </div>
+    </section>
+
+    <!-- TAB 6: RIWAYAT SK -->
+    <section id="tab-riwayat" class="tab-panel hidden">
+      <div class="bg-white rounded-xl p-5 shadow-sm border border-slate-200 space-y-4">
+        <h2 class="text-base font-bold text-slate-800">Riwayat SK Tersimpan di Google Sheet</h2>
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-100 text-slate-600 text-xs uppercase">
+                <th class="p-2.5 border-b">Nomor SK</th>
+                <th class="p-2.5 border-b">Semester / TP</th>
+                <th class="p-2.5 border-b">Tanggal SK</th>
+                <th class="p-2.5 border-b text-right">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="bodyRiwayat" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Pratinjau Dokumen Siap Cetak -->
+  <div class="no-print text-center text-xs font-semibold text-slate-500 uppercase tracking-wider mb-3">
+    Pratinjau Dokumen SK (Ukuran Kertas F4 / Folio)
+  </div>
+  <div id="paperWrap" class="paper-wrap overflow-x-auto px-2"></div>
+
+  <!-- Modal Pilihan Awal SK -->
+  <div id="modalAwalSk" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-[1px] flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full border border-slate-200 overflow-hidden">
+      <div class="bg-emerald-700 text-white px-5 py-4 flex items-start justify-between gap-3">
+        <div>
+          <span class="inline-block text-[10px] font-bold uppercase tracking-wider bg-white/15 px-2 py-0.5 rounded mb-1">Selamat Datang</span>
+          <h3 class="text-base font-bold">SK Pembagian Tugas &amp; Jadwal</h3>
+          <p id="awalSkSub" class="text-xs text-emerald-100 mt-0.5">Pilih cara memulai dokumen SK.</p>
+        </div>
+        <button type="button" onclick="tutupModalAwalSk()" class="text-emerald-100 hover:text-white text-xl font-bold leading-none">&times;</button>
+      </div>
+
+      <div class="p-5 space-y-4">
+        <div id="awalSkListWrap" class="space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold uppercase tracking-wide text-slate-500">Riwayat SK Tersimpan</span>
+            <span id="awalSkCount" class="text-[11px] font-semibold text-emerald-700"></span>
+          </div>
+          <div id="awalSkList" class="max-h-52 overflow-y-auto divide-y divide-slate-100 border border-slate-200 rounded-xl"></div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+          <button type="button" onclick="pilihBuatSkBaruDariModal()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold transition">
+            + Buat SK Baru
+          </button>
+          <button type="button" onclick="bukaTabRiwayatDariModal()" class="px-4 py-2.5 rounded-xl border border-slate-300 bg-slate-50 hover:bg-slate-100 text-slate-700 text-sm font-semibold transition">
+            Lihat Semua Riwayat
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Detail Sel (Pecah 1+1 JP / Reset) -->
+  <div id="modalDetailSel" class="fixed inset-0 z-50 hidden bg-black/50 flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-xl shadow-xl max-w-lg w-full p-5 space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-200 pb-2">
+        <div>
+          <h3 id="detailSelTitle" class="text-base font-bold text-slate-800">Detail Jam Pelajaran</h3>
+          <p id="detailSelSub" class="text-xs text-slate-500"></p>
+        </div>
+        <button type="button" onclick="tutupModalDetailSel()" class="text-slate-400 hover:text-slate-700 font-bold text-lg leading-none">&times;</button>
+      </div>
+
+      <div class="space-y-3">
+        <div class="rounded-lg border border-emerald-200 bg-emerald-50/50 p-3 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-emerald-800">Atas — Jam ke-1 (1 JP)</span>
+            <span class="text-[11px] font-semibold text-emerald-700">Otomatis 1 JP saat dipecah</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <select id="selDetailMapel1" class="rounded border border-slate-300 px-2 py-1.5 text-xs bg-white"></select>
+            <select id="selDetailGuru1" class="rounded border border-slate-300 px-2 py-1.5 text-xs bg-white"></select>
+          </div>
+        </div>
+
+        <div class="rounded-lg border border-amber-300 bg-amber-50/60 p-3 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-amber-900">Bawah — Jam ke-2 (1 JP)</span>
+            <span class="text-[11px] font-semibold text-amber-800">Kosongkan bila tidak dipecah</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <select id="selDetailMapel2" class="rounded border border-slate-300 px-2 py-1.5 text-xs bg-white"></select>
+            <select id="selDetailGuru2" class="rounded border border-slate-300 px-2 py-1.5 text-xs bg-white"></select>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-200">
+        <button type="button" onclick="resetDetailSelKeDefault()" class="px-3 py-1.5 rounded-lg border border-slate-300 bg-slate-50 hover:bg-slate-100 text-xs font-semibold text-slate-700">
+          Gabung Lagi (2 JP)
+        </button>
+        <div class="flex gap-2">
+          <button type="button" onclick="tutupModalDetailSel()" class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-xs font-semibold text-slate-700">Batal</button>
+          <button type="button" onclick="simpanModalDetailSel()" class="px-4 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">Simpan Sel</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Panduan Penggunaan & Alur -->
+  <div id="modalPanduan" class="fixed inset-0 z-50 hidden bg-slate-900/55 backdrop-blur-[1px] flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-3xl w-full border border-slate-200 overflow-hidden max-h-[90vh] flex flex-col">
+      <div class="bg-emerald-700 text-white px-5 py-4 flex items-start justify-between gap-3">
+        <div>
+          <span class="inline-block text-[10px] font-bold uppercase tracking-wider bg-white/15 px-2 py-0.5 rounded mb-1">Panduan Operator</span>
+          <h3 class="text-base font-bold">Alur Kerja SK Pembagian Tugas &amp; Import Jadwal JSON</h3>
+          <p class="text-xs text-emerald-100 mt-0.5">Ringkasan langkah cepat agar operator baru tidak salah urutan.</p>
+        </div>
+        <button type="button" onclick="tutupModalPanduan()" class="text-emerald-100 hover:text-white text-xl font-bold leading-none">&times;</button>
+      </div>
+
+      <div class="p-5 overflow-y-auto space-y-4 text-xs text-slate-700">
+        <div class="grid grid-cols-1 sm:grid-cols-4 gap-2.5">
+          <div class="rounded-xl border border-emerald-200 bg-emerald-50/70 p-3">
+            <div class="font-bold text-emerald-900 mb-1">1. Identitas &amp; Libur</div>
+            <p>Cek Kop, Nomor SK, hari libur mingguan, dan lampiran yang dicetak di Tab 1.</p>
+          </div>
+          <div class="rounded-xl border border-sky-200 bg-sky-50/70 p-3">
+            <div class="font-bold text-sky-900 mb-1">2. Copy Prompt AI</div>
+            <p>Klik <b>Copy Prompt AI</b> (sudah memuat daftar guru, kelas, &amp; mapel), lalu upload foto/PDF jadwal ke Gemini.</p>
+          </div>
+          <div class="rounded-xl border border-indigo-200 bg-indigo-50/70 p-3">
+            <div class="font-bold text-indigo-900 mb-1">3. Upload File JSON</div>
+            <p>Simpan hasil Gemini sebagai file <b>.json</b>, lalu klik <b>Upload File JSON</b>. Review bagian Kuning/Merah.</p>
+          </div>
+          <div class="rounded-xl border border-amber-200 bg-amber-50/70 p-3">
+            <div class="font-bold text-amber-900 mb-1">4. Rekap &amp; Cetak</div>
+            <p>Klik <b>Hitung JP &amp; Tarik ke Lampiran I</b>, lengkapi Lampiran II–III, lalu <b>Simpan SK</b> &amp; <b>Cetak / PDF</b>.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex justify-end">
+        <button type="button" onclick="tutupModalPanduan()" class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">Mengerti</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    wajibLogin();
+    const ACTIVE_TENANT_ID = getTenantId();
+
+    function navigatePage(pageKey) {
+      if (!pageKey || pageKey === 'beranda' || pageKey === 'index') {
+        window.location.href = 'index.php';
+      } else {
+        window.location.href = pageKey + '.html';
+      }
+    }
+
+    const ALL_HARI = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu'];
+
+    const DEFAULT_MAPEL_KMA = [
+      "Al-Qur'an Hadis",
+      'Akidah Akhlak',
+      'Fikih',
+      'Sejarah Kebudayaan Islam (SKI)',
+      'Bahasa Arab',
+      'Pendidikan Pancasila',
+      'Bahasa Indonesia',
+      'Matematika',
+      'IPAS',
+      'PJOK',
+      'Seni dan Budaya',
+      'Bahasa Inggris',
+      'Muatan Lokal (Bahasa Daerah)'
+    ];
+
+    let STATE = {
+      idSk: '',
+      logoUrl: '',
+      profil: {},
+      setting: {},
+      guruList: [],
+      kelasList: [],
+      waliKelasMap: {},
+      riwayat: [],
+      hariLibur: ['Minggu'],
+      mapelCustom: [],
+      mapelAlias: {},
+      piket: { Senin: '', Selasa: '', Rabu: '', Kamis: '', Jumat: '', Sabtu: '', Minggu: '' },
+      jadwalList: [],
+      jadwalOrient: 'landscape',
+      jamMulai: '07:00',
+      durasiJp: 35,
+      durasiIstirahat: 20,
+      slotConfig: [
+        { id: '1-2', label: 'Jam 1–2', jp: 2, type: 'kbm' },
+        { id: '3-4', label: 'Jam 3–4', jp: 2, type: 'kbm' },
+        { id: 'istirahat', label: 'ISTIRAHAT', jp: 0, durasi: 20, type: 'break' },
+        { id: '5-6', label: 'Jam 5–6', jp: 2, type: 'kbm' },
+        { id: '7-8', label: 'Jam 7–8', jp: 2, type: 'kbm' }
+      ],
+      aturanKhusus: [],
+      tugasMengajar: [],
+      tugasTambahan: [
+        { nama: '', jenis: 'Wali Kelas I', ket: 'Pembinaan kelas, administrasi kelas & rapor' },
+        { nama: '', jenis: 'Wali Kelas II', ket: 'Pembinaan kelas, administrasi kelas & rapor' },
+        { nama: '', jenis: 'Wali Kelas III', ket: 'Pembinaan kelas, administrasi kelas & rapor' },
+        { nama: '', jenis: 'Wali Kelas IV', ket: 'Pembinaan kelas, administrasi kelas & rapor' },
+        { nama: '', jenis: 'Wali Kelas V', ket: 'Pembinaan kelas, administrasi kelas & rapor' },
+        { nama: '', jenis: 'Wali Kelas VI', ket: 'Pembinaan kelas, administrasi kelas & rapor' },
+        { nama: '', jenis: 'Operator EMIS / Simpatika', ket: '' },
+        { nama: '', jenis: 'Bendahara BOS', ket: '' },
+        { nama: '', jenis: 'Pembina Pramuka / Ekstrakurikuler', ket: '' }
+      ]
+    };
+    let ACTIVE_TAB = 'umum';
+    let ACTIVE_HARI_TAB = 'Senin';
+    let LOAD_TIMER = null;
+
+    function esc(str) {
+      return String(str == null ? '' : str)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+    function el(id) { return document.getElementById(id); }
+    function val(id) { return el(id) ? String(el(id).value || '').trim() : ''; }
+
+    function normalizeKelasKeyFrontend_(kelas) {
+      return String(kelas || '')
+        .trim()
+        .toUpperCase()
+        .replace(/^KELAS\s+/i, '')
+        .replace(/\s+/g, ' ');
+    }
+
+    function getHariAktif() {
+      const aktif = ALL_HARI.filter(h => !STATE.hariLibur.includes(h));
+      return aktif.length ? aktif : ALL_HARI.slice(0, 6);
+    }
+
+    function getAllMapel() {
+      const hidden = STATE.mapelAlias || {};
+      return Array.from(new Set([...DEFAULT_MAPEL_KMA, ...STATE.mapelCustom]))
+        .filter(m => !hidden['__hidden__' + m]);
+    }
+
+    function simpanMapelLocal() {
+      try { localStorage.setItem('sk_mapel_custom_' + ACTIVE_TENANT_ID, JSON.stringify(STATE.mapelCustom)); } catch (e) {}
+    }
+
+    function tambahMapelCustom() {
+      const inp = el('inpMapelBaru');
+      const nama = String(inp.value || '').trim();
+      if (!nama) return showToast('Ketik nama mapel terlebih dahulu.', true);
+      if (getAllMapel().some(m => m.toLowerCase() === nama.toLowerCase())) {
+        return showToast(`Mapel "${nama}" sudah ada di daftar.`, true);
+      }
+      STATE.mapelCustom.push(nama);
+      simpanMapelLocal();
+      inp.value = '';
+      renderMapelBadges();
+      renderEditors();
+      showToast(`Mapel "${nama}" berhasil ditambahkan ke dropdown.`);
+    }
+
+    function hapusMapelCustom(idx) {
+      const nama = STATE.mapelCustom[idx];
+      STATE.mapelCustom.splice(idx, 1);
+      simpanMapelLocal();
+      renderMapelBadges();
+      renderEditors();
+      showToast(`Mapel "${nama}" dihapus.`);
+    }
+
+    function simpanMapelAliasLocal() {
+      try { localStorage.setItem('sk_mapel_alias_' + ACTIVE_TENANT_ID, JSON.stringify(STATE.mapelAlias || {})); } catch (e) {}
+    }
+
+    function editMapelAlias(namaAsli) {
+      const currentAlias = (STATE.mapelAlias && STATE.mapelAlias[namaAsli]) || singkatkanMapel(namaAsli);
+      const input = prompt(`Nama singkat/tampilan untuk "${namaAsli}" (kosongkan untuk reset ke default):`, currentAlias);
+      if (input === null) return;
+      const trimmed = String(input).trim();
+      if (!STATE.mapelAlias || typeof STATE.mapelAlias !== 'object') STATE.mapelAlias = {};
+      if (!trimmed || trimmed === namaAsli) {
+        delete STATE.mapelAlias[namaAsli];
+      } else {
+        STATE.mapelAlias[namaAsli] = trimmed;
+      }
+      simpanMapelAliasLocal();
+      renderMapelBadges();
+      renderEditors();
+      renderDoc();
+      showToast(trimmed ? `Alias "${namaAsli}" → "${trimmed}" disimpan.` : `Alias "${namaAsli}" direset.`);
+    }
+
+    function sembunyikanMapelDefault(namaAsli) {
+      if (!confirm(`Sembunyikan "${namaAsli}" dari daftar mapel?`)) return;
+      if (!STATE.mapelAlias || typeof STATE.mapelAlias !== 'object') STATE.mapelAlias = {};
+      STATE.mapelAlias['__hidden__' + namaAsli] = true;
+      simpanMapelAliasLocal();
+      renderMapelBadges();
+      renderEditors();
+      showToast(`"${namaAsli}" disembunyikan.`);
+    }
+
+    function resetMapelAliasSemua() {
+      if (!confirm('Reset semua singkatan/alias mapel ke bawaan?')) return;
+      STATE.mapelAlias = {};
+      simpanMapelAliasLocal();
+      renderMapelBadges();
+      renderEditors();
+      renderDoc();
+      showToast('Semua alias mapel direset.');
+    }
+
+    function renderMapelBadges() {
+      const box = el('listMapelBadges');
+      if (!box) return;
+      const aliasMap = STATE.mapelAlias || {};
+      const visibleDefaults = DEFAULT_MAPEL_KMA.filter(m => !aliasMap['__hidden__' + m]);
+      const defBadges = visibleDefaults.map(m => {
+        const alias = aliasMap[m];
+        const label = alias ? `${esc(m)} <span class="text-emerald-600 font-bold">(${esc(alias)})</span>` : esc(m);
+        return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-50 border border-emerald-200 text-emerald-800 text-[11px] font-medium">
+          ${label}
+          <button type="button" title="Pendekkan / edit nama tampil" onclick="editMapelAlias('${esc(m)}')" class="text-emerald-700 hover:text-emerald-950 font-bold leading-none">&#9998;</button>
+          <button type="button" title="Sembunyikan mapel" onclick="sembunyikanMapelDefault('${esc(m)}')" class="text-slate-400 hover:text-rose-600 font-bold leading-none">&times;</button>
+        </span>`;
+      }).join('');
+      const cusBadges = STATE.mapelCustom.map((m, i) => {
+        const alias = aliasMap[m];
+        const label = alias ? `${esc(m)} <span class="text-amber-900 font-bold">(${esc(alias)})</span>` : esc(m);
+        return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-50 border border-amber-300 text-amber-800 text-[11px] font-semibold">
+          ${label}
+          <button type="button" title="Pendekkan / edit nama tampil" onclick="editMapelAlias('${esc(m)}')" class="text-amber-800 hover:text-amber-950 font-bold leading-none">&#9998;</button>
+          <button type="button" onclick="hapusMapelCustom(${i})" class="text-rose-600 hover:text-rose-800 font-bold leading-none">&times;</button>
+        </span>`;
+      }).join('');
+      const hasAnyAlias = Object.keys(aliasMap).length > 0;
+      const resetBtn = hasAnyAlias
+        ? `<button type="button" onclick="resetMapelAliasSemua()" class="inline-flex items-center px-2 py-0.5 rounded-md bg-slate-100 border border-slate-300 text-slate-600 hover:bg-slate-200 text-[11px] font-semibold">&#8634; Reset Alias</button>`
+        : '';
+      box.innerHTML = defBadges + cusBadges + resetBtn;
+    }
+
+    function hitungRekapJpGuru(hariFilter) {
+      const map = new Map();
+      const valid = Array.isArray(hariFilter)
+        ? STATE.jadwalList.filter(j => hariFilter.includes(j.hari))
+        : STATE.jadwalList;
+
+      valid.forEach(j => {
+        const nama = String(j.guru || '').trim();
+        if (nama) {
+          const jpVal = parseFloat(String(j.jp || '0').replace(',', '.')) || 0;
+          map.set(nama, (map.get(nama) || 0) + jpVal);
+        }
+        const nama2 = String(j.guru2 || '').trim();
+        if (nama2) {
+          const jp2Val = parseFloat(String(j.jp2 || '1').replace(',', '.')) || 0;
+          map.set(nama2, (map.get(nama2) || 0) + jp2Val);
+        }
+      });
+
+      return Array.from(map.entries())
+        .map(([nama, jp]) => ({ nama, jp }))
+        .sort((a, b) => b.jp - a.jp || a.nama.localeCompare(b.nama, 'id'));
+    }
+
+    function renderRekapJpEditor() {
+      const box = el('listRekapJpBadges');
+      const info = el('infoTotalJpSemua');
+      if (!box) return;
+      const rekap = hitungRekapJpGuru(getHariAktif());
+      if (!rekap.length) {
+        box.innerHTML = `<span class="text-[11px] text-slate-400 italic">Belum ada jam mengajar guru yang terisi.</span>`;
+        if (info) info.textContent = '';
+        return;
+      }
+      const totalSemua = rekap.reduce((sum, r) => sum + r.jp, 0);
+      if (info) info.textContent = `${rekap.length} guru • Total ${totalSemua} JP`;
+      box.innerHTML = rekap.map(r => `
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-slate-50 border border-slate-300 text-[11px] text-slate-700">
+          <span class="font-medium">${esc(singkatkanNamaGuru(r.nama))}</span>
+          <span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold text-[10px]">${esc(r.jp)} JP</span>
+        </span>
+      `).join('');
+    }
+
+    function formatTanggalIndo(iso) {
+      if (!iso) return '....................';
+      const p = String(iso).split('-').map(Number);
+      if (p.length !== 3 || isNaN(p[0])) return iso;
+      const bulan = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+      return `${p[2]} ${bulan[p[1] - 1] || ''} ${p[0]}`;
+    }
+
+    function showToast(msg, isError) {
+      const t = el('toast');
+      t.textContent = msg;
+      t.className = 'fixed bottom-4 right-4 z-50 px-4 py-3 rounded-lg shadow-lg text-sm font-medium text-white no-print ' + (isError ? 'bg-rose-600' : 'bg-emerald-600');
+      t.classList.remove('hidden');
+      setTimeout(() => t.classList.add('hidden'), 3500);
+    }
+
+    function showLoadingError(msg) {
+      clearTimeout(LOAD_TIMER);
+      el('loadingSpinner').classList.add('hidden');
+      el('loadingText').className = 'text-sm text-rose-600 font-medium';
+      el('loadingText').innerHTML = msg;
+      el('btnRetry').classList.remove('hidden');
+      el('loadingBox').classList.remove('hidden');
+    }
+
+    function switchTab(tabName) {
+      ACTIVE_TAB = tabName;
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      const target = el('tab-' + tabName);
+      if (target) target.classList.remove('hidden');
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.className = btn.dataset.tab === tabName
+          ? 'tab-btn px-4 py-2 rounded-lg text-sm font-semibold bg-emerald-600 text-white'
+          : 'tab-btn px-4 py-2 rounded-lg text-sm font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-100';
+      });
+    }
+
+    function renderHariLiburControl() {
+      el('boxHariLibur').innerHTML = ALL_HARI.map(h => {
+        const checked = STATE.hariLibur.includes(h);
+        return `
+          <label class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border cursor-pointer text-xs font-semibold transition ${checked ? 'bg-rose-50 border-rose-400 text-rose-700' : 'bg-white border-slate-300 text-slate-700 hover:bg-slate-50'}">
+            <input type="checkbox" class="w-4 h-4 accent-rose-600" ${checked ? 'checked' : ''} onchange="toggleHariLibur('${h}', this.checked)" />
+            <span>${h}</span>
+          </label>`;
+      }).join('');
+      const aktif = getHariAktif();
+      el('infoHariAktif').textContent = `Hari Masuk KBM (${aktif.length} hari): ${aktif.join(', ')} • Hari Libur: ${STATE.hariLibur.length ? STATE.hariLibur.join(', ') : '-'}`;
+    }
+
+    function toggleHariLibur(hari, isLibur) {
+      if (isLibur) {
+        if (!STATE.hariLibur.includes(hari)) STATE.hariLibur.push(hari);
+      } else {
+        STATE.hariLibur = STATE.hariLibur.filter(x => x !== hari);
+      }
+      simpanLiburLocal();
+      renderHariLiburControl();
+      renderEditors();
+      renderDoc();
+    }
+
+    function setLiburPreset(arr) {
+      STATE.hariLibur = [...arr];
+      simpanLiburLocal();
+      renderHariLiburControl();
+      renderEditors();
+      renderDoc();
+      showToast(`Hari libur diatur: ${arr.join(' & ')}.`);
+    }
+
+    function simpanLiburLocal() {
+      try { localStorage.setItem('sk_libur_' + ACTIVE_TENANT_ID, JSON.stringify(STATE.hariLibur)); } catch (e) {}
+    }
+
+    function deduplicateJadwal(list) {
+      if (!Array.isArray(list)) return [];
+      const map = new Map();
+      list.forEach(item => {
+        if (!item) return;
+        const hari = String(item.hari || '').trim();
+        const jamKe = String(item.jamKe || '').trim();
+        const kelas = String(item.kelas || '').trim();
+        const mapel = String(item.mapel || '').trim();
+        const guru = String(item.guru || '').trim();
+        if (!hari || !jamKe || !kelas || (!mapel && !guru)) return;
+        const jpNum = parseFloat(String(item.jp ?? 2).replace(',', '.'));
+        const rec = { hari, jamKe, kelas, mapel, guru, jp: (!isNaN(jpNum) && jpNum > 0) ? jpNum : 2 };
+        const mapel2 = String(item.mapel2 || '').trim();
+        const guru2 = String(item.guru2 || '').trim();
+        if (mapel2 || guru2) {
+          const jp2Num = parseFloat(String(item.jp2 ?? 1).replace(',', '.'));
+          rec.mapel2 = mapel2;
+          rec.guru2 = guru2;
+          rec.jp2 = (!isNaN(jp2Num) && jp2Num > 0) ? jp2Num : 1;
+        }
+        map.set(`${hari}__${jamKe}__${normalizeKelasKeyFrontend_(kelas)}`, rec);
+      });
+      return Array.from(map.values());
+    }
+
+    function bersihkanJadwal() {
+      if (!confirm('Hapus semua isi jadwal pelajaran di browser dan reset tabel?')) return;
+      STATE.jadwalList = [];
+      try { localStorage.removeItem('sk_jadwal_' + ACTIVE_TENANT_ID); } catch (e) {}
+      renderEditors();
+      renderDoc();
+      showToast('Semua data jadwal berhasil dibersihkan.');
+    }
+
+    let STAGED_JSON_ROWS = [];
+    let STAGED_ISSUE_CURSOR = 0;
+
+    function bukaModalPanduan() {
+      const m = el('modalPanduan');
+      if (m) m.classList.remove('hidden');
+    }
+
+    function tutupModalPanduan() {
+      const m = el('modalPanduan');
+      if (m) m.classList.add('hidden');
+    }
+
+    function toggleMenuGemini(ev) {
+      if (ev) ev.stopPropagation();
+      const dd = el('menuGeminiDropdown');
+      if (dd) dd.classList.toggle('hidden');
+    }
+    function tutupMenuGemini() {
+      const dd = el('menuGeminiDropdown');
+      if (dd) dd.classList.add('hidden');
+    }
+    function copyDanBukaGemini(withQuery) {
+      tutupMenuGemini();
+      const promptText = buildPromptGeminiText();
+      const targetUrl = withQuery
+        ? ('https://gemini.google.com/app?q=' + encodeURIComponent(promptText.slice(0, 1800)))
+        : 'https://gemini.google.com/app';
+      const bukaTab = () => {
+        const w = window.open(targetUrl, '_blank', 'noopener,noreferrer');
+        if (!w) {
+          showToast('Popup diblokir browser. Prompt sudah disalin—buka gemini.google.com lalu Ctrl+V.', true);
+        }
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(promptText)
+          .then(() => {
+            showToast(withQuery
+              ? 'Prompt disalin & Gemini dibuka (jika kosong, tekan Ctrl+V).'
+              : 'Prompt disalin & Gemini dibuka. Upload jadwal lalu tekan Ctrl+V.');
+            bukaTab();
+          })
+          .catch(() => bukaTab());
+      } else {
+        bukaTab();
+      }
+    }
+    document.addEventListener('click', (e) => {
+      const wrap = el('menuGeminiWrap');
+      if (wrap && !wrap.contains(e.target)) tutupMenuGemini();
+    });
+
+    function buildPromptGeminiText() {
+      const kelasOpts = getKelasAktifList();
+      const slotList = STATE.slotConfig.filter(s => s.type === 'kbm').map(s => ({ id: s.id, label: s.label, jp: s.jp || 2 }));
+      const guruNames = STATE.guruList.map(g => g.nama).filter(Boolean);
+      const mapelNames = getAllMapel();
+
+      return `Kamu adalah asisten ekstraksi jadwal pelajaran madrasah.
+Baca file jadwal yang diunggah (foto, PDF, Word, Excel, atau teks), lalu buatkan FILE JSON bernama "jadwal_matriks_draft.json" yang siap diunduh (jika tidak ada tombol unduh, tampilkan JSON murni tanpa penjelasan di luar JSON).
+
+ATURAN ANTI-HALUSINASI:
+- Jangan mengarang nama guru atau mapel. Jika buram/terpotong/tertutup stempel, isi matched = null dan tulis alasan di "reason".
+- Petakan kode guru (misal A, B, C...) memakai legenda di dokumen jika ada.
+- Beri confidence (0.0 - 1.0): >= 0.85 cocok pasti, 0.50 - 0.84 mirip/ambigu, < 0.50 wajib dicek.
+
+REFERENSI MASTER LEMBAGA:
+- Hari aktif: ${JSON.stringify(getHariAktif())}
+- Slot KBM: ${JSON.stringify(slotList)}
+- Kelas: ${JSON.stringify(kelasOpts)}
+- Mapel: ${JSON.stringify(mapelNames)}
+- Guru: ${JSON.stringify(guruNames)}
+
+FORMAT WAJIB:
+{
+  "schema_version": "1.0",
+  "items": [
+    {
+      "hari": "Senin",
+      "jamKe": "1-2",
+      "kelas": "${kelasOpts[0] || 'I'}",
+      "raw_mapel": "B. Indo",
+      "matched_mapel": "Bahasa Indonesia",
+      "mapel_confidence": 0.95,
+      "raw_guru": "A",
+      "matched_guru": "${guruNames[0] || ''}",
+      "guru_confidence": 0.9,
+      "jp": 2,
+      "reason": null
+    }
+  ]
+}`;
+    }
+
+    function copyPromptGemini() {
+      tutupMenuGemini();
+      const promptText = buildPromptGeminiText();
+      navigator.clipboard.writeText(promptText)
+        .then(() => showToast('Prompt lengkap berhasil dicopy! Upload ke Gemini lalu unduh file .json.'))
+        .catch(() => prompt('Copy teks prompt ini:', promptText));
+    }
+
+    function normHariKey(h) {
+      const s = String(h || '').trim().toLowerCase();
+      const map = {
+        senin: 'Senin', mon: 'Senin', monday: 'Senin',
+        selasa: 'Selasa', tue: 'Selasa', tuesday: 'Selasa',
+        rabu: 'Rabu', wed: 'Rabu', wednesday: 'Rabu',
+        kamis: 'Kamis', thu: 'Kamis', thursday: 'Kamis',
+        jumat: 'Jumat', "jum'at": 'Jumat', fri: 'Jumat', friday: 'Jumat',
+        sabtu: 'Sabtu', sat: 'Sabtu', saturday: 'Sabtu',
+        minggu: 'Minggu', ahad: 'Minggu', sun: 'Minggu', sunday: 'Minggu'
+      };
+      return map[s] || String(h || '').trim();
+    }
+
+    function normJamKeKey(jamKe) {
+      const raw = String(jamKe || '').trim();
+      if (!raw) return '';
+      if (STATE.slotConfig.some(s => String(s.id) === raw)) return raw;
+      const digits = raw.replace(/[^0-9-]/g, '');
+      const kbmSlots = STATE.slotConfig.filter(s => s.type === 'kbm');
+      const byDigits = kbmSlots.find(s => String(s.id).replace(/[^0-9-]/g, '') === digits);
+      if (byDigits) return byDigits.id;
+      const firstNum = parseInt(raw, 10);
+      if (!isNaN(firstNum)) {
+        const byStart = kbmSlots.find(s => {
+          const m = String(s.id).match(/^(\d+)/);
+          return m && parseInt(m[1], 10) === firstNum;
+        });
+        if (byStart) return byStart.id;
+      }
+      return raw;
+    }
+
+    function normKelasKey(kelas) {
+      const raw = String(kelas || '').trim();
+      if (!raw) return '';
+      const kelasAktif = getKelasAktifList();
+      const normRaw = normalizeKelasKeyFrontend_(raw);
+      const exact = kelasAktif.find(k => normalizeKelasKeyFrontend_(k) === normRaw);
+      if (exact) return exact;
+      const romMap = { '1': 'I', '2': 'II', '3': 'III', '4': 'IV', '5': 'V', '6': 'VI' };
+      const firstDigit = (raw.match(/\d/) || [])[0];
+      if (firstDigit && romMap[firstDigit]) {
+        const byRom = kelasAktif.find(k => normalizeKelasKeyFrontend_(k).split(/\s+/).includes(romMap[firstDigit]));
+        if (byRom) return byRom;
+      }
+      return raw;
+    }
+
+    function normMatchKey(s) {
+      return String(s || '')
+        .toLowerCase()
+        .replace(/[^a-z0-9\s]/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    function matchMasterValue(rawVal, masterList, aliasObj) {
+      const clean = normMatchKey(rawVal);
+      if (!clean) return { value: '', level: 'red' };
+      const aliases = aliasObj && typeof aliasObj === 'object' ? aliasObj : {};
+      for (const [k, v] of Object.entries(aliases)) {
+        if (k.startsWith('__')) continue;
+        if (normMatchKey(k) === clean || normMatchKey(v) === clean) {
+          return { value: String(v), level: 'green' };
+        }
+      }
+      const exact = masterList.find(m => normMatchKey(m) === clean);
+      if (exact) return { value: exact, level: 'green' };
+      const partial = masterList.find(m => normMatchKey(m).includes(clean) || clean.includes(normMatchKey(m)));
+      if (partial) return { value: partial, level: 'yellow' };
+      return { value: '', level: 'red' };
+    }
+
+    function handleUploadJsonFile(event) {
+      const input = event && event.target;
+      const file = input && input.files && input.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          let raw = String(reader.result || '').replace(/^\uFEFF/, '').trim();
+          raw = raw.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
+          if (!raw) throw new Error('File JSON kosong.');
+          const parsed = JSON.parse(raw);
+          const rawItems = Array.isArray(parsed.items)
+            ? parsed.items
+            : (Array.isArray(parsed.jadwal) ? parsed.jadwal : (Array.isArray(parsed) ? parsed : []));
+          if (!rawItems.length) throw new Error('Tidak ada data jadwal ("items" / "jadwal") di dalam file.');
+
+          const guruMaster = STATE.guruList.map(g => g.nama).filter(Boolean);
+          const mapelMaster = getAllMapel();
+          const legend = (parsed && typeof parsed.legenda_kode_guru === 'object' && parsed.legenda_kode_guru) || {};
+
+          let greenCount = 0, yellowCount = 0, redCount = 0;
+
+          STAGED_JSON_ROWS = rawItems.map((it, idx) => {
+            const hari = normHariKey(it.hari || it.day || '');
+            const jamKe = normJamKeKey(it.jamKe || it.jam_ke || it.slot || '');
+            const kelas = normKelasKey(it.kelas || it.rombel || '');
+            const rawMapel = String(it.raw_mapel ?? it.mapel ?? '').trim();
+            const candMapel = String(it.matched_mapel ?? it.mapel ?? rawMapel).trim();
+
+            let rawGuru = String(it.raw_guru ?? it.guru ?? '').trim();
+            if (legend[rawGuru]) rawGuru = legend[rawGuru];
+            const candGuru = String(it.matched_guru ?? it.guru ?? rawGuru).trim();
+
+            const mMatch = matchMasterValue(candMapel, mapelMaster, STATE.mapelAlias);
+            const gMatch = matchMasterValue(candGuru, guruMaster, {});
+
+            const mConf = Number(it.mapel_confidence ?? 1);
+            const gConf = Number(it.guru_confidence ?? 1);
+
+            const mOk = mMatch.level === 'green' && mConf >= 0.85;
+            const gOk = gMatch.level === 'green' && gConf >= 0.85;
+
+            let status = 'red';
+            if (mOk && gOk) { status = 'green'; greenCount++; }
+            else if (mMatch.value || gMatch.value) { status = 'yellow'; yellowCount++; }
+            else { redCount++; }
+
+            const jpNum = parseFloat(String(it.jp ?? 2).replace(',', '.'));
+            return {
+              idx,
+              hari,
+              jamKe,
+              kelas,
+              rawMapel,
+              rawGuru,
+              mapel: mMatch.value || '',
+              guru: gMatch.value || '',
+              jp: (!isNaN(jpNum) && jpNum > 0) ? jpNum : 2,
+              status,
+              reason: String(it.reason || '').trim()
+            };
+          });
+
+          STAGED_ISSUE_CURSOR = 0;
+          renderJsonStagingBar(file.name, greenCount, yellowCount, redCount);
+          showToast(`File "${file.name}" dimuat: ${greenCount} hijau, ${yellowCount} kuning, ${redCount} merah.`);
+        } catch (err) {
+          showToast('Gagal memuat JSON: ' + (err && err.message ? err.message : err), true);
+        } finally {
+          if (input) input.value = '';
+        }
+      };
+      reader.readAsText(file, 'UTF-8');
+    }
+
+    function renderJsonStagingBar(fileName, greenCount, yellowCount, redCount) {
+      const bar = el('jsonStagingBar');
+      const sum = el('jsonStagingSummary');
+      const issuesBox = el('jsonStagingIssues');
+      if (!bar || !sum || !issuesBox) return;
+
+      bar.classList.remove('hidden');
+      sum.textContent = `Draft "${fileName}" — Hijau: ${greenCount} • Kuning: ${yellowCount} • Merah: ${redCount}`;
+
+      const guruMaster = STATE.guruList.map(g => g.nama).filter(Boolean);
+      const mapelMaster = getAllMapel();
+      const issues = STAGED_JSON_ROWS.filter(r => r.status !== 'green');
+
+      if (!issues.length) {
+        issuesBox.innerHTML = `<div class="p-3 text-emerald-700 font-semibold">Semua baris terverifikasi (Hijau). Klik "Terapkan Semua".</div>`;
+        return;
+      }
+
+      issuesBox.innerHTML = issues.slice(0, 40).map(r => {
+        const badge = r.status === 'yellow'
+          ? '<span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 font-bold text-[10px]">KUNING</span>'
+          : '<span class="px-1.5 py-0.5 rounded bg-rose-100 text-rose-900 font-bold text-[10px]">MERAH</span>';
+        return `
+          <div class="p-2 flex flex-wrap items-center justify-between gap-2 text-[11px]">
+            <div class="min-w-[180px]">
+              ${badge} <b>${esc(r.hari || '-')}</b> • Kls <b>${esc(r.kelas || '-')}</b> • Jam ${esc(r.jamKe || '-')}
+              <div class="text-[10px] text-slate-500">Mentah: ${esc(r.rawMapel || '-')} / ${esc(r.rawGuru || '-')}${r.reason ? ` (${esc(r.reason)})` : ''}</div>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <select class="rounded border border-slate-300 px-1.5 py-1 text-[11px] bg-white" onchange="updateStagedRow(${r.idx}, 'mapel', this.value)">
+                <option value="">- Mapel -</option>
+                ${mapelMaster.map(m => `<option value="${esc(m)}" ${r.mapel === m ? 'selected' : ''}>${esc(m)}</option>`).join('')}
+              </select>
+              <select class="rounded border border-slate-300 px-1.5 py-1 text-[11px] bg-white" onchange="updateStagedRow(${r.idx}, 'guru', this.value)">
+                <option value="">- Guru -</option>
+                ${guruMaster.map(g => `<option value="${esc(g)}" ${r.guru === g ? 'selected' : ''}>${esc(g)}</option>`).join('')}
+              </select>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    function updateStagedRow(idx, field, value) {
+      const row = STAGED_JSON_ROWS.find(r => r.idx === idx);
+      if (!row) return;
+      row[field] = value;
+      if (row.mapel && row.guru) row.status = 'green';
+      else if (row.mapel || row.guru) row.status = 'yellow';
+      else row.status = 'red';
+    }
+
+    function lompatKeDraftMasalah() {
+      const issues = STAGED_JSON_ROWS.filter(r => r.status !== 'green');
+      if (!issues.length) return showToast('Tidak ada baris kuning/merah.');
+      const target = issues[STAGED_ISSUE_CURSOR % issues.length];
+      STAGED_ISSUE_CURSOR++;
+      if (target && target.hari && getHariAktif().includes(target.hari)) {
+        ACTIVE_HARI_TAB = target.hari;
+        renderEditors();
+      }
+      showToast(`Fokus ke ${target.hari} • Kelas ${target.kelas} • Jam ${target.jamKe}`);
+    }
+
+    function normalizeStagedRowsForApply(rows) {
+      return rows.map(r => ({
+        hari: normHariKey(r.hari),
+        jamKe: normJamKeKey(r.jamKe),
+        kelas: normKelasKey(r.kelas),
+        mapel: r.mapel || r.rawMapel || '',
+        guru: r.guru || r.rawGuru || '',
+        jp: r.jp || 2
+      }));
+    }
+
+    function terapkanDraftTerverifikasiSaja() {
+      const verified = normalizeStagedRowsForApply(
+        STAGED_JSON_ROWS.filter(r => r.status === 'green' && r.hari && r.jamKe && r.kelas)
+      );
+      if (!verified.length) return showToast('Belum ada baris Hijau yang siap diterapkan.', true);
+      STATE.jadwalList = deduplicateJadwal([...STATE.jadwalList, ...verified]);
+      simpanJadwalLocal();
+      if (verified[0].hari && getHariAktif().includes(verified[0].hari)) ACTIVE_HARI_TAB = verified[0].hari;
+      renderEditors();
+      renderDoc();
+      showToast(`${verified.length} baris terverifikasi (Hijau) diterapkan ke jadwal (${ACTIVE_HARI_TAB}).`);
+    }
+
+    function terapkanSemuaDraftJson() {
+      const valid = normalizeStagedRowsForApply(
+        STAGED_JSON_ROWS.filter(r => r.hari && r.jamKe && r.kelas && (r.mapel || r.guru || r.rawMapel || r.rawGuru))
+      );
+      if (!valid.length) return showToast('Tidak ada baris valid untuk diterapkan.', true);
+      STATE.jadwalList = deduplicateJadwal([...STATE.jadwalList, ...valid]);
+      simpanJadwalLocal();
+      if (valid[0].hari && getHariAktif().includes(valid[0].hari)) ACTIVE_HARI_TAB = valid[0].hari;
+      renderEditors();
+      renderDoc();
+      tutupDraftJson();
+      showToast(`${valid.length} baris draft JSON diterapkan ke tabel jadwal (${ACTIVE_HARI_TAB}).`);
+    }
+
+    function tutupDraftJson() {
+      STAGED_JSON_ROWS = [];
+      const bar = el('jsonStagingBar');
+      if (bar) bar.classList.add('hidden');
+    }
+
+    function cariBentrokGuru(hari, jamKe, kelas, guru) {
+      const g = String(guru || '').trim();
+      if (!g) return [];
+      const nk = normalizeKelasKeyFrontend_(kelas);
+      return STATE.jadwalList.filter(j =>
+        j.hari === hari && j.jamKe === jamKe && normalizeKelasKeyFrontend_(j.kelas) !== nk && String(j.guru || '').trim() === g
+      );
+    }
+
+    function simpanJadwalLocal() {
+      try {
+        STATE.jadwalList = deduplicateJadwal(STATE.jadwalList);
+        localStorage.setItem('sk_jadwal_' + ACTIVE_TENANT_ID, JSON.stringify(STATE.jadwalList));
+      } catch (e) {}
+    }
+
+    function setJadwalOrient(orient) {
+      STATE.jadwalOrient = (orient === 'portrait') ? 'portrait' : 'landscape';
+      try { localStorage.setItem('sk_jadwal_orient_' + ACTIVE_TENANT_ID, STATE.jadwalOrient); } catch (e) {}
+      updateOrientButtons();
+      renderDoc();
+    }
+
+    function updateOrientButtons() {
+      const bL = el('btnOrientLandscape');
+      const bP = el('btnOrientPortrait');
+      if (!bL || !bP) return;
+      if (STATE.jadwalOrient === 'portrait') {
+        bP.className = 'px-3 py-1.5 rounded-lg text-xs font-bold border transition bg-emerald-600 text-white border-emerald-600';
+        bL.className = 'px-3 py-1.5 rounded-lg text-xs font-bold border transition bg-white text-slate-700 border-slate-300 hover:bg-slate-100';
+      } else {
+        bL.className = 'px-3 py-1.5 rounded-lg text-xs font-bold border transition bg-emerald-600 text-white border-emerald-600';
+        bP.className = 'px-3 py-1.5 rounded-lg text-xs font-bold border transition bg-white text-slate-700 border-slate-300 hover:bg-slate-100';
+      }
+    }
+
+    function simpanSlotLocal() {
+      try {
+        localStorage.setItem('sk_slot_config_' + ACTIVE_TENANT_ID, JSON.stringify(STATE.slotConfig));
+        localStorage.setItem('sk_aturan_khusus_' + ACTIVE_TENANT_ID, JSON.stringify(STATE.aturanKhusus));
+        localStorage.setItem('sk_jam_setting_' + ACTIVE_TENANT_ID, JSON.stringify({
+          jamMulai: STATE.jamMulai || '07:00',
+          durasiJp: STATE.durasiJp || 35,
+          durasiIstirahat: STATE.durasiIstirahat || 20
+        }));
+      } catch (e) {}
+    }
+
+    function updateJamSetting(field, value) {
+      if (field === 'jamMulai') {
+        STATE.jamMulai = String(value || '07:00').trim() || '07:00';
+      } else if (field === 'durasiJp') {
+        STATE.durasiJp = Math.max(10, parseInt(value, 10) || 35);
+      } else if (field === 'durasiIstirahat') {
+        STATE.durasiIstirahat = Math.max(5, parseInt(value, 10) || 20);
+      }
+      syncJamSettingInputs();
+      simpanSlotLocal();
+      renderDoc();
+    }
+
+    function syncJamSettingInputs() {
+      if (el('fJamMulai')) el('fJamMulai').value = STATE.jamMulai || '07:00';
+      if (el('fDurasiJp')) el('fDurasiJp').value = STATE.durasiJp || 35;
+      if (el('fDurasiIstirahat')) el('fDurasiIstirahat').value = STATE.durasiIstirahat || 20;
+    }
+
+    function togglePanelSlot() {
+      const p = el('panelSlotConfig');
+      const b = el('btnToggleSlot');
+      if (!p) return;
+      p.classList.toggle('hidden');
+      b.textContent = p.classList.contains('hidden') ? '⚙ Atur Struktur Jam' : '▲ Tutup Pengaturan Jam';
+    }
+
+    function tambahSlot(type) {
+      STATE.slotConfig.push({
+        id: 'slot-' + Date.now(),
+        label: type === 'break' ? 'SHALAT DHUHA / ISTIRAHAT' : 'Jam Baru',
+        jp: type === 'break' ? 0 : 2,
+        durasi: type === 'break' ? (parseInt(STATE.durasiIstirahat, 10) || 20) : undefined,
+        type
+      });
+      simpanSlotLocal();
+      renderSlotConfigUI();
+      renderEditors();
+      renderDoc();
+    }
+
+    function hapusSlot(idx) {
+      STATE.slotConfig.splice(idx, 1);
+      simpanSlotLocal();
+      renderSlotConfigUI();
+      renderEditors();
+      renderDoc();
+    }
+
+    function geserSlot(idx, dir) {
+      const target = idx + dir;
+      if (target < 0 || target >= STATE.slotConfig.length) return;
+      const tmp = STATE.slotConfig[idx];
+      STATE.slotConfig[idx] = STATE.slotConfig[target];
+      STATE.slotConfig[target] = tmp;
+      simpanSlotLocal();
+      renderSlotConfigUI();
+      renderEditors();
+      renderDoc();
+    }
+
+    function updateSlotField(idx, field, value) {
+      if (!STATE.slotConfig[idx]) return;
+      if (field === 'jp') STATE.slotConfig[idx].jp = parseInt(value, 10) || 0;
+      else if (field === 'durasi') STATE.slotConfig[idx].durasi = Math.max(1, parseInt(value, 10) || 15);
+      else {
+        STATE.slotConfig[idx][field] = value;
+        if (field === 'type' && value === 'break') {
+          STATE.slotConfig[idx].jp = 0;
+          if (!STATE.slotConfig[idx].durasi) {
+            STATE.slotConfig[idx].durasi = parseInt(STATE.durasiIstirahat, 10) || 20;
+          }
+        }
+      }
+      simpanSlotLocal();
+      renderSlotConfigUI();
+      renderEditors();
+      renderDoc();
+    }
+
+    function resetSlotDefault() {
+      if (!confirm('Reset struktur jam kembali ke default?')) return;
+      STATE.slotConfig = [
+        { id: '1-2', label: 'Jam 1–2', jp: 2, type: 'kbm' },
+        { id: '3-4', label: 'Jam 3–4', jp: 2, type: 'kbm' },
+        { id: 'istirahat', label: 'ISTIRAHAT', jp: 0, durasi: 20, type: 'break' },
+        { id: '5-6', label: 'Jam 5–6', jp: 2, type: 'kbm' },
+        { id: '7-8', label: 'Jam 7–8', jp: 2, type: 'kbm' }
+      ];
+      STATE.aturanKhusus = [];
+      STATE.jamMulai = '07:00';
+      STATE.durasiJp = 35;
+      STATE.durasiIstirahat = 20;
+      syncJamSettingInputs();
+      simpanSlotLocal();
+      renderSlotConfigUI();
+      renderEditors();
+      renderDoc();
+    }
+
+    function tambahAturanKhusus() {
+      const hariAktif = getHariAktif();
+      const firstSlot = STATE.slotConfig.find(s => s.type === 'kbm') || STATE.slotConfig[0];
+      STATE.aturanKhusus.push({ hari: hariAktif[0] || 'Senin', slotId: firstSlot ? firstSlot.id : '', label: 'UPACARA BENDERA' });
+      simpanSlotLocal();
+      renderSlotConfigUI();
+      renderEditors();
+      renderDoc();
+    }
+
+    function updateAturanKhusus(idx, field, value) {
+      if (!STATE.aturanKhusus[idx]) return;
+      STATE.aturanKhusus[idx][field] = value;
+      simpanSlotLocal();
+      renderEditors();
+      renderDoc();
+    }
+
+    function hapusAturanKhusus(idx) {
+      STATE.aturanKhusus.splice(idx, 1);
+      simpanSlotLocal();
+      renderSlotConfigUI();
+      renderEditors();
+      renderDoc();
+    }
+
+    function renderSlotConfigUI() {
+      const tb = el('bodySlotConfig');
+      if (tb) {
+        tb.innerHTML = STATE.slotConfig.map((s, i) => `
+          <tr class="hover:bg-slate-50">
+            <td class="p-1.5 border border-slate-200 text-center whitespace-nowrap">
+              <button type="button" onclick="geserSlot(${i}, -1)" class="px-1 font-bold">&uarr;</button>
+              <button type="button" onclick="geserSlot(${i}, 1)" class="px-1 font-bold">&darr;</button>
+            </td>
+            <td class="p-1 border border-slate-200"><input type="text" class="w-full rounded border border-slate-300 px-2 py-1 text-xs" value="${esc(s.label)}" onchange="updateSlotField(${i}, 'label', this.value)" /></td>
+            <td class="p-1 border border-slate-200">
+              <select class="w-full rounded border border-slate-300 px-1.5 py-1 text-xs bg-white" onchange="updateSlotField(${i}, 'type', this.value)">
+                <option value="kbm" ${s.type === 'kbm' ? 'selected' : ''}>KBM (Ada Mapel)</option>
+                <option value="break" ${s.type === 'break' ? 'selected' : ''}>Non-KBM (Istirahat/Dhuha)</option>
+              </select>
+            </td>
+            <td class="p-1 border border-slate-200 text-center">${
+              s.type === 'break'
+                ? `<div class="inline-flex items-center gap-1"><input type="number" min="1" max="180" class="w-16 rounded border border-amber-300 bg-amber-50 px-1.5 py-1 text-xs text-center font-semibold" value="${esc(s.durasi || STATE.durasiIstirahat || 20)}" onchange="updateSlotField(${i}, 'durasi', this.value)" /><span class="text-[10px] text-slate-600">mnt</span></div>`
+                : `<input type="number" min="0" max="10" class="w-16 rounded border border-slate-300 px-1.5 py-1 text-xs text-center" value="${s.jp || 0}" onchange="updateSlotField(${i}, 'jp', this.value)" />`
+            }</td>
+            <td class="p-1 border border-slate-200 text-center"><button type="button" onclick="hapusSlot(${i})" class="text-rose-600 font-bold hover:underline">Hapus</button></td>
+          </tr>`).join('');
+      }
+      const listEl = el('listAturanKhusus');
+      if (listEl) {
+        const hariOpts = getHariAktif();
+        listEl.innerHTML = STATE.aturanKhusus.length
+          ? STATE.aturanKhusus.map((a, i) => `
+            <div class="flex flex-wrap items-center gap-2 bg-sky-50 border border-sky-200 rounded-lg p-2">
+              <select class="rounded border border-slate-300 px-2 py-1 text-xs bg-white" onchange="updateAturanKhusus(${i}, 'hari', this.value)">
+                ${hariOpts.map(h => `<option value="${h}" ${a.hari === h ? 'selected' : ''}>${h}</option>`).join('')}
+              </select>
+              <select class="rounded border border-slate-300 px-2 py-1 text-xs bg-white" onchange="updateAturanKhusus(${i}, 'slotId', this.value)">
+                ${STATE.slotConfig.map(s => `<option value="${esc(s.id)}" ${a.slotId === s.id ? 'selected' : ''}>${esc(s.label)}</option>`).join('')}
+              </select>
+              <input type="text" class="flex-1 min-w-[160px] rounded border border-slate-300 px-2 py-1 text-xs bg-white" value="${esc(a.label)}" onchange="updateAturanKhusus(${i}, 'label', this.value)" />
+              <button type="button" onclick="hapusAturanKhusus(${i})" class="text-xs text-rose-600 font-bold hover:underline px-2">Hapus</button>
+            </div>`).join('')
+          : `<p class="text-[11px] text-slate-400 italic">Belum ada aturan khusus.</p>`;
+      }
+    }
+
+    let AWAL_MODAL_SHOWN = false;
+
+    function getRiwayatCacheKey() {
+      return 'sk_riwayat_cache_' + ACTIVE_TENANT_ID;
+    }
+
+    function bacaCacheRiwayat() {
+      try {
+        const raw = localStorage.getItem(getRiwayatCacheKey());
+        if (!raw) return [];
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function simpanCacheRiwayat(list) {
+      try {
+        if (!Array.isArray(list)) return;
+        const ringkas = list.slice(0, 15).map(r => ({
+          idSk: r.idSk || '',
+          nomorSk: r.nomorSk || '',
+          semester: r.semester || 'Ganjil',
+          tahunPelajaran: r.tahunPelajaran || '2026/2027',
+          tanggalSk: r.tanggalSk || '',
+          tanggalRapat: r.tanggalRapat || '',
+          lampiranAktif: r.lampiranAktif || { l1: true, l2: true, l3: true, l4: true },
+          tugasMengajar: Array.isArray(r.tugasMengajar) ? r.tugasMengajar : [],
+          tugasTambahan: Array.isArray(r.tugasTambahan) ? r.tugasTambahan : [],
+          jadwalPiket: r.jadwalPiket || {}
+        }));
+        localStorage.setItem(getRiwayatCacheKey(), JSON.stringify(ringkas));
+      } catch (e) {}
+    }
+
+    function tutupModalAwalSk() {
+      const m = el('modalAwalSk');
+      if (m) m.classList.add('hidden');
+    }
+
+    function pilihBuatSkBaruDariModal() {
+      tutupModalAwalSk();
+      resetBaru();
+      switchTab('umum');
+    }
+
+    function bukaTabRiwayatDariModal() {
+      tutupModalAwalSk();
+      switchTab('riwayat');
+    }
+
+    function bukaRiwayatDariModalAwal(idx) {
+      tutupModalAwalSk();
+      muatRiwayat(idx);
+    }
+
+    function tampilkanModalAwalSk(forceShow) {
+      if (AWAL_MODAL_SHOWN && !forceShow) return;
+      const modal = el('modalAwalSk');
+      if (!modal) return;
+
+      const list = (STATE.riwayat && STATE.riwayat.length) ? STATE.riwayat : bacaCacheRiwayat();
+      const wrap = el('awalSkListWrap');
+      const listEl = el('awalSkList');
+      const countEl = el('awalSkCount');
+      const subEl = el('awalSkSub');
+
+      if (list.length > 0) {
+        if (!STATE.riwayat || !STATE.riwayat.length) {
+          STATE.riwayat = list;
+          renderRiwayat();
+        }
+        if (wrap) wrap.classList.remove('hidden');
+        if (countEl) countEl.textContent = `${list.length} SK tersimpan`;
+        if (subEl) subEl.textContent = 'Kami menemukan SK yang pernah dibuat. Lanjutkan dari riwayat atau buat SK baru.';
+        if (listEl) {
+          listEl.innerHTML = list.slice(0, 6).map((r, i) => `
+            <div class="p-3 flex items-center justify-between gap-3 hover:bg-slate-50">
+              <div class="min-w-0">
+                <div class="text-xs font-bold text-slate-800 truncate">${esc(r.nomorSk || r.idSk || 'SK Tanpa Nomor')}</div>
+                <div class="text-[11px] text-slate-500">${esc(r.semester || 'Ganjil')} • TA ${esc(r.tahunPelajaran || '-')} • ${formatTanggalIndo(r.tanggalSk)}</div>
+              </div>
+              <button type="button" onclick="bukaRiwayatDariModalAwal(${i})" class="shrink-0 px-3 py-1.5 rounded-lg bg-emerald-50 border border-emerald-300 text-emerald-800 hover:bg-emerald-100 text-xs font-bold">
+                Buka SK
+              </button>
+            </div>
+          `).join('');
+        }
+      } else {
+        if (wrap) wrap.classList.add('hidden');
+        if (subEl) subEl.textContent = 'Belum ada riwayat SK tersimpan. Mulai buat SK baru sekarang.';
+      }
+
+      AWAL_MODAL_SHOWN = true;
+      modal.classList.remove('hidden');
+    }
+
+    function loadData() {
+      el('loadingSpinner').classList.remove('hidden');
+      el('loadingText').className = 'text-sm text-slate-500';
+      el('loadingText').textContent = 'Mengambil profil madrasah & data guru...';
+      el('btnRetry').classList.add('hidden');
+      el('loadingBox').classList.remove('hidden');
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+
+      clearTimeout(LOAD_TIMER);
+      LOAD_TIMER = setTimeout(() => showLoadingError('Waktu tunggu habis. Pastikan Code.gs sudah di-<b>Deploy versi baru</b>.'), 15000);
+
+      callBackend('getSkPembagianTugasData', [])
+        .then(res => {
+          clearTimeout(LOAD_TIMER);
+          if (!res || typeof res !== 'object') throw new Error('Data dari server kosong.');
+          STATE.profil = res.profil || {};
+          STATE.setting = res.setting || {};
+          STATE.logoUrl = STATE.profil.logoUrl || '';
+          STATE.guruList = Array.isArray(res.guruList) ? res.guruList : [];
+          const kelasFromServer = Array.isArray(res.daftarKelasSiswa)
+            ? res.daftarKelasSiswa
+            : (Array.isArray(res.kelasList) ? res.kelasList : []);
+          STATE.kelasList = kelasFromServer;
+          STATE.waliKelasMap = (res.waliKelasMap && typeof res.waliKelasMap === 'object') ? res.waliKelasMap : {};
+          STATE.riwayat = Array.isArray(res.riwayat) ? res.riwayat : [];
+          if (STATE.riwayat.length) simpanCacheRiwayat(STATE.riwayat);
+
+          el('hdrSub').textContent = (STATE.profil.namaMadrasah || 'Madrasah') + ' • TA ' + (STATE.profil.tahunPelajaran || '2026/2027');
+          applyProfilToForm();
+
+          if (Array.isArray(STATE.setting.hariLibur) && STATE.setting.hariLibur.length) STATE.hariLibur = STATE.setting.hariLibur;
+          else {
+            try { const s = localStorage.getItem('sk_libur_' + ACTIVE_TENANT_ID); if (s) STATE.hariLibur = JSON.parse(s) || ['Minggu']; } catch (e) {}
+          }
+          try { const s = localStorage.getItem('sk_mapel_custom_' + ACTIVE_TENANT_ID); if (s) STATE.mapelCustom = JSON.parse(s) || []; } catch (e) {}
+          try { const sa = localStorage.getItem('sk_mapel_alias_' + ACTIVE_TENANT_ID); if (sa) STATE.mapelAlias = JSON.parse(sa) || {}; } catch (e) {}
+          if (STATE.tugasMengajar.length === 0) tarikGuruKeL1(false);
+          ensureWaliKelasInTugasTambahan(false);
+          try {
+            const s = localStorage.getItem('sk_jadwal_' + ACTIVE_TENANT_ID);
+            if (s && STATE.jadwalList.length === 0) STATE.jadwalList = deduplicateJadwal(JSON.parse(s) || []);
+          } catch (e) {}
+          try {
+            const s = localStorage.getItem('sk_jadwal_orient_' + ACTIVE_TENANT_ID);
+            if (s === 'portrait' || s === 'landscape') STATE.jadwalOrient = s;
+          } catch (e) {}
+          try {
+            const s = localStorage.getItem('sk_slot_config_' + ACTIVE_TENANT_ID);
+            if (s) { const p = JSON.parse(s); if (Array.isArray(p) && p.length) STATE.slotConfig = p; }
+            const a = localStorage.getItem('sk_aturan_khusus_' + ACTIVE_TENANT_ID);
+            if (a) { const p = JSON.parse(a); if (Array.isArray(p)) STATE.aturanKhusus = p; }
+            const js = localStorage.getItem('sk_jam_setting_' + ACTIVE_TENANT_ID);
+            if (js) {
+              const p = JSON.parse(js);
+              if (p && typeof p === 'object') {
+                if (p.jamMulai) STATE.jamMulai = String(p.jamMulai);
+                if (p.durasiJp) STATE.durasiJp = parseInt(p.durasiJp, 10) || 35;
+                if (p.durasiIstirahat) STATE.durasiIstirahat = parseInt(p.durasiIstirahat, 10) || 20;
+              }
+            }
+          } catch (e) {}
+          syncJamSettingInputs();
+
+          renderHariLiburControl();
+          renderMapelBadges();
+          renderSlotConfigUI();
+          updateOrientButtons();
+          renderEditors();
+          renderRiwayat();
+          renderDoc();
+
+          syncSaveButtonLabel();
+          el('loadingBox').classList.add('hidden');
+          switchTab(ACTIVE_TAB || 'umum');
+          setTimeout(() => tampilkanModalAwalSk(false), 60);
+        })
+        .catch(err => showLoadingError('Gagal memuat data: ' + esc(err && err.message ? err.message : err)));
+    }
+
+    function applyProfilToForm() {
+      const p = STATE.profil, s = STATE.setting;
+      el('fYayasan').value = s.yayasan || p.yayasan || 'YAYASAN PENDIDIKAN ISLAM';
+      el('fMadrasah').value = p.namaMadrasah || '';
+      el('fNsm').value = p.nsm || '';
+      el('fNpsn').value = p.npsn || '';
+      el('fAlamat').value = p.alamat || '';
+      el('fKota').value = p.kota || 'Bojonegoro';
+      el('fKepala').value = p.kepalaMadrasah || '';
+      el('fNipKepala').value = p.nipKepala || '';
+      el('fSemester').value = p.semester || 'Ganjil';
+      el('fTapel').value = p.tahunPelajaran || '2026/2027';
+      if (s.nomorSk && !el('fNomor').value) el('fNomor').value = s.nomorSk;
+    }
+
+    function pilihHariTab(hari) {
+      ACTIVE_HARI_TAB = hari;
+      renderEditors();
+    }
+
+    let HIGHLIGHT_GURU = '';
+    let DETAIL_SEL_CTX = null;
+
+    function syncHighlightGuruSelect() {
+      const sel = el('selHighlightGuru');
+      if (!sel) return;
+      const opts = ['<option value="">- Semua Guru -</option>']
+        .concat(STATE.guruList.map(g => `<option value="${esc(g.nama)}" ${HIGHLIGHT_GURU === g.nama ? 'selected' : ''}>${esc(g.nama)}</option>`));
+      sel.innerHTML = opts.join('');
+    }
+
+    function fillMapelGuruSelects(mapelSelId, guruSelId, currentMapel, currentGuru) {
+      const mapelOpts = getAllMapel();
+      const mSel = el(mapelSelId);
+      const gSel = el(guruSelId);
+      if (mSel) {
+        const extra = (currentMapel && !mapelOpts.includes(currentMapel))
+          ? `<option value="${esc(currentMapel)}" selected>${esc(currentMapel)}</option>` : '';
+        mSel.innerHTML = `<option value="">- Mapel -</option>` + mapelOpts.map(m => `<option value="${esc(m)}" ${currentMapel === m ? 'selected' : ''}>${esc(m)}</option>`).join('') + extra;
+      }
+      if (gSel) {
+        gSel.innerHTML = `<option value="">- Guru -</option>` + STATE.guruList.map(g => `<option value="${esc(g.nama)}" ${currentGuru === g.nama ? 'selected' : ''}>${esc(g.nama)}</option>`).join('');
+      }
+    }
+
+    function bukaModalDetailSel(hari, jamKe, kelas, jpDefault) {
+      DETAIL_SEL_CTX = { hari, jamKe, kelas, jpDefault };
+      const cell = getMatrixCell(hari, jamKe, kelas) || {};
+      el('detailSelTitle').textContent = `Pecah Jam 1+1 — Kelas ${kelas}`;
+      el('detailSelSub').textContent = `${hari} • Slot ${jamKe} (Atas 1 JP, Bawah 1 JP)`;
+      fillMapelGuruSelects('selDetailMapel1', 'selDetailGuru1', cell.mapel || '', cell.guru || '');
+      fillMapelGuruSelects('selDetailMapel2', 'selDetailGuru2', cell.mapel2 || '', cell.guru2 || '');
+      el('modalDetailSel').classList.remove('hidden');
+    }
+
+    function tutupModalDetailSel() {
+      DETAIL_SEL_CTX = null;
+      el('modalDetailSel').classList.add('hidden');
+    }
+
+    function resetDetailSelKeDefault() {
+      if (!DETAIL_SEL_CTX) return;
+      el('selDetailMapel2').value = '';
+      el('selDetailGuru2').value = '';
+      simpanModalDetailSel();
+    }
+
+    function simpanModalDetailSel() {
+      if (!DETAIL_SEL_CTX) return;
+      const { hari, jamKe, kelas, jpDefault } = DETAIL_SEL_CTX;
+      const mapel1 = String(el('selDetailMapel1').value || '').trim();
+      const guru1 = String(el('selDetailGuru1').value || '').trim();
+      const mapel2 = String(el('selDetailMapel2').value || '').trim();
+      const guru2 = String(el('selDetailGuru2').value || '').trim();
+      const isSplit = !!(mapel2 || guru2);
+      const jp1 = isSplit ? 1 : (jpDefault || 2);
+
+      let item = getMatrixCell(hari, jamKe, kelas);
+      if (!mapel1 && !guru1 && !isSplit) {
+        STATE.jadwalList = STATE.jadwalList.filter(x => !(x.hari === hari && x.jamKe === jamKe && normalizeKelasKeyFrontend_(x.kelas) === normalizeKelasKeyFrontend_(kelas)));
+      } else {
+        if (!item) {
+          item = { hari, jamKe, kelas: String(kelas), mapel: mapel1, guru: guru1, jp: jp1 };
+          STATE.jadwalList.push(item);
+        } else {
+          item.mapel = mapel1;
+          item.guru = guru1;
+          item.jp = jp1;
+        }
+        if (isSplit) {
+          item.mapel2 = mapel2;
+          item.guru2 = guru2;
+          item.jp2 = 1;
+        } else {
+          delete item.mapel2;
+          delete item.guru2;
+          delete item.jp2;
+        }
+      }
+      simpanJadwalLocal();
+      tutupModalDetailSel();
+      renderEditors();
+      renderDoc();
+      showToast(isSplit ? 'Jam berhasil dipecah menjadi 1 JP + 1 JP.' : 'Jam digabung kembali ke blok default.');
+    }
+
+    function getMatrixCell(hari, jamKe, kelas) {
+      const nh = normHariKey(hari);
+      const nj = normJamKeKey(jamKe);
+      const nk = normalizeKelasKeyFrontend_(kelas);
+      return STATE.jadwalList.find(j =>
+        normHariKey(j.hari) === nh &&
+        normJamKeKey(j.jamKe) === nj &&
+        normalizeKelasKeyFrontend_(j.kelas) === nk
+      ) || null;
+    }
+
+    function setMatrixCell(hari, jamKe, kelas, field, value, jpDefault) {
+      let item = getMatrixCell(hari, jamKe, kelas);
+      if (!item) {
+        item = { hari, jamKe, kelas: String(kelas), mapel: '', guru: '', jp: jpDefault || 2 };
+        STATE.jadwalList.push(item);
+      }
+      if (field === 'jp') {
+        const parsed = parseFloat(String(value || '').replace(',', '.'));
+        item.jp = (!isNaN(parsed) && parsed > 0) ? parsed : (jpDefault || 2);
+        if (item.jp >= 2) {
+          delete item.mapel2;
+          delete item.guru2;
+          delete item.jp2;
+        }
+      } else {
+        item[field] = value;
+        if (field === 'mapel' && (!item.jp || item.jp <= 0)) {
+          item.jp = jpDefault || 2;
+        }
+      }
+      if (!String(item.mapel || '').trim() && !String(item.guru || '').trim()) {
+        STATE.jadwalList = STATE.jadwalList.filter(x => !(x.hari === hari && x.jamKe === jamKe && normalizeKelasKeyFrontend_(x.kelas) === normalizeKelasKeyFrontend_(kelas)));
+      }
+      simpanJadwalLocal();
+      if (field === 'guru' && String(value || '').trim()) {
+        const bentrok = cariBentrokGuru(hari, jamKe, kelas, value);
+        if (bentrok.length) {
+          showToast(`⚠ Bentrok: ${value} juga mengajar di Kelas ${bentrok.map(b => b.kelas).join(', ')} (${hari}).`, true);
+        }
+      }
+      renderEditors();
+      renderDoc();
+    }
+
+    function tarikJadwalKeL1() {
+      const valid = STATE.jadwalList.filter(j => String(j.guru || '').trim() !== '');
+      if (!valid.length) return showToast('Isi minimal 1 baris di tab Jadwal Pelajaran terlebih dahulu.', true);
+      const mapGuru = {};
+      valid.forEach(j => {
+        const entries = [
+          { nama: String(j.guru || '').trim(), mapel: String(j.mapel || '').trim(), jp: parseFloat(String(j.jp || '0').replace(',', '.')) || 0 },
+          { nama: String(j.guru2 || '').trim(), mapel: String(j.mapel2 || '').trim(), jp: parseFloat(String(j.jp2 || '1').replace(',', '.')) || 0 }
+        ];
+        entries.forEach(ent => {
+          if (!ent.nama) return;
+          if (!mapGuru[ent.nama]) {
+            const master = STATE.guruList.find(g => g.nama === ent.nama) || {};
+            mapGuru[ent.nama] = { nama: ent.nama, nip: master.nip || '', gol: master.golongan || '', jabatan: master.jabatan || 'Guru', mapelSet: new Set(), kelasSet: new Set(), totalJp: 0 };
+          }
+          if (ent.mapel) mapGuru[ent.nama].mapelSet.add(ent.mapel);
+          if (j.kelas && j.kelas.trim()) mapGuru[ent.nama].kelasSet.add(j.kelas.trim());
+          mapGuru[ent.nama].totalJp += ent.jp;
+        });
+      });
+      STATE.tugasMengajar = Object.values(mapGuru).map(item => ({
+        nama: item.nama, nip: item.nip, gol: item.gol, jabatan: item.jabatan,
+        mapel: Array.from(item.mapelSet).join(', '),
+        kelas: Array.from(item.kelasSet).sort((a, b) => a.localeCompare(b, 'id', { numeric: true })).join(', '),
+        jp: String(item.totalJp), ket: ''
+      }));
+      renderEditors();
+      renderDoc();
+      switchTab('lamp1');
+      showToast(`Rekap JP dari jadwal berhasil ditarik (${STATE.tugasMengajar.length} guru).`);
+    }
+
+    function tarikGuruKeL1(notify) {
+      STATE.tugasMengajar = STATE.guruList.map(g => ({
+        nama: g.nama || '', nip: g.nip || '', gol: g.golongan || '', jabatan: g.jabatan || 'Guru',
+        mapel: '', kelas: '', jp: '24', ket: ''
+      }));
+      renderEditors();
+      renderDoc();
+      if (notify) showToast(`${STATE.tugasMengajar.length} guru berhasil ditarik ke Lampiran I.`);
+    }
+
+    function addRowL1() { STATE.tugasMengajar.push({ nama: '', nip: '', gol: '', jabatan: 'Guru', mapel: '', kelas: '', jp: '', ket: '' }); renderEditors(); renderDoc(); }
+    function delRowL1(i) { STATE.tugasMengajar.splice(i, 1); renderEditors(); renderDoc(); }
+
+    function normalisasiLabelWaliKelas(kelas) {
+      const raw = String(kelas || '').trim();
+      if (!raw) return '';
+      if (/^wali\s+kelas\b/i.test(raw)) return raw;
+      const clean = raw.replace(/^kelas\s+/i, '').trim();
+      return `Wali Kelas ${clean}`;
+    }
+
+    function lookupWaliKelasNama(jenisLabel) {
+      const mapObj = STATE.waliKelasMap;
+      if (!mapObj || typeof mapObj !== 'object') return '';
+      const target = normalizeKelasKeyFrontend_(String(jenisLabel || '').replace(/^wali\s+kelas\s*/i, ''));
+      if (!target) return '';
+      for (const [k, v] of Object.entries(mapObj)) {
+        const keyNorm = normalizeKelasKeyFrontend_(String(k || '').replace(/^wali\s+kelas\s*/i, ''));
+        if (keyNorm === target) {
+          const namaVal = (v && typeof v === 'object') ? v.nama : v;
+          if (String(namaVal || '').trim()) return String(namaVal).trim();
+        }
+      }
+      return '';
+    }
+
+    function getWaliKelasMismatchInfo_(row) {
+      const jenis = String((row && row.jenis) || '').trim();
+      if (!/^wali\s+kelas\b/i.test(jenis)) return null;
+      const rawKelas = jenis.replace(/^wali\s+kelas\s*/i, '').trim();
+      if (!rawKelas) return { level: 'red', message: 'Kelas Wali Kelas kosong' };
+      const activeKeys = new Set(getKelasAktifList().map(k => normalizeKelasKeyFrontend_(k)));
+      const rowKey = normalizeKelasKeyFrontend_(rawKelas);
+      if (!activeKeys.size) return null;
+      if (!activeKeys.has(rowKey)) {
+        return { level: 'yellow', message: `Kelas "${rawKelas}" tidak ada di data siswa aktif` };
+      }
+      return null;
+    }
+
+    function buildWaliKelasRowsFromMaster() {
+      const kelasList = getKelasAktifList();
+      return kelasList.map(k => {
+        const jenis = normalisasiLabelWaliKelas(k);
+        const mappedNama = lookupWaliKelasNama(jenis);
+        return {
+          nama: mappedNama,
+          jenis,
+          ket: 'Pembinaan kelas, administrasi kelas & rapor'
+        };
+      });
+    }
+
+    function ensureWaliKelasInTugasTambahan(forceReplaceEmpty) {
+      const rows = Array.isArray(STATE.tugasTambahan) ? STATE.tugasTambahan : [];
+      const masterWali = buildWaliKelasRowsFromMaster();
+      if (!rows.length) {
+        STATE.tugasTambahan = [
+          ...masterWali,
+          { nama: '', jenis: 'Operator EMIS / Simpatika', ket: '' },
+          { nama: '', jenis: 'Bendahara BOS', ket: '' },
+          { nama: '', jenis: 'Pembina Pramuka / Ekstrakurikuler', ket: '' }
+        ];
+        return;
+      }
+      if (forceReplaceEmpty) {
+        const nonWali = rows.filter(r => !/^wali\s+kelas/i.test(String((r && r.jenis) || '').trim()));
+        STATE.tugasTambahan = [...masterWali, ...nonWali];
+      }
+    }
+
+    function sinkronWaliKelasDariKelas(notify) {
+      const masterWali = buildWaliKelasRowsFromMaster();
+      const existing = Array.isArray(STATE.tugasTambahan) ? STATE.tugasTambahan : [];
+      const existingWaliMap = new Map();
+      const nonWali = [];
+
+      existing.forEach(r => {
+        const jenis = String((r && r.jenis) || '').trim();
+        if (/^wali\s+kelas/i.test(jenis)) {
+          existingWaliMap.set(normalizeKelasKeyFrontend_(jenis.replace(/^wali\s+kelas\s*/i, '')), r);
+        } else {
+          nonWali.push(r);
+        }
+      });
+
+      const mergedWali = masterWali.map(mw => {
+        const key = normalizeKelasKeyFrontend_(mw.jenis.replace(/^wali\s+kelas\s*/i, ''));
+        const prev = existingWaliMap.get(key);
+        const namaFinal = (prev && String(prev.nama || '').trim())
+          ? String(prev.nama).trim()
+          : (mw.nama || lookupWaliKelasNama(mw.jenis) || '');
+        return prev ? { ...mw, nama: namaFinal, ket: prev.ket || mw.ket } : mw;
+      });
+
+      STATE.tugasTambahan = [...mergedWali, ...nonWali];
+      renderEditors();
+      renderDoc();
+      if (notify) showToast(`Daftar Wali Kelas disinkronkan (${mergedWali.length} rombel).`);
+    }
+
+    function getGuruOptionsForL2() {
+      const fromL1 = (Array.isArray(STATE.tugasMengajar) ? STATE.tugasMengajar : [])
+        .map(r => ({
+          nama: String((r && r.nama) || '').trim(),
+          nip: String((r && r.nip) || '').trim(),
+          jabatan: String((r && r.jabatan) || '').trim()
+        }))
+        .filter(x => x.nama);
+      if (fromL1.length) {
+        const seen = new Set();
+        return fromL1.filter(x => {
+          const k = x.nama.toLowerCase();
+          if (seen.has(k)) return false;
+          seen.add(k);
+          return true;
+        });
+      }
+      return (Array.isArray(STATE.guruList) ? STATE.guruList : [])
+        .map(g => ({
+          nama: String((g && g.nama) || '').trim(),
+          nip: String((g && g.nip) || '').trim(),
+          jabatan: String((g && g.jabatan) || '').trim()
+        }))
+        .filter(x => x.nama);
+    }
+
+    function findGuruMetaFromSk(nama) {
+      const target = String(nama || '').trim().toLowerCase();
+      if (!target) return null;
+      const l1 = (Array.isArray(STATE.tugasMengajar) ? STATE.tugasMengajar : [])
+        .find(r => String((r && r.nama) || '').trim().toLowerCase() === target);
+      if (l1) {
+        return { nama: l1.nama, nip: l1.nip || '', jabatan: l1.jabatan || '', source: 'Lampiran I (SK)' };
+      }
+      const gm = (Array.isArray(STATE.guruList) ? STATE.guruList : [])
+        .find(g => String((g && g.nama) || '').trim().toLowerCase() === target);
+      if (gm) {
+        return { nama: gm.nama, nip: gm.nip || '', jabatan: gm.jabatan || '', source: 'Input Data Guru' };
+      }
+      return null;
+    }
+
+    function isiWaliKelasDariLampiran1() {
+      const l1Rows = Array.isArray(STATE.tugasMengajar) ? STATE.tugasMengajar : [];
+      if (!l1Rows.length) return showToast('Lampiran I (SK Pembagian Guru) masih kosong.', true);
+
+      const kelasToGuru = new Map();
+      const conflictKelas = new Set();
+      l1Rows.forEach(r => {
+        const nama = String((r && r.nama) || '').trim();
+        if (!nama) return;
+        const parts = String((r && r.kelas) || '')
+          .split(',')
+          .map(s => s.trim())
+          .filter(Boolean);
+        parts.forEach(k => {
+          const key = normalizeKelasKeyFrontend_(k);
+          if (kelasToGuru.has(key) && kelasToGuru.get(key) !== nama) {
+            conflictKelas.add(key);
+          } else {
+            kelasToGuru.set(key, nama);
+          }
+        });
+      });
+
+      let terisi = 0;
+      STATE.tugasTambahan = (STATE.tugasTambahan || []).map(row => {
+        const jenis = String((row && row.jenis) || '').trim();
+        if (!/^wali\s+kelas/i.test(jenis)) return row;
+        if (String((row && row.nama) || '').trim()) return row;
+        const key = normalizeKelasKeyFrontend_(jenis.replace(/^wali\s+kelas\s*/i, ''));
+        if (key && !conflictKelas.has(key) && kelasToGuru.has(key)) {
+          terisi++;
+          return { ...row, nama: kelasToGuru.get(key) };
+        }
+        return row;
+      });
+
+      renderEditors();
+      renderDoc();
+      if (terisi > 0) {
+        showToast(`${terisi} baris Wali Kelas kosong terisi dari Lampiran I (SK).`);
+      } else {
+        showToast('Tidak ada kecocokan kelas unik di Lampiran I.');
+      }
+    }
+
+    function setRowL2Nama(idx, nama) {
+      if (!STATE.tugasTambahan[idx]) return;
+      STATE.tugasTambahan[idx].nama = nama;
+      renderDoc();
+    }
+
+    function addRowL2() { STATE.tugasTambahan.push({ nama: '', jenis: '', ket: '' }); renderEditors(); renderDoc(); }
+    function delRowL2(i) { STATE.tugasTambahan.splice(i, 1); renderEditors(); renderDoc(); }
+
+    function getKelasAktifList() {
+      const kelasSheet = STATE.kelasList
+        .map(k => String(k || '').replace(/^kelas\s+/i, '').trim())
+        .filter(Boolean);
+      const fromJadwal = STATE.jadwalList
+        .map(j => String(j.kelas || '').replace(/^kelas\s+/i, '').trim())
+        .filter(Boolean);
+      const base = kelasSheet.length ? kelasSheet : (fromJadwal.length ? fromJadwal : ['I', 'II', 'III', 'IV', 'V', 'VI']);
+      const seen = new Map();
+      base.forEach(k => {
+        const key = normalizeKelasKeyFrontend_(k);
+        if (key && !seen.has(key)) seen.set(key, k);
+      });
+      return Array.from(seen.values()).sort((a, b) => String(a).localeCompare(String(b), 'id', { numeric: true }));
+    }
+
+    function renderEditors() {
+      const inp = 'w-full rounded border border-slate-300 px-1.5 py-1 text-xs bg-white';
+      const hariOpts = getHariAktif();
+      const mapelOpts = getAllMapel();
+      const kelasOpts = getKelasAktifList();
+
+      if (!hariOpts.includes(ACTIVE_HARI_TAB)) ACTIVE_HARI_TAB = hariOpts[0] || 'Senin';
+      syncHighlightGuruSelect();
+      const bar = el('hariTabsBar');
+      if (bar) {
+        bar.innerHTML = hariOpts.map(h => `
+          <button type="button" onclick="pilihHariTab('${h}')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition ${ACTIVE_HARI_TAB === h ? 'bg-emerald-600 text-white shadow-sm' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}">${h}</button>`).join('');
+      }
+      const head = el('headJadwalMatrix');
+      if (head) {
+        head.innerHTML = `<tr class="bg-slate-100 text-slate-700 uppercase"><th class="p-2 border border-slate-300 text-center w-24">Jam Ke-</th>${kelasOpts.map(k => `<th class="p-2 border border-slate-300 text-center min-w-[140px]">Kelas ${esc(k)}</th>`).join('')}</tr>`;
+      }
+      el('bodyJadwal').innerHTML = STATE.slotConfig.map(slot => {
+        const aturan = STATE.aturanKhusus.find(a => a.hari === ACTIVE_HARI_TAB && a.slotId === slot.id);
+        if (aturan) return `<tr class="bg-sky-50"><td colspan="${kelasOpts.length + 1}" class="p-2 border border-slate-300 text-center font-bold text-sky-800 tracking-widest uppercase">— ${esc(aturan.label)} —</td></tr>`;
+        if (slot.type === 'break') return `<tr class="bg-amber-50"><td colspan="${kelasOpts.length + 1}" class="p-2 border border-slate-300 text-center font-bold text-amber-800 tracking-widest uppercase">— ${esc(slot.label)} —</td></tr>`;
+        return `
+          <tr class="hover:bg-slate-50 align-top">
+            <td class="p-2 border border-slate-300 text-center font-bold bg-slate-50 whitespace-nowrap">${esc(slot.label)}<br><span class="text-[10px] font-normal text-emerald-700">(${slot.jp} JP)</span></td>
+            ${kelasOpts.map(k => {
+              const cell = getMatrixCell(ACTIVE_HARI_TAB, slot.id, k) || {};
+              const bentrokList = cell.guru ? cariBentrokGuru(ACTIVE_HARI_TAB, slot.id, k, cell.guru) : [];
+              const isBentrok = bentrokList.length > 0;
+              const isHighlighted = !!(HIGHLIGHT_GURU && (cell.guru === HIGHLIGHT_GURU || cell.guru2 === HIGHLIGHT_GURU));
+              return `
+                <td class="${isBentrok ? 'p-1 border-2 border-rose-500 bg-rose-50 space-y-1' : (isHighlighted ? 'p-1 border-2 border-emerald-500 bg-emerald-50/70 space-y-1' : 'p-1 border border-slate-300 space-y-1')}">
+                  <select class="${inp} text-[11px]" onchange="setMatrixCell('${ACTIVE_HARI_TAB}','${slot.id}','${esc(k)}','mapel',this.value,${slot.jp})">
+                    <option value="">- Mapel -</option>
+                    ${mapelOpts.map(m => `<option value="${esc(m)}" ${cell.mapel === m ? 'selected' : ''}>${esc(m)}</option>`).join('')}
+                    ${cell.mapel && !mapelOpts.includes(cell.mapel) ? `<option value="${esc(cell.mapel)}" selected>${esc(cell.mapel)}</option>` : ''}
+                  </select>
+                  <select class="${inp} text-[11px] ${isBentrok ? 'bg-rose-100 border-rose-400 text-rose-800 font-semibold' : 'bg-slate-50'}" onchange="setMatrixCell('${ACTIVE_HARI_TAB}','${slot.id}','${esc(k)}','guru',this.value,${slot.jp})">
+                    <option value="">- Guru -</option>
+                    ${STATE.guruList.map(g => `<option value="${esc(g.nama)}" ${cell.guru === g.nama ? 'selected' : ''}>${esc(g.nama)}</option>`).join('')}
+                  </select>
+                  <div class="flex items-center justify-between gap-1 pt-0.5">
+                    <span class="text-[10px] font-semibold text-emerald-800">${esc(parseFloat(cell.jp ?? slot.jp))} JP${(cell.mapel2 || cell.guru2) ? ` + ${esc(parseFloat(cell.jp2 ?? 1))} JP` : ''}</span>
+                    <button type="button" onclick="bukaModalDetailSel('${ACTIVE_HARI_TAB}','${slot.id}','${esc(k)}',${slot.jp})" class="px-1.5 py-0.5 rounded border border-amber-300 bg-amber-50 hover:bg-amber-100 text-[10px] font-bold text-amber-900">
+                      ${(cell.mapel2 || cell.guru2 || parseFloat(cell.jp ?? slot.jp) !== slot.jp) ? 'Edit 1+1' : 'Pecah 1+1'}
+                    </button>
+                  </div>
+                  ${isBentrok ? `<div class="text-[9.5px] font-bold text-rose-700 leading-tight px-0.5">⚠ Bentrok dgn Kls ${esc(bentrokList.map(b => b.kelas).join(', '))}</div>` : ''}
+                </td>`;
+            }).join('')}
+          </tr>`;
+      }).join('');
+
+      renderRekapJpEditor();
+
+      el('bodyL1').innerHTML = STATE.tugasMengajar.length
+        ? STATE.tugasMengajar.map((r, i) => `
+          <tr class="hover:bg-slate-50">
+            <td class="p-1.5 border border-slate-200 text-center">${i + 1}</td>
+            <td class="p-1 border border-slate-200"><input class="${inp}" value="${esc(r.nama)}" oninput="STATE.tugasMengajar[${i}].nama=this.value;renderDoc()"></td>
+            <td class="p-1 border border-slate-200"><input class="${inp}" value="${esc(r.nip)}" oninput="STATE.tugasMengajar[${i}].nip=this.value;renderDoc()"></td>
+            <td class="p-1 border border-slate-200"><input class="${inp}" value="${esc(r.gol)}" oninput="STATE.tugasMengajar[${i}].gol=this.value;renderDoc()"></td>
+            <td class="p-1 border border-slate-200"><input class="${inp}" value="${esc(r.jabatan)}" oninput="STATE.tugasMengajar[${i}].jabatan=this.value;renderDoc()"></td>
+            <td class="p-1 border border-slate-200"><input class="${inp}" value="${esc(r.mapel)}" oninput="STATE.tugasMengajar[${i}].mapel=this.value;renderDoc()"></td>
+            <td class="p-1 border border-slate-200"><input class="${inp}" value="${esc(r.kelas)}" oninput="STATE.tugasMengajar[${i}].kelas=this.value;renderDoc()"></td>
+            <td class="p-1 border border-slate-200"><input class="${inp} text-center font-semibold" value="${esc(r.jp)}" oninput="STATE.tugasMengajar[${i}].jp=this.value;renderDoc()"></td>
+            <td class="p-1 border border-slate-200"><input class="${inp}" value="${esc(r.ket)}" oninput="STATE.tugasMengajar[${i}].ket=this.value;renderDoc()"></td>
+            <td class="p-1 border border-slate-200 text-center"><button type="button" onclick="delRowL1(${i})" class="text-rose-600 font-bold hover:underline">Hapus</button></td>
+          </tr>`).join('')
+        : `<tr><td colspan="10" class="p-4 text-center text-slate-400">Belum ada baris.</td></tr>`;
+
+      const mismatchMessages = [];
+      el('bodyL2').innerHTML = STATE.tugasTambahan.length
+        ? STATE.tugasTambahan.map((r, i) => {
+          const mismatch = getWaliKelasMismatchInfo_(r);
+          if (mismatch) mismatchMessages.push(`Baris ${i + 1}: ${mismatch.message}`);
+          const opts = getGuruOptionsForL2();
+          const isFromL1 = Array.isArray(STATE.tugasMengajar) && STATE.tugasMengajar.length > 0;
+          const gm = findGuruMetaFromSk(r.nama);
+          const jenisClass = mismatch
+            ? (mismatch.level === 'red' ? `${inp} border-rose-400 bg-rose-50 text-rose-900` : `${inp} border-amber-400 bg-amber-50 text-amber-950`)
+            : inp;
+          return `
+          <tr class="${mismatch ? 'bg-amber-50/40' : 'hover:bg-slate-50'}">
+            <td class="p-1.5 border border-slate-200 text-center">${i + 1}</td>
+            <td class="p-1 border border-slate-200">
+              <select class="${inp}" onchange="setRowL2Nama(${i}, this.value)">
+                <option value="">- Pilih Guru / Tendik (${isFromL1 ? 'dari SK' : 'Master'}) -</option>
+                ${opts.map(g => `<option value="${esc(g.nama)}" ${r.nama === g.nama ? 'selected' : ''}>${esc(g.nama)}</option>`).join('')}
+                ${r.nama && !opts.some(g => g.nama === r.nama) ? `<option value="${esc(r.nama)}" selected>${esc(r.nama)} (Manual)</option>` : ''}
+              </select>
+              ${gm && (gm.nip || gm.jabatan || gm.source) ? `<div class="text-[10px] text-slate-500 mt-0.5 px-0.5">${esc([gm.source, gm.jabatan, gm.nip ? 'NIP/PegID: ' + gm.nip : ''].filter(Boolean).join(' • '))}</div>` : ''}
+            </td>
+            <td class="p-1 border border-slate-200">
+              <input class="${jenisClass}" value="${esc(r.jenis)}" oninput="STATE.tugasTambahan[${i}].jenis=this.value;renderEditors();renderDoc()">
+              ${mismatch ? `<div class="text-[10px] font-semibold ${mismatch.level === 'red' ? 'text-rose-700' : 'text-amber-800'} mt-0.5 px-0.5">⚠ ${esc(mismatch.message)}</div>` : ''}
+            </td>
+            <td class="p-1 border border-slate-200"><input class="${inp}" value="${esc(r.ket)}" oninput="STATE.tugasTambahan[${i}].ket=this.value;renderDoc()"></td>
+            <td class="p-1 border border-slate-200 text-center"><button type="button" onclick="delRowL2(${i})" class="text-rose-600 font-bold hover:underline">Hapus</button></td>
+          </tr>`;
+        }).join('')
+        : `<tr><td colspan="5" class="p-4 text-center text-slate-400">Belum ada tugas tambahan.</td></tr>`;
+
+      const infoMis = el('infoWaliKelasMismatch');
+      if (infoMis) {
+        if (mismatchMessages.length) {
+          infoMis.classList.remove('hidden');
+          infoMis.innerHTML = `⚠ Ditemukan ketidaksesuaian kelas Wali Kelas terhadap data siswa aktif (${kelasOpts.map(k => 'Kelas ' + k).join(', ')}): ${esc(mismatchMessages.join(' | '))}. Klik <b>Sinkron Wali Kelas</b> atau sesuaikan labelnya.`;
+        } else {
+          infoMis.classList.add('hidden');
+          infoMis.textContent = '';
+        }
+      }
+
+      el('gridPiketInput').innerHTML = hariOpts.map(h => `
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">${h}</label>
+          <textarea rows="4" oninput="STATE.piket['${h}']=this.value;renderDoc()" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">${esc(STATE.piket[h] || '')}</textarea>
+        </div>`).join('');
+    }
+
+    function renderRiwayat() {
+      el('bodyRiwayat').innerHTML = STATE.riwayat.length
+        ? STATE.riwayat.map((r, i) => `
+          <tr class="hover:bg-slate-50">
+            <td class="p-2.5 font-semibold text-slate-800">${esc(r.nomorSk || '-')}</td>
+            <td class="p-2.5">${esc(r.semester)} / ${esc(r.tahunPelajaran)}</td>
+            <td class="p-2.5">${formatTanggalIndo(r.tanggalSk)}</td>
+            <td class="p-2.5 text-right space-x-2">
+              <button type="button" onclick="muatRiwayat(${i})" class="text-xs text-emerald-700 font-semibold hover:underline">Buka</button>
+              <button type="button" onclick="hapusRiwayat('${esc(r.idSk)}')" class="text-xs text-rose-600 font-semibold hover:underline">Hapus</button>
+            </td>
+          </tr>`).join('')
+        : `<tr><td colspan="4" class="p-4 text-center text-slate-400">Belum ada riwayat SK tersimpan.</td></tr>`;
+    }
+
+    function muatRiwayat(idx) {
+      const r = STATE.riwayat[idx];
+      if (!r) return;
+      STATE.idSk = r.idSk;
+      el('fNomor').value = r.nomorSk || '';
+      el('fSemester').value = r.semester || 'Ganjil';
+      el('fTapel').value = r.tahunPelajaran || '2026/2027';
+      el('fTanggalSk').value = r.tanggalSk || '';
+      el('fTanggalRapat').value = r.tanggalRapat || '';
+      el('cL1').checked = r.lampiranAktif ? !!r.lampiranAktif.l1 : true;
+      el('cL2').checked = r.lampiranAktif ? !!r.lampiranAktif.l2 : true;
+      el('cL3').checked = r.lampiranAktif ? !!r.lampiranAktif.l3 : true;
+      el('cJadwal').checked = r.lampiranAktif ? !!r.lampiranAktif.l4 : true;
+      STATE.tugasMengajar = Array.isArray(r.tugasMengajar) ? r.tugasMengajar : [];
+      STATE.tugasTambahan = Array.isArray(r.tugasTambahan) ? r.tugasTambahan : [];
+      ensureWaliKelasInTugasTambahan(false);
+      const pk = r.jadwalPiket || {};
+      STATE.piket = {
+        Senin: pk.senin || pk.Senin || '', Selasa: pk.selasa || pk.Selasa || '', Rabu: pk.rabu || pk.Rabu || '',
+        Kamis: pk.kamis || pk.Kamis || '', Jumat: pk.jumat || pk.Jumat || '', Sabtu: pk.sabtu || pk.Sabtu || '', Minggu: pk.minggu || pk.Minggu || ''
+      };
+      if (Array.isArray(pk.__hariLibur) && pk.__hariLibur.length) { STATE.hariLibur = pk.__hariLibur; simpanLiburLocal(); }
+      if (Array.isArray(pk.__jadwalList)) { STATE.jadwalList = deduplicateJadwal(pk.__jadwalList); simpanJadwalLocal(); }
+      if (Array.isArray(pk.__mapelCustom)) { STATE.mapelCustom = pk.__mapelCustom; simpanMapelLocal(); }
+      if (pk.__mapelAlias && typeof pk.__mapelAlias === 'object') { STATE.mapelAlias = pk.__mapelAlias; simpanMapelAliasLocal(); }
+      if (Array.isArray(pk.__slotConfig) && pk.__slotConfig.length) { STATE.slotConfig = pk.__slotConfig; simpanSlotLocal(); }
+      if (Array.isArray(pk.__aturanKhusus)) { STATE.aturanKhusus = pk.__aturanKhusus; simpanSlotLocal(); }
+      if (pk.__jamSetting && typeof pk.__jamSetting === 'object') {
+        STATE.jamMulai = pk.__jamSetting.jamMulai || '07:00';
+        STATE.durasiJp = parseInt(pk.__jamSetting.durasiJp, 10) || 35;
+        STATE.durasiIstirahat = parseInt(pk.__jamSetting.durasiIstirahat, 10) || 20;
+        syncJamSettingInputs();
+        simpanSlotLocal();
+      }
+      renderHariLiburControl(); renderMapelBadges(); renderSlotConfigUI(); renderEditors(); renderDoc(); syncSaveButtonLabel(); switchTab('umum');
+      showToast(`SK ${r.nomorSk || r.idSk} dimuat.`);
+    }
+
+    function resetBaru() {
+      STATE.idSk = '';
+      el('fNomor').value = '';
+      tarikGuruKeL1(false);
+      ensureWaliKelasInTugasTambahan(true);
+      renderEditors();
+      renderDoc();
+      syncSaveButtonLabel();
+      showToast('Mode SK baru aktif.');
+    }
+
+    function syncSaveButtonLabel() {
+      const btn = el('btnSaveTop');
+      if (!btn || btn.disabled) return;
+      btn.textContent = STATE.idSk ? 'Perbarui SK' : 'Simpan SK Baru';
+    }
+
+    function saveSk() {
+      const btn = el('btnSaveTop');
+      btn.disabled = true;
+      btn.textContent = 'Menyimpan...';
+      const payload = {
+        idSk: STATE.idSk, nomorSk: val('fNomor'), semester: val('fSemester'), tahunPelajaran: val('fTapel'),
+        tanggalSk: val('fTanggalSk'), tanggalRapat: val('fTanggalRapat'),
+        lampiranAktif: { l1: el('cL1').checked, l2: el('cL2').checked, l3: el('cL3').checked, l4: el('cJadwal').checked },
+        tugasMengajar: STATE.tugasMengajar, tugasTambahan: STATE.tugasTambahan,
+        jadwalPiket: {
+          senin: STATE.piket.Senin || '', selasa: STATE.piket.Selasa || '', rabu: STATE.piket.Rabu || '',
+          kamis: STATE.piket.Kamis || '', jumat: STATE.piket.Jumat || '', sabtu: STATE.piket.Sabtu || '', minggu: STATE.piket.Minggu || '',
+          __hariLibur: STATE.hariLibur, __jadwalList: STATE.jadwalList, __mapelCustom: STATE.mapelCustom, __mapelAlias: STATE.mapelAlias || {},
+          __slotConfig: STATE.slotConfig, __aturanKhusus: STATE.aturanKhusus,
+          __jamSetting: { jamMulai: STATE.jamMulai || '07:00', durasiJp: STATE.durasiJp || 35, durasiIstirahat: STATE.durasiIstirahat || 20 }
+        },
+        setting: { yayasan: val('fYayasan'), nomorSk: val('fNomor'), hariLibur: STATE.hariLibur }
+      };
+      callBackend('saveSkPembagianTugas', [payload])
+        .then(res => {
+          btn.disabled = false; syncSaveButtonLabel();
+          STATE.idSk = res.idSk || STATE.idSk;
+          if (res.data && Array.isArray(res.data.riwayat)) { STATE.riwayat = res.data.riwayat; simpanCacheRiwayat(STATE.riwayat); renderRiwayat(); }
+          showToast(res.message || 'SK, Hari Libur & Jadwal berhasil disimpan.');
+        })
+        .catch(err => { btn.disabled = false; syncSaveButtonLabel(); showToast(err && err.message ? err.message : 'Gagal menyimpan SK.', true); });
+    }
+
+    function hapusRiwayat(idSk) {
+      if (!confirm('Hapus riwayat SK ini dari Google Sheet?')) return;
+      callBackend('deleteSkPembagianTugas', [idSk])
+        .then(res => {
+          STATE.riwayat = STATE.riwayat.filter(x => x.idSk !== idSk);
+          if (STATE.idSk === idSk) { STATE.idSk = ''; syncSaveButtonLabel(); }
+          renderRiwayat();
+          showToast(res.message || 'Riwayat SK dihapus.');
+        })
+        .catch(err => showToast(err && err.message ? err.message : 'Gagal menghapus.', true));
+    }
+
+    function cetakSk() { renderDoc(); window.print(); }
+
+    function kopHtml() {
+      const nsmNpsn = [val('fNsm') ? `NSM: ${esc(val('fNsm'))}` : '', val('fNpsn') ? `NPSN: ${esc(val('fNpsn'))}` : ''].filter(Boolean).join(' | ');
+      return `<div class="kop">${STATE.logoUrl ? `<img src="${STATE.logoUrl}" alt="Logo">` : ''}<div class="kop-text"><div class="yayasan">${esc(val('fYayasan'))}</div><div class="madrasah">${esc(val('fMadrasah'))}</div><div class="info">${nsmNpsn}</div><div class="info">${esc(val('fAlamat'))}</div></div></div>`;
+    }
+
+    function ttdHtml() {
+      return `<div class="ttd-wrap"><div class="ttd-box">Ditetapkan di : ${esc(val('fKota') || '-')}<br>Pada tanggal &nbsp;: ${formatTanggalIndo(val('fTanggalSk'))}<br><br>Kepala Madrasah,<div class="ttd-space"></div><b><u>${esc(val('fKepala') || '..............................')}</u></b><br>NIP/PegID. ${esc(val('fNipKepala') || '-')}</div></div>`;
+    }
+
+    function lampHead(roman, isJadwal) {
+      const extraStyle = isJadwal ? ' style="font-size:6pt;line-height:1.15;margin-bottom:3px;text-align:right;"' : '';
+      return `<div class="lampiran-header"${extraStyle}>Lampiran ${roman} : Keputusan Kepala ${esc(val('fMadrasah'))}<br>Nomor &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;: ${esc(val('fNomor') || '...')}<br>Tanggal &nbsp;&nbsp;&nbsp;: ${formatTanggalIndo(val('fTanggalSk'))}</div>`;
+    }
+
+    function linesToHtml(text) { return esc(text).split('\n').filter(Boolean).join('<br>') || '&nbsp;'; }
+
+    function singkatkanNamaGuru(nama) {
+      let s = String(nama || '').trim();
+      if (!s) return '';
+      s = s.split(',')[0].trim();
+      s = s.replace(/\s+(S\.?Pd\.?I?|S\.?Ag\.?|S\.?Kom\.?|S\.?Si\.?|S\.?E\.?|S\.?H\.?|S\.?Sos\.?|M\.?Pd\.?I?|M\.?Ag\.?|M\.?Si\.?|M\.?M\.?|A\.?Ma\.?|Gr\.?|S\.?Psi\.?|S\.?Or\.?)\.?$/i, '').trim();
+      s = s.replace(/^(Drs?\.?|Dra\.?|H\.?|Hj\.?|KH\.?|Ust\.?|Ustadz\.?|Ustadzah\.?)\s+/i, '').trim();
+      const parts = s.split(/\s+/).filter(Boolean);
+      if (parts.length === 1) return parts[0].charAt(0).toUpperCase() + parts[0].slice(1).toLowerCase();
+      if (parts.length === 2 && s.length <= 14) return parts.map(p => p.charAt(0).toUpperCase() + p.slice(1).toLowerCase()).join(' ');
+      return `${parts[0].charAt(0).toUpperCase() + parts[0].slice(1).toLowerCase()} ${parts.slice(1).map(p => p.charAt(0).toUpperCase() + '.').join(' ')}`;
+    }
+
+    function singkatkanMapel(mapel) {
+      const m = String(mapel || '').trim();
+      if (!m) return '-';
+      if (STATE.mapelAlias && STATE.mapelAlias[m]) return String(STATE.mapelAlias[m]).trim();
+      const ml = m.toLowerCase();
+      if (ml.includes('sejarah kebudayaan islam') || ml.includes('(ski)')) return 'SKI';
+      if (ml.includes("al-qur'an hadis") || ml.includes('al quran hadis') || ml.includes("qur'an hadis")) return "Qur'an Hadis";
+      if (ml.includes('pendidikan pancasila')) return 'Pancasila';
+      if (ml.includes('bahasa indonesia')) return 'B. Indonesia';
+      if (ml.includes('bahasa arab')) return 'B. Arab';
+      if (ml.includes('bahasa inggris')) return 'B. Inggris';
+      if (ml.includes('bahasa daerah') || ml.includes('bahasa jawa') || ml.includes('muatan lokal (bahasa daerah)')) return 'B. Daerah';
+      if (ml.includes('seni dan budaya') || ml.includes('seni budaya')) return 'SBdP';
+      if (ml.includes('akidah akhlak')) return 'Akidah Akhlak';
+      if (ml.includes('pjok')) return 'PJOK';
+      if (ml.includes('ipas')) return 'IPAS';
+      return m;
+    }
+
+    function buildGuruCodeMap() {
+      const map = new Map();
+      const list = [];
+      const hariAktif = getHariAktif();
+      const jpByGuru = new Map();
+      STATE.jadwalList
+        .filter(j => !hariAktif.length || hariAktif.includes(j.hari))
+        .forEach(j => {
+          const nama = String(j.guru || '').trim();
+          if (nama) {
+            const jpVal = parseFloat(String(j.jp || '0').replace(',', '.')) || 0;
+            jpByGuru.set(nama, (jpByGuru.get(nama) || 0) + jpVal);
+          }
+          const nama2 = String(j.guru2 || '').trim();
+          if (nama2) {
+            const jp2Val = parseFloat(String(j.jp2 || '1').replace(',', '.')) || 0;
+            jpByGuru.set(nama2, (jpByGuru.get(nama2) || 0) + jp2Val);
+          }
+        });
+
+      const scheduledSet = new Set(
+        Array.from(jpByGuru.entries())
+          .filter(([, jp]) => jp > 0)
+          .map(([nama]) => nama)
+      );
+      if (!scheduledSet.size) {
+        STATE.jadwalList.forEach(j => {
+          const nama = String(j.guru || '').trim();
+          if (nama) scheduledSet.add(nama);
+        });
+      }
+
+      const orderedNames = [];
+      const seen = new Set();
+      STATE.guruList.forEach(g => {
+        const nama = String((g && g.nama) || '').trim();
+        if (nama && scheduledSet.has(nama) && !seen.has(nama)) {
+          seen.add(nama);
+          orderedNames.push(nama);
+        }
+      });
+      scheduledSet.forEach(nama => {
+        if (!seen.has(nama)) {
+          seen.add(nama);
+          orderedNames.push(nama);
+        }
+      });
+
+      orderedNames.forEach((nama, idx) => {
+        const kode = `G${idx + 1}`;
+        const jtm = jpByGuru.get(nama) || 0;
+        map.set(nama, kode);
+        list.push({ kode, nama, jtm });
+      });
+      return { map, list };
+    }
+
+    function renderDoc() {
+      const l1 = el('cL1').checked, l2 = el('cL2').checked, l3 = el('cL3').checked, l4 = el('cJadwal').checked;
+      const sem = val('fSemester').toUpperCase(), tp = val('fTapel'), mad = val('fMadrasah') || 'MADRASAH IBTIDAIYAH';
+      const hariAktif = getHariAktif();
+
+      const labels = ['KESATU', 'KEDUA', 'KETIGA', 'KEEMPAT', 'KELIMA', 'KEENAM', 'KETUJUH'];
+      const diktum = [];
+      let no = 1;
+      if (l1) { diktum.push(`<div class="diktum-row"><div class="diktum-label">${labels[no-1]}</div><div class="diktum-sep">:</div><div class="diktum-body">Menetapkan pembagian tugas guru dalam kegiatan proses belajar mengajar dan bimbingan semester ${sem} Tahun Pelajaran ${esc(tp)} sebagaimana tercantum dalam <b>Lampiran I</b> Keputusan ini.</div></div>`); no++; }
+      if (l2) { diktum.push(`<div class="diktum-row"><div class="diktum-label">${labels[no-1]}</div><div class="diktum-sep">:</div><div class="diktum-body">Menugaskan guru dan tenaga kependidikan untuk melaksanakan tugas tambahan sebagaimana tercantum dalam <b>Lampiran II</b> Keputusan ini.</div></div>`); no++; }
+      if (l3) { diktum.push(`<div class="diktum-row"><div class="diktum-label">${labels[no-1]}</div><div class="diktum-sep">:</div><div class="diktum-body">Menetapkan jadwal piket guru sebagaimana tercantum dalam <b>Lampiran III</b> Keputusan ini.</div></div>`); no++; }
+      if (l4) { diktum.push(`<div class="diktum-row"><div class="diktum-label">${labels[no-1]}</div><div class="diktum-sep">:</div><div class="diktum-body">Menetapkan jadwal pelajaran sebagaimana tercantum dalam <b>Lampiran IV</b> Keputusan ini.</div></div>`); no++; }
+      diktum.push(`<div class="diktum-row"><div class="diktum-label">${labels[no-1]}</div><div class="diktum-sep">:</div><div class="diktum-body">Masing-masing guru dan tenaga kependidikan melaporkan pelaksanaan tugasnya secara tertulis dan berkala kepada Kepala Madrasah.</div></div>`); no++;
+      diktum.push(`<div class="diktum-row"><div class="diktum-label">${labels[no-1]}</div><div class="diktum-sep">:</div><div class="diktum-body">Segala biaya yang timbul akibat pelaksanaan keputusan ini dibebankan pada anggaran madrasah yang sesuai.</div></div>`); no++;
+      diktum.push(`<div class="diktum-row"><div class="diktum-label">${labels[no-1]}</div><div class="diktum-sep">:</div><div class="diktum-body">Apabila terdapat kekeliruan dalam keputusan ini akan diperbaiki sebagaimana mestinya. Keputusan ini mulai berlaku sejak tanggal ditetapkan.</div></div>`);
+
+      let html = `
+        <div class="paper">
+          ${kopHtml()}
+          <div class="judul-sk">
+            <div>KEPUTUSAN KEPALA ${esc(mad.toUpperCase())}</div>
+            <div class="nomor">Nomor : ${esc(val('fNomor') || '....................................')}</div>
+            <br><div>TENTANG</div><div>PEMBAGIAN TUGAS GURU DAN TENAGA KEPENDIDIKAN</div><div>SEMESTER ${sem} TAHUN PELAJARAN ${esc(tp)}</div>
+          </div>
+          <table class="konsideran">
+            <tr><td class="col1">Menimbang</td><td class="col2">:</td><td><ol type="a"><li>bahwa dalam rangka memperlancar pelaksanaan proses belajar mengajar dan layanan pendidikan di ${esc(mad)}, perlu menetapkan pembagian tugas guru dan tenaga kependidikan;</li><li>bahwa berdasarkan pertimbangan sebagaimana dimaksud pada huruf a, perlu menetapkan Keputusan Kepala ${esc(mad)}.</li></ol></td></tr>
+            <tr><td class="col1">Mengingat</td><td class="col2">:</td><td><ol><li>Undang-Undang Nomor 20 Tahun 2003 tentang Sistem Pendidikan Nasional;</li><li>Undang-Undang Nomor 14 Tahun 2005 tentang Guru dan Dosen;</li><li>Peraturan Pemerintah Nomor 57 Tahun 2021 tentang Standar Nasional Pendidikan sebagaimana telah diubah dengan PP Nomor 4 Tahun 2022;</li><li>Keputusan Menteri Agama (KMA) Nomor 450 Tahun 2024 tentang Pedoman Implementasi Kurikulum pada Madrasah serta Keputusan Dirjen Pendis yang berlaku;</li><li>Kalender Pendidikan Madrasah Tahun Pelajaran ${esc(tp)};</li><li>Hasil Rapat Dewan Guru ${esc(mad)} tanggal ${formatTanggalIndo(val('fTanggalRapat'))}.</li></ol></td></tr>
+          </table>
+          <div class="memutuskan">MEMUTUSKAN:</div>
+          <div style="font-weight:bold;margin-bottom:6px;">Menetapkan :</div>
+          ${diktum.join('')}
+          ${ttdHtml()}
+        </div>`;
+
+      if (l1) {
+        const rows = STATE.tugasMengajar.map((g, i) => `<tr><td class="tc">${i + 1}</td><td><b>${esc(g.nama)}</b>${g.nip ? `<br><small>NIP/PegID: ${esc(g.nip)}</small>` : ''}</td><td class="tc">${esc(g.gol || '-')}</td><td>${esc(g.jabatan || '-')}</td><td>${esc(g.mapel || '-')}</td><td class="tc">${esc(g.kelas || '-')}</td><td class="tc">${esc(g.jp || '')}</td><td>${esc(g.ket || '')}</td></tr>`).join('');
+        html += `<div class="paper page-break">${lampHead('I')}<div class="lampiran-title">PEMBAGIAN TUGAS MENGAJAR GURU (KBM)<br>SEMESTER ${sem} TAHUN PELAJARAN ${esc(tp)}</div><table class="doc-table"><thead><tr><th style="width:30px;">No</th><th>Nama Guru / NIP / PegID</th><th style="width:65px;">Gol.</th><th>Jabatan</th><th>Mata Pelajaran / Tugas</th><th style="width:62px;">Kelas</th><th style="width:42px;">JP</th><th style="width:65px;">Ket.</th></tr></thead><tbody>${rows || '<tr><td colspan="8" class="tc">Belum ada data guru.</td></tr>'}</tbody></table>${ttdHtml()}</div>`;
+      }
+
+      if (l2) {
+        const rows = STATE.tugasTambahan.map((t, i) => `<tr><td class="tc">${i + 1}</td><td>${esc(t.nama)}</td><td>${esc(t.jenis)}</td><td>${esc(t.ket)}</td></tr>`).join('');
+        html += `<div class="paper page-break">${lampHead('II')}<div class="lampiran-title">PEMBAGIAN TUGAS TAMBAHAN &amp; TENAGA KEPENDIDIKAN<br>SEMESTER ${sem} TAHUN PELAJARAN ${esc(tp)}</div><table class="doc-table"><thead><tr><th style="width:32px;">No</th><th>Nama</th><th>Jenis Tugas Tambahan</th><th>Uraian / Keterangan</th></tr></thead><tbody>${rows || '<tr><td colspan="4" class="tc">Belum ada tugas tambahan.</td></tr>'}</tbody></table>${ttdHtml()}</div>`;
+      }
+
+      if (l3) {
+        html += `<div class="paper page-break">${lampHead('III')}<div class="lampiran-title">JADWAL PIKET GURU<br>SEMESTER ${sem} TAHUN PELAJARAN ${esc(tp)}</div><table class="doc-table"><thead><tr>${hariAktif.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody><tr style="height:120px;">${hariAktif.map(h => `<td>${linesToHtml(STATE.piket[h] || '')}</td>`).join('')}</tr></tbody></table>${ttdHtml()}</div>`;
+      }
+
+      if (l4) {
+        const { map: kodeMap, list: legendaList } = buildGuruCodeMap();
+        const kelasAktif = getKelasAktifList();
+        const showMingguLibur = STATE.hariLibur.includes('Minggu');
+        const hariWidth = ((showMingguLibur ? 82 : 88) / (hariAktif.length || 6)).toFixed(2);
+
+        const parseJamToMin = (str) => {
+          const m = String(str || '07:00').match(/^(\d{1,2}):(\d{2})$/);
+          if (!m) return 7 * 60;
+          return (parseInt(m[1], 10) * 60) + parseInt(m[2], 10);
+        };
+        const fmtMinToJam = (mins) => {
+          const norm = ((mins % (24 * 60)) + (24 * 60)) % (24 * 60);
+          const h = String(Math.floor(norm / 60)).padStart(2, '0');
+          const mm = String(norm % 60).padStart(2, '0');
+          return `${h}.${mm}`;
+        };
+        let curMin = parseJamToMin(STATE.jamMulai || '07:00');
+        const jpMin = Math.max(10, parseInt(STATE.durasiJp, 10) || 35);
+        const brkMin = Math.max(5, parseInt(STATE.durasiIstirahat, 10) || 20);
+        const slotRowsMeta = STATE.slotConfig.map(slot => {
+          const isKbm = slot.type === 'kbm';
+          const dur = isKbm ? ((parseFloat(slot.jp) || 2) * jpMin) : Math.max(1, parseInt(slot.durasi, 10) || brkMin);
+          const startMin = curMin;
+          const endMin = curMin + dur;
+          curMin = endMin;
+          return { slot, jamRange: `${fmtMinToJam(startMin)} - ${fmtMinToJam(endMin)}` };
+        });
+
+        const rowsHtml = [];
+        kelasAktif.forEach((kls, kIdx) => {
+          slotRowsMeta.forEach(({ slot, jamRange }, sIdx) => {
+            const kelasLabel = String(kls).replace(/^kelas\s+/i, '');
+            const kelasCell = sIdx === 0
+              ? `<td rowspan="${slotRowsMeta.length}" class="jadwal-kelas-cell">${esc(kelasLabel)}</td>`
+              : '';
+
+            if (slot.type === 'break') {
+              rowsHtml.push(`
+                <tr class="jadwal-break-row">
+                  ${kelasCell}
+                  <td class="jadwal-slot-cell">${esc(slot.label)}${jamRange ? ` (${esc(jamRange)})` : ''}</td>
+                  ${hariAktif.map(() => `<td>${esc(slot.label)}</td>`).join('')}
+                  ${(kIdx === 0 && sIdx === 0 && showMingguLibur) ? `<td rowspan="${kelasAktif.length * slotRowsMeta.length}" class="jadwal-libur-cell">MINGGU<br>(LIBUR)</td>` : ''}
+                </tr>`);
+              return;
+            }
+
+            const hariCells = hariAktif.map(h => {
+              const aturan = STATE.aturanKhusus.find(a => a.hari === h && a.slotId === slot.id);
+              if (aturan) return `<td class="tc" style="font-weight:bold;background:#f8fafc;">${esc(aturan.label)}</td>`;
+              const cell = getMatrixCell(h, slot.id, kls);
+              if (!cell || (!cell.mapel && !cell.guru)) return '<td class="tc" style="color:#94a3b8;">-</td>';
+              const kode = cell.guru ? (kodeMap.get(String(cell.guru).trim()) || '') : '';
+              let line2 = '';
+              if (cell.mapel2 || cell.guru2) {
+                const kode2 = cell.guru2 ? (kodeMap.get(String(cell.guru2).trim()) || '') : '';
+                line2 = `<div style="border-top:1px dashed #94a3b8;margin-top:1px;padding-top:1px;">${esc(singkatkanMapel(cell.mapel2))}${kode2 ? ` <b>[${esc(kode2)}]</b>` : ''}</div>`;
+              }
+              return `<td>${esc(singkatkanMapel(cell.mapel))}${kode ? ` <b>[${esc(kode)}]</b>` : ''}${line2}</td>`;
+            }).join('');
+
+            rowsHtml.push(`
+              <tr>
+                ${kelasCell}
+                <td class="jadwal-slot-cell">${esc(slot.label)}${jamRange ? `<br><span style="color:#475569;">${esc(jamRange)}</span>` : ''}</td>
+                ${hariCells}
+                ${(kIdx === 0 && sIdx === 0 && showMingguLibur) ? `<td rowspan="${kelasAktif.length * slotRowsMeta.length}" class="jadwal-libur-cell">MINGGU<br>(LIBUR)</td>` : ''}
+              </tr>`);
+          });
+        });
+
+        const legendaHtml = legendaList.length
+          ? legendaList.map(item => `<div><b>[${esc(item.kode)}]</b> ${esc(item.nama)} (${esc(item.jtm)} JTM)</div>`).join('')
+          : '<div style="color:#64748b;">Belum ada data guru.</div>';
+
+        html += `
+          <div class="paper-jadwal ${STATE.jadwalOrient === 'portrait' ? 'is-portrait' : ''} page-break">
+            <div>
+              ${lampHead('IV', true)}
+              <div class="lampiran-title">JADWAL PELAJARAN — ${esc(mad.toUpperCase())}<br>SEMESTER ${sem} TAHUN PELAJARAN ${esc(tp)}</div>
+              <table class="jadwal-kode-table">
+                <thead>
+                  <tr>
+                    <th style="width:6%;">KELAS</th>
+                    <th style="width:11%;">JAM / WAKTU</th>
+                    ${hariAktif.map(h => `<th style="width:${hariWidth}%;">${h.toUpperCase()}</th>`).join('')}
+                    ${showMingguLibur ? '<th style="width:6%;">LIBUR</th>' : ''}
+                  </tr>
+                </thead>
+                <tbody>${rowsHtml.join('')}</tbody>
+              </table>
+            </div>
+
+            <div class="jadwal-kode-footer">
+              <div class="legenda-box">
+                <div class="legenda-title">Legenda Kode Guru</div>
+                <div class="legenda-grid">${legendaHtml}</div>
+              </div>
+
+              ${ttdHtml()}
+            </div>
+          </div>`;
+      }
+
+      el('paperWrap').innerHTML = html;
+    }
+
+    window.addEventListener('DOMContentLoaded', loadData);
+  </script>
+</body>
+</html>

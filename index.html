@@ -1,0 +1,1032 @@
+<?php
+// index.php - Portal KKM Madrasah (Nuansa Hijau Madrasah + Menu Lengkap + Mode KKM + Feature Gating)
+header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
+header('Pragma: no-cache');
+?>
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Portal KKM Madrasah</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #e2f3ea;
+      --surface: #fbfffd;
+      --ink: #07261b;
+      --muted: #3b6656;
+      --line: #b7decb;
+      --primary: #066f47;
+      --primary-dark: #03412b;
+      --primary-mid: #0a8f5d;
+      --primary-soft: #d5f0e3;
+      --gold: #d49b1a;
+      --gold-soft: #fef5d7;
+      --shadow: 0 8px 24px rgba(3, 65, 43, 0.11);
+      --radius: 18px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(rgba(6, 111, 71, 0.12) 1.3px, transparent 1.3px),
+        radial-gradient(rgba(212, 155, 26, 0.08) 1.3px, transparent 1.3px),
+        linear-gradient(180deg, #d7efe3 0%, #e7f6ee 45%, #ddf2e7 100%);
+      background-size: 26px 26px, 26px 26px, 100% 100%;
+      background-position: 0 0, 13px 13px, 0 0;
+      color: var(--ink);
+      min-height: 100vh;
+      overflow-x: hidden;
+      padding-bottom: 44px;
+    }
+
+    /* ===== LAYAR LOGIN MULTI-TENANT ===== */
+    #loginOverlay {
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(circle at 18% 18%, rgba(212, 155, 26, 0.22), transparent 44%),
+        radial-gradient(circle at 82% 82%, rgba(16, 185, 129, 0.26), transparent 46%),
+        linear-gradient(145deg, #012b1c 0%, #034a31 50%, #067249 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 9999;
+    }
+    .login-card {
+      background: #ffffff;
+      width: 100%;
+      max-width: 375px;
+      border-radius: 24px;
+      padding: 30px 24px;
+      box-shadow: 0 24px 60px rgba(1, 43, 28, 0.42);
+      border: 2px solid rgba(212, 155, 26, 0.45);
+      text-align: center;
+    }
+    .login-logo-box {
+      width: 70px;
+      height: 70px;
+      margin: 0 auto 12px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, #d5f0e3, #b2e4cc);
+      border: 2px solid #066f47;
+      display: grid;
+      place-items: center;
+      font-size: 36px;
+      overflow: hidden;
+      box-shadow: 0 6px 14px rgba(3, 65, 43, 0.16);
+    }
+    .login-logo-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      padding: 4px;
+    }
+    .login-card input {
+      width: 100%;
+      height: 44px;
+      border: 1.5px solid #b7decb;
+      border-radius: 12px;
+      padding: 0 14px;
+      font-size: 14px;
+      margin-bottom: 10px;
+      outline: none;
+      background: #f1faf5;
+      color: var(--ink);
+    }
+    .login-card input:focus {
+      border-color: var(--primary);
+      background: #fff;
+      box-shadow: 0 0 0 3px rgba(6, 111, 71, 0.15);
+    }
+    .btn-login {
+      width: 100%;
+      height: 44px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--primary-dark), var(--primary), var(--primary-mid));
+      color: #fff;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(3, 65, 43, 0.28);
+    }
+    .btn-login:disabled { opacity: 0.7; cursor: not-allowed; }
+
+    /* ===== HEADER APP-STYLE ===== */
+    .app-header {
+      position: relative;
+      background:
+        radial-gradient(circle at 88% 12%, rgba(251, 191, 36, 0.22), transparent 36%),
+        radial-gradient(circle at 12% 90%, rgba(52, 211, 153, 0.22), transparent 42%),
+        linear-gradient(135deg, #012c1d 0%, var(--primary-dark) 38%, var(--primary) 78%, var(--primary-mid) 100%);
+      color: #fff;
+      padding: 18px 16px 50px;
+      border-bottom-left-radius: 28px;
+      border-bottom-right-radius: 28px;
+      border-bottom: 4px solid var(--gold);
+      box-shadow: 0 12px 30px rgba(1, 44, 29, 0.28);
+    }
+
+    .header-inner { max-width: 1120px; margin: 0 auto; }
+    .header-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .brand-logo {
+      width: 50px; height: 50px; border-radius: 15px;
+      background: rgba(255, 255, 255, 0.96); border: 2px solid rgba(253, 230, 138, 0.9);
+      display: grid; place-items: center; font-size: 24px; flex-shrink: 0; overflow: hidden;
+      box-shadow: 0 4px 14px rgba(1, 44, 29, 0.3);
+    }
+    .brand-logo img { width: 100%; height: 100%; object-fit: contain; padding: 3px; display: none; }
+    .brand-logo.has-img img { display: block; }
+    .brand-logo.has-img .brand-fallback { display: none; }
+    .brand-text { min-width: 0; }
+    .brand-text h1 { margin: 0; font-size: 17px; font-weight: 800; letter-spacing: -0.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .brand-text p { margin: 2px 0 0; font-size: 11.5px; color: #c8f7df; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .header-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .btn-icon {
+      width: 38px; height: 38px; border-radius: 12px; border: 1px solid rgba(255, 255, 255, 0.32);
+      background: rgba(255, 255, 255, 0.16); color: #fff; font-size: 16px; display: grid; place-items: center; cursor: pointer;
+    }
+    .btn-out {
+      height: 38px; padding: 0 13px; border-radius: 12px; border: 1px solid rgba(253, 230, 138, 0.7);
+      background: rgba(255, 255, 255, 0.14); color: #fff; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .header-meta { margin-top: 12px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .chip-top {
+      font-size: 11px; font-weight: 700; padding: 4px 11px; border-radius: 999px;
+      background: rgba(255, 255, 255, 0.2); border: 1px solid rgba(255, 255, 255, 0.3); color: #fff;
+      display: inline-flex; align-items: center; gap: 5px;
+    }
+    .chip-top.gold { background: var(--gold-soft); border-color: #f4c85b; color: #6f4500; }
+
+    /* ===== MAIN CONTAINER ===== */
+    .container { max-width: 1120px; margin: -30px auto 0; padding: 0 14px; }
+    .toolbar {
+      background: var(--surface); border-radius: 16px; padding: 8px; display: flex; gap: 8px;
+      box-shadow: 0 10px 26px rgba(3, 65, 43, 0.14); margin-bottom: 16px; border: 1.5px solid var(--line);
+    }
+    .search-wrap { position: relative; flex: 1; min-width: 0; }
+    .search-wrap span { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); font-size: 13px; opacity: 0.7; pointer-events: none; }
+    .search-wrap input {
+      width: 100%; height: 38px; border: 1px solid var(--line); border-radius: 11px;
+      padding: 0 10px 0 32px; font-size: 13.5px; font-weight: 600; background: #edf8f2; color: var(--ink); outline: none;
+    }
+    .filter-select {
+      height: 38px; border: 1px solid var(--line); border-radius: 11px; padding: 0 8px;
+      font-size: 12.5px; font-weight: 700; color: var(--primary-dark); background: #edf8f2; max-width: 132px; outline: none;
+    }
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 9px; margin-bottom: 18px; }
+    .kpi-card {
+      background: linear-gradient(180deg, #ffffff 0%, #ebf7f0 100%); border-radius: 15px; padding: 12px 8px;
+      text-align: center; box-shadow: var(--shadow); border: 1px solid var(--line); border-top: 3.5px solid var(--primary);
+    }
+    .kpi-icon { font-size: 19px; line-height: 1; margin-bottom: 4px; }
+    .kpi-val { font-size: 17px; font-weight: 800; color: var(--primary-dark); letter-spacing: -0.02em; line-height: 1.15; }
+    .kpi-lbl { font-size: 10px; font-weight: 700; color: var(--muted); margin-top: 2px; text-transform: uppercase; letter-spacing: 0.03em; }
+    .kpi-lp { font-size: 9.5px; font-weight: 700; color: var(--primary); margin-top: 3px; }
+    .sec-title { display: flex; align-items: center; justify-content: space-between; margin: 4px 2px 10px; }
+    .sec-title h2 { margin: 0; font-size: 14.5px; font-weight: 800; color: var(--primary-dark); display: flex; align-items: center; gap: 7px; }
+    .sec-title h2::before { content: ''; display: inline-block; width: 5px; height: 16px; border-radius: 999px; background: linear-gradient(180deg, var(--primary), var(--gold)); }
+    .sec-title span { font-size: 11px; font-weight: 700; color: var(--primary-dark); background: var(--primary-soft); padding: 2px 9px; border-radius: 999px; border: 1px solid var(--line); }
+    .menu-card-box {
+      background: linear-gradient(180deg, #ffffff 0%, #f1faf5 100%); border-radius: var(--radius);
+      padding: 18px 10px; box-shadow: var(--shadow); border: 1.5px solid var(--line); margin-bottom: 18px;
+    }
+    .menu-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 16px 8px; }
+    .app-item { background: none; border: none; padding: 2px; display: flex; flex-direction: column; align-items: center; gap: 7px; cursor: pointer; color: var(--ink); }
+    .app-squircle {
+      width: 54px; height: 54px; border-radius: 17px; display: grid; place-items: center; font-size: 24px;
+      box-shadow: 0 4px 12px rgba(3, 65, 43, 0.11); border: 1.5px solid rgba(255, 255, 255, 0.9);
+      position: relative;
+    }
+    .app-item[data-theme="teal"] .app-squircle    { background: linear-gradient(135deg, #bdf5ec, #79e2d2); }
+    .app-item[data-theme="emerald"] .app-squircle { background: linear-gradient(135deg, #bef5da, #7ee0b1); }
+    .app-item[data-theme="sage"] .app-squircle    { background: linear-gradient(135deg, #cdecd8, #97d1ad); }
+    .app-item[data-theme="blue"] .app-squircle    { background: linear-gradient(135deg, #ccebe6, #8fd4ca); }
+    .app-item[data-theme="indigo"] .app-squircle  { background: linear-gradient(135deg, #c6ead5, #8bc9a6); }
+    .app-item[data-theme="amber"] .app-squircle   { background: linear-gradient(135deg, #fef0bd, #f5d36b); }
+    .app-item[data-theme="rose"] .app-squircle    { background: linear-gradient(135deg, #e7f6e6, #b8e2b5); }
+    .app-label { font-size: 11px; font-weight: 700; line-height: 1.2; text-align: center; color: #0e3828; max-width: 82px; }
+
+    /* Penanda menu terkunci (ikon tetap terlihat) */
+    .app-item.is-locked .app-squircle { opacity: 0.65; filter: grayscale(0.25); }
+    .app-item.is-locked .app-squircle::after {
+      content: '🔒';
+      position: absolute;
+      right: -4px;
+      bottom: -4px;
+      font-size: 12px;
+      background: #fff;
+      border-radius: 999px;
+      padding: 2px 3px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.22);
+      line-height: 1;
+    }
+    .app-item.is-locked .app-label { color: var(--muted); }
+
+    .recap-tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 10px; scrollbar-width: none; }
+    .tab-pill { flex: 0 0 auto; padding: 6px 13px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--muted); font-size: 11.5px; font-weight: 700; cursor: pointer; }
+    .tab-pill.active { background: linear-gradient(135deg, var(--primary-dark), var(--primary)); border-color: var(--primary-dark); color: #fff; }
+    .recap-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; margin-bottom: 16px; }
+    .r-card { background: linear-gradient(180deg, #ffffff 0%, #f3fbf6 100%); border-radius: 16px; padding: 14px; border: 1px solid var(--line); border-left: 4px solid var(--primary); box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 8px; }
+    .r-head { display: flex; align-items: center; justify-content: space-between; font-size: 12px; font-weight: 800; color: var(--muted); }
+    .r-go { border: 1px solid var(--line); background: var(--primary-soft); color: var(--primary-dark); font-size: 10.5px; font-weight: 800; padding: 3px 9px; border-radius: 999px; cursor: pointer; text-decoration: none; }
+    .r-big { font-size: 20px; font-weight: 800; color: var(--primary-dark); }
+    .bar-bg { width: 100%; height: 7px; border-radius: 999px; background: #d4ece0; overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--primary-dark), #10b981); }
+    .chips { display: flex; gap: 5px; flex-wrap: wrap; }
+    .chip { font-size: 10.5px; font-weight: 700; padding: 3px 7px; border-radius: 7px; background: #e3f3eb; color: #194534; }
+    .chip.ok { background: #ccf5db; color: #0b5328; }
+    .chip.warn { background: #fef3c7; color: #8c4a03; }
+    .chip.bad { background: #ffe4e6; color: #9f1239; }
+    .chip.info { background: #d6f0ee; color: #0f5650; }
+    .table-card { background: var(--surface); border-radius: 16px; border: 1.5px solid var(--line); box-shadow: var(--shadow); overflow: hidden; }
+    .table-head { padding: 12px 14px; font-size: 12.5px; font-weight: 800; border-bottom: 1.5px solid var(--line); display: flex; justify-content: space-between; align-items: center; background: linear-gradient(90deg, var(--primary-soft), #ebf8f1); color: var(--primary-dark); }
+    .table-scroll { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    th, td { padding: 9px 12px; border-bottom: 1px solid #d9efe4; text-align: left; white-space: nowrap; }
+    th { font-size: 10.5px; font-weight: 800; color: var(--primary-dark); text-transform: uppercase; background: #eff9f4; }
+    th.num, td.num { text-align: right; font-variant-numeric: tabular-nums; }
+    .links-card { background: linear-gradient(180deg, #ffffff 0%, #f1faf5 100%); border-radius: 16px; border: 1.5px solid var(--line); box-shadow: var(--shadow); padding: 14px; margin-top: 10px; }
+    .links-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(195px, 1fr)); gap: 8px; }
+    .link-pill { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line); background: #eaf7f0; color: var(--primary-dark); text-decoration: none; font-size: 12px; font-weight: 700; }
+    .link-pill-url { display: block; font-size: 10px; font-weight: 600; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 1px; }
+    .link-pill-ext { font-size: 12px; color: var(--primary); flex-shrink: 0; }
+
+    /* ===== PANEL KKM ===== */
+    .kkm-panel-card { background: var(--surface); border-radius: 16px; border: 1.5px solid var(--line); box-shadow: var(--shadow); overflow: hidden; margin-bottom: 16px; }
+    .kkm-panel-head { padding: 12px 14px; font-size: 12.5px; font-weight: 800; border-bottom: 1.5px solid var(--line); display: flex; justify-content: space-between; align-items: center; background: linear-gradient(90deg, var(--primary-soft), #ebf8f1); color: var(--primary-dark); }
+    .kkm-panel-body { padding: 14px; }
+    .kkm-kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-bottom: 12px; }
+    .kkm-kpi-box { background: #f2fbf6; border: 1px solid var(--line); border-radius: 12px; padding: 10px; text-align: center; }
+    .kkm-kpi-box strong { display: block; font-size: 15px; color: var(--primary-dark); }
+    .kkm-kpi-box small { font-size: 10.5px; color: var(--muted); font-weight: 700; }
+    .kkm-form-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+    .kkm-inp, .kkm-sel { height: 38px; border: 1px solid var(--line); border-radius: 10px; padding: 0 10px; background: #edf8f2; font-size: 12.5px; color: var(--ink); }
+    .kkm-btn-save { height: 38px; padding: 0 14px; border: none; border-radius: 10px; background: linear-gradient(135deg, var(--primary-dark), var(--primary)); color: #fff; font-size: 12px; font-weight: 700; cursor: pointer; }
+
+    /* ===== MODAL INFO MEMBER ===== */
+    #memberGateModal {
+      position: fixed;
+      inset: 0;
+      background: rgba(1, 43, 28, 0.56);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 10000;
+    }
+    .member-modal-card {
+      background: #fff;
+      width: 100%;
+      max-width: 390px;
+      border-radius: 20px;
+      padding: 22px 20px;
+      border: 2px solid var(--gold);
+      box-shadow: 0 20px 50px rgba(1, 43, 28, 0.35);
+      text-align: center;
+    }
+    .member-modal-card h3 { margin: 6px 0 6px; font-size: 17px; color: var(--primary-dark); }
+    .member-modal-card p { margin: 0 0 16px; font-size: 13px; color: var(--muted); line-height: 1.5; }
+    .member-modal-actions { display: flex; gap: 8px; justify-content: center; }
+    .member-btn-close {
+      height: 38px; padding: 0 16px; border-radius: 11px; border: 1px solid var(--line);
+      background: #edf8f2; color: var(--primary-dark); font-size: 12.5px; font-weight: 700; cursor: pointer;
+    }
+
+    @media (max-width: 768px) {
+      .menu-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px 4px; }
+      .kkm-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .recap-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    }
+  </style>
+</head>
+<body>
+  <div id="loginOverlay">
+    <div class="login-card">
+      <div class="login-logo-box"><span>🕌</span></div>
+      <h2 style="margin:0 0 4px;font-size:19px;color:#03412b;">Portal KKM</h2>
+      <p style="margin:0 0 20px;font-size:12.5px;color:#3b6656;">Masuk menggunakan akun lembaga madrasah</p>
+      <input type="text" id="loginUser" placeholder="Username" autocomplete="username" />
+      <input type="password" id="loginPass" placeholder="Password" autocomplete="current-password" />
+      <button type="button" id="btnLogin" class="btn-login" onclick="prosesLogin()">Masuk Aplikasi</button>
+      <p id="loginErr" style="color:#e11d48;font-size:12px;font-weight:600;margin:10px 0 0;min-height:18px;"></p>
+    </div>
+  </div>
+
+  <div id="memberGateModal" role="dialog" aria-modal="true" aria-labelledby="memberModalTitle">
+    <div class="member-modal-card">
+      <div style="font-size:34px;">🔒</div>
+      <h3 id="memberModalTitle">Khusus Member KKM</h3>
+      <p id="memberModalDesc">Fitur ini khusus untuk lembaga yang sudah terdaftar sebagai member. Silakan hubungi pengurus KKM untuk aktivasi.</p>
+      <div class="member-modal-actions">
+        <button type="button" class="member-btn-close" onclick="closeMemberGateModal()">Mengerti</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="appArea" style="display:none;">
+    <header class="app-header">
+      <div class="header-inner">
+        <div class="header-top">
+          <div class="brand">
+            <div class="brand-logo" id="brandLogoWrap">
+              <img id="brandLogoImg" src="" alt="Logo Madrasah" onload="document.getElementById('brandLogoWrap').classList.add('has-img')" onerror="document.getElementById('brandLogoWrap').classList.remove('has-img')" />
+              <span class="brand-fallback">🕌</span>
+            </div>
+            <div class="brand-text">
+              <h1 id="nama-lembaga">MIS LOADING...</h1>
+              <p id="alamat-lembaga">Sistem Administrasi Madrasah</p>
+            </div>
+          </div>
+          <div class="header-actions">
+            <button type="button" class="btn-icon" onclick="refreshHeaderData()" aria-label="Segarkan" title="Segarkan">🔄</button>
+            <button type="button" class="btn-out" onclick="logoutLembaga()">Keluar</button>
+          </div>
+        </div>
+        <div class="header-meta">
+          <span class="chip-top gold" id="badge-tp">TP 2026/2027 · Ganjil</span>
+          <span class="chip-top" id="badge-status">● Memuat...</span>
+        </div>
+      </div>
+    </header>
+
+    <main class="container">
+      <!-- MODE KKM (kkm007): TAMPILAN AWAL MENU-MENU SAJA -->
+      <section id="kkmView" style="display:none;">
+        <div class="sec-title">
+          <h2>Menu KKM</h2>
+          <span id="kkm-badge-lembaga">KKMI Parengan</span>
+        </div>
+        <section class="menu-card-box" id="kkmMenuGrid">
+          <div class="menu-grid">
+            <button type="button" class="app-item" data-theme="amber" onclick="openKkmMenu('dana')">
+              <div class="app-squircle">💰</div><span class="app-label">Dana KKM</span>
+            </button>
+            <button type="button" class="app-item" data-theme="emerald" onclick="openKkmMenu('siswa')">
+              <div class="app-squircle">🎓</div><span class="app-label">Data Siswa</span>
+            </button>
+            <button type="button" class="app-item" data-theme="blue" onclick="openKkmMenu('guru')">
+              <div class="app-squircle">👩‍🏫</div><span class="app-label">Data Guru</span>
+            </button>
+            <button type="button" class="app-item" data-theme="teal" onclick="openKkmMenu('porseni')">
+              <div class="app-squircle">🏆</div><span class="app-label">Porseni KKM</span>
+            </button>
+            <button type="button" class="app-item" data-theme="sage" onclick="openKkmMenu('lembaga')">
+              <div class="app-squircle">🏫</div><span class="app-label">Data Lembaga</span>
+            </button>
+            <button type="button" class="app-item" data-theme="indigo" onclick="openKkmMenu('lembaga', true)">
+              <div class="app-squircle">🔄</div><span class="app-label">Sinkron Data</span>
+            </button>
+          </div>
+        </section>
+        <section class="kkm-panel-card" id="kkmMenuPanel" style="display:none;">
+          <div class="kkm-panel-head">
+            <span id="kkmPanelTitle">Menu KKM</span>
+            <button type="button" class="r-go" onclick="backToKkmMenu()">← Kembali ke Menu</button>
+          </div>
+          <div class="kkm-panel-body" id="kkmPanelBody"></div>
+        </section>
+      </section>
+
+      <!-- MODE LEMBAGA ASLI UTUH -->
+      <div id="lembagaView">
+        <div class="toolbar">
+          <div class="search-wrap">
+            <span>🔍</span>
+            <input type="search" id="menuSearch" placeholder="Cari menu..." oninput="filterMenus()" aria-label="Cari menu" />
+          </div>
+          <select id="filterKelasRekap" class="filter-select" onchange="loadDashboardData()" aria-label="Filter kelas">
+            <option value="ALL">Semua Kelas</option>
+          </select>
+        </div>
+
+        <section class="kpi-grid" aria-label="Ringkasan Utama">
+          <div class="kpi-card"><div class="kpi-icon">🎓</div><div class="kpi-val" id="stat-siswa">0</div><div class="kpi-lbl">Siswa</div><div class="kpi-lp" id="stat-siswa-lp">L:0 · P:0</div></div>
+          <div class="kpi-card"><div class="kpi-icon">👩‍🏫</div><div class="kpi-val" id="stat-guru">0</div><div class="kpi-lbl">Guru</div><div class="kpi-lp" id="stat-guru-lp">L:0 · P:0</div></div>
+          <div class="kpi-card"><div class="kpi-icon">🏫</div><div class="kpi-val" id="stat-kelas">0</div><div class="kpi-lbl">Rombel</div><div class="kpi-lp">Aktif</div></div>
+          <div class="kpi-card"><div class="kpi-icon">📈</div><div class="kpi-val" id="stat-hadir-pct">0%</div><div class="kpi-lbl">Hadir</div><div class="kpi-lp" id="stat-hadir-sub">Semester</div></div>
+        </section>
+
+        <div class="sec-title"><h2>Menu Layanan</h2><span id="menu-count-label">23 modul</span></div>
+        <section class="menu-card-box">
+          <div class="menu-grid" id="menuGrid">
+            <button type="button" class="app-item" data-menu="input_data" data-theme="teal" data-keywords="input data siswa guru induk excel" onclick="navigatePage('input_data')"><div class="app-squircle">📝</div><span class="app-label">Input Data</span></button>
+            <button type="button" class="app-item" data-menu="absensi" data-theme="emerald" data-keywords="absensi kehadiran siswa rekap bulanan semester libur" onclick="navigatePage('absensi')"><div class="app-squircle">📋</div><span class="app-label">Absensi</span></button>
+            <button type="button" class="app-item" data-menu="absensi_guru" data-theme="emerald" data-keywords="absensi kehadiran guru datang pulang" onclick="navigatePage('absensi_guru')"><div class="app-squircle">🕒</div><span class="app-label">Absen Guru</span></button>
+            <button type="button" class="app-item" data-menu="sk-pembagian-tugas" data-theme="sage" data-keywords="sk pembagian tugas guru tendik mengajar tambahan piket surat keputusan" onclick="navigatePage('sk-pembagian-tugas')"><div class="app-squircle">📜</div><span class="app-label">SK Tugas</span></button>
+            <button type="button" class="app-item" data-menu="kaldik" data-theme="emerald" data-keywords="kaldik kalender pendidikan agenda libur ujian semester" onclick="navigatePage('kaldik')"><div class="app-squircle">📅</div><span class="app-label">Kaldik</span></button>
+            <button type="button" class="app-item" data-menu="AdmGuru" data-theme="sage" data-keywords="adm guru administrasi rpe cp tp atp prota promes modul ajar kktp" onclick="navigatePage('AdmGuru')"><div class="app-squircle">📚</div><span class="app-label">Adm Guru</span></button>
+            <button type="button" class="app-item" data-menu="hafalan" data-theme="emerald" data-keywords="hafalan juz amma surah setoran tahfidz" onclick="navigatePage('hafalan')"><div class="app-squircle">📖</div><span class="app-label">Hafalan</span></button>
+            <button type="button" class="app-item" data-menu="raport" data-theme="blue" data-keywords="raport tpq ngaji nilai profil cetak semester" onclick="navigatePage('raport')"><div class="app-squircle">📄</div><span class="app-label">TPQ</span></button>
+            <button type="button" class="app-item" data-theme="indigo" data-keywords="rdm raport digital madrasah kemenag nilai" onclick="bukaRdmMadrasah()"><div class="app-squircle">🌐</div><span class="app-label">RDM Madrasah</span></button>
+            <button type="button" class="app-item" data-menu="kartu_pelajar" data-theme="indigo" data-keywords="kartu pelajar id card cetak nisn" onclick="navigatePage('kartu_pelajar')"><div class="app-squircle">🪪</div><span class="app-label">Kartu Pelajar</span></button>
+            <button type="button" class="app-item" data-menu="tabungan" data-theme="amber" data-keywords="tabungan setor tarik saldo siswa" onclick="navigatePage('tabungan')"><div class="app-squircle">💰</div><span class="app-label">Tabungan</span></button>
+            <button type="button" class="app-item" data-menu="kas_kelas" data-theme="amber" data-keywords="kas kelas pemasukan pengeluaran saldo rombel" onclick="navigatePage('kas_kelas')"><div class="app-squircle">🧾</div><span class="app-label">Kas Kelas</span></button>
+            <button type="button" class="app-item" data-menu="kuitansi_bos" data-theme="amber" data-keywords="kuitansi kwitansi bos rkam bukti pembayaran" onclick="navigatePage('kuitansi_bos')"><div class="app-squircle">💵</div><span class="app-label">Kuitansi BOS</span></button>
+            <button type="button" class="app-item" data-menu="prestasi_pelanggaran" data-theme="rose" data-keywords="prestasi pelanggaran poin catatan sikap siswa" onclick="navigatePage('prestasi_pelanggaran')"><div class="app-squircle">🏅</div><span class="app-label">Prestasi</span></button>
+            <button type="button" class="app-item" data-menu="supervisi" data-theme="blue" data-keywords="supervisi guru observasi kelas kbm nilai" onclick="navigatePage('supervisi')"><div class="app-squircle">🧑‍🏫</div><span class="app-label">Supervisi</span></button>
+            <button type="button" class="app-item" data-menu="arisan" data-theme="teal" data-keywords="arisan undian siswa guru kocok" onclick="navigatePage('arisan')"><div class="app-squircle">🎲</div><span class="app-label">Arisan</span></button>
+            <button type="button" class="app-item" data-menu="porseni" data-theme="teal" data-keywords="porseni lomba olahraga seni juara skor 2027" onclick="navigatePage('porseni')"><div class="app-squircle">🏆</div><span class="app-label">Porseni</span></button>
+            <button type="button" class="app-item" data-menu="jurnal" data-theme="indigo" data-keywords="jurnal mengajar agenda kelas kbm materi" onclick="navigatePage('jurnal')"><div class="app-squircle">📓</div><span class="app-label">Jurnal</span></button>
+            <button type="button" class="app-item" data-menu="pkg" data-theme="rose" data-keywords="pkg penilaian kinerja guru angka kredit pkb" onclick="navigatePage('pkg')"><div class="app-squircle">📊</div><span class="app-label">PKG Guru</span></button>
+            <button type="button" class="app-item" data-menu="mutasi" data-theme="teal" data-keywords="mutasi pindah masuk keluar siswa rombel" onclick="navigatePage('mutasi')"><div class="app-squircle">🔄</div><span class="app-label">Mutasi</span></button>
+            <button type="button" class="app-item" data-menu="ppdb" data-theme="emerald" data-keywords="ppdb penerimaan peserta didik baru pendaftaran" onclick="navigatePage('ppdb')"><div class="app-squircle">🎒</div><span class="app-label">PPDB</span></button>
+            <button type="button" class="app-item" data-menu="evaluasi" data-theme="blue" data-keywords="evaluasi semester ujian penilaian laporan" onclick="navigatePage('evaluasi')"><div class="app-squircle">📑</div><span class="app-label">Evaluasi</span></button>
+            <button type="button" class="app-item" data-menu="bank_soal" data-theme="indigo" data-keywords="bank soal gemini kisi kisi ujian pg essay member" onclick="navigatePage('bank_soal')"><div class="app-squircle">🧠</div><span class="app-label">Bank Soal</span></button>
+            <button type="button" class="app-item" data-menu="analisis_soal" data-theme="emerald" data-keywords="analisis butir soal psikometri p d kr20 kktp matriks 01" onclick="navigatePage('analisis_soal')"><div class="app-squircle">📐</div><span class="app-label">Analisis Soal</span></button>
+          </div>
+        </section>
+
+        <div class="sec-title"><h2>Rekap Cepat</h2><span id="recap-scope-note">Semua Kelas</span></div>
+        <div class="recap-tabs" role="tablist">
+          <button type="button" class="tab-pill active" data-tab="all" onclick="switchRecapTab('all')">Semua</button>
+          <button type="button" class="tab-pill" data-tab="absensi" onclick="switchRecapTab('absensi')">Absensi</button>
+          <button type="button" class="tab-pill" data-tab="hafalan" onclick="switchRecapTab('hafalan')">Hafalan</button>
+          <button type="button" class="tab-pill" data-tab="keuangan" onclick="switchRecapTab('keuangan')">Keuangan</button>
+          <button type="button" class="tab-pill" data-tab="kesiswaan" onclick="switchRecapTab('kesiswaan')">Kesiswaan</button>
+          <button type="button" class="tab-pill" data-tab="supervisi" onclick="switchRecapTab('supervisi')">Supervisi &amp; PKG</button>
+          <button type="button" class="tab-pill" data-tab="ppdb" onclick="switchRecapTab('ppdb')">PPDB</button>
+          <button type="button" class="tab-pill" data-tab="evaluasi" onclick="switchRecapTab('evaluasi')">Evaluasi</button>
+        </div>
+
+        <section class="recap-grid" id="recapGrid">
+          <article class="r-card" data-group="absensi"><div class="r-head"><span>📋 Kehadiran</span><button type="button" class="r-go" onclick="navigatePage('absensi')">Buka</button></div><div class="r-big" id="rk-absen-pct">0%</div><div class="bar-bg"><div class="bar-fill" id="rk-absen-bar" style="width:0%"></div></div><div class="chips" id="rk-absen-chips"><span class="chip ok">H:0</span><span class="chip warn">I:0</span><span class="chip">S:0</span><span class="chip bad">A:0</span></div></article>
+          <article class="r-card" data-group="hafalan"><div class="r-head"><span>📖 Hafalan</span><button type="button" class="r-go" onclick="navigatePage('hafalan')">Buka</button></div><div class="r-big" id="rk-hafalan-avg">0 / 38</div><div class="bar-bg"><div class="bar-fill" id="rk-hafalan-bar" style="width:0%"></div></div><div class="chips" id="rk-hafalan-chips"><span class="chip ok">Tuntas: 0</span><span class="chip">-</span></div></article>
+          <article class="r-card" data-group="keuangan"><div class="r-head"><span>💰 Tabungan</span><button type="button" class="r-go" onclick="navigatePage('tabungan')">Buka</button></div><div class="r-big" id="rk-tabungan-total">Rp 0</div><div class="chips"><span class="chip ok" id="rk-kas-total">Kas: Rp 0</span></div></article>
+          <article class="r-card" data-group="kesiswaan"><div class="r-head"><span>🏅 Prestasi</span><button type="button" class="r-go" onclick="navigatePage('prestasi_pelanggaran')">Buka</button></div><div class="r-big" id="rk-prestasi-count">0 Prestasi</div><div class="chips" id="rk-kesiswaan-chips"><span class="chip ok">+0 poin</span><span class="chip bad">Pelanggaran: 0</span></div></article>
+          <article class="r-card" data-group="kesiswaan"><div class="r-head"><span>🔄 Mutasi</span><button type="button" class="r-go" onclick="navigatePage('mutasi')">Buka</button></div><div class="r-big" id="rk-mutasi-total">0 Mutasi</div><div class="chips" id="rk-mutasi-chips"><span class="chip ok">Masuk: 0</span><span class="chip bad">Keluar: 0</span><span class="chip info">Kesiapan: 0</span></div></article>
+          <article class="r-card" data-group="supervisi"><div class="r-head"><span>🧑‍🏫 Supervisi &amp; PKG</span><button type="button" class="r-go" onclick="navigatePage('supervisi')">Buka</button></div><div class="r-big" id="rk-supervisi-avg">0.0 / 100</div><div class="chips" id="rk-supervisi-chips"><span class="chip info" id="rk-pkg-chip">PKG: 0.0</span><span class="chip" id="rk-pkg-dinilai-chip">Dinilai: 0</span><span class="chip" id="rk-pkg-sebutan-chip">Sebutan: -</span><span class="chip" id="rk-kosong-chip">L/P Lengkap</span></div></article>
+          <article class="r-card" data-group="ppdb"><div class="r-head"><span>🎒 PPDB</span><button type="button" class="r-go" onclick="navigatePage('ppdb')">Buka</button></div><div class="r-big" id="rk-ppdb-total">0 Pendaftar</div><div class="bar-bg"><div class="bar-fill" id="rk-ppdb-bar" style="width:0%"></div></div><div class="chips" id="rk-ppdb-chips"><span class="chip ok">Diterima: 0</span><span class="chip info">Berkas: 0</span><span class="chip">Rombel: 0</span></div></article>
+          <article class="r-card" data-group="evaluasi"><div class="r-head"><span>📑 Evaluasi</span><button type="button" class="r-go" onclick="navigatePage('evaluasi')">Buka</button></div><div class="r-big" id="rk-eval-total">0 Ruang · 0 Peserta</div><div class="bar-bg"><div class="bar-fill" id="rk-eval-bar" style="width:0%"></div></div><div class="chips" id="rk-eval-chips"><span class="chip">Panitia: 0</span><span class="chip info">Jadwal: 0</span><span class="chip warn">BAP: Belum</span></div></article>
+        </section>
+
+        <section class="table-card" aria-label="Rekap Siswa per Rombel & Guru">
+          <div class="table-head"><span>Siswa per Rombel &amp; Guru</span><span style="color:var(--primary);font-weight:700;" id="kelas-table-note">-</span></div>
+          <div class="table-scroll">
+            <table>
+              <thead><tr><th>Kelas</th><th class="num">L</th><th class="num">P</th><th class="num">Total</th></tr></thead>
+              <tbody id="rekapKelasTableBody"><tr><td colspan="4" style="text-align:center;color:var(--muted);">Memuat...</td></tr></tbody>
+            </table>
+          </div>
+        </section>
+
+        <div class="sec-title" style="margin-top:18px;"><h2>Link Pendukung</h2><span>17 layanan · buka di tab baru</span></div>
+        <section class="links-card" aria-label="Link Pendukung Layanan Madrasah">
+          <div class="links-grid">
+            <a class="link-pill" href="https://emis.kemenag.go.id" target="_blank" rel="noopener noreferrer"><span style="min-width:0;">EMIS 4.0<span class="link-pill-url">emis.kemenag.go.id</span></span><span class="link-pill-ext">↗</span></a>
+            <a class="link-pill" href="https://emisgtk.kemenag.go.id" target="_blank" rel="noopener noreferrer"><span style="min-width:0;">EMIS GTK<span class="link-pill-url">emisgtk.kemenag.go.id</span></span><span class="link-pill-ext">↗</span></a>
+            <a class="link-pill" href="https://akun.madrasahebat.id" target="_blank" rel="noopener noreferrer"><span style="min-width:0;">Layanan Akun Madrasah<span class="link-pill-url">akun.madrasahebat.id</span></span><span class="link-pill-ext">↗</span></a>
+            <a class="link-pill" href="https://vervalpd.data.kemendikdasmen.go.id" target="_blank" rel="noopener noreferrer"><span style="min-width:0;">VervalPD<span class="link-pill-url">vervalpd.data.kemendikdasmen.go.id</span></span><span class="link-pill-ext">↗</span></a>
+            <a class="link-pill" href="https://vervalsp.data.kemendikdasmen.go.id" target="_blank" rel="noopener noreferrer"><span style="min-width:0;">VervalSP<span class="link-pill-url">vervalsp.data.kemendikdasmen.go.id</span></span><span class="link-pill-ext">↗</span></a>
+            <a class="link-pill" href="https://pd.data.kemendikdasmen.go.id" target="_blank" rel="noopener noreferrer"><span style="min-width:0;">PD Data / Referensi<span class="link-pill-url">pd.data.kemendikdasmen.go.id</span></span><span class="link-pill-ext">↗</span></a>
+            <a class="link-pill" href="https://sdm.data.kemendikdasmen.go.id" target="_blank" rel="noopener noreferrer"><span style="min-width:0;">SDM Pusdatin<span class="link-pill-url">sdm.data.kemendikdasmen.go.id</span></span><span class="link-pill-ext">↗</span></a>
+            <a class="link-pill" href="https://erkam.kemenag.go.id" target="_blank" rel="noopener noreferrer"><span style="min-width:0;">EDM &amp; e-RKAM<span class="link-pill-url">erkam.kemenag.go.id</span></span><span class="link-pill-ext">↗</span></a>
+            <a class="link-pill" href="https://bos.kemenag.go.id" target="_blank" rel="noopener noreferrer"><span style="min-width:0;">Portal BOS Madrasah<span class="link-pill-url">bos.kemenag.go.id</span></span><span class="link-pill-ext">↗</span></a>
+            <a class="link-pill" href="https://pipmadrasah.kemenag.go.id" target="_blank" rel="noopener noreferrer"><span style="min-width:0;">PIP Madrasah<span class="link-pill-url">pipmadrasah.kemenag.go.id</span></span><span class="link-pill-ext">↗</span></a>
+            <a class="link-pill" href="https://simsarpras.kemenag.go.id" target="_blank" rel="noopener noreferrer"><span style="min-width:0;">SIMSARPRAS<span class="link-pill-url">simsarpras.kemenag.go.id</span></span><span class="link-pill-ext">↗</span></a>
+            <a class="link-pill" href="https://pdum.kemenag.go.id" target="_blank" rel="noopener noreferrer"><span style="min-width:0;">PDUM<span class="link-pill-url">pdum.kemenag.go.id</span></span><span class="link-pill-ext">↗</span></a>
+            <a class="link-pill" href="https://rdm.kemenag.go.id" target="_blank" rel="noopener noreferrer"><span style="min-width:0;">RDM<span class="link-pill-url">rdm.kemenag.go.id</span></span><span class="link-pill-ext">↗</span></a>
+            <a class="link-pill" href="https://anbk.kemendikdasmen.go.id" target="_blank" rel="noopener noreferrer"><span style="min-width:0;">ANBK<span class="link-pill-url">anbk.kemendikdasmen.go.id</span></span><span class="link-pill-ext">↗</span></a>
+            <a class="link-pill" href="https://nisn.data.kemendikdasmen.go.id" target="_blank" rel="noopener noreferrer"><span style="min-width:0;">Cek NISN Mandiri<span class="link-pill-url">nisn.data.kemendikdasmen.go.id</span></span><span class="link-pill-ext">↗</span></a>
+            <a class="link-pill" href="https://ban-pdm.id" target="_blank" rel="noopener noreferrer"><span style="min-width:0;">BAN-PDM<span class="link-pill-url">ban-pdm.id</span></span><span class="link-pill-ext">↗</span></a>
+            <a class="link-pill" href="https://guru.kemendikdasmen.go.id" target="_blank" rel="noopener noreferrer"><span style="min-width:0;">Ruang GTK<span class="link-pill-url">guru.kemendikdasmen.go.id</span></span><span class="link-pill-ext">↗</span></a>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const GAS_API_URL = "https://script.google.com/macros/s/AKfycbwCA4qn25IZDHRD-oIeFz7fZJiICa2W2PK4PF4tLSABCaL61aBv4c5QjMf2mdlTamIv/exec";
+    const KKM_PORSENI_APP_URL = "https://script.google.com/macros/s/AKfycbzf1suhSjUS7LONI69XCSZCt7cFgOiU-CiPbyF8wQa7qigSnKgAoB5csJZWYp0y2ypvw/exec";
+
+    const RDM_LINKS = {
+      "mis nurul huda (ngawun)": "https://minuda.kkmiparengan.com/",
+      "mis nurul huda (sembung)": "https://misembung.kkmiparengan.com/",
+      "mis nurul islam (kumpulrejo)": "https://mikumpulrejo.kkmiparengan.com/",
+      "mis nurul islam (kemlaten)": "https://mikemlaten.kkmiparengan.com/",
+      "mis hidayatul mubtadi'in": "https://miselogabus.kkmiparengan.com/",
+      "mis tarbiyatul athfal": "https://mita.kkmiparengan.com/",
+      "mis al-falah": "https://miaf.kkmiparengan.com/",
+      "mis miftahussudur 01": "https://misudursatu.kkmiparengan.com/",
+      "mis miftahussudur 02": "https://misudurdua.kkmiparengan.com/",
+      "mis sunan bonang": "https://misb.kkmiparengan.com/raportmisb/",
+      "mis al-hikmah": "https://miaf.kkmiparengan.com/",
+      "mis fathul anwar": "https://mifa.kkmiparengan.com/",
+      "mis manbaul ulum": "https://miselogabus2.kkmiparengan.com/"
+    };
+
+function normalizeMenuKey(key) {
+      return String(key || '')
+        .trim()
+        .toLowerCase()
+        .replace(/([a-z])([A-Z])/g, '$1_$2')
+        .replace(/[\s-]+/g, '_')
+        .replace(/^admguru$/, 'adm_guru')
+        .replace(/^inputdata$/, 'input_data')
+        .replace(/^sk_tugas$/, 'sk_pembagian_tugas');
+    }
+
+    function getMenuLabel_(btn, key) {
+      const gated = getGatedMenus_();
+      if (gated[key]) return gated[key];
+      return (btn && btn.querySelector('.app-label')?.textContent?.trim()) || key;
+    }
+    function safeGetStorage(key) { try { return localStorage.getItem(key) || ''; } catch (e) { return ''; } }
+    function safeSetStorage(key, val) { try { localStorage.setItem(key, val); } catch (e) {} }
+    function safeRemoveStorage(key) { try { localStorage.removeItem(key); } catch (e) {} }
+
+    let ACTIVE_TENANT_ID = safeGetStorage('KKM_TENANT_ID');
+    let ACTIVE_NAMA = safeGetStorage('KKM_NAMA');
+    let ACTIVE_USER = safeGetStorage('KKM_USER');
+    let ACTIVE_IS_KKM = safeGetStorage('KKM_IS_KKM') === '1';
+    let ACTIVE_ALLOWED_MENUS = (() => {
+      try { return JSON.parse(safeGetStorage('KKM_ALLOWED_MENUS') || '[]'); } catch (e) { return []; }
+    })();
+    let ACTIVE_RECAP_TAB = 'all';
+    let KKM_CACHE = null;
+    let ACTIVE_KKM_MENU = '';
+
+    function isKkmMode_() {
+      const n = String(ACTIVE_NAMA || '').toLowerCase();
+      const u = String(ACTIVE_USER || '').toLowerCase();
+      return ACTIVE_IS_KKM || u === 'kkm007' || n.startsWith('kkmi ') || n.startsWith('kkm ');
+    }
+
+function isMenuAllowed_(pageKey) {
+      const key = normalizeMenuKey(pageKey);
+      if (isKkmMode_()) return true;
+
+      const gated = getGatedMenus_();
+      const isGated = Object.prototype.hasOwnProperty.call(gated, key);
+      if (!isGated) return true;
+
+      const allowed = (ACTIVE_ALLOWED_MENUS || []).map(normalizeMenuKey);
+      return allowed.includes('*') || allowed.includes(key);
+    }
+
+function applyMenuLocksUI_() {
+      document.querySelectorAll('#menuGrid .app-item[data-menu]').forEach(btn => {
+        const key = normalizeMenuKey(btn.getAttribute('data-menu'));
+        const allowed = isMenuAllowed_(key);
+        btn.classList.toggle('is-locked', !allowed);
+        btn.setAttribute('aria-disabled', allowed ? 'false' : 'true');
+        btn.title = allowed ? '' : `${getMenuLabel_(btn, key)} (Khusus Member)`;
+      });
+    }
+
+    function openMemberGateModal(label) {
+      document.getElementById('memberModalTitle').textContent = `${label} · Khusus Member`;
+      document.getElementById('memberModalDesc').textContent =
+        `Menu ${label} tetap ditampilkan sebagai katalog fitur, namun hanya dapat diakses oleh lembaga member KKM. Silakan hubungi admin KKM untuk aktivasi.`;
+      document.getElementById('memberGateModal').style.display = 'flex';
+    }
+
+    function closeMemberGateModal() {
+      document.getElementById('memberGateModal').style.display = 'none';
+    }
+
+    function setBrandLogo(url) {
+      const wrap = document.getElementById('brandLogoWrap');
+      const img = document.getElementById('brandLogoImg');
+      if (!wrap || !img) return;
+      const cleanUrl = String(url || '').trim();
+      if (cleanUrl) img.src = cleanUrl;
+      else { img.removeAttribute('src'); wrap.classList.remove('has-img'); }
+    }
+
+    function bukaRdmMadrasah() {
+      const namaKey = String(ACTIVE_NAMA || document.getElementById('nama-lembaga').textContent || '')
+        .trim().toLowerCase().replace(/\s+/g, ' ');
+      let url = RDM_LINKS[namaKey] || '';
+      if (!url) {
+        for (const [k, v] of Object.entries(RDM_LINKS)) {
+          if (namaKey.includes(k) || k.includes(namaKey)) { url = v; break; }
+        }
+      }
+      if (!url) { alert('Link RDM untuk lembaga "' + (ACTIVE_NAMA || '-') + '" belum terdaftar.'); return; }
+      window.open(url, '_blank', 'noopener,noreferrer');
+    }
+let ACTIVE_GATED_MENUS = {};
+
+function getGatedMenus_() {
+  if (window.KKM_GATED_MENUS && typeof window.KKM_GATED_MENUS === 'object') {
+    return window.KKM_GATED_MENUS;
+  }
+
+  let parsed = {};
+  try {
+    const raw = (typeof safeGetStorage === 'function'
+      ? (safeGetStorage('KKM_GATED_MENUS') || '')
+      : (sessionStorage.getItem('KKM_GATED_MENUS') || localStorage.getItem('KKM_GATED_MENUS') || ''));
+    if (raw) {
+      const obj = JSON.parse(raw);
+      if (obj && typeof obj === 'object') parsed = obj;
+    }
+  } catch (e) {}
+
+  ACTIVE_GATED_MENUS = parsed;
+  window.KKM_GATED_MENUS = parsed;
+  return parsed;
+}
+
+getGatedMenus_();
+    async function apiPost(action, tenantId, args) {
+      const res = await fetch(GAS_API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action, tenantId: tenantId || '', args: Array.isArray(args) ? args : [] })
+      });
+      const json = await res.json();
+      if (!json.ok) throw new Error(json.error || 'Terjadi kesalahan pada server.');
+      return json.data;
+    }
+
+    async function prosesLogin() {
+      const u = document.getElementById('loginUser').value.trim();
+      const p = document.getElementById('loginPass').value.trim();
+      const err = document.getElementById('loginErr');
+      const btn = document.getElementById('btnLogin');
+      if (!u || !p) { err.textContent = 'Isi username dan password!'; return; }
+      btn.textContent = 'Memeriksa...'; btn.disabled = true; err.textContent = '';
+      try {
+        const res = await apiPost('loginLembaga', '', [u, p]);
+        btn.textContent = 'Masuk Aplikasi'; btn.disabled = false;
+        if (!res || !res.ok) { err.textContent = (res && res.message) || 'Login gagal.'; return; }
+        ACTIVE_TENANT_ID = res.idSheet;
+        ACTIVE_NAMA = res.namaLembaga;
+        ACTIVE_USER = u;
+        ACTIVE_IS_KKM = Boolean(res.isKkmMode) || u.toLowerCase() === 'kkm007';
+        ACTIVE_ALLOWED_MENUS = Array.isArray(res.allowedMenus) ? res.allowedMenus : [];
+        safeSetStorage('KKM_TENANT_ID', res.idSheet);
+        safeSetStorage('KKM_NAMA', res.namaLembaga);
+        safeSetStorage('KKM_USER', u);
+        safeSetStorage('KKM_IS_KKM', ACTIVE_IS_KKM ? '1' : '0');
+        safeSetStorage('KKM_ALLOWED_MENUS', JSON.stringify(ACTIVE_ALLOWED_MENUS));
+        const gatedMenus = (res && res.gatedMenus && typeof res.gatedMenus === 'object')
+      ? res.gatedMenus
+      : {};
+    ACTIVE_GATED_MENUS = gatedMenus;
+    window.KKM_GATED_MENUS = gatedMenus;
+    safeSetStorage('KKM_GATED_MENUS', JSON.stringify(gatedMenus));
+        tampilkanDashboard();
+      } catch (e) {
+        btn.textContent = 'Masuk Aplikasi'; btn.disabled = false;
+        err.textContent = 'Error: ' + (e && e.message ? e.message : e);
+      }
+    }
+
+    function logoutLembaga() {
+['KKM_TENANT_ID', 'KKM_NAMA', 'KKM_USER', 'KKM_IS_KKM', 'KKM_ALLOWED_MENUS', 'KKM_GATED_MENUS'].forEach(safeRemoveStorage);
+      ACTIVE_TENANT_ID = ''; ACTIVE_NAMA = ''; ACTIVE_USER = ''; ACTIVE_IS_KKM = false; ACTIVE_ALLOWED_MENUS = []; ACTIVE_GATED_MENUS = {}; window.KKM_GATED_MENUS = {}; KKM_CACHE = null;
+      setBrandLogo('');
+      document.getElementById('loginUser').value = '';
+      document.getElementById('loginPass').value = '';
+      document.getElementById('loginErr').textContent = '';
+      document.getElementById('appArea').style.display = 'none';
+      document.getElementById('loginOverlay').style.display = 'flex';
+    }
+
+    function tampilkanDashboard() {
+      if (isKkmMode_()) {
+        window.location.replace('index2.php');
+        return;
+      }
+
+      document.getElementById('loginOverlay').style.display = 'none';
+      document.getElementById('appArea').style.display = 'block';
+      if (ACTIVE_NAMA) {
+        document.getElementById('nama-lembaga').textContent = ACTIVE_NAMA;
+      }
+      applyMenuLocksUI_();
+      filterMenus();
+      loadDashboardData();
+    }
+
+    function backToKkmMenu() {
+      ACTIVE_KKM_MENU = '';
+      document.getElementById('kkmMenuPanel').style.display = 'none';
+      document.getElementById('kkmMenuGrid').style.display = 'block';
+    }
+
+    function refreshHeaderData() {
+      if (isKkmMode_()) {
+        if (ACTIVE_KKM_MENU) openKkmMenu(ACTIVE_KKM_MENU, true);
+        else { KKM_CACHE = null; document.getElementById('badge-status').textContent = '● Online'; }
+      } else {
+        loadDashboardData();
+      }
+    }
+
+    function formatRupiah(num) {
+      const val = Number(num) || 0;
+      if (val >= 1000000) return 'Rp ' + (val / 1000000).toFixed(2).replace('.', ',') + ' jt';
+      return 'Rp ' + val.toLocaleString('id-ID');
+    }
+    function formatRpFull_(n) { return 'Rp ' + (Number(n) || 0).toLocaleString('id-ID'); }
+    function escapeHtml(str) { return String(str == null ? '' : str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+    function toGenderLP_(val) {
+      const g = String(val || '').trim().toLowerCase();
+      if (g === 'l' || g === 'laki-laki' || g === 'laki laki' || g === 'lk' || g === 'male') return 'L';
+      if (g === 'p' || g === 'perempuan' || g === 'pr' || g === 'wanita' || g === 'female') return 'P';
+      return '';
+    }
+    function getSebutanPkg(nilai) {
+      const n = Number(nilai) || 0;
+      if (n <= 0) return '-';
+      if (n >= 91) return 'Amat Baik';
+      if (n >= 76) return 'Baik';
+      if (n >= 61) return 'Cukup';
+      return 'Kurang';
+    }
+function navigatePage(pageKey) {
+      const key = normalizeMenuKey(pageKey);
+      const btn = document.querySelector(`#menuGrid .app-item[data-menu="${pageKey}"]`);
+      if (!isMenuAllowed_(key)) {
+        openMemberGateModal(getMenuLabel_(btn, key));
+        return;
+      }
+      window.location.href = pageKey + '.html';
+    }
+
+    function switchRecapTab(tabName) {
+      ACTIVE_RECAP_TAB = tabName || 'all';
+      document.querySelectorAll('.tab-pill').forEach(btn => btn.classList.toggle('active', btn.getAttribute('data-tab') === ACTIVE_RECAP_TAB));
+      document.querySelectorAll('#recapGrid .r-card').forEach(card => {
+        card.style.display = (ACTIVE_RECAP_TAB === 'all' || card.getAttribute('data-group') === ACTIVE_RECAP_TAB) ? '' : 'none';
+      });
+    }
+
+    function filterMenus() {
+      const q = String((document.getElementById('menuSearch')?.value) || '').toLowerCase().trim();
+      const grid = document.getElementById('menuGrid');
+      const items = Array.from(grid.querySelectorAll('.app-item'));
+      let count = 0;
+      items.forEach(item => {
+        const lbl = (item.querySelector('.app-label')?.textContent || '').toLowerCase();
+        const kw = (item.getAttribute('data-keywords') || '').toLowerCase();
+        const match = !q || lbl.includes(q) || kw.includes(q);
+        item.style.display = match ? '' : 'none';
+        if (match) count++;
+      });
+      const oldEmpty = grid.querySelector('.empty-state');
+      if (oldEmpty) oldEmpty.remove();
+      if (count === 0) {
+        const d = document.createElement('div');
+        d.className = 'empty-state';
+        d.textContent = `Menu "${q}" tidak ditemukan`;
+        grid.appendChild(d);
+      }
+      document.getElementById('menu-count-label').textContent = q ? `${count}/${items.length}` : `${items.length} modul`;
+    }
+
+    function populateKelasFilter(kelasList, currentVal) {
+      const sel = document.getElementById('filterKelasRekap');
+      if (!sel) return;
+      const list = Array.isArray(kelasList) ? kelasList : [];
+      sel.innerHTML = '<option value="ALL">Semua</option>' + list.map(k => `<option value="${escapeHtml(k)}">${escapeHtml(k)}</option>`).join('');
+      sel.value = (currentVal === 'ALL' || list.includes(currentVal)) ? currentVal : 'ALL';
+    }
+
+    function renderPesertaAndRombelFromState(state, selectedKelas) {
+      if (!state) return;
+      const profilLogo = state.profilMadrasah && state.profilMadrasah.logo_url;
+      if (profilLogo) setBrandLogo(profilLogo);
+
+      const allActiveSiswa = (state.siswa || []).filter(s => s && s.aktif !== false && String(s.nama || '').trim());
+      const filteredSiswa = (!selectedKelas || selectedKelas === 'ALL') ? allActiveSiswa : allActiveSiswa.filter(s => String(s.kelas || '').trim() === selectedKelas);
+      const guruList = state.guru || [];
+      let sL = 0, sP = 0, sK = 0, gL = 0, gP = 0, gK = 0;
+
+      filteredSiswa.forEach(s => { const lp = toGenderLP_(s.jenisKelamin || s.jenis_kelamin); if (lp === 'L') sL++; else if (lp === 'P') sP++; else sK++; });
+      guruList.forEach(g => { const lp = toGenderLP_(g.jenis_kelamin || g.jenisKelamin); if (lp === 'L') gL++; else if (lp === 'P') gP++; else gK++; });
+
+      const kelasSorted = Array.from(new Set(allActiveSiswa.map(s => String(s.kelas || '').trim()).filter(k => k && k !== 'Tanpa Rombel'))).sort();
+      const selEl = document.getElementById('filterKelasRekap');
+      if (selEl && selEl.options.length <= 1 && kelasSorted.length > 0) populateKelasFilter(kelasSorted, selectedKelas || 'ALL');
+
+      document.getElementById('stat-siswa').textContent = filteredSiswa.length;
+      document.getElementById('stat-siswa-lp').textContent = `L:${sL} · P:${sP}`;
+      document.getElementById('stat-guru').textContent = guruList.length;
+      document.getElementById('stat-guru-lp').textContent = `L:${gL} · P:${gP}`;
+      document.getElementById('stat-kelas').textContent = kelasSorted.length;
+
+      const kosong = sK + gK;
+      const kc = document.getElementById('rk-kosong-chip');
+      if (kc) { kc.textContent = kosong > 0 ? `L/P Kosong: ${kosong}` : 'L/P Lengkap'; kc.className = 'chip ' + (kosong > 0 ? 'warn' : 'ok'); }
+
+      const targetClasses = (!selectedKelas || selectedKelas === 'ALL') ? kelasSorted : kelasSorted.filter(k => k === selectedKelas);
+      document.getElementById('kelas-table-note').textContent = `${targetClasses.length} rombel`;
+      const tbody = document.getElementById('rekapKelasTableBody');
+      if (targetClasses.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;color:var(--muted);">Belum ada data rombel</td></tr>';
+        return;
+      }
+
+      let tL = 0, tP = 0, tAll = 0;
+      const rows = targetClasses.map(cls => {
+        const anggota = allActiveSiswa.filter(s => String(s.kelas || '').trim() === cls);
+        let l = 0, p = 0;
+        anggota.forEach(a => { const lp = toGenderLP_(a.jenisKelamin || a.jenis_kelamin); if (lp === 'L') l++; else if (lp === 'P') p++; });
+        tL += l; tP += p; tAll += anggota.length;
+        return `<tr><td><strong>${escapeHtml(cls)}</strong></td><td class="num">${l}</td><td class="num">${p}</td><td class="num"><strong>${anggota.length}</strong></td></tr>`;
+      }).join('');
+      const footSiswa = targetClasses.length > 1 ? `<tr style="background:#dff2e8;font-weight:800;"><td>Total Siswa</td><td class="num">${tL}</td><td class="num">${tP}</td><td class="num">${tAll}</td></tr>` : '';
+      const rowGuru = `<tr style="background:#fef5d7;font-weight:800;color:#6f4500;"><td>👩‍🏫 Guru</td><td class="num">${gL}</td><td class="num">${gP}</td><td class="num">${guruList.length}</td></tr>`;
+      tbody.innerHTML = rows + footSiswa + rowGuru;
+    }
+
+    function applyRekapData(data) {
+      if (!data) return;
+      const cfg = data.config || {};
+      if (cfg.nama_sekolah) document.getElementById('nama-lembaga').textContent = cfg.nama_sekolah;
+      if (cfg.alamat_sekolah) document.getElementById('alamat-lembaga').textContent = cfg.alamat_sekolah;
+      if (cfg.logo_url) setBrandLogo(cfg.logo_url);
+
+      const tpText = [cfg.tahun_pelajaran || data.tahunPelajaran ? 'TP ' + (cfg.tahun_pelajaran || data.tahunPelajaran) : '', cfg.semester || ''].filter(Boolean).join(' · ');
+      if (tpText) document.getElementById('badge-tp').textContent = tpText;
+
+      const selKelas = data.selectedKelas || 'ALL';
+      if (Array.isArray(data.kelasList) && data.kelasList.length > 0) populateKelasFilter(data.kelasList, selKelas);
+      document.getElementById('recap-scope-note').textContent = selKelas === 'ALL' ? 'Semua Kelas' : selKelas;
+
+      const c = data.counts || {};
+      document.getElementById('stat-siswa').textContent = c.siswaAktif ?? 0;
+      document.getElementById('stat-guru').textContent = c.guru ?? 0;
+      document.getElementById('stat-kelas').textContent = c.rombel ?? 0;
+
+      const abs = data.absensi || { H: 0, I: 0, S: 0, A: 0, persentaseHadir: 0 };
+      const pct = Number(abs.persentaseHadir) || 0;
+      document.getElementById('stat-hadir-pct').textContent = pct + '%';
+      document.getElementById('rk-absen-pct').textContent = pct + '%';
+      document.getElementById('rk-absen-bar').style.width = Math.min(100, Math.max(0, pct)) + '%';
+      document.getElementById('rk-absen-chips').innerHTML = `<span class="chip ok">H:${abs.H || 0}</span><span class="chip warn">I:${abs.I || 0}</span><span class="chip">S:${abs.S || 0}</span><span class="chip bad">A:${abs.A || 0}</span>`;
+
+      const haf = data.hafalan || { avgSurah: 0, totalSurah: 38, siswaTuntas: 0, topSiswa: null };
+      const totS = Number(haf.totalSurah) || 38;
+      const avgS = Number(haf.avgSurah) || 0;
+      document.getElementById('rk-hafalan-avg').textContent = `${avgS} / ${totS}`;
+      document.getElementById('rk-hafalan-bar').style.width = Math.min(100, Math.round((avgS / totS) * 100)) + '%';
+      document.getElementById('rk-hafalan-chips').innerHTML = `<span class="chip ok">Tuntas: ${haf.siswaTuntas || 0}</span><span class="chip">${haf.topSiswa ? escapeHtml(haf.topSiswa.nama) : '-'}</span>`;
+
+      const keu = data.keuangan || { totalSaldoTabungan: 0, totalSaldoKas: 0 };
+      document.getElementById('rk-tabungan-total').textContent = formatRupiah(keu.totalSaldoTabungan);
+      document.getElementById('rk-kas-total').textContent = `Kas: ${formatRupiah(keu.totalSaldoKas)}`;
+
+      const kp = data.prestasiPelanggaran || { jumlahPrestasi: 0, poinPrestasi: 0, jumlahPelanggaran: 0 };
+      document.getElementById('rk-prestasi-count').textContent = `${kp.jumlahPrestasi || 0} Prestasi`;
+      document.getElementById('rk-kesiswaan-chips').innerHTML = `<span class="chip ok">+${kp.poinPrestasi || 0} poin</span><span class="chip bad">Pelanggaran: ${kp.jumlahPelanggaran || 0}</span>`;
+
+      const mut = data.mutasi || { totalMutasi: 0, masuk: 0, keluar: 0, kesiapan: 0 };
+      document.getElementById('rk-mutasi-total').textContent = `${mut.totalMutasi || 0} Mutasi`;
+      document.getElementById('rk-mutasi-chips').innerHTML = `<span class="chip ok">Masuk: ${mut.masuk || 0}</span><span class="chip bad">Keluar: ${mut.keluar || 0}</span><span class="chip info">Kesiapan: ${mut.kesiapan || 0}</span>`;
+
+      const sup = data.supervisi || { rataNilai100: 0 };
+      const pkg = data.pkg || { rataNilai100: 0, jumlahDinilai: 0, sebutan: '' };
+      const pkgVal = Number(pkg.rataNilai100 || 0);
+      const pkgSebutan = pkg.sebutan || getSebutanPkg(pkgVal);
+      document.getElementById('rk-supervisi-avg').textContent = `${Number(sup.rataNilai100 || 0).toFixed(1)} / 100`;
+      document.getElementById('rk-pkg-chip').textContent = `PKG: ${pkgVal.toFixed(1)}`;
+      document.getElementById('rk-pkg-dinilai-chip').textContent = `Dinilai: ${pkg.jumlahDinilai || 0}`;
+      document.getElementById('rk-pkg-sebutan-chip').textContent = `Sebutan: ${pkgSebutan}`;
+
+      const ppdb = data.ppdb || { total: 0, diterima: 0, berkasLengkap: 0, masukRombel: 0 };
+      const ppdbTot = Number(ppdb.total) || 0;
+      const ppdbBerkas = Number(ppdb.berkasLengkap) || 0;
+      const ppdbPct = ppdbTot > 0 ? Math.round((ppdbBerkas / ppdbTot) * 100) : 0;
+      document.getElementById('rk-ppdb-total').textContent = `${ppdbTot} Pendaftar`;
+      document.getElementById('rk-ppdb-bar').style.width = Math.min(100, ppdbPct) + '%';
+      document.getElementById('rk-ppdb-chips').innerHTML = `<span class="chip ok">Diterima: ${ppdb.diterima || 0}</span><span class="chip info">Berkas: ${ppdbBerkas}</span><span class="chip">Rombel: ${ppdb.masukRombel || 0}</span>`;
+
+      const ev = data.evaluasi || { ruang: 0, peserta: 0, panitia: 0, jadwal: 0, bapSiap: false };
+      const evRuang = Number(ev.ruang) || 0;
+      const evPeserta = Number(ev.peserta) || 0;
+      const evPanitia = Number(ev.panitia) || 0;
+      const evJadwal = Number(ev.jadwal) || 0;
+      const evBap = Boolean(ev.bapSiap);
+      const evPct = [evRuang > 0, evPeserta > 0, evPanitia > 0, evJadwal > 0, evBap].filter(Boolean).length * 20;
+      document.getElementById('rk-eval-total').textContent = `${evRuang} Ruang · ${evPeserta} Peserta`;
+      document.getElementById('rk-eval-bar').style.width = evPct + '%';
+      document.getElementById('rk-eval-chips').innerHTML = `<span class="chip">Panitia: ${evPanitia}</span><span class="chip info">Jadwal: ${evJadwal}</span><span class="chip ${evBap ? 'ok' : 'warn'}">BAP: ${evBap ? 'Siap' : 'Belum'}</span>`;
+    }
+
+    async function loadDashboardData() {
+      if (!ACTIVE_TENANT_ID || isKkmMode_()) return;
+      const badge = document.getElementById('badge-status');
+      const kelasParam = document.getElementById('filterKelasRekap')?.value || 'ALL';
+      if (badge) badge.textContent = '● Memuat...';
+      try {
+        const res = await apiPost('runTenantAction', ACTIVE_TENANT_ID, ['getBerandaRekap', [{ kelas: kelasParam }]]);
+        applyRekapData(res);
+        switchRecapTab(ACTIVE_RECAP_TAB);
+        if (badge) badge.textContent = '● Online';
+      } catch (e) {
+        if (badge) badge.textContent = '● Offline';
+      }
+      try {
+        const state = await apiPost('runTenantAction', ACTIVE_TENANT_ID, ['getAppState', []]);
+        renderPesertaAndRombelFromState(state, kelasParam);
+      } catch (e) {}
+    }
+
+    async function openKkmMenu(key, forceRefresh) {
+      ACTIVE_KKM_MENU = key;
+      document.getElementById('kkmMenuGrid').style.display = 'none';
+      const panel = document.getElementById('kkmMenuPanel');
+      const title = document.getElementById('kkmPanelTitle');
+      const body = document.getElementById('kkmPanelBody');
+      const badge = document.getElementById('badge-status');
+      panel.style.display = 'block';
+      body.innerHTML = '<p style="margin:0;color:var(--muted);">Memuat data...</p>';
+      if (badge) badge.textContent = '● Memuat...';
+      try {
+        if (!KKM_CACHE || forceRefresh) {
+          KKM_CACHE = await apiPost('runTenantAction', ACTIVE_TENANT_ID, ['getKkmSekecamatanSummary', []]);
+        }
+        const t = (KKM_CACHE && KKM_CACHE.totals) || {};
+        const lembaga = (KKM_CACHE && KKM_CACHE.lembaga) || [];
+        const dana = (KKM_CACHE && KKM_CACHE.danaTransaksi) || [];
+        if (key === 'dana') {
+          title.textContent = 'Dana KKM';
+          body.innerHTML = `
+            <div class="kkm-kpi-grid">
+              <div class="kkm-kpi-box"><strong>${formatRpFull_(t.saldoDana)}</strong><small>Saldo Dana KKM</small></div>
+              <div class="kkm-kpi-box"><strong>${dana.length}</strong><small>Transaksi</small></div>
+              <div class="kkm-kpi-box"><strong>${t.siswa || 0}</strong><small>Siswa</small></div>
+              <div class="kkm-kpi-box"><strong>${lembaga.length}</strong><small>Lembaga</small></div>
+            </div>
+            <div class="kkm-form-row">
+              <input type="date" id="danaTanggal" class="kkm-sel" value="${new Date().toISOString().slice(0,10)}" />
+              <select id="danaJenis" class="kkm-sel"><option>Pemasukan</option><option>Pengeluaran</option></select>
+              <input type="number" id="danaNominal" class="kkm-inp" placeholder="Nominal (Rp)" />
+              <input type="text" id="danaSumber" class="kkm-inp" value="KKMI Parengan" placeholder="Sumber" />
+              <input type="text" id="danaUraian" class="kkm-inp" style="flex:1;min-width:170px;" placeholder="Uraian" />
+              <button type="button" class="kkm-btn-save" onclick="simpanDanaKkm()">Simpan</button>
+            </div>
+            <div class="table-scroll"><table><thead><tr><th>Tanggal</th><th>Jenis</th><th>Sumber</th><th>Uraian</th><th class="num">Nominal</th></tr></thead><tbody>
+              ${dana.length ? dana.map(d => `<tr><td>${escapeHtml(d.tanggal)}</td><td>${escapeHtml(d.jenis)}</td><td>${escapeHtml(d.sumber)}</td><td>${escapeHtml(d.uraian)}</td><td class="num">${formatRpFull_(d.nominal)}</td></tr>`).join('') : '<tr><td colspan="5">Belum ada transaksi</td></tr>'}
+            </tbody></table></div>`;
+        } else if (key === 'siswa') {
+          title.textContent = 'Data Siswa Sekecamatan';
+          body.innerHTML = `<div class="kkm-kpi-grid"><div class="kkm-kpi-box"><strong>${t.siswa || 0}</strong><small>Total Siswa</small></div><div class="kkm-kpi-box"><strong>${t.l || 0}</strong><small>Laki-laki</small></div><div class="kkm-kpi-box"><strong>${t.p || 0}</strong><small>Perempuan</small></div><div class="kkm-kpi-box"><strong>${lembaga.length}</strong><small>Lembaga</small></div></div><div class="table-scroll"><table><thead><tr><th>Lembaga</th><th class="num">L</th><th class="num">P</th><th class="num">Total</th></tr></thead><tbody>${lembaga.map(l => `<tr><td>${escapeHtml(l.namaLembaga)}</td><td class="num">${l.l || 0}</td><td class="num">${l.p || 0}</td><td class="num"><strong>${l.siswa || 0}</strong></td></tr>`).join('')}</tbody></table></div>`;
+        } else if (key === 'guru') {
+          title.textContent = 'Data Guru Sekecamatan';
+          body.innerHTML = `<div class="table-scroll"><table><thead><tr><th>Lembaga</th><th class="num">Jumlah Guru</th></tr></thead><tbody>${lembaga.map(l => `<tr><td>${escapeHtml(l.namaLembaga)}</td><td class="num"><strong>${l.guru || 0}</strong></td></tr>`).join('')}</tbody></table></div>`;
+        } else if (key === 'porseni') {
+          title.textContent = 'Pendaftaran Porseni KKM';
+          body.innerHTML = `<div style="margin-bottom:10px;"><a class="r-go" href="${KKM_PORSENI_APP_URL}" target="_blank" rel="noopener noreferrer">Buka Aplikasi Induk Porseni ↗</a></div><div class="table-scroll"><table><thead><tr><th>Lembaga</th><th class="num">Peserta</th></tr></thead><tbody>${lembaga.map(l => `<tr><td>${escapeHtml(l.namaLembaga)}</td><td class="num"><strong>${l.porseni || 0}</strong></td></tr>`).join('')}</tbody></table></div>`;
+        } else {
+          title.textContent = 'Data Lembaga Aktif';
+          body.innerHTML = `<div class="table-scroll"><table><thead><tr><th>Lembaga</th><th class="num">Siswa</th><th class="num">Guru</th><th class="num">Porseni</th></tr></thead><tbody>${lembaga.map(l => `<tr><td>${escapeHtml(l.namaLembaga)}</td><td class="num">${l.siswa || 0}</td><td class="num">${l.guru || 0}</td><td class="num">${l.porseni || 0}</td></tr>`).join('')}</tbody></table></div>`;
+        }
+        if (badge) badge.textContent = '● Online';
+      } catch (e) {
+        body.innerHTML = `<p style="color:#e11d48;margin:0;">${escapeHtml(e.message)}</p>`;
+        if (badge) badge.textContent = '● Offline';
+      }
+    }
+
+    async function simpanDanaKkm() {
+      const payload = {
+        tanggal: document.getElementById('danaTanggal').value,
+        jenis: document.getElementById('danaJenis').value,
+        nominal: Number(document.getElementById('danaNominal').value || 0),
+        sumber: document.getElementById('danaSumber').value.trim(),
+        uraian: document.getElementById('danaUraian').value.trim()
+      };
+      try {
+        const res = await apiPost('runTenantAction', ACTIVE_TENANT_ID, ['saveDanaKkmTransaksi', [payload]]);
+        alert(res.message || 'Tersimpan.');
+        KKM_CACHE = null;
+        openKkmMenu('dana', true);
+      } catch (e) {
+        alert('Gagal menyimpan: ' + e.message);
+      }
+    }
+
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') closeMemberGateModal();
+      if (e.key === 'Enter' && document.getElementById('loginOverlay').style.display !== 'none') prosesLogin();
+    });
+    document.getElementById('memberGateModal')?.addEventListener('click', e => {
+      if (e.target.id === 'memberGateModal') closeMemberGateModal();
+    });
+    window.addEventListener('DOMContentLoaded', () => {
+      if (ACTIVE_TENANT_ID) tampilkanDashboard();
+    });
+  </script>
+</body>
+</html>

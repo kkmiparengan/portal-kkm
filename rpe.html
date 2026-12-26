@@ -1242,27 +1242,31 @@ ATURAN MUTLAK:
       const guru = val('fGuru') || '-';
       const durasi = Math.max(1, parseInt(val('pDurasiJp'), 10) || 35);
       const jpSesi = Math.max(1, parseInt(val('pJpSesi'), 10) || 2);
-      const refBuku = val('pLinkBuku') || 'Sesuai Daftar Isi';
       const babTxt = STATE.babs.map(b => `- ${b.title} (${b.jp} JP)`).join('\n');
       const rpeSummary = s.rows.map(r => `${r.namaBulan} ${r.year}: ${r.pekanEfektif} efektif (${r.ket || '-'})`).join('; ');
+
+      const peran = `Kamu adalah guru madrasah yang profesional dan ahli Kurikulum Merdeka (serta memahami karakteristik Madrasah/Kemenag).`;
+      const instruksiBuku = val('pLinkBuku')
+        ? `Susunlah berdasarkan link/file buku berikut: ${val('pLinkBuku')}. Wajib mengacu pada urutan bab, istilah, dan kedalaman materi dari sumber tersebut.`
+        : `Susunlah berdasarkan daftar isi / bab yang saya tuliskan di bawah (serta file/foto buku yang saya lampirkan).`;
       const jsonRule = `\n\nATURAN MUTLAK:\n- Balas HANYA dengan 1 blok JSON valid (tanpa teks pembuka/penutup di luar JSON).\n- Jangan mengubah nama key JSON.`;
 
       if (tab === 'cp') {
         return [{
           id: 'cp-1', badge: 'CP (JSON)', title: 'Prompt CP — Global 1 Tahun (Format JSON Baku)', meta: `${mapel} • Kelas ${kelas} (${fase})`,
-          text: `Buatkan Capaian Pembelajaran (CP) Kurikulum Merdeka untuk ${sekolah}, Guru: ${guru}, Mapel: ${mapel}, Kelas/Fase: ${kelas} (${fase}), Periode ${periode} TP ${tapel}.\nTotal RPE: ${s.totalJp} JP.\nReferensi Buku: ${refBuku}.\nDaftar Isi/Bab:\n${val('pDaftarIsi') || babTxt}\n\nFORMAT JSON WAJIB:\n{\n  "jenis": "cp",\n  "judul": "CAPAIAN PEMBELAJARAN (CP) ${mapel.toUpperCase()}",\n  "columns": ["No", "Elemen", "Capaian Pembelajaran", "Deskripsi"],\n  "rows": [\n    ["1", "Pemahaman", "Peserta didik mampu...", "Fokus utama..."]\n  ]\n}${jsonRule}`
+          text: `${peran}\nBuatkan Capaian Pembelajaran (CP) Kurikulum Merdeka untuk ${sekolah}, Guru: ${guru}, Mapel: ${mapel}, Kelas/Fase: ${kelas} (${fase}), Periode ${periode} TP ${tapel}.\nTotal RPE: ${s.totalJp} JP.\n${instruksiBuku}\nDaftar Isi/Bab:\n${val('pDaftarIsi') || babTxt}\n\nFORMAT JSON WAJIB:\n{\n  "jenis": "cp",\n  "judul": "CAPAIAN PEMBELAJARAN (CP) ${mapel.toUpperCase()}",\n  "columns": ["No", "Elemen", "Capaian Pembelajaran", "Deskripsi"],\n  "rows": [\n    ["1", "Pemahaman", "Peserta didik mampu...", "Fokus utama..."]\n  ]\n}${jsonRule}`
         }];
       }
       if (tab === 'tpatp') {
         return [{
           id: 'tpatp-1', badge: 'TP & ATP (JSON)', title: 'Prompt TP & ATP — Global 1 Tahun', meta: `Total tepat ${s.totalJp} JP`,
-          text: `Buatkan Tujuan Pembelajaran (TP) dan Alur Tujuan Pembelajaran (ATP) untuk ${mapel} Kelas ${kelas} (${fase}), Periode ${periode} TP ${tapel}, total tepat ${s.totalJp} JP.\nReferensi Buku: ${refBuku}.\nSesuai bab:\n${babTxt}\n\nFORMAT JSON WAJIB:\n{\n  "jenis": "tpatp",\n  "judul": "TUJUAN & ALUR TUJUAN PEMBELAJARAN (TP/ATP)",\n  "columns": ["No", "Elemen", "Kode TP", "Tujuan Pembelajaran", "Materi Pokok", "JP"],\n  "rows": [\n    ["1", "Pemahaman", "TP 1.1", "Peserta didik mampu...", "Bab 1", "4 JP"]\n  ]\n}${jsonRule}`
+          text: `${peran}\nBuatkan Tujuan Pembelajaran (TP) dan Alur Tujuan Pembelajaran (ATP) untuk ${mapel} Kelas ${kelas} (${fase}), Periode ${periode} TP ${tapel}, total tepat ${s.totalJp} JP.\n${instruksiBuku}\nSesuai bab:\n${babTxt}\n\nFORMAT JSON WAJIB:\n{\n  "jenis": "tpatp",\n  "judul": "TUJUAN & ALUR TUJUAN PEMBELAJARAN (TP/ATP)",\n  "columns": ["No", "Elemen", "Kode TP", "Tujuan Pembelajaran", "Materi Pokok", "JP"],\n  "rows": [\n    ["1", "Pemahaman", "TP 1.1", "Peserta didik mampu...", "Bab 1", "4 JP"]\n  ]\n}${jsonRule}`
         }];
       }
       if (tab === 'prota') {
         return [{
           id: 'prota-1', badge: 'PROTA (JSON)', title: 'Prompt Prota — 1 Tahun Pelajaran', meta: `TP ${tapel} • ${s.totalJp} JP`,
-          text: `Buatkan Program Tahunan (Prota) ${mapel} Kelas ${kelas} (${fase}), TP ${tapel}, total ${s.totalJp} JP (1 JP=${durasi} menit).\nReferensi Buku: ${refBuku}.\nSesuai bab:\n${babTxt}\nRincian RPE: ${rpeSummary}\n\nFORMAT JSON WAJIB:\n{\n  "jenis": "prota",\n  "judul": "PROGRAM TAHUNAN (PROTA)",\n  "columns": ["No", "Semester", "Bab / Materi Pokok", "Tujuan Pembelajaran (Ringkas)", "Alokasi JP", "Keterangan"],\n  "rows": [\n    ["1", "Ganjil", "Bab 1", "Peserta didik mampu...", "8 JP", "-"]\n  ]\n}${jsonRule}`
+          text: `${peran}\nBuatkan Program Tahunan (Prota) ${mapel} Kelas ${kelas} (${fase}), TP ${tapel}, total ${s.totalJp} JP (1 JP=${durasi} menit).\n${instruksiBuku}\nSesuai bab:\n${babTxt}\nRincian RPE: ${rpeSummary}\n\nFORMAT JSON WAJIB:\n{\n  "jenis": "prota",\n  "judul": "PROGRAM TAHUNAN (PROTA)",\n  "columns": ["No", "Semester", "Bab / Materi Pokok", "Tujuan Pembelajaran (Ringkas)", "Alokasi JP", "Keterangan"],\n  "rows": [\n    ["1", "Ganjil", "Bab 1", "Peserta didik mampu...", "8 JP", "-"]\n  ]\n}${jsonRule}`
         }];
       }
       if (tab === 'promes') {
@@ -1273,11 +1277,11 @@ ATURAN MUTLAK:
         return [
           {
             id: 'promes-ganjil', badge: 'PROMES GANJIL', title: 'Prompt Promes Semester Ganjil (Juli – Desember)', meta: `${sGanjil.totEfektif} pekan efektif • ${sGanjil.totalJp} JP`,
-            text: `Buatkan Program Semester (Promes) SEMESTER GANJIL (Juli–Desember) ${mapel} Kelas ${kelas} (${fase}), TP ${tapel}, total ${sGanjil.totalJp} JP.\nReferensi Buku: ${refBuku}.\nBab 1 Tahun:\n${babTxt}\nPekan Efektif Ganjil: ${sumGanjil}\n\nFORMAT JSON WAJIB:\n{\n  "jenis": "promes_ganjil",\n  "semester": "Ganjil",\n  "judul": "PROGRAM SEMESTER (PROMES) GANJIL",\n  "columns": ["No", "Bab / Materi Pokok", "Jml JP", ${blnGanjil}, "Keterangan"],\n  "rows": [\n    ["1", "Bab 1", "8", ${sGanjil.rows.map(() => '"-"').join(', ')}, "-"]\n  ]\n}${jsonRule}`
+            text: `${peran}\nBuatkan Program Semester (Promes) SEMESTER GANJIL (Juli–Desember) ${mapel} Kelas ${kelas} (${fase}), TP ${tapel}, total ${sGanjil.totalJp} JP.\n${instruksiBuku}\nBab 1 Tahun:\n${babTxt}\nPekan Efektif Ganjil: ${sumGanjil}\n\nFORMAT JSON WAJIB:\n{\n  "jenis": "promes_ganjil",\n  "semester": "Ganjil",\n  "judul": "PROGRAM SEMESTER (PROMES) GANJIL",\n  "columns": ["No", "Bab / Materi Pokok", "Jml JP", ${blnGanjil}, "Keterangan"],\n  "rows": [\n    ["1", "Bab 1", "8", ${sGanjil.rows.map(() => '"-"').join(', ')}, "-"]\n  ]\n}${jsonRule}`
           },
           {
             id: 'promes-genap', badge: 'PROMES GENAP', title: 'Prompt Promes Semester Genap (Januari – Juni)', meta: `${sGenap.totEfektif} pekan efektif • ${sGenap.totalJp} JP`,
-            text: `Buatkan Program Semester (Promes) SEMESTER GENAP (Januari–Juni) ${mapel} Kelas ${kelas} (${fase}), TP ${tapel}, total ${sGenap.totalJp} JP.\nReferensi Buku: ${refBuku}.\nBab 1 Tahun:\n${babTxt}\nPekan Efektif Genap: ${sumGenap}\n\nFORMAT JSON WAJIB:\n{\n  "jenis": "promes_genap",\n  "semester": "Genap",\n  "judul": "PROGRAM SEMESTER (PROMES) GENAP",\n  "columns": ["No", "Bab / Materi Pokok", "Jml JP", ${blnGenap}, "Keterangan"],\n  "rows": [\n    ["1", "Bab lanjutan", "8", ${sGenap.rows.map(() => '"-"').join(', ')}, "-"]\n  ]\n}${jsonRule}`
+            text: `${peran}\nBuatkan Program Semester (Promes) SEMESTER GENAP (Januari–Juni) ${mapel} Kelas ${kelas} (${fase}), TP ${tapel}, total ${sGenap.totalJp} JP.\n${instruksiBuku}\nBab 1 Tahun:\n${babTxt}\nPekan Efektif Genap: ${sumGenap}\n\nFORMAT JSON WAJIB:\n{\n  "jenis": "promes_genap",\n  "semester": "Genap",\n  "judul": "PROGRAM SEMESTER (PROMES) GENAP",\n  "columns": ["No", "Bab / Materi Pokok", "Jml JP", ${blnGenap}, "Keterangan"],\n  "rows": [\n    ["1", "Bab lanjutan", "8", ${sGenap.rows.map(() => '"-"').join(', ')}, "-"]\n  ]\n}${jsonRule}`
           }
         ];
       }
@@ -1295,7 +1299,7 @@ ATURAN MUTLAK:
         out.push({
           id: `modul-${n}`, badge: `Modul ${n} (JSON)`, title: `Modul Ajar Pertemuan ${n} — ${bab}`,
           meta: `${jp} JP (ke-${start}–${end}) • Sisa RPE: ${rem} JP`,
-          text: `Buatkan Modul Ajar lengkap untuk Pertemuan ${n} (${sekolah}, Guru: ${guru}, Mapel: ${mapel}, Kelas ${kelas} (${fase}), Topik: ${bab}, ${jp} JP = ${jp * durasi} menit, Referensi Buku: ${refBuku}).\n\nFORMAT JSON WAJIB:\n{\n  "jenis": "modul",\n  "judul": "MODUL AJAR PERTEMUAN ${n} - ${bab.toUpperCase()}",\n  "bagian": [\n    { "judul": "I. INFORMASI UMUM", "isi": "Kompetensi Awal: ...\\nProfil Pelajar Pancasila: ...\\nSarana & Prasarana: ..." },\n    { "judul": "II. KOMPONEN INTI", "isi": "Tujuan Pembelajaran: ...\\nPemahaman Bermakna: ...\\nPertanyaan Pemantik: ..." },\n    { "judul": "III. KEGIATAN PEMBELAJARAN", "isi": "Pendahuluan (... menit): ...\\nInti (... menit): ...\\nPenutup (... menit): ..." },\n    { "judul": "IV. ASESMEN & LKPD", "isi": "Asesmen Formatif: ...\\nLKPD: ...\\nKunci Jawaban: ..." }\n  ]\n}${jsonRule}`
+          text: `${peran}\nBuatkan Modul Ajar lengkap untuk Pertemuan ${n} (${sekolah}, Guru: ${guru}, Mapel: ${mapel}, Kelas ${kelas} (${fase}), Topik: ${bab}, ${jp} JP = ${jp * durasi} menit).\n${instruksiBuku}\n\nFORMAT JSON WAJIB:\n{\n  "jenis": "modul",\n  "judul": "MODUL AJAR PERTEMUAN ${n} - ${bab.toUpperCase()}",\n  "bagian": [\n    { "judul": "I. INFORMASI UMUM", "isi": "Kompetensi Awal: ...\\nProfil Pelajar Pancasila & PPRA: ...\\nSarana & Prasarana: ..." },\n    { "judul": "II. KOMPONEN INTI", "isi": "Tujuan Pembelajaran: ...\\nPemahaman Bermakna: ...\\nPertanyaan Pemantik: ..." },\n    { "judul": "III. KEGIATAN PEMBELAJARAN", "isi": "Pendahuluan (... menit): ...\\nInti (... menit): ...\\nPenutup (... menit): ..." },\n    { "judul": "IV. ASESMEN & LKPD", "isi": "Asesmen Formatif: ...\\nLKPD: ...\\nKunci Jawaban: ..." }\n  ]\n}${jsonRule}`
         });
         n++;
       }

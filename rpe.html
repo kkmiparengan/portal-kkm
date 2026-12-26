@@ -823,7 +823,7 @@
       const fase = val('fFase') || '-';
       const sem = val('fSemester') || 'Ganjil';
       const tapel = val('fTapel') || '2026/2027';
-      const guru = val('fGuru') ? `Guru Pengampu: ${val('fGuru')} | ` : '';
+      const guru = val('fGuru') ? val('fGuru') : '....................';
       const durasi = Math.max(1, parseInt(val('pDurasiJp'), 10) || 35);
       const jpSesi = Math.max(1, parseInt(val('pJpSesi'), 10) || 2);
       const refBuku = val('pLinkBuku') || 'Sesuai Daftar Isi';
@@ -831,32 +831,35 @@
       const babTxt = STATE.babs.map(b => `- ${b.title} (${b.jp} JP)`).join('\n');
       const rpeSummary = s.rows.map(r => `${r.namaBulan} ${r.year}: ${r.pekanEfektif} efektif (${r.ket || '-'})`).join('; ');
 
+      const aturanBaku = `\n\nATURAN FORMAT WAJIB (AGAR SERAGAM):\n- Langsung tampilkan hasil sesuai struktur/tabel di bawah tanpa kalimat pembuka atau penutup.\n- JANGAN menambah, mengurangi, atau mengubah nama kolom maupun urutan bagian.\n- Gunakan bahasa Indonesia baku dan rapi siap salin ke Word/Excel.`;
+
       if (tab === 'cp') {
         return [{
-          id: 'cp-1', badge: 'CP', title: 'Prompt Capaian Pembelajaran (CP)', meta: `${mapel} • Kelas ${kelas} (${fase})`,
-          text: `Susunkan dokumen Capaian Pembelajaran (CP) Kurikulum Merdeka untuk ${sekolah}, ${guru}Mapel: ${mapel}, Kelas/Fase: ${kelas} (${fase}), Semester ${sem} TP ${tapel}.\nAlokasi RPE: ${s.totalJp} JP (${s.totEfektif} efektif).\nBuku Sumber: ${refBuku}.\nDaftar Isi / Catatan:\n${daftarIsi || babTxt}`
+          id: 'cp-1', badge: 'CP', title: 'Prompt CP (Format Baku Terkunci)', meta: `${mapel} • Kelas ${kelas} (${fase})`,
+          text: `Susunkan dokumen Capaian Pembelajaran (CP) Kurikulum Merdeka.\nIdentitas: ${sekolah} | Guru: ${guru} | Mapel: ${mapel} | Kelas/Fase: ${kelas} (${fase}) | Semester ${sem} TP ${tapel} | Total RPE: ${s.totalJp} JP.\nBuku Sumber: ${refBuku}\nDaftar Isi:\n${daftarIsi || babTxt}\n\nFORMAT TABEL WAJIB:\n| No | Elemen | Capaian Pembelajaran (CP) | Deskripsi Singkat |\nContoh baris:\n| 1 | Pemahaman | Peserta didik mampu... | Fokus utama pada... |${aturanBaku}`
         }];
       }
       if (tab === 'tpatp') {
         return [{
-          id: 'tpatp-1', badge: 'TP & ATP', title: 'Prompt TP & ATP', meta: `Total tepat ${s.totalJp} JP`,
-          text: `Buatkan tabel Tujuan Pembelajaran (TP) dan Alur Tujuan Pembelajaran (ATP) untuk ${mapel} Kelas ${kelas} (${fase}), ${guru}Semester ${sem} TP ${tapel}, total tepat ${s.totalJp} JP sesuai distribusi bab:\n${babTxt}`
+          id: 'tpatp-1', badge: 'TP & ATP', title: 'Prompt TP & ATP (Format Baku Terkunci)', meta: `Total tepat ${s.totalJp} JP`,
+          text: `Buatkan Tujuan Pembelajaran (TP) dan Alur Tujuan Pembelajaran (ATP) untuk ${mapel} Kelas ${kelas} (${fase}), Guru: ${guru}, Semester ${sem} TP ${tapel}.\nTotal JP WAJIB tepat ${s.totalJp} JP sesuai distribusi bab:\n${babTxt}\n\nFORMAT TABEL WAJIB:\n| No | Elemen | Kode TP | Tujuan Pembelajaran (TP) | Materi Pokok / Bab | Alokasi JP | Semester |\nContoh baris:\n| 1 | Pemahaman | TP 1.1 | Peserta didik mampu... | Bab 1 | 4 JP | ${sem} |${aturanBaku}`
         }];
       }
       if (tab === 'prota') {
         return [{
-          id: 'prota-1', badge: 'PROTA', title: 'Prompt Program Tahunan (Prota)', meta: `TP ${tapel} • ${s.totalJp} JP`,
-          text: `Buatkan tabel Program Tahunan (Prota) ${sekolah}, ${guru}${mapel} Kelas ${kelas} (${fase}), TP ${tapel}, alokasi ${s.totalJp} JP (1 JP = ${durasi} menit) sesuai bab:\n${babTxt}\nRincian RPE: ${rpeSummary}`
+          id: 'prota-1', badge: 'PROTA', title: 'Prompt Prota (Format Baku Terkunci)', meta: `TP ${tapel} • ${s.totalJp} JP`,
+          text: `Buatkan Program Tahunan (Prota) ${sekolah}.\nIdentitas: Guru: ${guru} | Mapel: ${mapel} | Kelas/Fase: ${kelas} (${fase}) | TP ${tapel} | Total: ${s.totalJp} JP (1 JP = ${durasi} menit).\nDistribusi Bab:\n${babTxt}\nRincian RPE: ${rpeSummary}\n\nFORMAT TABEL WAJIB:\n| No | Semester | Bab / Lingkup Materi | Tujuan Pembelajaran (Ringkas) | Alokasi JP | Keterangan |\nContoh baris:\n| 1 | ${sem} | Bab 1 | Peserta didik mampu... | 8 JP | Selesai sebelum ASAS |${aturanBaku}`
         }];
       }
       if (tab === 'promes') {
+        const kolomBulan = s.rows.map(r => r.namaBulan.slice(0, 3)).join(' | ');
         return [{
-          id: 'promes-1', badge: 'PROMES', title: 'Prompt Program Semester (Promes)', meta: `Semester ${sem} • ${s.totEfektif} efektif`,
-          text: `Buatkan tabel Program Semester (Promes) ${mapel} Kelas ${kelas} (${fase}), ${guru}Semester ${sem} TP ${tapel}, total ${s.totalJp} JP (${s.jpMinggu} JP/minggu) sesuai bab:\n${babTxt}\nRincian Pekan Efektif per Bulan:\n${rpeSummary}`
+          id: 'promes-1', badge: 'PROMES', title: 'Prompt Promes (Format Baku Terkunci)', meta: `Semester ${sem} • ${s.totEfektif} efektif`,
+          text: `Buatkan Program Semester (Promes) ${sekolah}.\nIdentitas: Guru: ${guru} | Mapel: ${mapel} | Kelas/Fase: ${kelas} (${fase}) | Semester ${sem} TP ${tapel} | Total: ${s.totalJp} JP (${s.jpMinggu} JP/minggu).\nDistribusi Bab:\n${babTxt}\nRincian Pekan Efektif:\n${rpeSummary}\n\nFORMAT TABEL WAJIB:\n| No | Bab / Materi Pokok | Jml JP | ${kolomBulan} | Keterangan |\n(Isi kolom bulan dengan angka JP yang diajarkan pada bulan tersebut atau tanda "-" jika kosong.)${aturanBaku}`
         }];
       }
 
-      // Modul Ajar per pertemuan
+      // Modul Ajar per pertemuan (Format Baku Terkunci)
       let rem = s.totalJp, n = 1, cur = 0;
       const q = STATE.babs.map(b => ({ title: b.title, rem: b.jp }));
       const out = [];
@@ -870,7 +873,7 @@
         out.push({
           id: `modul-${n}`, badge: `Pertemuan ${n}`, title: `Modul Ajar Pertemuan ${n} — ${bab}`,
           meta: `${jp} JP (ke-${start}–${end}) • Sisa RPE: ${rem} JP`,
-          text: `Buatkan Modul Ajar lengkap (Informasi Umum, Tujuan Pembelajaran, Langkah Pembelajaran ${jp}×${durasi} menit, Asesmen & LKPD) untuk ${sekolah}, ${guru}${mapel}, Kelas ${kelas} (${fase}), Pertemuan ke-${n}, Topik: ${bab}, Referensi: ${refBuku}.`
+          text: `Buatkan Modul Ajar Kurikulum Merdeka lengkap untuk Pertemuan ke-${n}.\nIdentitas: ${sekolah} | Guru: ${guru} | Mapel: ${mapel} | Kelas/Fase: ${kelas} (${fase}) | Topik: ${bab} | Alokasi: ${jp} JP (${jp * durasi} menit) | Referensi: ${refBuku}.\n\nSTRUKTUR BAGIAN WAJIB (JANGAN UBAH JUDUL):\n### I. INFORMASI UMUM\n- Nama Penyusun, Satuan Pendidikan, Mapel, Kelas/Fase, Alokasi Waktu, Topik\n- Kompetensi Awal\n- Profil Pelajar Pancasila\n- Sarana & Prasarana\n\n### II. KOMPONEN INTI\n- Tujuan Pembelajaran\n- Pemahaman Bermakna\n- Pertanyaan Pemantik\n\n### III. KEGIATAN PEMBELAJARAN\n- Pendahuluan (menit & langkah)\n- Kegiatan Inti (menit & langkah)\n- Penutup (menit & langkah)\n\n### IV. ASESMEN & LKPD\n- Asesmen Formatif (soal singkat)\n- Lembar Kerja Peserta Didik (LKPD) siap cetak\n- Kunci Jawaban & Rubrik Singkat${aturanBaku}`
         });
         n++;
       }

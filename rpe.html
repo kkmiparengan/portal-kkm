@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>RPE &amp; Generator Perangkat Ajar (JSON + Gemini)</title>
+  <title>RPE &amp; Generator Perangkat Ajar (1 Bundel JSON + Gemini)</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="js/api.js"></script>
   <style>
@@ -99,6 +99,9 @@
       word-break: break-word;
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
     }
+    .page-break {
+      page-break-after: always;
+    }
 
     @media print {
       .no-print { display: none !important; }
@@ -125,12 +128,12 @@
     <div class="max-w-7xl mx-auto px-4 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
       <div>
         <h1 class="text-xl font-bold tracking-tight">RPE &amp; Generator Perangkat Ajar</h1>
-        <p id="hdrSub" class="text-emerald-100 text-sm">Terintegrasi Kaldik, Checklist Hari Mengajar &amp; Gemini JSON...</p>
+        <p id="hdrSub" class="text-emerald-100 text-sm">Terintegrasi Kaldik, Checklist Hari Mengajar &amp; 1 Bundel JSON...</p>
       </div>
       <div class="flex flex-wrap items-center gap-2">
         <button type="button" onclick="navigatePage('beranda')" class="px-3 py-1.5 rounded-lg bg-emerald-800 hover:bg-emerald-900 text-sm font-medium transition">&larr; Beranda</button>
         <button type="button" onclick="loadData()" class="px-3 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-sm font-medium transition">Muat Ulang</button>
-        <button type="button" id="btnSimpanTop" onclick="simpanRpe()" class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-sm font-bold shadow-sm transition">Simpan RPE</button>
+        <button type="button" id="btnSimpanTop" onclick="simpanRpe()" class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-sm font-bold shadow-sm transition">Simpan RPE + Bundel</button>
         <button type="button" onclick="downloadWord()" class="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-sm font-bold transition">Download Word</button>
         <button type="button" onclick="window.print()" class="px-3 py-1.5 rounded-lg bg-white text-emerald-800 hover:bg-emerald-50 text-sm font-bold transition">Cetak / PDF</button>
       </div>
@@ -144,7 +147,7 @@
     <div class="flex flex-wrap gap-2 border-b border-slate-200 pb-3 mb-6">
       <button data-tab="form" onclick="switchTab('form')" class="tab-btn px-4 py-2 rounded-lg text-sm font-semibold bg-emerald-600 text-white">1. Form &amp; Hitung RPE</button>
       <button data-tab="riwayat" onclick="switchTab('riwayat')" class="tab-btn px-4 py-2 rounded-lg text-sm font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-100">2. Riwayat RPE Tersimpan</button>
-      <button data-tab="prompt" onclick="switchTab('prompt')" class="tab-btn px-4 py-2 rounded-lg text-sm font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-100">3. Generator Prompt &amp; Import JSON</button>
+      <button data-tab="prompt" onclick="switchTab('prompt')" class="tab-btn px-4 py-2 rounded-lg text-sm font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-100">3. Generator Prompt &amp; Import JSON (1 Bundel)</button>
     </div>
 
     <!-- Loading Box -->
@@ -364,14 +367,15 @@
           <div class="bg-white rounded-xl p-4 shadow-sm border-2 border-indigo-200 space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <h3 class="text-sm font-bold text-indigo-900">Paste Hasil JSON Dokumen dari Gemini di Sini</h3>
-                <p class="text-[11px] text-slate-500">Paste JSON hasil prompt <b>CP / TP-ATP / Prota / Promes / Modul Ajar</b> untuk dirender jadi dokumen siap cetak ber-kop madrasah.</p>
+                <h3 class="text-sm font-bold text-indigo-900">Paste Hasil JSON Dokumen dari Gemini (Masuk ke 1 Bundel)</h3>
+                <p class="text-[11px] text-slate-500">Setiap JSON <b>CP / TP-ATP / Prota / Promes / Modul Ajar</b> yang diterapkan akan <b>digabung dalam 1 bundel</b> tanpa menghapus hasil sebelumnya.</p>
               </div>
-              <button type="button" onclick="resetPreviewKeRpe()" class="text-[11px] font-semibold text-slate-600 hover:underline">Kembali ke Pratinjau RPE</button>
+              <button type="button" onclick="hapusBundelSaatIni()" class="text-[11px] font-semibold text-rose-600 hover:underline">Kosongkan Bundel</button>
             </div>
-            <textarea id="jsonInputArea" rows="6" placeholder='{ "jenis": "tpatp", "judul": "...", "columns": [...], "rows": [...] }' class="w-full rounded-lg border border-indigo-300 bg-indigo-50/30 p-3 text-xs font-mono focus:border-indigo-500 outline-none"></textarea>
+            <textarea id="jsonInputArea" rows="6" placeholder='{ "jenis": "cp", "judul": "...", "columns": [...], "rows": [...] }' class="w-full rounded-lg border border-indigo-300 bg-indigo-50/30 p-3 text-xs font-mono focus:border-indigo-500 outline-none"></textarea>
             <div class="flex flex-wrap items-center gap-2">
-              <button type="button" onclick="terapkanJsonKePratinjau()" class="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition">Terapkan JSON</button>
+              <button type="button" onclick="terapkanJsonKePratinjau()" class="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition">Simpan ke Bundel &amp; Pratinjau</button>
+              <button type="button" onclick="tampilkanDariBundel('all')" class="px-4 py-2 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold transition">Lihat Semua (1 Bundel)</button>
               <button type="button" onclick="downloadWord()" class="px-4 py-2 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold transition">Download Word (.doc)</button>
               <button type="button" onclick="window.print()" class="px-4 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold transition">Cetak / Simpan PDF</button>
             </div>
@@ -381,10 +385,11 @@
     </section>
   </main>
 
-  <!-- Pratinjau Dokumen Siap Cetak -->
-  <div id="previewHeaderLabel" class="no-print text-center text-xs font-semibold text-slate-500 uppercase tracking-wider mb-3">
+  <!-- Pratinjau Dokumen Siap Cetak + Navigasi 1 Bundel -->
+  <div id="previewHeaderLabel" class="no-print text-center text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">
     Pratinjau Dokumen Siap Cetak (F4 / Folio Portrait)
   </div>
+  <div id="bundleNavBar" class="no-print max-w-7xl mx-auto px-4 mb-3 flex flex-wrap items-center justify-center gap-1.5"></div>
   <div id="paperWrap" class="paper-wrap overflow-x-auto px-2"></div>
 
   <script>
@@ -417,7 +422,15 @@
         { id: 2, title: 'Bab 2: Materi Pokok 2', jp: 12 },
         { id: 3, title: 'Bab 3: Materi Pokok 3', jp: 12 }
       ],
-      donePrompts: {}
+      donePrompts: {},
+      activePreviewKey: 'rpe',
+      bundel: {
+        cp: null,
+        tpatp: null,
+        prota: null,
+        promes: null,
+        modul: []
+      }
     };
 
     function el(id) { return document.getElementById(id); }
@@ -446,6 +459,159 @@
         document.body.removeChild(ta);
         showToast(msg);
       });
+    }
+
+    // === HELPER PENYIMPANAN 1 BUNDEL ===
+    function getBundleStorageKey() {
+      return `rpe_bundel_${val('fTapel')}_${val('fSemester')}_${val('fKelas')}_${val('fMapel')}`
+        .replace(/\s+/g, '_')
+        .toLowerCase();
+    }
+
+    function simpanBundelLokal() {
+      try {
+        localStorage.setItem(getBundleStorageKey(), JSON.stringify({
+          babs: STATE.babs,
+          bundel: STATE.bundel
+        }));
+      } catch (e) {}
+    }
+
+    function muatBundelLokal() {
+      try {
+        const raw = localStorage.getItem(getBundleStorageKey());
+        if (!raw) {
+          STATE.bundel = { cp: null, tpatp: null, prota: null, promes: null, modul: [] };
+          return;
+        }
+        const parsed = JSON.parse(raw);
+        if (parsed.babs && Array.isArray(parsed.babs) && parsed.babs.length) {
+          STATE.babs = parsed.babs;
+        }
+        if (parsed.bundel && typeof parsed.bundel === 'object') {
+          STATE.bundel = {
+            cp: parsed.bundel.cp || null,
+            tpatp: parsed.bundel.tpatp || null,
+            prota: parsed.bundel.prota || null,
+            promes: parsed.bundel.promes || null,
+            modul: Array.isArray(parsed.bundel.modul) ? parsed.bundel.modul : []
+          };
+        }
+      } catch (e) {
+        STATE.bundel = { cp: null, tpatp: null, prota: null, promes: null, modul: [] };
+      }
+    }
+
+    function hapusBundelSaatIni() {
+      if (!confirm('Kosongkan semua isi CP, TP/ATP, Prota, Promes, dan Modul di bundel ini? (RPE tetap aman)')) return;
+      STATE.bundel = { cp: null, tpatp: null, prota: null, promes: null, modul: [] };
+      simpanBundelLokal();
+      tampilkanDariBundel('rpe');
+      showToast('Bundel dikosongkan. Data RPE tetap aman.');
+    }
+
+    function renderBarNavigasiBundel() {
+      const bar = el('bundleNavBar');
+      if (!bar) return;
+      const b = STATE.bundel;
+      const items = [
+        { key: 'rpe', label: 'RPE', ready: true },
+        { key: 'cp', label: 'CP', ready: !!b.cp },
+        { key: 'tpatp', label: 'TP & ATP', ready: !!b.tpatp },
+        { key: 'prota', label: 'Prota', ready: !!b.prota },
+        { key: 'promes', label: 'Promes', ready: !!b.promes },
+        { key: 'modul', label: `Modul (${b.modul.length})`, ready: b.modul.length > 0 },
+        { key: 'all', label: 'Lihat Semua (1 Bundel)', ready: true }
+      ];
+
+      bar.innerHTML = items.map(it => {
+        const isAct = STATE.activePreviewKey === it.key;
+        const base = 'px-3 py-1.5 rounded-lg text-xs font-bold border transition ';
+        if (isAct) {
+          return `<button type="button" onclick="tampilkanDariBundel('${it.key}')" class="${base} bg-emerald-700 text-white border-emerald-700">${it.label}</button>`;
+        }
+        if (it.ready) {
+          return `<button type="button" onclick="tampilkanDariBundel('${it.key}')" class="${base} bg-white text-emerald-800 border-emerald-300 hover:bg-emerald-50">✓ ${it.label}</button>`;
+        }
+        return `<button type="button" disabled class="${base} bg-slate-100 text-slate-400 border-slate-200 cursor-not-allowed">${it.label}</button>`;
+      }).join('');
+    }
+
+    function buatHtmlDariDataJson(data) {
+      const p = STATE.profil || {};
+      const judul = esc(data.judul || 'PERANGKAT PEMBELAJARAN');
+      const { kop, ttd } = getKopDanTtdHtml(`${judul}<br>TAHUN PELAJARAN ${esc(val('fTapel'))}`);
+      const identitasHtml = `
+        <table class="identitas-tbl">
+          <tr>
+            <td style="width:140px;">Satuan Pendidikan</td><td style="width:12px;">:</td><td>${esc(p.namaMadrasah || '-')}</td>
+            <td style="width:120px;">Kelas / Fase</td><td style="width:12px;">:</td><td>${esc(val('fKelas'))} / ${esc(val('fFase'))}</td>
+          </tr>
+          <tr>
+            <td>Mata Pelajaran</td><td>:</td><td><b>${esc(val('fMapel') || '-')}</b></td>
+            <td>Semester</td><td>:</td><td>${esc(val('fSemester'))}</td>
+          </tr>
+        </table>`;
+
+      let contentHtml = '';
+      if (data.jenis === 'modul' || Array.isArray(data.bagian)) {
+        contentHtml = (data.bagian || []).map(b => `
+          <div class="section-title" style="margin-top:12px;border-bottom:1px solid #cbd5e1;padding-bottom:2px;">${esc(b.judul || '')}</div>
+          <div style="font-size:10pt;line-height:1.45;white-space:pre-line;">${esc(b.isi || '')}</div>
+        `).join('');
+      } else if (Array.isArray(data.columns) && Array.isArray(data.rows)) {
+        const thead = `<tr>${data.columns.map(c => `<th>${esc(c)}</th>`).join('')}</tr>`;
+        const tbody = data.rows.map(r => {
+          const cells = Array.isArray(r) ? r : data.columns.map(c => r[c] != null ? r[c] : '');
+          return `<tr>${cells.map(v => `<td>${esc(v)}</td>`).join('')}</tr>`;
+        }).join('');
+        contentHtml = `<table class="rpe-tbl"><thead>${thead}</thead><tbody>${tbody}</tbody></table>`;
+      } else {
+        contentHtml = `<pre style="font-size:9pt;white-space:pre-wrap;">${esc(JSON.stringify(data, null, 2))}</pre>`;
+      }
+
+      return `<div class="paper-rpe page-break">${kop}${identitasHtml}${contentHtml}${ttd}</div>`;
+    }
+
+    function tampilkanDariBundel(key) {
+      STATE.activePreviewKey = key;
+      renderBarNavigasiBundel();
+
+      if (key === 'rpe') {
+        renderDoc();
+        return;
+      }
+
+      const b = STATE.bundel;
+      if (key === 'all') {
+        renderDoc();
+        let gabungan = el('paperWrap').innerHTML;
+        if (b.cp) gabungan += buatHtmlDariDataJson(b.cp);
+        if (b.tpatp) gabungan += buatHtmlDariDataJson(b.tpatp);
+        if (b.prota) gabungan += buatHtmlDariDataJson(b.prota);
+        if (b.promes) gabungan += buatHtmlDariDataJson(b.promes);
+        if (b.modul.length) b.modul.forEach(m => { gabungan += buatHtmlDariDataJson(m); });
+
+        ACTIVE_DOC_TITLE = `BUNDEL_${val('fMapel') || 'Mapel'}_Kelas_${val('fKelas')}`;
+        el('previewHeaderLabel').textContent = 'Pratinjau 1 Bundel Lengkap (RPE + CP + TP/ATP + Prota + Promes + Modul)';
+        el('paperWrap').innerHTML = gabungan;
+        renderBarNavigasiBundel();
+        return;
+      }
+
+      if (key === 'modul') {
+        if (!b.modul.length) return showToast('Belum ada Modul Ajar di bundel.', true);
+        ACTIVE_DOC_TITLE = `Modul_${val('fMapel') || 'Mapel'}_Kelas_${val('fKelas')}`;
+        el('previewHeaderLabel').textContent = `Pratinjau Modul Ajar (${b.modul.length} Pertemuan)`;
+        el('paperWrap').innerHTML = b.modul.map(buatHtmlDariDataJson).join('');
+        return;
+      }
+
+      const data = b[key];
+      if (!data) return showToast(`Data ${key.toUpperCase()} belum ada di bundel.`, true);
+      ACTIVE_DOC_TITLE = `${key}_${val('fMapel') || 'Mapel'}_Kelas_${val('fKelas')}`;
+      el('previewHeaderLabel').textContent = `Pratinjau ${key.toUpperCase()} (Tersimpan di 1 Bundel)`;
+      el('paperWrap').innerHTML = buatHtmlDariDataJson(data);
     }
 
     function salinPromptFotoBab() {
@@ -490,10 +656,11 @@ ATURAN MUTLAK:
         jp: Math.max(1, parseInt(b.jp, 10) || 2)
       }));
 
+      simpanBundelLokal();
       el('jsonBabArea').value = '';
       renderBabList();
       renderPrompts();
-      showToast(`${STATE.babs.length} bab berhasil diterapkan & disinkronkan!`);
+      showToast(`${STATE.babs.length} bab berhasil diterapkan & disimpan!`);
     }
 
     function salinDanBukaGemini(id) {
@@ -687,7 +854,11 @@ ATURAN MUTLAK:
         });
     }
 
-    function onChangeSemester() { STATE.overrides = {}; hitungUlangDanRender(); }
+    function onChangeSemester() {
+      STATE.overrides = {};
+      muatBundelLokal();
+      hitungUlangDanRender();
+    }
     function onChangeGuru() {
       const sel = el('fGuru');
       const opt = sel.options[sel.selectedIndex];
@@ -711,11 +882,19 @@ ATURAN MUTLAK:
           if (namaGuru) { el('fGuru').value = namaGuru; onChangeGuru(); }
         }
       }
+      muatBundelLokal();
       hitungUlangDanRender();
     }
     function updateOverride(key, field, value) { if (!STATE.overrides[key]) STATE.overrides[key] = {}; STATE.overrides[key][field] = value; hitungUlangDanRender(); }
     function resetOverrideKeKaldik() { STATE.overrides = {}; hitungUlangDanRender(); showToast('Hitungan direset mengikuti data Kaldik.'); }
-    function resetFormBaru() { STATE.idRpe = ''; STATE.overrides = {}; el('fMapel').value = ''; hitungUlangDanRender(); showToast('Siap membuat RPE baru.'); }
+    function resetFormBaru() {
+      STATE.idRpe = '';
+      STATE.overrides = {};
+      STATE.bundel = { cp: null, tpatp: null, prota: null, promes: null, modul: [] };
+      el('fMapel').value = '';
+      hitungUlangDanRender();
+      showToast('Siap membuat RPE & bundel baru.');
+    }
 
     function getRpeSummary() {
       const rows = getRowsBulanAktif();
@@ -774,6 +953,7 @@ ATURAN MUTLAK:
     }
 
     function renderDoc(sOpt) {
+      STATE.activePreviewKey = 'rpe';
       ACTIVE_DOC_TITLE = `RPE_${val('fMapel') || 'Mapel'}_Kelas_${val('fKelas')}`;
       el('previewHeaderLabel').textContent = 'Pratinjau Dokumen RPE Siap Cetak (F4 / Folio Portrait)';
       const s = sOpt || getRpeSummary();
@@ -792,7 +972,7 @@ ATURAN MUTLAK:
         </tr>`).join('');
 
       el('paperWrap').innerHTML = `
-        <div class="paper-rpe">
+        <div class="paper-rpe page-break">
           ${kop}
           <table class="identitas-tbl">
             <tr>
@@ -823,11 +1003,9 @@ ATURAN MUTLAK:
           </table>
           ${ttd}
         </div>`;
+      renderBarNavigasiBundel();
     }
 
-    function resetPreviewKeRpe() { renderDoc(); showToast('Pratinjau dikembalikan ke dokumen RPE.'); }
-
-    // === RENDER HASIL JSON DARI GEMINI (BAB & DOKUMEN BER-KOP) ===
     function terapkanJsonKePratinjau() {
       let raw = val('jsonInputArea');
       if (!raw) return showToast('Kotak JSON masih kosong.', true);
@@ -840,57 +1018,53 @@ ATURAN MUTLAK:
         return showToast('Format JSON tidak valid: ' + e.message, true);
       }
 
-      // Jika JSON adalah daftar Bab hasil foto daftar isi
       if (data.jenis === 'bab' && Array.isArray(data.babs) && data.babs.length) {
         STATE.babs = data.babs.map((b, i) => ({
           id: Date.now() + i,
           title: String(b.title || b.judul || `Bab ${i + 1}`).trim(),
           jp: Math.max(1, parseInt(b.jp, 10) || 2)
         }));
+        simpanBundelLokal();
         renderBabList();
         renderPrompts();
         el('jsonInputArea').value = '';
         return showToast(`${STATE.babs.length} bab berhasil diisi otomatis dari JSON!`);
       }
 
-      const p = STATE.profil || {};
-      const judul = esc(data.judul || 'PERANGKAT PEMBELAJARAN');
-      ACTIVE_DOC_TITLE = (data.jenis || 'Dokumen') + '_' + (val('fMapel') || 'Mapel') + '_Kelas_' + val('fKelas');
-      el('previewHeaderLabel').textContent = `Pratinjau Dokumen Hasil JSON (${data.jenis || 'Custom'}) — Siap Cetak / Download Word`;
-
-      const { kop, ttd } = getKopDanTtdHtml(`${judul}<br>TAHUN PELAJARAN ${esc(val('fTapel'))}`);
-      const identitasHtml = `
-        <table class="identitas-tbl">
-          <tr>
-            <td style="width:140px;">Satuan Pendidikan</td><td style="width:12px;">:</td><td>${esc(p.namaMadrasah || '-')}</td>
-            <td style="width:120px;">Kelas / Fase</td><td style="width:12px;">:</td><td>${esc(val('fKelas'))} / ${esc(val('fFase'))}</td>
-          </tr>
-          <tr>
-            <td>Mata Pelajaran</td><td>:</td><td><b>${esc(val('fMapel') || '-')}</b></td>
-            <td>Semester</td><td>:</td><td>${esc(val('fSemester'))}</td>
-          </tr>
-        </table>`;
-
-      let contentHtml = '';
-      if (data.jenis === 'modul' || Array.isArray(data.bagian)) {
-        contentHtml = (data.bagian || []).map(b => `
-          <div class="section-title" style="margin-top:12px;border-bottom:1px solid #cbd5e1;padding-bottom:2px;">${esc(b.judul || '')}</div>
-          <div style="font-size:10pt;line-height:1.45;white-space:pre-line;">${esc(b.isi || '')}</div>
-        `).join('');
-      } else if (Array.isArray(data.columns) && Array.isArray(data.rows)) {
-        const thead = `<tr>${data.columns.map(c => `<th>${esc(c)}</th>`).join('')}</tr>`;
-        const tbody = data.rows.map(r => {
-          const cells = Array.isArray(r) ? r : data.columns.map(c => r[c] != null ? r[c] : '');
-          return `<tr>${cells.map(v => `<td>${esc(v)}</td>`).join('')}</tr>`;
-        }).join('');
-        contentHtml = `<table class="rpe-tbl"><thead>${thead}</thead><tbody>${tbody}</tbody></table>`;
+      // Simpan ke bundel TANPA menghapus bagian lain
+      const jenis = String(data.jenis || '').toLowerCase();
+      let targetKey = 'rpe';
+      if (jenis === 'cp') {
+        STATE.bundel.cp = data;
+        targetKey = 'cp';
+      } else if (jenis === 'tpatp' || jenis === 'tp' || jenis === 'atp') {
+        STATE.bundel.tpatp = data;
+        targetKey = 'tpatp';
+      } else if (jenis === 'prota') {
+        STATE.bundel.prota = data;
+        targetKey = 'prota';
+      } else if (jenis === 'promes') {
+        STATE.bundel.promes = data;
+        targetKey = 'promes';
+      } else if (jenis === 'modul' || Array.isArray(data.bagian)) {
+        const idx = STATE.bundel.modul.findIndex(m => m.judul && m.judul === data.judul);
+        if (idx >= 0) STATE.bundel.modul[idx] = data;
+        else STATE.bundel.modul.push(data);
+        targetKey = 'modul';
       } else {
-        contentHtml = `<pre style="font-size:9pt;white-space:pre-wrap;">${esc(JSON.stringify(data, null, 2))}</pre>`;
+        // Fallback jika jenis tidak dikenali: tampilkan langsung tanpa merusak bundel lain
+        ACTIVE_DOC_TITLE = (data.jenis || 'Dokumen') + '_' + (val('fMapel') || 'Mapel') + '_Kelas_' + val('fKelas');
+        el('previewHeaderLabel').textContent = `Pratinjau Dokumen Custom (${data.jenis || 'JSON'})`;
+        el('paperWrap').innerHTML = buatHtmlDariDataJson(data);
+        el('paperWrap').scrollIntoView({ behavior: 'smooth' });
+        return showToast('JSON diterapkan ke pratinjau.');
       }
 
-      el('paperWrap').innerHTML = `<div class="paper-rpe">${kop}${identitasHtml}${contentHtml}${ttd}</div>`;
+      simpanBundelLokal();
+      tampilkanDariBundel(targetKey);
+      el('jsonInputArea').value = '';
       el('paperWrap').scrollIntoView({ behavior: 'smooth' });
-      showToast('JSON berhasil diterapkan ke pratinjau dokumen ber-kop!');
+      showToast(`${targetKey.toUpperCase()} disimpan ke bundel! Dokumen lain tetap aman.`);
     }
 
     function downloadWord() {
@@ -904,6 +1078,7 @@ ATURAN MUTLAK:
           table.rpe-tbl th, table.rpe-tbl td { border: 1px solid #000; padding: 4px 6px; }
           table.rpe-tbl th { background: #e2e8f0; font-weight: bold; text-align: center; }
           .section-title { font-weight: bold; margin: 10px 0 4px; }
+          .page-break { page-break-after: always; }
         </style></head><body>${content}</body></html>`;
       const blob = new Blob(['\ufeff', html], { type: 'application/msword' });
       const url = URL.createObjectURL(blob);
@@ -922,8 +1097,8 @@ ATURAN MUTLAK:
       const s = getRpeSummary();
       el('pBabList').innerHTML = STATE.babs.map((b, i) => `
         <div class="flex items-center gap-1.5 bg-slate-50 p-1.5 rounded-lg border border-slate-200">
-          <input type="text" value="${esc(b.title)}" onchange="STATE.babs[${i}].title=this.value;renderPrompts()" class="flex-1 min-w-0 px-2 py-1 text-xs rounded border border-slate-300 bg-white">
-          <input type="number" min="1" max="200" value="${b.jp}" onchange="STATE.babs[${i}].jp=Math.max(1,parseInt(this.value,10)||1);renderBabList();renderPrompts()" class="w-14 px-1.5 py-1 text-xs font-bold text-center rounded border border-slate-300 bg-white">
+          <input type="text" value="${esc(b.title)}" onchange="STATE.babs[${i}].title=this.value;simpanBundelLokal();renderPrompts()" class="flex-1 min-w-0 px-2 py-1 text-xs rounded border border-slate-300 bg-white">
+          <input type="number" min="1" max="200" value="${b.jp}" onchange="STATE.babs[${i}].jp=Math.max(1,parseInt(this.value,10)||1);simpanBundelLokal();renderBabList();renderPrompts()" class="w-14 px-1.5 py-1 text-xs font-bold text-center rounded border border-slate-300 bg-white">
           <button type="button" onclick="removeBabRow(${i})" class="p-1 text-slate-400 hover:text-rose-600 text-xs">✕</button>
         </div>`).join('');
 
@@ -935,8 +1110,8 @@ ATURAN MUTLAK:
         ? `<span>Total Bab: <strong>${sumBab} JP</strong></span><strong>✓ Sinkron (${s.totalJp} JP)</strong>`
         : `<span>Total Bab: <strong>${sumBab} JP</strong> (RPE: ${s.totalJp} JP)</span><span>Selisih <strong>${Math.abs(diff)} JP</strong></span>`;
     }
-    function addBabRow() { STATE.babs.push({ id: Date.now(), title: `Bab ${STATE.babs.length + 1}: Materi Baru`, jp: 4 }); renderBabList(); renderPrompts(); }
-    function removeBabRow(i) { if (STATE.babs.length <= 1) return showToast('Minimal 1 Bab.', true); STATE.babs.splice(i, 1); renderBabList(); renderPrompts(); }
+    function addBabRow() { STATE.babs.push({ id: Date.now(), title: `Bab ${STATE.babs.length + 1}: Materi Baru`, jp: 4 }); simpanBundelLokal(); renderBabList(); renderPrompts(); }
+    function removeBabRow(i) { if (STATE.babs.length <= 1) return showToast('Minimal 1 Bab.', true); STATE.babs.splice(i, 1); simpanBundelLokal(); renderBabList(); renderPrompts(); }
 
     function buildPromptList(tab) {
       const s = getRpeSummary();
@@ -1034,25 +1209,37 @@ ATURAN MUTLAK:
       if (!mapel) return showToast('Mata Pelajaran wajib diisi sebelum menyimpan.', true);
       const s = getRpeSummary();
       const payload = {
-        idRpe: STATE.idRpe, tahunPelajaran: val('fTapel'), semester: val('fSemester'),
-        mapel, kelas: val('fKelas'), jpMinggu: s.jpMinggu, namaGuru: val('fGuru'),
-        nipGuru: val('fNipGuru'), tanggalPengesahan: val('fTglSah'),
-        totalPekan: s.totPekan, pekanTidakEfektif: s.totTidak, pekanEfektif: s.totEfektif,
-        totalJpEfektif: s.totalJp, overrides: STATE.overrides
+        idRpe: STATE.idRpe,
+        tahunPelajaran: val('fTapel'),
+        semester: val('fSemester'),
+        mapel,
+        kelas: val('fKelas'),
+        jpMinggu: s.jpMinggu,
+        namaGuru: val('fGuru'),
+        nipGuru: val('fNipGuru'),
+        tanggalPengesahan: val('fTglSah'),
+        totalPekan: s.totPekan,
+        pekanTidakEfektif: s.totTidak,
+        pekanEfektif: s.totEfektif,
+        totalJpEfektif: s.totalJp,
+        overrides: STATE.overrides,
+        babs: STATE.babs,
+        bundel: STATE.bundel
       };
+      simpanBundelLokal();
       const btn = el('btnSimpanTop');
       btn.disabled = true; btn.textContent = 'Menyimpan...';
       callBackend('saveAdmRpe', [payload])
         .then(res => {
-          btn.disabled = false; btn.textContent = 'Simpan RPE';
+          btn.disabled = false; btn.textContent = 'Simpan RPE + Bundel';
           if (res && res.ok) {
             STATE.idRpe = res.idRpe || STATE.idRpe;
             STATE.riwayat = Array.isArray(res.list) ? res.list : STATE.riwayat;
-            renderRiwayat(); showToast('RPE berhasil disimpan ke sheet Adm_RPE.');
+            renderRiwayat(); showToast('RPE & 1 Bundel berhasil disimpan ke sheet Adm_RPE.');
           } else showToast((res && res.message) || 'Gagal menyimpan RPE.', true);
         })
         .catch(err => {
-          btn.disabled = false; btn.textContent = 'Simpan RPE';
+          btn.disabled = false; btn.textContent = 'Simpan RPE + Bundel';
           showToast(err && err.message ? err.message : 'Gagal menyimpan RPE.', true);
         });
     }
@@ -1089,9 +1276,23 @@ ATURAN MUTLAK:
       el('fNipGuru').value = found.nipGuru || '';
       el('fTglSah').value = found.tanggalPengesahan || '';
       STATE.overrides = (found.overrides && typeof found.overrides === 'object') ? found.overrides : {};
+
+      if (Array.isArray(found.babs) && found.babs.length) STATE.babs = found.babs;
+      if (found.bundel && typeof found.bundel === 'object') {
+        STATE.bundel = {
+          cp: found.bundel.cp || null,
+          tpatp: found.bundel.tpatp || null,
+          prota: found.bundel.prota || null,
+          promes: found.bundel.promes || null,
+          modul: Array.isArray(found.bundel.modul) ? found.bundel.modul : []
+        };
+      } else {
+        muatBundelLokal();
+      }
+
       hitungUlangDanRender();
       switchTab('form');
-      showToast('Data RPE dimuat.');
+      showToast('Data RPE & Bundel dimuat.');
     }
 
     function hapusRpe(idRpe) {

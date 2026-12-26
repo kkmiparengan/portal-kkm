@@ -153,7 +153,7 @@
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 class="text-base font-bold text-slate-800">Identitas RPE &amp; Checklist Hari Mengajar</h2>
-            <p class="text-xs text-slate-500">Centang hari sesuai jadwal PDF Anda, aplikasi otomatis menghitung tanggal efektif dari Kaldik.</p>
+            <p class="text-xs text-slate-500">Otomatis menghitung tanggal sebelum <b>Awal Masuk</b> sebagai tidak efektif &amp; menyesuaikan Kaldik.</p>
           </div>
           <div class="flex flex-wrap gap-2">
             <button type="button" onclick="resetOverrideKeKaldik()" class="px-3 py-1.5 rounded-lg border border-sky-300 bg-sky-50 hover:bg-sky-100 text-sky-800 text-xs font-semibold">Reset ke Kaldik</button>
@@ -204,16 +204,19 @@
           </div>
         </div>
 
-        <!-- Checklist Hari Mengajar -->
+        <!-- Checklist Hari Mengajar (Termasuk Minggu, karena libur Jumat) -->
         <div class="rounded-xl bg-sky-50 border border-sky-200 p-4 space-y-2">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
               <div class="text-xs font-bold text-sky-900 uppercase">Centang Hari Mengajar Sesuai Jadwal PDF</div>
-              <p class="text-[11px] text-sky-700">Contoh: Pancasila Kelas 1 hanya hari <b>Senin</b> → centang <b>Senin</b> saja. Jika kosong semua, otomatis pakai mode standar (Semua Hari Kerja).</p>
+              <p class="text-[11px] text-sky-700">Jika kosong semua, otomatis memakai mode standar (Semua Hari Kerja di luar libur rutin Kaldik).</p>
             </div>
             <button type="button" onclick="clearHariChecked()" class="text-[11px] font-semibold text-sky-700 hover:underline">Kosongkan Centang</button>
           </div>
           <div class="flex flex-wrap gap-2 pt-1">
+            <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-sky-300 cursor-pointer text-xs font-semibold text-slate-700 hover:bg-sky-100">
+              <input type="checkbox" class="chk-hari accent-emerald-600" value="0" onchange="onChangeHariChecklist()" /> Minggu
+            </label>
             <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-sky-300 cursor-pointer text-xs font-semibold text-slate-700 hover:bg-sky-100">
               <input type="checkbox" class="chk-hari accent-emerald-600" value="1" onchange="onChangeHariChecklist()" /> Senin
             </label>
@@ -232,9 +235,6 @@
             <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-sky-300 cursor-pointer text-xs font-semibold text-slate-700 hover:bg-sky-100">
               <input type="checkbox" class="chk-hari accent-emerald-600" value="6" onchange="onChangeHariChecklist()" /> Sabtu
             </label>
-            <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-sky-300 cursor-pointer text-xs font-semibold text-slate-700 hover:bg-sky-100">
-  <input type="checkbox" class="chk-hari accent-emerald-600" value="0" onchange="onChangeHariChecklist()" /> Minggu
-</label>
           </div>
         </div>
       </div>
@@ -263,7 +263,7 @@
       <div class="bg-white rounded-xl p-5 shadow-sm border border-slate-200 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <h3 class="text-sm font-bold text-slate-800">Rincian Pekan per Bulan (Otomatis dari Kaldik, Dapat Diedit)</h3>
-          <span id="infoModeBadge" class="text-xs font-semibold text-sky-700 bg-sky-50 px-2.5 py-1 rounded-full">Mode: Semua Hari Kerja</span>
+          <span id="infoModeBadge" class="text-xs font-semibold text-sky-700 bg-sky-50 px-2.5 py-1 rounded-full">Mode: Semua Hari Kerja (Standar)</span>
         </div>
         <div class="overflow-x-auto">
           <table class="w-full text-xs text-left border-collapse">
@@ -333,7 +333,7 @@
       faseMapByKelas: {},
       tugasMengajarSk: [],
       kaldikItems: [],
-      liburRutin: [0],
+      liburRutin: [5], // default Jumat jika belum diset di Kaldik
       riwayat: [],
       overrides: {}
     };
@@ -422,7 +422,19 @@
       const checkedDays = getCheckedDays();
       const ketSet = new Set();
 
-      // Mode Checklist Hari Mengajar (misal Senin saja, atau Senin & Kamis)
+      // Cari tanggal "Awal Masuk" di bulan ini (misal 13 Juli 2026 atau 4 Jan 2027)
+      let awalMasukDate = '';
+      const ymPrefix = `${year}-${String(month).padStart(2,'0')}-`;
+      (STATE.kaldikItems || []).forEach(ev => {
+        const kat = String(ev.kategori || '').toLowerCase();
+        const keg = String(ev.kegiatan || '').toLowerCase();
+        const start = ev.tanggalMulai || '';
+        if ((kat.includes('awal') || keg.includes('awal masuk')) && start.startsWith(ymPrefix)) {
+          awalMasukDate = start;
+        }
+      });
+
+      // Mode Checklist Hari Mengajar (misal Senin saja, atau Minggu & Rabu)
       if (checkedDays.length > 0) {
         let totalHariTarget = 0;
         let nonEfTarget = 0;
@@ -431,6 +443,14 @@
           if (!checkedDays.includes(dow)) continue;
           totalHariTarget++;
           const iso = `${year}-${String(month).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+
+          // Tanggal sebelum "Awal Masuk" otomatis tidak efektif
+          if (awalMasukDate && iso < awalMasukDate) {
+            nonEfTarget++;
+            ketSet.add(`Libur sebelum masuk (${Number(awalMasukDate.slice(8))} ${BULAN_NAMA[month - 1]})`);
+            continue;
+          }
+
           const evs = getEventsForDate(iso).filter(isNonEfektifEvent);
           if (evs.length) {
             nonEfTarget++;
@@ -454,6 +474,14 @@
         if (STATE.liburRutin.includes(dow)) continue;
         totalHariKerja++;
         const iso = `${year}-${String(month).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+
+        // Tanggal sebelum "Awal Masuk" otomatis tidak efektif
+        if (awalMasukDate && iso < awalMasukDate) {
+          nonEfektifHari++;
+          ketSet.add(`Libur sebelum masuk (${Number(awalMasukDate.slice(8))} ${BULAN_NAMA[month - 1]})`);
+          continue;
+        }
+
         const evs = getEventsForDate(iso).filter(isNonEfektifEvent);
         if (evs.length) {
           nonEfektifHari++;
@@ -501,8 +529,8 @@
 
           const kaldik = (res && res.upstream && res.upstream.kaldik) || {};
           STATE.kaldikItems = Array.isArray(kaldik.items) ? kaldik.items : [];
-          STATE.liburRutin = String(kaldik.liburRutin || '0').split(',').map(Number).filter(n => !isNaN(n));
-          if (!STATE.liburRutin.length) STATE.liburRutin = [0];
+          STATE.liburRutin = String(kaldik.liburRutin || '5').split(',').map(Number).filter(n => !isNaN(n));
+          if (!STATE.liburRutin.length) STATE.liburRutin = [5];
 
           const tp = STATE.profil.tahunPelajaran || '2026/2027';
           el('hdrSub').textContent = `${STATE.profil.namaMadrasah || 'Madrasah'} • TA ${tp}`;
@@ -599,7 +627,6 @@
       const rows = getRowsBulanAktif();
       const checkedDays = getCheckedDays();
       const jpMinggu = Math.max(0, Number(val('fJpMinggu')) || 0);
-      // Jika > 1 hari dicentang, total JP per pertemuan = jpMinggu / jumlah hari dicentang
       const jpPerPertemuan = checkedDays.length > 0 ? (jpMinggu / checkedDays.length) : jpMinggu;
 
       let totPekan = 0, totTidak = 0, totEfektif = 0;

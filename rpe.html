@@ -175,11 +175,11 @@
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-600 mb-1">Semester</label>
-        <select id="fSemester" onchange="onChangeSemester()" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white font-semibold">
-  <option value="Ganjil">Ganjil (Juli – Desember)</option>
-  <option value="Genap">Genap (Januari – Juni)</option>
-  <option value="1 Tahun">1 Tahun Pelajaran (Juli – Juni)</option>
-</select>
+            <select id="fSemester" onchange="onChangeSemester()" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white font-semibold">
+              <option value="Ganjil">Ganjil (Juli – Desember)</option>
+              <option value="Genap">Genap (Januari – Juni)</option>
+              <option value="1 Tahun">1 Tahun Pelajaran (Juli – Juni)</option>
+            </select>
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-600 mb-1">Kelas / Rombel</label>
@@ -318,8 +318,9 @@
               </div>
             </div>
             <div>
-              <label class="block text-[11px] font-semibold text-slate-600 mb-1">Link Buku Sumber (Opsional)</label>
-              <input id="pLinkBuku" type="url" placeholder="https://..." oninput="renderPrompts()" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs" />
+              <label class="block text-[11px] font-semibold text-slate-600 mb-1">Link / Catatan Buku Sumber (Opsional)</label>
+              <input id="pLinkBuku" type="text" placeholder="Tempel link atau nama file (misal: Buku.pdf)" oninput="renderPrompts()" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs" />
+              <p class="text-[10px] text-slate-400 mt-1">Jika pakai file PDF/foto, langsung lampirkan filenya di Gemini saat paste prompt.</p>
             </div>
             <div>
               <label class="block text-[11px] font-semibold text-slate-600 mb-1">Daftar Isi / Catatan Materi</label>
@@ -328,9 +329,12 @@
           </div>
 
           <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200 space-y-3">
-            <div class="flex items-center justify-between">
+            <div class="flex flex-wrap items-center justify-between gap-1.5">
               <h3 class="text-sm font-bold text-slate-800">Distribusi Bab &amp; JP</h3>
-              <button type="button" onclick="addBabRow()" class="text-xs font-semibold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-lg border border-emerald-200">+ Bab</button>
+              <div class="flex flex-wrap gap-1">
+                <button type="button" onclick="salinPromptFotoBab()" class="text-[11px] font-semibold text-indigo-700 bg-indigo-50 px-2 py-1 rounded-lg border border-indigo-200 hover:bg-indigo-100">Prompt Foto &nearr;</button>
+                <button type="button" onclick="addBabRow()" class="text-xs font-semibold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-lg border border-emerald-200 hover:bg-emerald-100">+ Bab</button>
+              </div>
             </div>
             <div id="pBabList" class="space-y-2"></div>
             <div id="pBabSync" class="p-2.5 rounded-lg text-xs font-medium flex items-center justify-between border"></div>
@@ -354,13 +358,13 @@
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <h3 class="text-sm font-bold text-indigo-900">Paste Hasil JSON dari Gemini di Sini</h3>
-                <p class="text-[11px] text-slate-500">Setelah Gemini membalas JSON, copy-paste ke kotak ini lalu klik <b>Terapkan &amp; Pratinjau Cetak</b>.</p>
+                <p class="text-[11px] text-slate-500">Mendukung JSON <b>Daftar Bab</b> (dari tombol <i>Prompt Foto</i>) maupun JSON <b>CP / TP-ATP / Prota / Promes / Modul Ajar</b>.</p>
               </div>
               <button type="button" onclick="resetPreviewKeRpe()" class="text-[11px] font-semibold text-slate-600 hover:underline">Kembali ke Pratinjau RPE</button>
             </div>
-            <textarea id="jsonInputArea" rows="6" placeholder='{ "jenis": "tpatp", "judul": "...", "rows": [ ... ] }' class="w-full rounded-lg border border-indigo-300 bg-indigo-50/30 p-3 text-xs font-mono focus:border-indigo-500 outline-none"></textarea>
+            <textarea id="jsonInputArea" rows="6" placeholder='{ "jenis": "bab", "babs": [ ... ] } atau { "jenis": "tpatp", "judul": "...", "columns": [...], "rows": [...] }' class="w-full rounded-lg border border-indigo-300 bg-indigo-50/30 p-3 text-xs font-mono focus:border-indigo-500 outline-none"></textarea>
             <div class="flex flex-wrap items-center gap-2">
-              <button type="button" onclick="terapkanJsonKePratinjau()" class="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition">Terapkan &amp; Pratinjau Cetak</button>
+              <button type="button" onclick="terapkanJsonKePratinjau()" class="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition">Terapkan JSON</button>
               <button type="button" onclick="downloadWord()" class="px-4 py-2 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold transition">Download Word (.doc)</button>
               <button type="button" onclick="window.print()" class="px-4 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold transition">Cetak / Simpan PDF</button>
             </div>
@@ -437,6 +441,27 @@
       });
     }
 
+    function salinPromptFotoBab() {
+      const s = getRpeSummary();
+      const mapel = val('fMapel') || 'Mata Pelajaran';
+      const kelas = val('fKelas') || '-';
+      const prompt = `Baca foto atau file daftar isi buku yang saya lampirkan untuk Mapel ${mapel} Kelas ${kelas}.
+Ekstrak semua Bab / Unit / Tema utamanya, lalu bagi rata alokasi JP-nya agar TOTAL JP tepat ${s.totalJp} JP.
+
+ATURAN MUTLAK:
+- Balas HANYA dengan 1 blok JSON valid (tanpa teks pembuka/penutup).
+- Gunakan struktur JSON persis seperti ini:
+{
+  "jenis": "bab",
+  "babs": [
+    { "title": "Bab 1: Judul Bab", "jp": 12 },
+    { "title": "Bab 2: Judul Bab", "jp": 12 }
+  ]
+}`;
+      copyText(prompt, 'Prompt Foto Daftar Isi disalin! Lampirkan foto di Gemini...');
+      window.open('https://gemini.google.com/app', '_blank', 'noopener,noreferrer');
+    }
+
     function salinDanBukaGemini(id) {
       const f = buildPromptList(ACTIVE_PTAB).find(x => x.id === id);
       if (!f) return;
@@ -494,7 +519,7 @@
       const p = (val('fTapel') || '2026/2027').split('/').map(Number);
       return [p[0] || 2026, p[1] || ((p[0] || 2026) + 1)];
     }
-function getSemesterMonths() {
+    function getSemesterMonths() {
       const [y1, y2] = getYearRange();
       const sem = val('fSemester') || 'Ganjil';
       if (sem === 'Genap') return [[y2,1],[y2,2],[y2,3],[y2,4],[y2,5],[y2,6]];
@@ -768,7 +793,7 @@ function getSemesterMonths() {
 
     function resetPreviewKeRpe() { renderDoc(); showToast('Pratinjau dikembalikan ke dokumen RPE.'); }
 
-    // === RENDER HASIL JSON DARI GEMINI KE PRATINJAU BER-KOP ===
+    // === RENDER HASIL JSON DARI GEMINI (BAB & DOKUMEN BER-KOP) ===
     function terapkanJsonKePratinjau() {
       let raw = val('jsonInputArea');
       if (!raw) return showToast('Kotak JSON masih kosong.', true);
@@ -779,6 +804,19 @@ function getSemesterMonths() {
         data = JSON.parse(raw);
       } catch (e) {
         return showToast('Format JSON tidak valid: ' + e.message, true);
+      }
+
+      // Jika JSON adalah daftar Bab hasil foto daftar isi
+      if (data.jenis === 'bab' && Array.isArray(data.babs) && data.babs.length) {
+        STATE.babs = data.babs.map((b, i) => ({
+          id: Date.now() + i,
+          title: String(b.title || b.judul || `Bab ${i + 1}`).trim(),
+          jp: Math.max(1, parseInt(b.jp, 10) || 2)
+        }));
+        renderBabList();
+        renderPrompts();
+        el('jsonInputArea').value = '';
+        return showToast(`${STATE.babs.length} bab berhasil diisi otomatis dari JSON!`);
       }
 
       const p = STATE.profil || {};
@@ -800,15 +838,12 @@ function getSemesterMonths() {
         </table>`;
 
       let contentHtml = '';
-
       if (data.jenis === 'modul' || Array.isArray(data.bagian)) {
-        // Render Modul Ajar (Bagian / Paragraf / List)
         contentHtml = (data.bagian || []).map(b => `
           <div class="section-title" style="margin-top:12px;border-bottom:1px solid #cbd5e1;padding-bottom:2px;">${esc(b.judul || '')}</div>
           <div style="font-size:10pt;line-height:1.45;white-space:pre-line;">${esc(b.isi || '')}</div>
         `).join('');
       } else if (Array.isArray(data.columns) && Array.isArray(data.rows)) {
-        // Render Tabel Generik (CP, TP/ATP, Prota, Promes)
         const thead = `<tr>${data.columns.map(c => `<th>${esc(c)}</th>`).join('')}</tr>`;
         const tbody = data.rows.map(r => {
           const cells = Array.isArray(r) ? r : data.columns.map(c => r[c] != null ? r[c] : '');

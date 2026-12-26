@@ -1,0 +1,215 @@
+<?php
+// index2.php - Dashboard Khusus KKM (Patch Ringan)
+header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
+header('Pragma: no-cache');
+?>
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Dashboard KKM - KKMI Parengan</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #e2f3ea; --surface: #fbfffd; --ink: #07261b; --muted: #3b6656;
+      --line: #b7decb; --primary: #066f47; --primary-dark: #03412b; --primary-mid: #0a8f5d;
+      --primary-soft: #d5f0e3; --gold: #d49b1a; --gold-soft: #fef5d7;
+      --shadow: 0 8px 24px rgba(3, 65, 43, 0.11); --radius: 18px;
+    }
+    *, *::before, *::after { box-sizing: border-box; font-family: 'Plus Jakarta Sans', sans-serif; }
+    body {
+      margin: 0; background: var(--bg); color: var(--ink); min-height: 100vh; padding-bottom: 40px;
+    }
+    .app-header {
+      background: linear-gradient(135deg, #012c1d 0%, var(--primary-dark) 40%, var(--primary) 80%, var(--primary-mid) 100%);
+      color: #fff; padding: 18px 16px 34px; border-bottom-left-radius: 26px; border-bottom-right-radius: 26px;
+      border-bottom: 4px solid var(--gold);
+    }
+    .header-inner { max-width: 1120px; margin: 0 auto; }
+    .header-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .brand-logo {
+      width: 48px; height: 48px; border-radius: 14px; background: #fff; border: 2px solid #fde68a;
+      display: grid; place-items: center; font-size: 24px; flex-shrink: 0;
+    }
+    .brand-text h1 { margin: 0; font-size: 17px; font-weight: 800; }
+    .brand-text p { margin: 2px 0 0; font-size: 11.5px; color: #c8f7df; }
+    .header-actions { display: flex; gap: 8px; }
+    .btn-icon, .btn-out {
+      height: 38px; border-radius: 12px; border: 1px solid rgba(255,255,255,.35);
+      background: rgba(255,255,255,.16); color: #fff; font-weight: 700; cursor: pointer;
+    }
+    .btn-icon { width: 38px; }
+    .btn-out { padding: 0 13px; font-size: 12px; }
+    .header-meta { margin-top: 10px; display: flex; gap: 8px; flex-wrap: wrap; }
+    .chip-top { font-size: 11px; font-weight: 700; padding: 4px 11px; border-radius: 999px; background: rgba(255,255,255,.2); }
+    .chip-top.gold { background: var(--gold-soft); color: #6f4500; }
+
+    /* Jarak aman agar tidak ketutup header */
+    .container { max-width: 1120px; margin: 14px auto 0; padding: 0 14px; }
+    .menu-card-box {
+      background: var(--surface); border-radius: var(--radius); padding: 20px 12px;
+      border: 1.5px solid var(--line); box-shadow: var(--shadow);
+    }
+    .menu-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 14px 8px; }
+    .app-item { background: none; border: none; display: flex; flex-direction: column; align-items: center; gap: 7px; cursor: pointer; }
+    .app-squircle { width: 54px; height: 54px; border-radius: 16px; display: grid; place-items: center; font-size: 24px; background: var(--primary-soft); }
+    .app-label { font-size: 11.5px; font-weight: 700; text-align: center; }
+
+    .kkm-panel-card { background: var(--surface); border-radius: 16px; border: 1.5px solid var(--line); box-shadow: var(--shadow); overflow: hidden; }
+    .kkm-panel-head {
+      padding: 12px 14px; font-size: 13px; font-weight: 800; border-bottom: 1.5px solid var(--line);
+      display: flex; justify-content: space-between; align-items: center; background: var(--primary-soft);
+    }
+    .kkm-panel-body { padding: 14px; }
+    .r-go { border: 1px solid var(--line); background: #fff; color: var(--primary-dark); font-size: 11px; font-weight: 800; padding: 5px 10px; border-radius: 999px; cursor: pointer; text-decoration: none; }
+    .table-scroll { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    th, td { padding: 9px 12px; border-bottom: 1px solid #d9efe4; text-align: left; }
+    th.num, td.num { text-align: right; }
+    @media (max-width: 768px) { .menu-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="header-top">
+        <div class="brand">
+          <div class="brand-logo">🕌</div>
+          <div class="brand-text">
+            <h1 id="nama-lembaga">KKMI Parengan</h1>
+            <p id="alamat-lembaga">Jl. Raya Ponco, Suciharjo, Kec. Parengan, Kab. Tuban, Jawa Timur</p>
+          </div>
+        </div>
+        <div class="header-actions">
+          <button type="button" class="btn-icon" onclick="refreshKkm()" title="Segarkan">🔄</button>
+          <button type="button" class="btn-out" onclick="keluarKkm()">Keluar</button>
+        </div>
+      </div>
+      <div class="header-meta">
+        <span class="chip-top gold">TP 2026/2027 · Genap</span>
+        <span class="chip-top" id="badge-status">● Online</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="menu-card-box" id="kkmMenuGrid">
+      <div class="menu-grid">
+        <button type="button" class="app-item" onclick="openKkmMenu('dana')"><div class="app-squircle">💰</div><span class="app-label">Dana KKM</span></button>
+        <button type="button" class="app-item" onclick="openKkmMenu('siswa')"><div class="app-squircle">🎓</div><span class="app-label">Data Siswa</span></button>
+        <button type="button" class="app-item" onclick="openKkmMenu('guru')"><div class="app-squircle">👩‍🏫</div><span class="app-label">Data Guru</span></button>
+        <button type="button" class="app-item" onclick="openKkmMenu('porseni')"><div class="app-squircle">🏆</div><span class="app-label">Porseni KKM</span></button>
+        <button type="button" class="app-item" onclick="openKkmMenu('lembaga')"><div class="app-squircle">🏫</div><span class="app-label">Data Lembaga</span></button>
+        <button type="button" class="app-item" onclick="openKkmMenu('lembaga', true)"><div class="app-squircle">🔄</div><span class="app-label">Sinkron Data</span></button>
+      </div>
+    </section>
+
+    <section class="kkm-panel-card" id="kkmMenuPanel" style="display:none;">
+      <div class="kkm-panel-head">
+        <span id="kkmPanelTitle">Menu KKM</span>
+        <button type="button" class="r-go" onclick="backToKkmMenu()">← Kembali ke Menu</button>
+      </div>
+      <div class="kkm-panel-body" id="kkmPanelBody"></div>
+    </section>
+  </main>
+
+  <script>
+    const GAS_API_URL = "https://script.google.com/macros/s/AKfycbwCA4qn25IZDHRD-oIeFz7fZJiICa2W2PK4PF4tLSABCaL61aBv4c5QjMf2mdlTamIv/exec";
+    const KKM_PORSENI_APP_URL = "https://script.google.com/macros/s/AKfycbzf1suhSjUS7LONI69XCSZCt7cFgOiU-CiPbyF8wQa7qigSnKgAoB5csJZWYp0y2ypvw/exec";
+
+    const getS = k => { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } };
+    const delS = k => { try { localStorage.removeItem(k); } catch (e) {} };
+    const esc = s => String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    const rp = n => 'Rp ' + (Number(n) || 0).toLocaleString('id-ID');
+
+    const ACTIVE_TENANT_ID = getS('KKM_TENANT_ID');
+    const ACTIVE_NAMA = getS('KKM_NAMA');
+    const ACTIVE_IS_KKM = getS('KKM_IS_KKM') === '1' || getS('KKM_USER').toLowerCase() === 'kkm007' || String(ACTIVE_NAMA).toLowerCase().startsWith('kkm');
+
+    let KKM_CACHE = null;
+    let ACTIVE_KKM_MENU = '';
+
+    function backToKkmMenu() {
+      ACTIVE_KKM_MENU = '';
+      document.getElementById('kkmMenuPanel').style.display = 'none';
+      document.getElementById('kkmMenuGrid').style.display = 'block';
+    }
+
+    function refreshKkm() {
+      if (ACTIVE_KKM_MENU) openKkmMenu(ACTIVE_KKM_MENU, true);
+      else { KKM_CACHE = null; document.getElementById('badge-status').textContent = '● Online'; }
+    }
+
+    function keluarKkm() {
+      ['KKM_TENANT_ID', 'KKM_NAMA', 'KKM_USER', 'KKM_IS_KKM'].forEach(delS);
+      window.location.href = 'index.php';
+    }
+
+    async function apiPost(action, tenantId, args) {
+      const res = await fetch(GAS_API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action, tenantId: tenantId || '', args: args || [] })
+      });
+      const json = await res.json();
+      if (!json.ok) throw new Error(json.error || 'Gagal menghubungi server.');
+      return json.data;
+    }
+
+    async function openKkmMenu(key, forceRefresh) {
+      ACTIVE_KKM_MENU = key;
+      document.getElementById('kkmMenuGrid').style.display = 'none';
+      const panel = document.getElementById('kkmMenuPanel');
+      const title = document.getElementById('kkmPanelTitle');
+      const body = document.getElementById('kkmPanelBody');
+      const badge = document.getElementById('badge-status');
+      panel.style.display = 'block';
+      body.innerHTML = 'Memuat data...';
+      badge.textContent = '● Memuat...';
+
+      try {
+        if (!KKM_CACHE || forceRefresh) {
+          KKM_CACHE = await apiPost('runTenantAction', ACTIVE_TENANT_ID, ['getKkmSekecamatanSummary', []]);
+        }
+        const t = KKM_CACHE?.totals || {};
+        const lembaga = KKM_CACHE?.lembaga || [];
+        const dana = KKM_CACHE?.danaTransaksi || [];
+
+        if (key === 'dana') {
+          title.textContent = 'Dana KKM · Saldo ' + rp(t.saldoDana);
+          body.innerHTML = `<div class="table-scroll"><table><thead><tr><th>Tanggal</th><th>Jenis</th><th>Sumber</th><th>Uraian</th><th class="num">Nominal</th></tr></thead><tbody>${
+            dana.length ? dana.map(d => `<tr><td>${esc(d.tanggal)}</td><td>${esc(d.jenis)}</td><td>${esc(d.sumber)}</td><td>${esc(d.uraian)}</td><td class="num">${rp(d.nominal)}</td></tr>`).join('') : '<tr><td colspan="5">Belum ada transaksi</td></tr>'
+          }</tbody></table></div>`;
+        } else if (key === 'porseni') {
+          title.textContent = 'Porseni KKM';
+          body.innerHTML = `<a class="r-go" href="${KKM_PORSENI_APP_URL}" target="_blank" rel="noopener">Buka Aplikasi Induk Porseni ↗</a>`;
+        } else {
+          title.textContent = 'Rekap Lembaga (' + lembaga.length + ') · Siswa: ' + (t.siswa || 0);
+          body.innerHTML = `<div class="table-scroll"><table><thead><tr><th>Lembaga</th><th class="num">Siswa</th><th class="num">Guru</th><th class="num">Porseni</th></tr></thead><tbody>${
+            lembaga.length ? lembaga.map(l => `<tr><td>${esc(l.namaLembaga)}</td><td class="num">${l.siswa || 0}</td><td class="num">${l.guru || 0}</td><td class="num">${l.porseni || 0}</td></tr>`).join('') : '<tr><td colspan="4">Belum ada data lembaga</td></tr>'
+          }</tbody></table></div>`;
+        }
+        badge.textContent = '● Online';
+      } catch (e) {
+        badge.textContent = '● Offline';
+        if (key === 'porseni') {
+          title.textContent = 'Porseni KKM';
+          body.innerHTML = `<a class="r-go" href="${KKM_PORSENI_APP_URL}" target="_blank" rel="noopener">Buka Aplikasi Induk Porseni ↗</a>`;
+        } else {
+          title.textContent = 'Menu KKM';
+          body.innerHTML = `<p style="color:#e11d48;margin:0 0 8px;">${esc(e.message)}</p><small style="color:var(--muted);">Tambahkan fungsi <code>getKkmSekecamatanSummary</code> di Google Apps Script agar data muncul.</small>`;
+        }
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      if (!ACTIVE_TENANT_ID || !ACTIVE_IS_KKM) { window.location.href = 'index.php'; return; }
+      if (ACTIVE_NAMA) document.getElementById('nama-lembaga').textContent = ACTIVE_NAMA;
+    });
+  </script>
+</body>
+</html>

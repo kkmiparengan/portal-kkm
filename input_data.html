@@ -1,0 +1,1067 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Input Data Siswa, Guru &amp; Profil Madrasah - Portal KKM</title>
+  <script src="js/api.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f4f7f6;
+      --surface: #ffffff;
+      --surface-soft: #f8fafc;
+      --ink: #0f172a;
+      --muted: #64748b;
+      --line: #e2e8f0;
+      --emerald-900: #064e3b;
+      --emerald-800: #065f46;
+      --emerald-700: #047857;
+      --emerald-600: #059669;
+      --emerald-100: #d1fae5;
+      --emerald-50: #ecfdf5;
+      --teal-700: #0f766e;
+      --amber-50: #fffbeb;
+      --amber-200: #fde68a;
+      --amber-800: #92400e;
+      --red-50: #fef2f2;
+      --red-200: #fecaca;
+      --red-800: #991b1b;
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --shadow: 0 10px 30px -12px rgba(6, 78, 59, 0.12);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Plus Jakarta Sans', Arial, Helvetica, sans-serif;
+      background:
+        radial-gradient(circle at 0% 0%, rgba(16, 185, 129, 0.08), transparent 42%),
+        radial-gradient(circle at 100% 0%, rgba(15, 118, 110, 0.07), transparent 38%),
+        var(--bg);
+      color: var(--ink);
+      min-height: 100vh;
+    }
+    header {
+      position: sticky; top: 0; z-index: 1000;
+      background: linear-gradient(135deg, var(--emerald-900) 0%, var(--teal-700) 100%);
+      color: #fff; padding: 12px 20px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+      box-shadow: 0 6px 24px rgba(2, 44, 34, 0.22);
+    }
+    .hdr-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .hdr-brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .hdr-logo {
+      width: 40px; height: 40px; border-radius: 10px;
+      background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.28);
+      display: grid; place-items: center; font-weight: 800; font-size: 16px; flex-shrink: 0; overflow: hidden;
+    }
+    .hdr-logo img { width: 100%; height: 100%; object-fit: contain; background: #fff; }
+    .hdr-title { font-weight: 800; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .hdr-sub { font-size: 11px; color: var(--emerald-100); display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .hdr-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .hdr-pill {
+      background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.24);
+      padding: 6px 11px; border-radius: 999px; font-size: 12px; font-weight: 600;
+    }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 9px 15px; border-radius: var(--radius-sm); font-size: 13px; font-weight: 700;
+      text-decoration: none; border: 1px solid transparent; cursor: pointer; transition: all .15s ease;
+      font-family: inherit;
+    }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-dark { background: rgba(255,255,255,0.14); color: #fff; border-color: rgba(255,255,255,0.28); }
+    .btn-green { background: var(--emerald-700); color: #fff; }
+    .btn-teal { background: var(--teal-700); color: #fff; }
+    .btn-outline { background: #fff; color: var(--emerald-800); border-color: #6ee7b7; }
+    .btn-gray { background: #f1f5f9; color: #334155; border-color: #cbd5e1; }
+    .container { max-width: 1220px; margin: 22px auto; padding: 0 16px 56px; }
+    .alert {
+      padding: 12px 16px; border-radius: var(--radius-md); margin-bottom: 16px;
+      font-size: 13px; font-weight: 600; display: none; align-items: center; gap: 10px;
+    }
+    .alert.show { display: flex; }
+    .alert.ok { background: var(--emerald-50); color: var(--emerald-800); border: 1px solid #a7f3d0; }
+    .alert.err { background: var(--red-50); color: var(--red-800); border: 1px solid var(--red-200); }
+    .tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-bottom: 18px; }
+    @media (max-width: 720px) { .tabs { grid-template-columns: 1fr; } }
+    .tab-btn {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 13px 16px; border-radius: var(--radius-md); border: 1px solid var(--line);
+      background: var(--surface); color: #334155; font-weight: 700; cursor: pointer; text-align: left;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04); font-family: inherit;
+    }
+    .tab-btn.active { background: linear-gradient(135deg, var(--emerald-800), var(--teal-700)); color: #fff; border-color: transparent; box-shadow: var(--shadow); }
+    .tab-meta { font-size: 11px; font-weight: 600; opacity: 0.85; margin-top: 2px; }
+    .tab-badge { padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 800; background: var(--emerald-50); color: var(--emerald-800); border: 1px solid #a7f3d0; white-space: nowrap; }
+    .tab-btn.active .tab-badge { background: rgba(255,255,255,0.2); color: #fff; border-color: rgba(255,255,255,0.3); }
+    .stepper-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); padding: 16px 18px; margin-bottom: 18px; box-shadow: var(--shadow); }
+    .stepper-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+    .progress-track { width: 100%; height: 8px; background: #e2e8f0; border-radius: 999px; overflow: hidden; margin-bottom: 14px; }
+    .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--emerald-600), var(--teal-700)); transition: width .35s ease; }
+    .stepper-list { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+    @media (max-width: 900px) { .stepper-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .step-chip { display: flex; align-items: center; gap: 8px; padding: 9px 11px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface-soft); font-size: 12px; font-weight: 700; color: #475569; cursor: pointer; text-align: left; font-family: inherit; }
+    .step-chip.active { background: var(--emerald-50); border-color: var(--emerald-600); color: var(--emerald-900); }
+    .step-num { width: 22px; height: 22px; border-radius: 999px; display: grid; place-items: center; font-size: 11px; font-weight: 800; background: #e2e8f0; color: #334155; flex-shrink: 0; }
+    .step-chip.active .step-num { background: var(--emerald-700); color: #fff; }
+    .profil-layout { display: grid; grid-template-columns: minmax(0, 1.85fr) minmax(290px, 1fr); gap: 18px; align-items: start; }
+    @media (max-width: 980px) { .profil-layout { grid-template-columns: 1fr; } }
+    .side-sticky { position: sticky; top: 82px; display: flex; flex-direction: column; gap: 14px; }
+    @media (max-width: 980px) { .side-sticky { position: static; } }
+    .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); padding: 20px; margin-bottom: 16px; box-shadow: 0 4px 18px rgba(15, 23, 42, 0.04); }
+    .card-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid #f1f5f9; }
+    .section-badge { background: var(--emerald-50); color: var(--emerald-800); border: 1px solid #a7f3d0; padding: 4px 11px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+    .active-period-pill { background: #f0fdf4; color: var(--emerald-800); border: 1px solid #86efac; padding: 5px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+    h2 { margin: 0; font-size: 16px; font-weight: 800; }
+    .muted { margin: 4px 0 0; font-size: 12px; color: var(--muted); line-height: 1.45; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 13px; }
+    .grid-period { display: grid; grid-template-columns: repeat(auto-fit, minmax(195px, 1fr)); gap: 12px; align-items: end; }
+    .tp-row { display: flex; gap: 6px; align-items: center; }
+    .span-2 { grid-column: span 2; }
+    .span-full { grid-column: 1 / -1; }
+    @media (max-width: 640px) { .span-2 { grid-column: span 1; } }
+    label { display: block; font-size: 12px; font-weight: 700; margin-bottom: 5px; color: #334155; }
+    .hint { display: block; font-size: 11px; color: var(--muted); margin-top: 4px; }
+    input[type="text"], input[type="password"], input[type="date"], input[type="email"], input[type="search"], select, textarea {
+      width: 100%; padding: 9px 12px; border: 1px solid #cbd5e1; border-radius: 10px;
+      font-size: 13px; font-family: inherit; background: #fff; color: var(--ink);
+    }
+    textarea { min-height: 92px; resize: vertical; }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; align-items: center; margin-top: 18px; padding-top: 14px; border-top: 1px solid #f1f5f9; }
+    .actions-right { display: flex; flex-wrap: wrap; gap: 8px; margin-left: auto; }
+    .check-item { display: flex; align-items: flex-start; gap: 9px; padding: 9px 11px; border-radius: 10px; background: var(--surface-soft); border: 1px solid var(--line); font-size: 12px; margin-bottom: 8px; }
+    .check-item.ok { background: var(--emerald-50); border-color: #a7f3d0; color: var(--emerald-900); }
+    .check-item.warn { background: var(--amber-50); border-color: var(--amber-200); color: var(--amber-800); }
+    .kop-preview { border: 1px solid var(--line); border-radius: 12px; padding: 14px; background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%); }
+    .kop-head { display: flex; align-items: center; gap: 10px; padding-bottom: 10px; border-bottom: 2px solid var(--emerald-900); }
+    .kop-logo { width: 44px; height: 44px; object-fit: contain; border-radius: 6px; border: 1px solid var(--line); background: #fff; padding: 2px; }
+    .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; white-space: nowrap; }
+    th, td { padding: 9px 11px; border-bottom: 1px solid #e2e8f0; text-align: left; }
+    th { background: #f8fafc; font-weight: 700; color: #334155; position: sticky; top: 0; z-index: 2; }
+    tbody tr:nth-child(even) td { background: #fafcfb; }
+    tbody tr:hover td { background: #ecfdf5; }
+    .sticky-col { position: sticky; left: 0; z-index: 1; background: #ffffff !important; box-shadow: 2px 0 6px rgba(15,23,42,0.06); }
+    th.sticky-col { z-index: 3; background: #f1f5f9 !important; }
+    .link-edit { color: var(--emerald-700); font-weight: 700; background: none; border: none; cursor: pointer; padding: 0; }
+    .link-del { color: #dc2626; font-weight: 700; background: none; border: none; cursor: pointer; margin-left: 10px; padding: 0; }
+    .hidden { display: none !important; }
+    .form-target { scroll-margin-top: 96px; }
+    .wk-row { display: grid; grid-template-columns: minmax(140px, 1fr) minmax(220px, 1.6fr) auto; gap: 10px; align-items: center; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface-soft); margin-bottom: 8px; }
+    @media (max-width: 720px) { .wk-row { grid-template-columns: 1fr; } }
+    @keyframes editPulse {
+      0% { box-shadow: 0 0 0 0 rgba(5, 150, 105, 0.45); border-color: #059669; }
+      100% { box-shadow: 0 0 0 0 rgba(5, 150, 105, 0); border-color: var(--line); }
+    }
+    .edit-highlight { animation: editPulse 1.3s ease-out; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="hdr-left">
+      <a id="btnBackHome" href="index.php" onclick="return navigateToIndex(event);" class="btn btn-dark">&larr; Beranda</a>
+      <div class="hdr-brand">
+        <div class="hdr-logo" id="hdrLogoBox">KKM</div>
+        <div>
+          <div class="hdr-title">Input Data Siswa, Guru &amp; Profil Madrasah</div>
+          <div class="hdr-sub">
+            <span id="hdrLembagaLabel">MADRASAH</span>
+            <span>&bull;</span>
+            <span id="hdrPeriodeLabel">Memuat periode...</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="hdr-actions">
+      <span id="hdrSaveState" class="hdr-pill">Siap</span>
+      <button type="button" class="btn btn-green" onclick="loadAllData(true)">Muat Ulang</button>
+    </div>
+  </header>
+
+  <div class="container">
+    <div id="alertBox" class="alert" role="alert"></div>
+
+    <div class="tabs">
+      <button id="tabProfil" type="button" class="tab-btn active" onclick="switchTab('profil')">
+        <div><div>Profil Madrasah</div><div class="tab-meta">Identitas, legalitas, periode &amp; akun</div></div>
+        <span id="badgeProfilPct" class="tab-badge">0%</span>
+      </button>
+      <button id="tabGuru" type="button" class="tab-btn" onclick="switchTab('guru')">
+        <div><div>Input Data Guru</div><div class="tab-meta">Biodata, kepegawaian &amp; wali kelas</div></div>
+        <span id="badgeTabGuru" class="tab-badge">0 Guru</span>
+      </button>
+      <button id="tabSiswa" type="button" class="tab-btn" onclick="switchTab('siswa')">
+        <div><div>Input Data Siswa</div><div class="tab-meta">Rombel, NISN, orang tua &amp; import</div></div>
+        <span id="badgeTabSiswa" class="tab-badge">0 Siswa</span>
+      </button>
+    </div>
+
+    <!-- PANEL PROFIL -->
+    <div id="panelProfil">
+      <div class="stepper-card">
+        <div class="stepper-top">
+          <div>
+            <h2 style="font-size:15px;">Kelengkapan Profil &amp; Pengaturan Lembaga</h2>
+            <p class="muted" id="profilProgressText">Menghitung kelengkapan data...</p>
+          </div>
+          <span id="badgePeriodeAktif" class="active-period-pill">Aktif: -</span>
+        </div>
+        <div class="progress-track"><div id="profilProgressBar" class="progress-fill"></div></div>
+        <div class="stepper-list">
+          <button type="button" class="step-chip active" data-step="0" onclick="setProfilStep(0)"><span class="step-num">1</span>Identitas &amp; Periode</button>
+          <button type="button" class="step-chip" data-step="1" onclick="setProfilStep(1)"><span class="step-num">2</span>Legalitas &amp; Akreditasi</button>
+          <button type="button" class="step-chip" data-step="2" onclick="setProfilStep(2)"><span class="step-num">3</span>Kepala &amp; Komite</button>
+          <button type="button" class="step-chip" data-step="3" onclick="setProfilStep(3)"><span class="step-num">4</span>Visi, Misi &amp; Logo</button>
+          <button type="button" class="step-chip" data-step="4" onclick="setProfilStep(4)"><span class="step-num">5</span>Akun Login</button>
+        </div>
+      </div>
+
+      <div class="profil-layout">
+        <div>
+          <div id="stepPanel0">
+            <div class="card">
+              <div class="card-top">
+                <div><h2>Pengaturan Semester &amp; Tahun Pelajaran Aktif</h2><p class="muted">Mengatur semester dan tahun pelajaran bawaan untuk absensi, rekap, dan raport.</p></div>
+                <span class="section-badge">Periode Aktif</span>
+              </div>
+              <form onsubmit="savePeriodeAktif(event)" class="grid-period">
+                <div>
+                  <label for="cfg_semester">Semester Aktif</label>
+                  <select id="cfg_semester" onchange="updateLivePreview()"><option value="Ganjil">Ganjil</option><option value="Genap">Genap</option></select>
+                </div>
+                <div>
+                  <label for="cfg_tp">Tahun Pelajaran Aktif</label>
+                  <div class="tp-row">
+                    <select id="cfg_tp" onchange="updateLivePreview()"></select>
+                    <button type="button" class="btn btn-outline" onclick="addCustomTahunPelajaran()" title="Tambah Tahun Pelajaran Baru">+ TP</button>
+                  </div>
+                </div>
+                <div><button id="btnSimpanPeriode" type="submit" class="btn btn-green" style="width:100%;">Simpan Semester &amp; TP</button></div>
+              </form>
+            </div>
+
+            <form id="formProfilMadrasah" onsubmit="saveProfilMadrasahItem(event)">
+              <div class="card">
+                <div class="card-top">
+                  <div><h2>1. Identitas Umum Madrasah</h2><p class="muted">Informasi dasar, alamat lengkap, kontak resmi, waktu penyelenggaraan, dan kurikulum.</p></div>
+                  <span class="section-badge">Langkah 1 dari 5</span>
+                </div>
+                <div class="grid">
+                  <div class="span-2"><label for="p_nama_madrasah">Nama Madrasah *</label><input id="p_nama_madrasah" type="text" required placeholder="Contoh: MIS Sunan Bonang" oninput="onProfilInput()" /></div>
+                  <div><label for="p_nsm">Nomor Statistik Madrasah (NSM) *</label><input id="p_nsm" type="text" maxlength="12" pattern="\d{12}" placeholder="12 digit angka" oninput="onProfilInput()" /><span class="hint">Format 12 digit angka sesuai EMIS.</span></div>
+                  <div><label for="p_npsn">Nomor Pokok Sekolah Nasional (NPSN) *</label><input id="p_npsn" type="text" maxlength="8" pattern="\d{8}" placeholder="8 digit angka" oninput="onProfilInput()" /><span class="hint">Format 8 digit angka resmi.</span></div>
+                  <div><label for="p_status_madrasah">Status Madrasah</label><select id="p_status_madrasah" onchange="toggleYayasanHint();onProfilInput();"><option value="">-- Pilih Status --</option><option value="Negeri">Negeri</option><option value="Swasta">Swasta</option></select></div>
+                  <div><label for="p_waktu_penyelenggaraan">Waktu Penyelenggaraan</label><select id="p_waktu_penyelenggaraan" onchange="onProfilInput()"><option value="">-- Pilih Waktu Penyelenggaraan --</option><option value="Pagi (5 Hari Sekolah)">Pagi (5 Hari Sekolah)</option><option value="Pagi (6 Hari Sekolah)">Pagi (6 Hari Sekolah)</option><option value="Sehari Penuh / Full Day (5 Hari Sekolah)">Sehari Penuh / Full Day (5 Hari Sekolah)</option><option value="Sehari Penuh / Full Day (6 Hari Sekolah)">Sehari Penuh / Full Day (6 Hari Sekolah)</option></select></div>
+                  <div><label for="p_kurikulum">Kurikulum yang Digunakan</label><select id="p_kurikulum" onchange="onProfilInput()"><option value="">-- Pilih Kurikulum --</option><option value="Kurikulum Merdeka">Kurikulum Merdeka</option><option value="K-13">K-13</option><option value="Kurikulum Merdeka & K-13">Kurikulum Merdeka &amp; K-13</option></select></div>
+                  <div class="span-2"><label for="p_alamat_jalan">Alamat Jalan</label><input id="p_alamat_jalan" type="text" placeholder="Nama jalan, gang, atau nomor bangunan" oninput="onProfilInput()" /></div>
+                  <div><label for="p_dusun_desa">Dusun / Desa</label><input id="p_dusun_desa" type="text" placeholder="Contoh: Ds. Dagangan" oninput="onProfilInput()" /></div>
+                  <div><label for="p_kecamatan">Kecamatan</label><input id="p_kecamatan" type="text" placeholder="Contoh: Parengan" oninput="onProfilInput()" /></div>
+                  <div><label for="p_kabupaten_kota">Kabupaten / Kota</label><input id="p_kabupaten_kota" type="text" placeholder="Contoh: Tuban" oninput="onProfilInput()" /></div>
+                  <div><label for="p_provinsi">Provinsi</label><input id="p_provinsi" type="text" placeholder="Contoh: Jawa Timur" oninput="onProfilInput()" /></div>
+                  <div><label for="p_kode_pos">Kode Pos</label><input id="p_kode_pos" type="text" maxlength="10" placeholder="Contoh: 62366" oninput="onProfilInput()" /></div>
+                  <div><label for="p_telepon_wa">No. Telepon / WA Madrasah</label><input id="p_telepon_wa" type="text" placeholder="Contoh: 0812xxxxxxxx" oninput="onProfilInput()" /></div>
+                  <div><label for="p_email">Email Resmi Madrasah</label><input id="p_email" type="email" placeholder="contoh@madrasah.sch.id" oninput="onProfilInput()" /></div>
+                  <div class="span-2"><label for="p_website_medsos">Website / Media Sosial</label><input id="p_website_medsos" type="text" placeholder="Contoh: https://missunanbonang.sch.id | IG/FB/YouTube" oninput="onProfilInput()" /></div>
+                </div>
+                <div class="actions">
+                  <button type="button" class="btn btn-gray" onclick="loadProfilMadrasah(true)">Muat Ulang Profil</button>
+                  <div class="actions-right">
+                    <button type="submit" class="btn btn-outline">Simpan Profil</button>
+                    <button type="button" class="btn btn-green" onclick="setProfilStep(1)">Lanjut &rarr;</button>
+                  </div>
+                </div>
+              </div>
+            </form>
+          </div>
+
+          <div id="stepPanel1" class="hidden">
+            <div class="card">
+              <div class="card-top"><div><h2>2. Legalitas &amp; Akreditasi</h2><p class="muted">Data yayasan penyelenggara, izin operasional, akreditasi BAN-PDM, NPWP, dan rekening lembaga.</p></div><span class="section-badge">Langkah 2 dari 5</span></div>
+              <div class="grid">
+                <div class="span-2"><label for="p_nama_yayasan">Nama Yayasan / Penyelenggara (Khusus MI Swasta)</label><input id="p_nama_yayasan" type="text" placeholder="Nama yayasan penyelenggara (kosongkan jika Negeri)" oninput="onProfilInput()" /><span id="hintYayasan" class="hint">Wajib diisi apabila Status Madrasah adalah Swasta.</span></div>
+                <div><label for="p_akta_notaris">Nomor Akta Notaris Yayasan</label><input id="p_akta_notaris" type="text" oninput="onProfilInput()" /></div>
+                <div><label for="p_sk_kemenkumham">SK Kemenkumham Yayasan</label><input id="p_sk_kemenkumham" type="text" oninput="onProfilInput()" /></div>
+                <div><label for="p_sk_ijop">Nomor SK Pendirian / IJOP</label><input id="p_sk_ijop" type="text" oninput="onProfilInput()" /></div>
+                <div><label for="p_tgl_sk_ijop">Tanggal Terbit SK / IJOP</label><input id="p_tgl_sk_ijop" type="date" onchange="onProfilInput()" /></div>
+                <div><label for="p_instansi_ijop">Instansi Penerbit SK / IJOP</label><input id="p_instansi_ijop" type="text" oninput="onProfilInput()" /></div>
+                <div><label for="p_peringkat_akreditasi">Status / Peringkat Akreditasi</label><select id="p_peringkat_akreditasi" onchange="onProfilInput()"><option value="">-- Pilih Peringkat --</option><option value="Unggul">Unggul</option><option value="A">A</option><option value="B">B</option><option value="C">C</option><option value="Belum Terakreditasi">Belum Terakreditasi</option></select></div>
+                <div><label for="p_sk_akreditasi">Nomor SK BAN-PDM (dulu BAN-S/M)</label><input id="p_sk_akreditasi" type="text" oninput="onProfilInput()" /></div>
+                <div><label for="p_tahun_akreditasi">Tahun Berlaku Akreditasi</label><input id="p_tahun_akreditasi" type="text" oninput="onProfilInput()" /></div>
+                <div><label for="p_npwp">Nomor NPWP Lembaga</label><input id="p_npwp" type="text" oninput="onProfilInput()" /></div>
+                <div class="span-2"><label for="p_rekening_bank">Nomor Rekening Bank Aktif Madrasah</label><input id="p_rekening_bank" type="text" oninput="onProfilInput()" /><span class="hint">Digunakan untuk administrasi BOS / bantuan lembaga.</span></div>
+              </div>
+              <div class="actions">
+                <button type="button" class="btn btn-gray" onclick="setProfilStep(0)">&larr; Kembali</button>
+                <div class="actions-right">
+                  <button type="button" class="btn btn-outline" onclick="saveProfilMadrasahItem(event)">Simpan Profil</button>
+                  <button type="button" class="btn btn-green" onclick="setProfilStep(2)">Lanjut &rarr;</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div id="stepPanel2" class="hidden">
+            <div class="card">
+              <div class="card-top"><div><h2>3. Data Kepala Madrasah &amp; Komite</h2><p class="muted">Identitas pimpinan madrasah, SK pengangkatan, kontak aktif, serta pengurus komite madrasah.</p></div><span class="section-badge">Langkah 3 dari 5</span></div>
+              <div class="grid">
+                <div class="span-2"><label for="p_kepala_madrasah">Nama Lengkap Kepala Madrasah (Beserta Gelar)</label><input id="p_kepala_madrasah" type="text" oninput="onProfilInput()" /></div>
+                <div><label for="p_nip_npk_nuptk">NIP / NPK / NUPTK Kepala Madrasah</label><input id="p_nip_npk_nuptk" type="text" oninput="onProfilInput()" /></div>
+                <div><label for="p_sk_kepala">Nomor SK Pengangkatan Kepala Madrasah</label><input id="p_sk_kepala" type="text" oninput="onProfilInput()" /></div>
+                <div><label for="p_tgl_mulai_bertugas">Tanggal Mulai Bertugas (TMT)</label><input id="p_tgl_mulai_bertugas" type="date" onchange="onProfilInput()" /></div>
+                <div><label for="p_hp_kepala">No. HP / WA Aktif Kepala Madrasah</label><input id="p_hp_kepala" type="text" oninput="onProfilInput()" /></div>
+                <div><label for="p_ketua_komite">Nama Lengkap Ketua Komite Madrasah</label><input id="p_ketua_komite" type="text" oninput="onProfilInput()" /></div>
+                <div><label for="p_sk_komite">Nomor SK Kepengurusan Komite</label><input id="p_sk_komite" type="text" oninput="onProfilInput()" /></div>
+              </div>
+              <div class="actions">
+                <button type="button" class="btn btn-gray" onclick="setProfilStep(1)">&larr; Kembali</button>
+                <div class="actions-right">
+                  <button type="button" class="btn btn-outline" onclick="saveProfilMadrasahItem(event)">Simpan Profil</button>
+                  <button type="button" class="btn btn-green" onclick="setProfilStep(3)">Lanjut &rarr;</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div id="stepPanel3" class="hidden">
+            <div class="card">
+              <div class="card-top"><div><h2>4. Visi, Misi, dan Tujuan</h2><p class="muted">Arah pengembangan jangka panjang, langkah strategis, serta target capaian program unggulan siswa.</p></div><span class="section-badge">Langkah 4 dari 5</span></div>
+              <div class="grid">
+                <div class="span-full"><label for="p_visi">Visi Madrasah</label><textarea id="p_visi" oninput="onProfilInput()"></textarea></div>
+                <div class="span-full"><label for="p_misi">Misi Madrasah</label><textarea id="p_misi" oninput="onProfilInput()"></textarea></div>
+                <div class="span-full"><label for="p_tujuan_program">Tujuan &amp; Program Unggulan</label><textarea id="p_tujuan_program" oninput="onProfilInput()"></textarea></div>
+              </div>
+              <div style="background:#f8fafc;border:1px dashed #cbd5e1;border-radius:12px;padding:14px;margin-top:14px;">
+                <label for="p_logo_file">Logo Madrasah (Tersimpan ke Google Drive)</label>
+                <div style="display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin-top:6px;">
+                  <img id="previewLogoImg" src="" alt="Preview Logo" style="width:76px;height:76px;object-fit:contain;border:1px solid #cbd5e1;border-radius:10px;background:#fff;padding:4px;display:none;" />
+                  <div style="flex:1;min-width:220px;">
+                    <input id="p_logo_file" type="file" accept="image/png,image/jpeg,image/webp" onchange="handleUploadLogo(event)" />
+                    <input id="p_logo_url" type="hidden" />
+                    <span id="statusUploadLogo" class="hint">Format PNG / JPG / WEBP (Maksimal disarankan 2 MB).</span>
+                  </div>
+                </div>
+              </div>
+              <div class="actions">
+                <button type="button" class="btn btn-gray" onclick="setProfilStep(2)">&larr; Kembali</button>
+                <div class="actions-right">
+                  <button type="button" class="btn btn-outline" onclick="setProfilStep(4)">Ke Akun Login &rarr;</button>
+                  <button id="btnSimpanProfil" type="button" class="btn btn-green" onclick="saveProfilMadrasahItem(event)">Simpan Profil Madrasah</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div id="stepPanel4" class="hidden">
+            <div class="card">
+              <div class="card-top"><div><h2>5. Akun Login Lembaga</h2><p class="muted">Ubah username dan password untuk masuk ke Portal KKM. Tidak mengubah data NPSN/NSM di Profil.</p></div><span class="section-badge">Keamanan Akun</span></div>
+              <form id="formAkunLembaga" onsubmit="saveAkunLembaga(event)">
+                <div class="grid">
+                  <div><label for="a_username_baru">Username Baru *</label><input id="a_username_baru" type="text" required placeholder="Memuat..." autocomplete="off" /></div>
+                  <div><label for="a_password_lama">Password Lama (Wajib) *</label><input id="a_password_lama" type="password" required placeholder="Masukkan password saat ini" autocomplete="current-password" /></div>
+                  <div><label for="a_password_baru">Password Baru</label><input id="a_password_baru" type="password" placeholder="Kosongkan jika tidak diganti" autocomplete="new-password" /></div>
+                  <div><label for="a_password_konfirmasi">Ulangi Password Baru</label><input id="a_password_konfirmasi" type="password" placeholder="Ulangi password baru" autocomplete="new-password" /></div>
+                </div>
+                <div class="actions">
+                  <button type="button" class="btn btn-gray" onclick="setProfilStep(3)">&larr; Kembali</button>
+                  <button id="btnSimpanAkun" type="submit" class="btn btn-teal">Simpan Username &amp; Password</button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+
+        <aside class="side-sticky">
+          <div class="card" style="margin-bottom:0;">
+            <div class="card-top" style="margin-bottom:12px;"><div><h2 style="font-size:15px;">Smart Check &amp; Validasi</h2></div></div>
+            <div id="smartCheckList"></div>
+            <button type="button" class="btn btn-green" style="width:100%;margin-top:6px;" onclick="saveProfilMadrasahItem(event)">Simpan Semua Profil Sekarang</button>
+          </div>
+          <div class="card" style="margin-bottom:0;">
+            <div class="card-top" style="margin-bottom:10px;"><h2 style="font-size:14px;">Preview Kop Madrasah</h2><span class="section-badge">Live</span></div>
+            <div class="kop-preview">
+              <div class="kop-head">
+                <img id="kopLogoImg" class="kop-logo" src="" alt="Logo" style="display:none;" />
+                <div>
+                  <div id="kopYayasan" style="font-size:10px;font-weight:700;color:#475569;">-</div>
+                  <div id="kopNama" style="font-size:13px;font-weight:800;color:#064e3b;">Nama Madrasah</div>
+                  <div id="kopKode" style="font-size:10px;color:#64748b;">NSM: - &bull; NPSN: -</div>
+                </div>
+              </div>
+              <div id="kopAlamat" style="font-size:11px;color:#334155;margin-top:8px;">Alamat madrasah belum diisi.</div>
+              <div id="kopPeriode" style="font-size:10px;color:#047857;font-weight:700;margin-top:6px;">Periode: -</div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </div>
+
+    <!-- PANEL GURU -->
+    <div id="panelGuru" class="hidden">
+      <div class="card">
+        <div class="card-top">
+          <div><h2>Import Excel Data Guru</h2><p class="muted">Unduh template, isi mulai baris ke-2, lalu pilih file (.xlsx / .xls / .csv) untuk di-import.</p></div>
+          <button type="button" class="btn btn-outline" onclick="downloadTemplate('guru')">Unduh Template Guru</button>
+        </div>
+        <form onsubmit="doImport(event, 'guru')" class="grid">
+          <div><label for="fileGuru">File Data Guru</label><input id="fileGuru" type="file" accept=".xlsx,.xls,.csv" required /></div>
+          <div><label for="modeGuru">Mode Import</label><select id="modeGuru"><option value="merge">Gabung (Lewati duplikat)</option><option value="replace">Ganti Semua Data Guru</option></select></div>
+          <div style="display:flex;align-items:flex-end;"><button id="btnImportGuru" type="submit" class="btn btn-teal" style="width:100%;">Import Data Guru</button></div>
+        </form>
+      </div>
+      <div id="cardFormGuru" class="card form-target">
+        <div class="card-top">
+          <div><h2>Form Data Guru</h2><p class="muted">Tempat Lahir dan Tanggal Lahir dipisah; lengkapi biodata dan data kepegawaian guru.</p></div>
+          <span id="badgeEditGuru" class="hidden" style="background:#fef3c7;color:#92400e;padding:4px 10px;border-radius:999px;font-size:11px;font-weight:700;">Mode Edit</span>
+        </div>
+        <form id="formGuru" onsubmit="saveGuruItem(event)">
+          <input type="hidden" id="editIdxGuru" value="-1" />
+          <div class="grid">
+            <div class="span-2"><label for="g_nama">Nama Guru *</label><input id="g_nama" type="text" required /></div>
+            <div><label for="g_jk">Jenis Kelamin</label><select id="g_jk"><option value="">-- Pilih --</option><option value="Laki-laki">Laki-laki</option><option value="Perempuan">Perempuan</option></select></div>
+            <div><label for="g_tempat_lahir">Tempat Lahir</label><input id="g_tempat_lahir" type="text" placeholder="Contoh: Tuban" /></div>
+            <div><label for="g_tgl_lahir">Tanggal Lahir</label><input id="g_tgl_lahir" type="date" /></div>
+            <div><label for="g_nik">NIK</label><input id="g_nik" type="text" /></div>
+            <div><label for="g_nuptk">NUPTK/NPK/NRG</label><input id="g_nuptk" type="text" /></div>
+            <div><label for="g_pageid">PageID</label><input id="g_pageid" type="text" /></div>
+            <div><label for="g_nip">NIP/No.Seri Karpeg</label><input id="g_nip" type="text" /></div>
+            <div class="span-2"><label for="g_pangkat">Pangkat/Jabatan/Golongan</label><input id="g_pangkat" type="text" /></div>
+            <div><label for="g_tmt_gol">TMT Golongan</label><input id="g_tmt_gol" type="text" placeholder="DD-MM-YYYY" /></div>
+            <div><label for="g_tmt_guru">TMT sebagai guru</label><input id="g_tmt_guru" type="text" placeholder="DD-MM-YYYY" /></div>
+            <div class="span-2"><label for="g_pend">Pendidikan Terakhir/Spesialisasi</label><input id="g_pend" type="text" /></div>
+          </div>
+          <div class="actions"><button type="button" class="btn btn-gray" onclick="resetGuru()">Reset</button><button id="btnSimpanGuru" type="submit" class="btn btn-green">Simpan Guru</button></div>
+        </form>
+      </div>
+      <div class="card">
+        <div class="card-top"><h2>Daftar Guru (<span id="totalGuru">0</span>)</h2><input id="cariGuru" type="search" oninput="renderGuru()" placeholder="Cari nama guru / tempat lahir / NIK..." style="max-width:260px;" /></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>No</th><th class="sticky-col">Nama Guru</th><th>Tempat Lahir</th><th>Tanggal Lahir</th><th>Jenis Kelamin</th><th>NIK</th><th>NUPTK/NPK/NRG</th><th>PageID</th><th>NIP/No.Seri Karpeg</th><th>Pangkat/Jabatan/Golongan</th><th>TMT Golongan</th><th>TMT sebagai guru</th><th>Pendidikan Terakhir/Spesialisasi</th><th>Aksi</th></tr></thead>
+            <tbody id="tbodyGuru"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- PENGATURAN WALI KELAS (TERHUBUNG KE SHEET Wali_Kelas) -->
+      <div id="cardWaliKelas" class="card form-target">
+        <div class="card-top">
+          <div>
+            <h2>Pengaturan Wali Kelas per Rombel</h2>
+            <p class="muted">Terhubung ke sheet <b>Wali_Kelas</b>. Wali kelas hanya bisa dipilih dari daftar guru yang sudah terisi di atas.</p>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-outline" onclick="loadWaliKelasSetting(true)">Muat Ulang</button>
+            <button id="btnSimpanSemuaWaliKelas" type="button" class="btn btn-green" onclick="saveAllWaliKelas()">Simpan Semua Wali Kelas</button>
+          </div>
+        </div>
+        <div id="waliKelasStatusBox" class="check-item warn" style="display:none;"></div>
+        <div id="waliKelasContainer">
+          <div class="muted">Memuat daftar rombel dan wali kelas...</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PANEL SISWA -->
+    <div id="panelSiswa" class="hidden">
+      <div class="card">
+        <div class="card-top">
+          <div><h2>Import Excel Data Siswa</h2><p class="muted">Urutan sesuai Excel (No, Nama Lengkap, NISN, NIK, dst.). Gunakan file (.xlsx / .xls / .csv).</p></div>
+          <button type="button" class="btn btn-outline" onclick="downloadTemplate('siswa')">Unduh Template Siswa</button>
+        </div>
+        <form onsubmit="doImport(event, 'siswa')" class="grid">
+          <div><label for="fileSiswa">File Data Siswa</label><input id="fileSiswa" type="file" accept=".xlsx,.xls,.csv" required /></div>
+          <div><label for="modeSiswa">Mode Import</label><select id="modeSiswa"><option value="merge">Gabung (Lewati duplikat)</option><option value="replace">Ganti Semua Data Siswa</option></select></div>
+          <div style="display:flex;align-items:flex-end;"><button id="btnImportSiswa" type="submit" class="btn btn-teal" style="width:100%;">Import Data Siswa</button></div>
+        </form>
+      </div>
+      <div id="cardFormSiswa" class="card form-target">
+        <div class="card-top">
+          <div><h2>Form Data Siswa</h2><p class="muted">Umur otomatis terisi saat Tanggal Lahir dipilih.</p></div>
+          <span id="badgeEditSiswa" class="hidden" style="background:#fef3c7;color:#92400e;padding:4px 10px;border-radius:999px;font-size:11px;font-weight:700;">Mode Edit</span>
+        </div>
+        <form id="formSiswa" onsubmit="saveSiswaItem(event)">
+          <input type="hidden" id="editIdxSiswa" value="-1" />
+          <div class="grid">
+            <div class="span-2"><label for="s_nama">Nama Lengkap *</label><input id="s_nama" type="text" required /></div>
+            <div><label for="s_nisn">NISN *</label><input id="s_nisn" type="text" required /></div>
+            <div><label for="s_nik">NIK</label><input id="s_nik" type="text" /></div>
+            <div><label for="s_tempat">Tempat Lahir</label><input id="s_tempat" type="text" /></div>
+            <div><label for="s_tgl">Tanggal Lahir</label><input id="s_tgl" type="date" onchange="hitungUmur()" /></div>
+            <div><label for="s_rombel">Tingkat - Rombel</label><input id="s_rombel" type="text" placeholder="Contoh: 1 - A" /></div>
+            <div><label for="s_umur">Umur</label><input id="s_umur" type="text" /></div>
+            <div><label for="s_status">Status</label><select id="s_status"><option value="Aktif">Aktif</option><option value="Pindah">Pindah</option><option value="Lulus">Lulus</option><option value="Keluar">Keluar</option></select></div>
+            <div><label for="s_jk">Jenis Kelamin</label><select id="s_jk"><option value="">-- Pilih --</option><option value="Laki-laki">Laki-laki</option><option value="Perempuan">Perempuan</option></select></div>
+            <div><label for="s_telp">No Telepon</label><input id="s_telp" type="text" /></div>
+            <div class="span-2"><label for="s_alamat">Alamat</label><input id="s_alamat" type="text" /></div>
+            <div><label for="s_khusus">Kebutuhan Khusus</label><input id="s_khusus" type="text" /></div>
+            <div><label for="s_disabilitas">Disabilitas</label><input id="s_disabilitas" type="text" /></div>
+            <div><label for="s_kip">Nomor KIP/PIP</label><input id="s_kip" type="text" /></div>
+            <div><label for="s_ayah">Nama Ayah Kandung</label><input id="s_ayah" type="text" /></div>
+            <div><label for="s_ibu">Nama Ibu Kandung</label><input id="s_ibu" type="text" /></div>
+            <div><label for="s_wali">Nama Wali</label><input id="s_wali" type="text" /></div>
+          </div>
+          <div class="actions"><button type="button" class="btn btn-gray" onclick="resetSiswa()">Reset</button><button id="btnSimpanSiswa" type="submit" class="btn btn-green">Simpan Siswa</button></div>
+        </form>
+      </div>
+      <div class="card">
+        <div class="card-top"><h2>Daftar Siswa (<span id="totalSiswa">0</span>)</h2><input id="cariSiswa" type="search" oninput="renderSiswa()" placeholder="Cari NISN / nama / rombel..." style="max-width:260px;" /></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>No</th><th class="sticky-col">Nama Lengkap</th><th>NISN</th><th>NIK</th><th>Tempat Lahir</th><th>Tanggal Lahir</th><th>Tingkat - Rombel</th><th>Umur</th><th>Status</th><th>Jenis Kelamin</th><th>Alamat</th><th>No Telepon</th><th>Kebutuhan Khusus</th><th>Disabilitas</th><th>Nomor KIP/PIP</th><th>Nama Ayah Kandung</th><th>Nama Ibu Kandung</th><th>Nama Wali</th><th>Aksi</th></tr></thead>
+            <tbody id="tbodySiswa"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    wajibLogin();
+
+    const HEADERS_SISWA = ['No','Nama Lengkap','NISN','NIK','Tempat Lahir','Tanggal Lahir','Tingkat - Rombel','Umur','Status','Jenis Kelamin','Alamat','No Telepon','Kebutuhan Khusus','Disabilitas','Nomor KIP/PIP','Nama Ayah Kandung','Nama Ibu Kandung','Nama Wali'];
+    const SAMPLE_SISWA = ['1','Contoh Siswa','0141234567','3523010101140001','Tuban','2014-05-10','1 - A','12','Aktif','Laki-laki','Ds. Dagangan Kec. Parengan Kab. Tuban','081234567890','Tidak ada','Tidak ada','-','Nama Ayah','Nama Ibu','-'];
+    const HEADERS_GURU = ['Nama Guru','Tempat Lahir','Tanggal Lahir','Jenis Kelamin','NIK','NUPTK/NPK/NRG','PageID','NIP/No.Seri Karpeg','Pangkat/Jabatan/Golongan','TMT Golongan','TMT sebagai guru','Pendidikan Terakhir/Spesialisasi'];
+    const SAMPLE_GURU = ['Contoh Nama Guru, S.Pd.','Tuban','1988-08-15','Laki-laki','3523011508880001','1234567890123456','GURU-01','- / -','Guru Kelas / Penata Muda / III/a','01-04-2022','01-07-2016','S1 PGMI'];
+    const PROFIL_FIELD_IDS = ['p_logo_url','p_nama_madrasah','p_nsm','p_npsn','p_status_madrasah','p_waktu_penyelenggaraan','p_kurikulum','p_alamat_jalan','p_dusun_desa','p_kecamatan','p_kabupaten_kota','p_provinsi','p_kode_pos','p_telepon_wa','p_email','p_website_medsos','p_nama_yayasan','p_akta_notaris','p_sk_kemenkumham','p_sk_ijop','p_tgl_sk_ijop','p_instansi_ijop','p_peringkat_akreditasi','p_sk_akreditasi','p_tahun_akreditasi','p_npwp','p_rekening_bank','p_kepala_madrasah','p_nip_npk_nuptk','p_sk_kepala','p_tgl_mulai_bertugas','p_hp_kepala','p_ketua_komite','p_sk_komite','p_visi','p_misi','p_tujuan_program'];
+
+    let store = { siswa: [], guru: [], profil: {}, config: {}, tahunPelajaranList: [], waliKelas: {}, activeStep: 0 };
+
+    function navigateToIndex(ev) {
+      if (ev) ev.preventDefault();
+      window.location.href = 'index.php';
+      return false;
+    }
+
+    function showMsg(text, isError) {
+      const el = document.getElementById('alertBox');
+      el.textContent = text;
+      el.className = 'alert show ' + (isError ? 'err' : 'ok');
+      const saveEl = document.getElementById('hdrSaveState');
+      if (saveEl) saveEl.textContent = isError ? 'Perlu Cek' : 'Tersimpan';
+    }
+
+    function esc(v) { return String(v || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m])); }
+    function toInputDate(val) {
+      if (!val) return '';
+      const s = String(val).trim();
+      const mIso = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+      if (mIso) return `${mIso[1]}-${mIso[2].padStart(2,'0')}-${mIso[3].padStart(2,'0')}`;
+      const mDmy = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})/);
+      if (mDmy) return `${mDmy[3]}-${mDmy[2].padStart(2,'0')}-${mDmy[1].padStart(2,'0')}`;
+      const d = new Date(s);
+      return !isNaN(d.getTime()) ? `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}` : '';
+    }
+    function formatTglIndo(val) { if (!val) return ''; const iso = toInputDate(val); if (iso) { const [y,m,d] = iso.split('-'); return `${d}-${m}-${y}`; } return String(val).trim(); }
+    function setProfilStep(i) { store.activeStep = Math.max(0, Math.min(4, Number(i)||0)); for (let k=0;k<5;k++) document.getElementById('stepPanel'+k).classList.toggle('hidden', k!==store.activeStep); document.querySelectorAll('.step-chip').forEach((c,k)=>c.classList.toggle('active', k===store.activeStep)); }
+    function toggleYayasanHint() { const v = document.getElementById('p_status_madrasah').value; const h = document.getElementById('hintYayasan'); if (h) { h.style.fontWeight = v==='Swasta'?'700':'400'; h.style.color = v==='Swasta'?'#047857':'#64748b'; } }
+    function readProfilForm() { const d={}; PROFIL_FIELD_IDS.forEach(id=>{ const el=document.getElementById(id); d[id.replace(/^p_/,'')]=el?String(el.value||'').trim():''; }); return d; }
+
+    function updateCompletenessAndSmartCheck() {
+      const data = readProfilForm();
+      const keys = PROFIL_FIELD_IDS.map(id=>id.replace(/^p_/,''));
+      const filled = keys.filter(k=>String(data[k]||'').trim()!=='').length;
+      const pct = keys.length ? Math.round((filled/keys.length)*100) : 0;
+      document.getElementById('profilProgressBar').style.width = pct + '%';
+      document.getElementById('profilProgressText').textContent = `${pct}% lengkap (${filled}/${keys.length} kolom profil terisi)`;
+      document.getElementById('badgeProfilPct').textContent = pct + '%';
+      const nsm = data.nsm || '', npsn = data.npsn || '';
+      const checks = [
+        { ok: /^\d{12}$/.test(nsm), text: /^\d{12}$/.test(nsm) ? `NSM ${nsm} valid` : 'NSM harus 12 digit angka' },
+        { ok: /^\d{8}$/.test(npsn), text: /^\d{8}$/.test(npsn) ? `NPSN ${npsn} valid` : 'NPSN harus 8 digit angka' },
+        { ok: data.status_madrasah!=='Swasta'||Boolean(data.nama_yayasan), text: (data.status_madrasah==='Swasta'&&!data.nama_yayasan)?'Swasta: Nama Yayasan wajib diisi':'Legalitas yayasan sesuai' },
+        { ok: Boolean(data.kepala_madrasah), text: data.kepala_madrasah ? `Kepala: ${data.kepala_madrasah}` : 'Kepala Madrasah belum diisi' },
+        { ok: Boolean(data.logo_url), text: data.logo_url ? 'Logo terpasang' : 'Logo belum diunggah' }
+      ];
+      document.getElementById('smartCheckList').innerHTML = checks.map(c=>`<div class="check-item ${c.ok?'ok':'warn'}"><span>${c.ok?'&#10003;':'!'}</span><span>${esc(c.text)}</span></div>`).join('');
+    }
+
+    function updateLivePreview() {
+      const data = readProfilForm();
+      const sem = document.getElementById('cfg_semester')?.value || store.config.semester || 'Ganjil';
+      const tp = document.getElementById('cfg_tp')?.value || store.config.tahun_pelajaran || '-';
+      const alamat = [data.alamat_jalan, data.dusun_desa, data.kecamatan?'Kec. '+data.kecamatan:'', data.kabupaten_kota?'Kab. '+data.kabupaten_kota:'', data.provinsi].filter(Boolean).join(', ');
+      const setT = (id,v)=>{ const n=document.getElementById(id); if(n) n.textContent=v; };
+      setT('kopYayasan', data.nama_yayasan || (data.status_madrasah==='Negeri'?'KEMENTERIAN AGAMA RI':'YAYASAN PENYELENGGARA'));
+      setT('kopNama', data.nama_madrasah || 'Nama Madrasah');
+      setT('kopKode', `NSM: ${data.nsm||'-'} • NPSN: ${data.npsn||'-'}`);
+      setT('kopAlamat', alamat || 'Alamat madrasah belum diisi.');
+      setT('kopPeriode', `Semester ${sem} • TP ${tp}`);
+      setT('hdrLembagaLabel', data.nama_madrasah || 'MADRASAH');
+      setT('hdrPeriodeLabel', `Semester ${sem} • TP ${tp}`);
+      const logo = data.logo_url || '';
+      const kl = document.getElementById('kopLogoImg'), hl = document.getElementById('hdrLogoBox');
+      if (kl) { if (logo) { kl.src=logo; kl.style.display='block'; } else kl.style.display='none'; }
+      if (hl) hl.innerHTML = logo ? `<img src="${esc(logo)}" alt="Logo" />` : 'KKM';
+    }
+
+    function onProfilInput() { updateCompletenessAndSmartCheck(); updateLivePreview(); }
+
+    function fillProfilForm(profil) {
+      const p = profil || {};
+      PROFIL_FIELD_IDS.forEach(id=>{ const el=document.getElementById(id); if(el) el.value=p[id.replace(/^p_/,'')]||''; });
+      toggleYayasanHint();
+      const imgEl = document.getElementById('previewLogoImg');
+      if (imgEl) { if (p.logo_url) { imgEl.src=p.logo_url; imgEl.style.display='block'; } else imgEl.style.display='none'; }
+      updateCompletenessAndSmartCheck(); updateLivePreview();
+    }
+
+    function renderPeriodeControls(config, tpList) {
+      const cfg = config || {};
+      const semEl = document.getElementById('cfg_semester'), tpEl = document.getElementById('cfg_tp'), badgeEl = document.getElementById('badgePeriodeAktif');
+      const semVal = cfg.semester === 'Genap' ? 'Genap' : 'Ganjil';
+      const tpVal = String(cfg.tahun_pelajaran || '').trim();
+      const set = new Set(Array.isArray(tpList)?tpList:[]);
+      if (tpVal) set.add(tpVal);
+      if (!set.size) { const y=new Date().getFullYear(); set.add((y-1)+'/'+y); set.add(y+'/'+(y+1)); set.add((y+1)+'/'+(y+2)); }
+      const sorted = Array.from(set).sort((a,b)=>a.localeCompare(b));
+      const sel = tpVal || sorted[0] || '';
+      if (semEl) semEl.value = semVal;
+      if (tpEl) tpEl.innerHTML = sorted.map(tp=>`<option value="${esc(tp)}"${tp===sel?' selected':''}>${esc(tp)}</option>`).join('');
+      if (badgeEl) badgeEl.textContent = 'Aktif: ' + semVal + (sel ? ' - TP ' + sel : '');
+      updateLivePreview();
+    }
+
+    function addCustomTahunPelajaran() {
+      const raw = prompt('Masukkan Tahun Pelajaran baru (format YYYY/YYYY, contoh: 2027/2028):');
+      if (raw===null) return;
+      const clean = String(raw).trim();
+      if (!/^\d{4}\/\d{4}$/.test(clean)) { showMsg('Format Tahun Pelajaran tidak valid. Gunakan format YYYY/YYYY, contoh: 2027/2028.', true); return; }
+      const tpEl = document.getElementById('cfg_tp');
+      const opts = Array.from(tpEl.options).map(o=>o.value);
+      if (!opts.includes(clean)) { opts.push(clean); opts.sort((a,b)=>a.localeCompare(b)); tpEl.innerHTML = opts.map(tp=>`<option value="${esc(tp)}">${esc(tp)}</option>`).join(''); }
+      tpEl.value = clean; updateLivePreview();
+      showMsg('Tahun Pelajaran ' + clean + ' ditambahkan ke pilihan. Klik "Simpan Semester & TP" untuk mengaktifkan.', false);
+    }
+
+    async function savePeriodeAktif(ev) {
+      ev.preventDefault();
+      const btn = document.getElementById('btnSimpanPeriode'); btn.disabled = true;
+      const semVal = document.getElementById('cfg_semester').value, tpVal = document.getElementById('cfg_tp').value;
+      try {
+        await runServer('saveConfig', { semester: semVal, tahun_pelajaran: tpVal });
+        store.config = Object.assign({}, store.config, { semester: semVal, tahun_pelajaran: tpVal });
+        renderPeriodeControls(store.config, store.tahunPelajaranList);
+        showMsg('Semester (' + semVal + ') dan Tahun Pelajaran aktif (' + tpVal + ') berhasil disimpan.', false);
+      } catch (err) { showMsg(err.message, true); } finally { btn.disabled = false; }
+    }
+
+    function downloadTemplate(type) {
+      const h = type==='guru'?HEADERS_GURU:HEADERS_SISWA, s = type==='guru'?SAMPLE_GURU:SAMPLE_SISWA;
+      const csv = [h,s].map(r=>r.map(c=>'"'+String(c||'').replace(/"/g,'""')+'"').join(',')).join('\r\n');
+      const blob = new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8;'});
+      const url = URL.createObjectURL(blob), a = document.createElement('a');
+      a.href=url; a.download=type==='guru'?'Template_Data_Guru.csv':'Template_Data_Siswa.csv';
+      document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
+    }
+
+    function switchTab(tab) {
+      document.getElementById('panelProfil').classList.toggle('hidden', tab!=='profil');
+      document.getElementById('panelGuru').classList.toggle('hidden', tab!=='guru');
+      document.getElementById('panelSiswa').classList.toggle('hidden', tab!=='siswa');
+      document.getElementById('tabProfil').className = 'tab-btn'+(tab==='profil'?' active':'');
+      document.getElementById('tabGuru').className = 'tab-btn'+(tab==='guru'?' active':'');
+      document.getElementById('tabSiswa').className = 'tab-btn'+(tab==='siswa'?' active':'');
+      if (tab === 'guru') renderWaliKelasUI();
+    }
+
+    async function handleUploadLogo(ev) {
+      const file = ev.target.files && ev.target.files[0]; if (!file) return;
+      if (file.size > 3*1024*1024) { showMsg('Ukuran file terlalu besar. Gunakan gambar di bawah 3 MB.', true); ev.target.value=''; return; }
+      const statusEl = document.getElementById('statusUploadLogo'), imgEl = document.getElementById('previewLogoImg');
+      statusEl.textContent = 'Sedang mengunggah logo ke Google Drive...'; statusEl.style.color = '#047857';
+      try {
+        const b64 = await fileToBase64(file);
+        const res = await runServer('uploadLogoMadrasah', b64, file.name, file.type);
+        if (!res || !res.ok) throw new Error((res&&res.message)||'Gagal mengunggah logo.');
+        document.getElementById('p_logo_url').value = res.logoUrl; store.profil.logo_url = res.logoUrl;
+        imgEl.src = res.logoUrl; imgEl.style.display = 'block';
+        statusEl.textContent = 'Tersimpan di Google Drive.';
+        updateCompletenessAndSmartCheck(); updateLivePreview();
+        showMsg(res.message, false);
+      } catch (err) {
+        const msg = err && err.message ? err.message : String(err);
+        statusEl.textContent = 'Gagal: ' + msg; statusEl.style.color = '#dc2626';
+        showMsg('Gagal mengunggah logo: ' + msg, true);
+      }
+    }
+
+    function hitungUmur() {
+      const val = document.getElementById('s_tgl').value; if (!val) return;
+      const [y,m,d] = val.split('-').map(Number); const now = new Date();
+      let age = now.getFullYear()-y;
+      if (now.getMonth()<(m-1)||(now.getMonth()===(m-1)&&now.getDate()<d)) age--;
+      if (age>=0&&age<=120) document.getElementById('s_umur').value = String(age);
+    }
+
+    function scrollToEditForm(cardId, focusInputId) {
+      const card = document.getElementById(cardId);
+      if (card) {
+        card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        card.classList.remove('edit-highlight');
+        void card.offsetWidth;
+        card.classList.add('edit-highlight');
+      }
+      if (focusInputId) {
+        const inp = document.getElementById(focusInputId);
+        if (inp) {
+          setTimeout(() => {
+            try { inp.focus({ preventScroll: true }); } catch (_) { inp.focus(); }
+          }, 260);
+        }
+      }
+    }
+
+    function resetSiswa() { document.getElementById('formSiswa').reset(); document.getElementById('editIdxSiswa').value='-1'; document.getElementById('badgeEditSiswa').classList.add('hidden'); document.getElementById('s_status').value='Aktif'; }
+    function resetGuru() { document.getElementById('formGuru').reset(); document.getElementById('editIdxGuru').value='-1'; document.getElementById('badgeEditGuru').classList.add('hidden'); }
+
+    async function runServer(methodName, ...args) {
+      if (!getTenantId()) {
+        throw new Error('Sesi lembaga tidak ditemukan. Silakan kembali ke Beranda dan login ulang.');
+      }
+      return await callBackend(methodName, args);
+    }
+
+    function fileToBase64(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => { const s = String(reader.result||''); const idx = s.indexOf(','); resolve(idx>=0?s.slice(idx+1):s); };
+        reader.onerror = () => reject(new Error('Gagal membaca file.'));
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function loadProfilMadrasah(notify) {
+      try {
+        const res = await runServer('getProfilMadrasah');
+        store.profil = (res&&res.profil)?res.profil:{};
+        fillProfilForm(store.profil);
+        if (notify) showMsg('Profil madrasah berhasil dimuat dari spreadsheet.', false);
+      } catch (err) { fillProfilForm(store.profil); if (notify) showMsg(err.message, true); }
+    }
+
+    async function saveProfilMadrasahItem(ev) {
+      if (ev) ev.preventDefault();
+      const btn = document.getElementById('btnSimpanProfil'); if (btn) btn.disabled = true;
+      const payload = readProfilForm();
+      try {
+        const res = await runServer('saveProfilMadrasah', payload);
+        store.profil = (res&&res.profil)?res.profil:payload;
+        fillProfilForm(store.profil);
+        showMsg((res&&res.message)||'Profil madrasah berhasil disimpan.', false);
+      } catch (err) { showMsg(err.message, true); } finally { if (btn) btn.disabled = false; }
+    }
+
+    async function loadAkunLembaga() {
+      try { const res = await runServer('getAkunLembagaAktif'); if (res&&res.ok) { const uEl = document.getElementById('a_username_baru'); if (uEl) uEl.value = res.username||''; } } catch (_) {}
+    }
+
+    async function saveAkunLembaga(ev) {
+      ev.preventDefault();
+      const usernameBaru = document.getElementById('a_username_baru').value.trim(), passwordLama = document.getElementById('a_password_lama').value.trim(), passwordBaru = document.getElementById('a_password_baru').value.trim(), konfirmasi = document.getElementById('a_password_konfirmasi').value.trim();
+      const btn = document.getElementById('btnSimpanAkun');
+      if (passwordBaru && passwordBaru!==konfirmasi) { showMsg('Konfirmasi password baru tidak sama.', true); return; }
+      btn.disabled = true;
+      try {
+        const res = await runServer('updateAkunLembagaAktif', { usernameBaru, passwordLama, passwordBaru });
+        if (!res||!res.ok) throw new Error((res&&res.message)||'Gagal memperbarui akun.');
+        document.getElementById('a_password_lama').value=''; document.getElementById('a_password_baru').value=''; document.getElementById('a_password_konfirmasi').value='';
+        showMsg(res.message, false);
+      } catch (err) { showMsg(err.message, true); } finally { btn.disabled = false; }
+    }
+
+    async function loadWaliKelasSetting(notify) {
+      try {
+        const map = await runServer('getWaliKelasMap');
+        store.waliKelas = (map && typeof map === 'object') ? map : {};
+        renderWaliKelasUI();
+        if (notify) showMsg('Data wali kelas berhasil dimuat dari sheet Wali_Kelas.', false);
+      } catch (err) {
+        store.waliKelas = {};
+        renderWaliKelasUI();
+        if (notify) showMsg(err.message, true);
+      }
+    }
+
+    function getRombelListFromStore() {
+      const set = new Set();
+      (store.siswa || []).forEach(s => {
+        const r = String((s && (s.tingkat_rombel || s.kelas)) || '').trim();
+        if (r) set.add(r);
+      });
+      Object.keys(store.waliKelas || {}).forEach(k => {
+        const r = String(k || '').trim();
+        if (r) set.add(r);
+      });
+      return Array.from(set).sort((a, b) => a.localeCompare(b, 'id', { numeric: true }));
+    }
+
+    function getGuruNameListFromStore() {
+      const set = new Set();
+      (store.guru || []).forEach(g => {
+        const n = String((g && (g.nama_guru || g.nama)) || '').trim();
+        if (n) set.add(n);
+      });
+      return Array.from(set).sort((a, b) => a.localeCompare(b, 'id'));
+    }
+
+    function renderWaliKelasUI() {
+      const container = document.getElementById('waliKelasContainer');
+      const statusBox = document.getElementById('waliKelasStatusBox');
+      const btnAll = document.getElementById('btnSimpanSemuaWaliKelas');
+      if (!container) return;
+
+      const guruNames = getGuruNameListFromStore();
+      const rombels = getRombelListFromStore();
+
+      if (guruNames.length === 0) {
+        if (statusBox) {
+          statusBox.style.display = 'flex';
+          statusBox.className = 'check-item warn';
+          statusBox.innerHTML = '<span>!</span><span>Data guru belum terisi. Isi atau import <b>Data Guru</b> terlebih dahulu agar wali kelas bisa dipilih.</span>';
+        }
+        if (btnAll) btnAll.disabled = true;
+      } else {
+        if (statusBox) {
+          statusBox.style.display = 'flex';
+          statusBox.className = 'check-item ok';
+          statusBox.innerHTML = `<span>&#10003;</span><span>${guruNames.length} nama guru tersedia dari sheet <b>Input_Data_Guru</b>.</span>`;
+        }
+        if (btnAll) btnAll.disabled = rombels.length === 0;
+      }
+
+      if (rombels.length === 0) {
+        container.innerHTML = '<div class="muted">Belum ada rombel terdeteksi dari Data Siswa maupun sheet Wali_Kelas.</div>';
+        return;
+      }
+
+      container.innerHTML = rombels.map((rombel, idx) => {
+        const currentVal = String((store.waliKelas && store.waliKelas[rombel]) || '').trim();
+        const isCurrentInGuru = currentVal && guruNames.includes(currentVal);
+        const options = ['<option value="">-- Belum ditetapkan (Kosongkan) --</option>']
+          .concat(guruNames.map(n => `<option value="${esc(n)}"${n === currentVal ? ' selected' : ''}>${esc(n)}</option>`));
+        if (currentVal && !isCurrentInGuru) {
+          options.push(`<option value="${esc(currentVal)}" selected>${esc(currentVal)} (tidak ada di Data Guru)</option>`);
+        }
+        return `
+          <div class="wk-row">
+            <div>
+              <div style="font-weight:800;font-size:13px;">Kelas ${esc(rombel)}</div>
+              <div class="hint" style="margin:0;">Sheet Wali_Kelas</div>
+            </div>
+            <div>
+              <select id="wk_select_${idx}" data-rombel="${esc(rombel)}" ${guruNames.length === 0 ? 'disabled' : ''}>
+                ${options.join('')}
+              </select>
+            </div>
+            <div>
+              <button type="button" class="btn btn-outline" onclick="saveSingleWaliKelas(${idx})" ${guruNames.length === 0 ? 'disabled' : ''}>Simpan</button>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    async function saveSingleWaliKelas(idx) {
+      const sel = document.getElementById('wk_select_' + idx);
+      if (!sel) return;
+      const rombel = String(sel.getAttribute('data-rombel') || '').trim();
+      const namaWali = String(sel.value || '').trim();
+      const guruNames = getGuruNameListFromStore();
+      if (guruNames.length === 0) {
+        showMsg('Data guru belum terisi. Isi Data Guru terlebih dahulu sebelum menyimpan wali kelas.', true);
+        return;
+      }
+      if (namaWali && !guruNames.includes(namaWali)) {
+        showMsg('Nama wali kelas harus dipilih dari daftar guru yang terdaftar di Data Guru.', true);
+        return;
+      }
+      sel.disabled = true;
+      try {
+        const res = await runServer('saveWaliKelas', rombel, namaWali);
+        store.waliKelas[rombel] = namaWali;
+        showMsg((res && res.message) || `Wali kelas ${rombel} tersimpan.`, false);
+      } catch (err) {
+        showMsg(err.message, true);
+      } finally {
+        sel.disabled = false;
+      }
+    }
+
+    async function saveAllWaliKelas() {
+      const selects = Array.from(document.querySelectorAll('#waliKelasContainer select[data-rombel]'));
+      if (!selects.length) return;
+      const guruNames = getGuruNameListFromStore();
+      if (guruNames.length === 0) {
+        showMsg('Data guru belum terisi. Isi Data Guru terlebih dahulu sebelum menyimpan wali kelas.', true);
+        return;
+      }
+      const btn = document.getElementById('btnSimpanSemuaWaliKelas');
+      if (btn) btn.disabled = true;
+      try {
+        for (const sel of selects) {
+          const rombel = String(sel.getAttribute('data-rombel') || '').trim();
+          const namaWali = String(sel.value || '').trim();
+          if (namaWali && !guruNames.includes(namaWali)) {
+            throw new Error(`Wali kelas untuk ${rombel} tidak sesuai daftar guru.`);
+          }
+          await runServer('saveWaliKelas', rombel, namaWali);
+          store.waliKelas[rombel] = namaWali;
+        }
+        showMsg('Semua pengaturan wali kelas berhasil disimpan ke sheet Wali_Kelas.', false);
+      } catch (err) {
+        showMsg(err.message, true);
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
+
+    async function loadAllData(notify) {
+      try {
+        const [res, profRes, metaRes, wkRes] = await Promise.all([
+          runServer('getInputDataRecords'),
+          runServer('getProfilMadrasah').catch(()=>({profil:{}})),
+          runServer('getAppState').catch(()=>({})),
+          runServer('getWaliKelasMap').catch(()=>({}))
+        ]);
+        store.siswa = Array.isArray(res&&res.siswa)?res.siswa:[];
+        store.guru = Array.isArray(res&&res.guru)?res.guru:[];
+        store.profil = (profRes&&profRes.profil)?profRes.profil:((metaRes&&metaRes.profilMadrasah)||{});
+        store.config = (metaRes&&metaRes.config)?metaRes.config:store.config;
+        store.tahunPelajaranList = Array.isArray(metaRes&&metaRes.tahunPelajaranList)?metaRes.tahunPelajaranList:store.tahunPelajaranList;
+        store.waliKelas = (wkRes && typeof wkRes === 'object') ? wkRes : {};
+        document.getElementById('badgeTabGuru').textContent = store.guru.length+' Guru';
+        document.getElementById('badgeTabSiswa').textContent = store.siswa.length+' Siswa';
+        renderSiswa(); renderGuru(); renderWaliKelasUI(); fillProfilForm(store.profil); renderPeriodeControls(store.config, store.tahunPelajaranList);
+        if (notify) showMsg('Data berhasil dimuat dari spreadsheet.', false);
+      } catch (err) {
+        renderSiswa(); renderGuru(); renderWaliKelasUI(); fillProfilForm(store.profil); renderPeriodeControls(store.config, store.tahunPelajaranList);
+        if (notify) showMsg(err.message, true);
+      }
+    }
+
+    async function doImport(ev, type) {
+      ev.preventDefault();
+      const isGuru = type==='guru';
+      const fileEl = document.getElementById(isGuru?'fileGuru':'fileSiswa'), modeEl = document.getElementById(isGuru?'modeGuru':'modeSiswa'), btnEl = document.getElementById(isGuru?'btnImportGuru':'btnImportSiswa');
+      const file = fileEl.files && fileEl.files[0]; if (!file) return;
+      btnEl.disabled = true;
+      try {
+        const b64 = await fileToBase64(file);
+        const res = await runServer(isGuru?'importGuruExcel':'importSiswaMasterExcel', b64, file.name, modeEl.value);
+        if (!res||!res.ok) throw new Error((res&&res.message)||'Import gagal.');
+        fileEl.value=''; await loadAllData(false); showMsg(res.message, false);
+      } catch (err) { showMsg(err.message, true); } finally { btnEl.disabled = false; }
+    }
+
+    async function saveSiswaItem(ev) {
+      ev.preventDefault();
+      const btn = document.getElementById('btnSimpanSiswa'); btn.disabled = true;
+      const idx = Number(document.getElementById('editIdxSiswa').value);
+      const item = {
+        nisn: document.getElementById('s_nisn').value.trim(), nama_lengkap: document.getElementById('s_nama').value.trim(),
+        nik: document.getElementById('s_nik').value.trim(), tempat_lahir: document.getElementById('s_tempat').value.trim(),
+        tanggal_lahir: toInputDate(document.getElementById('s_tgl').value.trim()), tingkat_rombel: document.getElementById('s_rombel').value.trim(),
+        umur: document.getElementById('s_umur').value.trim(), status: document.getElementById('s_status').value.trim()||'Aktif',
+        jenis_kelamin: document.getElementById('s_jk').value.trim(), alamat: document.getElementById('s_alamat').value.trim(),
+        no_telepon: document.getElementById('s_telp').value.trim(), kebutuhan_khusus: document.getElementById('s_khusus').value.trim(),
+        disabilitas: document.getElementById('s_disabilitas').value.trim(), nomor_kip_pip: document.getElementById('s_kip').value.trim(),
+        nama_ayah_kandung: document.getElementById('s_ayah').value.trim(), nama_ibu_kandung: document.getElementById('s_ibu').value.trim(),
+        nama_wali: document.getElementById('s_wali').value.trim()
+      };
+      const next = store.siswa.slice(); if (idx>=0&&idx<next.length) next[idx]=item; else next.push(item);
+      try {
+        const res = await runServer('saveInputDataRecords', { siswa: next, guru: store.guru });
+        store.siswa = next; resetSiswa(); renderSiswa(); renderWaliKelasUI();
+        document.getElementById('badgeTabSiswa').textContent = store.siswa.length+' Siswa';
+        showMsg((res&&res.message)||'Data siswa tersimpan.', false);
+      } catch (err) { showMsg(err.message, true); } finally { btn.disabled = false; }
+    }
+
+    function editSiswaItem(idx) {
+      const s = store.siswa[idx]; if (!s) return; switchTab('siswa');
+      document.getElementById('editIdxSiswa').value=String(idx); document.getElementById('badgeEditSiswa').classList.remove('hidden');
+      document.getElementById('s_nama').value=s.nama_lengkap||''; document.getElementById('s_nisn').value=s.nisn||''; document.getElementById('s_nik').value=s.nik||'';
+      document.getElementById('s_tempat').value=s.tempat_lahir||''; document.getElementById('s_tgl').value=toInputDate(s.tanggal_lahir); document.getElementById('s_rombel').value=s.tingkat_rombel||'';
+      document.getElementById('s_umur').value=s.umur||''; document.getElementById('s_status').value=s.status||'Aktif'; document.getElementById('s_jk').value=s.jenis_kelamin||'';
+      document.getElementById('s_alamat').value=s.alamat||''; document.getElementById('s_telp').value=s.no_telepon||''; document.getElementById('s_khusus').value=s.kebutuhan_khusus||'';
+      document.getElementById('s_disabilitas').value=s.disabilitas||''; document.getElementById('s_kip').value=s.nomor_kip_pip||''; document.getElementById('s_ayah').value=s.nama_ayah_kandung||'';
+      document.getElementById('s_ibu').value=s.nama_ibu_kandung||''; document.getElementById('s_wali').value=s.nama_wali||'';
+      scrollToEditForm('cardFormSiswa', 's_nama');
+    }
+
+    async function delSiswaItem(idx) {
+      const next = store.siswa.filter((_,i)=>i!==idx);
+      try {
+        const res = await runServer('saveInputDataRecords', { siswa: next, guru: store.guru });
+        store.siswa = next; resetSiswa(); renderSiswa(); renderWaliKelasUI();
+        document.getElementById('badgeTabSiswa').textContent = store.siswa.length+' Siswa';
+        showMsg((res&&res.message)||'Data siswa dihapus.', false);
+      } catch (err) { showMsg(err.message, true); }
+    }
+
+    function renderSiswa() {
+      const q = String(document.getElementById('cariSiswa').value||'').toLowerCase().trim(), tbody = document.getElementById('tbodySiswa');
+      document.getElementById('totalSiswa').textContent = store.siswa.length;
+      const list = store.siswa.map((s,idx)=>({s,idx})).filter(({s})=> !q||[s.nisn,s.nama_lengkap,s.tingkat_rombel,s.nik].some(v=>String(v||'').toLowerCase().includes(q)));
+      if (!list.length) { tbody.innerHTML='<tr><td colspan="19" style="text-align:center;color:#94a3b8;padding:18px;">Belum ada data siswa.</td></tr>'; return; }
+      tbody.innerHTML = list.map(({s,idx},i)=>`<tr><td>${i+1}</td><td class="sticky-col"><b>${esc(s.nama_lengkap)}</b></td><td>${esc(s.nisn)}</td><td>${esc(s.nik)}</td><td>${esc(s.tempat_lahir)}</td><td>${esc(formatTglIndo(s.tanggal_lahir))}</td><td>${esc(s.tingkat_rombel)}</td><td>${esc(s.umur)}</td><td>${esc(s.status)}</td><td>${esc(s.jenis_kelamin)}</td><td>${esc(s.alamat)}</td><td>${esc(s.no_telepon)}</td><td>${esc(s.kebutuhan_khusus)}</td><td>${esc(s.disabilitas)}</td><td>${esc(s.nomor_kip_pip)}</td><td>${esc(s.nama_ayah_kandung)}</td><td>${esc(s.nama_ibu_kandung)}</td><td>${esc(s.nama_wali)}</td><td><button type="button" class="link-edit" onclick="editSiswaItem(${idx})">Edit</button><button type="button" class="link-del" onclick="delSiswaItem(${idx})">Hapus</button></td></tr>`).join('');
+    }
+
+    async function saveGuruItem(ev) {
+      ev.preventDefault();
+      const btn = document.getElementById('btnSimpanGuru'); btn.disabled = true;
+      const idx = Number(document.getElementById('editIdxGuru').value);
+      const item = {
+        nama_guru: document.getElementById('g_nama').value.trim(), tempat_lahir: document.getElementById('g_tempat_lahir').value.trim(),
+        tanggal_lahir: toInputDate(document.getElementById('g_tgl_lahir').value.trim()), jenis_kelamin: document.getElementById('g_jk').value.trim(),
+        nik: document.getElementById('g_nik').value.trim(), nuptk_npk_nrg: document.getElementById('g_nuptk').value.trim(),
+        pageid: document.getElementById('g_pageid').value.trim(), nip_karpeg: document.getElementById('g_nip').value.trim(),
+        pangkat_jabatan_golongan: document.getElementById('g_pangkat').value.trim(), tmt_golongan: document.getElementById('g_tmt_gol').value.trim(),
+        tmt_sebagai_guru: document.getElementById('g_tmt_guru').value.trim(), pendidikan_terakhir_spesialisasi: document.getElementById('g_pend').value.trim()
+      };
+      const next = store.guru.slice(); if (idx>=0&&idx<next.length) next[idx]=item; else next.push(item);
+      try {
+        const res = await runServer('saveInputDataRecords', { siswa: store.siswa, guru: next });
+        store.guru = next; resetGuru(); renderGuru(); renderWaliKelasUI();
+        document.getElementById('badgeTabGuru').textContent = store.guru.length+' Guru';
+        showMsg((res&&res.message)||'Data guru tersimpan.', false);
+      } catch (err) { showMsg(err.message, true); } finally { btn.disabled = false; }
+    }
+
+    function editGuruItem(idx) {
+      const g = store.guru[idx]; if (!g) return; switchTab('guru');
+      document.getElementById('editIdxGuru').value=String(idx); document.getElementById('badgeEditGuru').classList.remove('hidden');
+      document.getElementById('g_nama').value=g.nama_guru||''; document.getElementById('g_tempat_lahir').value=g.tempat_lahir||''; document.getElementById('g_tgl_lahir').value=toInputDate(g.tanggal_lahir);
+      document.getElementById('g_jk').value=g.jenis_kelamin||''; document.getElementById('g_nik').value=g.nik||''; document.getElementById('g_nuptk').value=g.nuptk_npk_nrg||'';
+      document.getElementById('g_pageid').value=g.pageid||''; document.getElementById('g_nip').value=g.nip_karpeg||''; document.getElementById('g_pangkat').value=g.pangkat_jabatan_golongan||'';
+      document.getElementById('g_tmt_gol').value=formatTglIndo(g.tmt_golongan); document.getElementById('g_tmt_guru').value=formatTglIndo(g.tmt_sebagai_guru); document.getElementById('g_pend').value=g.pendidikan_terakhir_spesialisasi||'';
+      scrollToEditForm('cardFormGuru', 'g_nama');
+    }
+
+    async function delGuruItem(idx) {
+      const next = store.guru.filter((_,i)=>i!==idx);
+      try {
+        const res = await runServer('saveInputDataRecords', { siswa: store.siswa, guru: next });
+        store.guru = next; resetGuru(); renderGuru(); renderWaliKelasUI();
+        document.getElementById('badgeTabGuru').textContent = store.guru.length+' Guru';
+        showMsg((res&&res.message)||'Data guru dihapus.', false);
+      } catch (err) { showMsg(err.message, true); }
+    }
+
+    function renderGuru() {
+      const q = String(document.getElementById('cariGuru').value||'').toLowerCase().trim(), tbody = document.getElementById('tbodyGuru');
+      document.getElementById('totalGuru').textContent = store.guru.length;
+      const list = store.guru.map((g,idx)=>({g,idx})).filter(({g})=> !q||[g.nama_guru,g.tempat_lahir,g.nik,g.nuptk_npk_nrg].some(v=>String(v||'').toLowerCase().includes(q)));
+      if (!list.length) { tbody.innerHTML='<tr><td colspan="14" style="text-align:center;color:#94a3b8;padding:18px;">Belum ada data guru.</td></tr>'; return; }
+      tbody.innerHTML = list.map(({g,idx})=>`<tr><td>${idx+1}</td><td class="sticky-col"><b>${esc(g.nama_guru)}</b></td><td>${esc(g.tempat_lahir)}</td><td>${esc(formatTglIndo(g.tanggal_lahir))}</td><td>${esc(g.jenis_kelamin)}</td><td>${esc(g.nik)}</td><td>${esc(g.nuptk_npk_nrg)}</td><td>${esc(g.pageid)}</td><td>${esc(g.nip_karpeg)}</td><td>${esc(g.pangkat_jabatan_golongan)}</td><td>${esc(formatTglIndo(g.tmt_golongan))}</td><td>${esc(formatTglIndo(g.tmt_sebagai_guru))}</td><td>${esc(g.pendidikan_terakhir_spesialisasi)}</td><td><button type="button" class="link-edit" onclick="editGuruItem(${idx})">Edit</button><button type="button" class="link-del" onclick="delGuruItem(${idx})">Hapus</button></td></tr>`).join('');
+    }
+
+    loadAllData(false);
+    loadAkunLembaga();
+  </script>
+</body>
+</html>

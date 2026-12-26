@@ -1,0 +1,1238 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Absensi Siswa (SK Pembagian Tugas)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="js/api.js"></script>
+  <style>
+    :root {
+      --bg: #f1f4f6;
+      --surface: #ffffff;
+      --surface-subtle: #f8fafc;
+      --ink: #111827;
+      --ink-muted: #5f6c7b;
+      --grid: #cfd6dd;
+      --line: #dce2e8;
+      --emerald: #0e7a5f;
+      --emerald-dark: #095c47;
+      --emerald-soft: #e6f4ef;
+      --radius-lg: 12px;
+      --radius-md: 8px;
+    }
+
+    * { box-sizing: border-box; font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--ink); min-height: 100vh; -webkit-font-smoothing: antialiased; }
+
+    .loading-overlay {
+      position: fixed; inset: 0; background: rgba(17, 24, 39, 0.32); backdrop-filter: blur(2px);
+      display: none; align-items: center; justify-content: center; z-index: 120;
+    }
+    .loading-overlay.show { display: flex; }
+    .loading-box {
+      background: var(--surface); border: 1px solid var(--grid); border-radius: 12px;
+      padding: 16px 22px; display: inline-flex; align-items: center; gap: 12px;
+      box-shadow: 0 14px 32px rgba(17, 24, 39, 0.18);
+    }
+    .spinner {
+      width: 20px; height: 20px; border: 2.5px solid #cceae0; border-top-color: var(--emerald);
+      border-radius: 50%; animation: spin 0.75s linear infinite; flex-shrink: 0;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .loading-title { font-size: 13.5px; font-weight: 700; color: var(--ink); }
+    .loading-sub { font-size: 12px; color: var(--ink-muted); margin-top: 1px; }
+
+    .top-header {
+      background: linear-gradient(90deg, #0b7258 0%, #0f8366 100%);
+      color: #ffffff; position: sticky; top: 0; z-index: 30;
+      box-shadow: 0 2px 8px rgba(9, 92, 71, 0.16);
+    }
+    .top-header-inner {
+      max-width: 1320px; margin: 0 auto; padding: 0 24px; min-height: 60px;
+      display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+    }
+    .brand-area { display: flex; align-items: center; gap: 10px; padding: 8px 0; }
+    .brand-logo-wrap {
+      width: 34px; height: 34px; border-radius: 8px; background: #ffffff; padding: 3px;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.14);
+    }
+    .brand-logo-img { width: 100%; height: 100%; object-fit: contain; display: block; }
+    .brand-icon {
+      width: 24px; height: 24px; border-radius: 6px; background: rgba(255, 255, 255, 0.18);
+      display: grid; place-items: center; font-size: 13px; font-weight: 700;
+    }
+    .brand-heading { font-size: 17px; font-weight: 700; letter-spacing: -0.015em; color: #ffffff; white-space: nowrap; }
+    .brand-school { font-size: 14px; font-weight: 500; color: rgba(255, 255, 255, 0.9); white-space: nowrap; }
+
+    .nav-pill-group { display: flex; align-items: center; gap: 8px; padding: 8px 0; overflow-x: auto; scrollbar-width: none; }
+    .nav-pill-group::-webkit-scrollbar { display: none; }
+    .nav-pill-btn {
+      background: rgba(255, 255, 255, 0.14); color: #ffffff; border: 1px solid rgba(255, 255, 255, 0.24);
+      border-radius: 8px; height: 36px; padding: 0 14px; font-size: 13px; font-weight: 600;
+      cursor: pointer; white-space: nowrap; transition: all 0.14s ease;
+    }
+    .nav-pill-btn:hover { background: rgba(255, 255, 255, 0.24); }
+    .nav-pill-btn.active { background: #ffffff; color: var(--emerald-dark); border-color: #ffffff; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12); }
+
+    .main { max-width: 1320px; margin: 0 auto; padding: 20px 24px 36px; }
+    .panel {
+      background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg);
+      padding: 20px 22px; margin-bottom: 18px; box-shadow: 0 1px 3px rgba(17, 24, 39, 0.04);
+    }
+    .panel-top {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 12px; padding-bottom: 14px; margin-bottom: 16px; border-bottom: 1px solid var(--line);
+    }
+    h2 { margin: 0; font-size: 18px; font-weight: 700; color: var(--ink); }
+    h3 { margin: 0 0 10px; font-size: 15px; font-weight: 700; color: var(--ink); }
+    .subtitle { margin: 3px 0 0; font-size: 13px; color: var(--ink-muted); }
+
+    .toolbar-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; margin-bottom: 16px; }
+    label { font-size: 12px; font-weight: 600; color: var(--ink-muted); display: flex; flex-direction: column; gap: 5px; }
+    input[type="text"], input[type="date"], input[type="file"], select {
+      height: 38px; padding: 0 12px; border-radius: var(--radius-md); border: 1px solid var(--grid);
+      background: var(--surface); color: var(--ink); font-size: 13.5px; font-weight: 500;
+    }
+    input[type="file"] { padding-top: 7px; }
+    input:focus, select:focus { outline: none; border-color: var(--emerald); box-shadow: 0 0 0 3px rgba(14, 122, 95, 0.14); }
+
+    .class-pill-btn {
+      height: 35px; padding: 0 14px; border-radius: 8px; border: 1px solid var(--grid);
+      background: var(--surface); color: var(--ink); font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+    .class-pill-btn:hover { background: var(--emerald-soft); border-color: #99d5c3; color: var(--emerald-dark); }
+    .class-pill-btn.active { background: var(--emerald); border-color: var(--emerald); color: #ffffff; }
+
+    button.btn {
+      height: 38px; padding: 0 15px; border-radius: var(--radius-md); border: 1px solid var(--emerald);
+      background: var(--emerald); color: #ffffff; font-size: 13px; font-weight: 600; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    }
+    button.btn:hover { background: var(--emerald-dark); border-color: var(--emerald-dark); }
+    button.btn-outline { background: var(--surface); color: var(--ink); border: 1px solid var(--grid); }
+    button.btn-outline:hover { background: var(--surface-subtle); border-color: #b8c2cc; }
+    button.btn-danger {
+      height: 32px; padding: 0 11px; font-size: 12px; background: #fff1f2; color: #be123c;
+      border: 1px solid #fecdd3; border-radius: 7px; font-weight: 600; cursor: pointer;
+    }
+    button.btn-danger:hover { background: #ffe4e6; }
+
+    .stats-strip { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-bottom: 16px; }
+    .stat-card {
+      background: var(--surface-subtle); border: 1px solid var(--grid); border-radius: var(--radius-md);
+      padding: 10px 14px; display: flex; align-items: center; justify-content: space-between;
+    }
+    .stat-name { font-size: 12px; font-weight: 600; color: var(--ink-muted); }
+    .stat-num { font-size: 17px; font-weight: 700; color: var(--ink); }
+
+    .report-kop {
+      display: flex; align-items: center; gap: 18px; padding: 14px 18px; margin-bottom: 16px;
+      border: 1px solid var(--grid); border-bottom: 3px solid var(--emerald-dark); border-radius: 10px; background: #fbfdfc;
+    }
+    .report-logo { width: 72px; height: 72px; object-fit: contain; flex-shrink: 0; }
+    .report-kop-text { flex: 1; text-align: center; }
+    .report-kop-title { font-size: 16px; font-weight: 700; letter-spacing: 0.02em; color: var(--ink); margin: 0; }
+    .report-kop-school { font-size: 18px; font-weight: 700; color: var(--emerald-dark); margin: 2px 0; }
+    .report-kop-meta { font-size: 12.5px; font-weight: 600; color: #374151; margin: 2px 0; }
+    .report-kop-addr { font-size: 12px; color: var(--ink-muted); margin: 2px 0 0; }
+    .report-kop-sub { font-size: 12.5px; font-weight: 600; color: var(--ink); margin-top: 6px; }
+
+    .signature-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 24px; padding-top: 10px; font-size: 13px; color: var(--ink); }
+    .sig-box { text-align: center; line-height: 1.45; }
+    .sig-space { height: 64px; }
+    .sig-name { font-weight: 700; text-decoration: underline; }
+    .sig-nip { font-size: 11.5px; color: var(--ink-muted); margin-top: 2px; }
+
+    .chart-grid { display: grid; grid-template-columns: 1.15fr 1fr; gap: 16px; margin-bottom: 18px; }
+    .chart-card { border: 1px solid var(--grid); border-radius: var(--radius-md); padding: 16px; background: var(--surface-subtle); }
+    .svg-wrap { width: 100%; overflow-x: auto; }
+
+    .student-bar-row {
+      display: grid; grid-template-columns: 170px 1fr 56px; gap: 10px; align-items: center;
+      padding: 7px 0; border-bottom: 1px dashed var(--grid); font-size: 12.5px;
+    }
+    .student-bar-row:last-child { border-bottom: none; }
+    .student-bar-track { height: 14px; background: #e5ece8; border-radius: 999px; overflow: hidden; }
+    .student-bar-fill { height: 100%; background: var(--emerald); border-radius: 999px; transition: width 0.25s ease; }
+
+    .table-box { overflow-x: auto; border: 1px solid var(--grid); border-radius: var(--radius-md); background: var(--surface); }
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    th, td { padding: 10px 12px; border-right: 1px solid var(--grid); border-bottom: 1px solid var(--grid); text-align: left; vertical-align: middle; }
+    th:last-child, td:last-child { border-right: none; }
+    tbody tr:last-child td { border-bottom: none; }
+    th { background: #eef2f6; color: #1f2937; font-size: 12.5px; font-weight: 700; }
+    tbody tr:nth-child(even) { background: #fcfdfd; }
+    tbody tr:hover { background: #f3f9f6; }
+
+    .rapor-table th.col-st, .rapor-table td.col-st { width: 48px; text-align: center; padding: 7px 4px; }
+    .st-btn {
+      width: 30px; height: 28px; border-radius: 6px; border: 1px solid var(--grid);
+      background: var(--surface); color: var(--ink-muted); font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .st-btn:hover { border-color: var(--emerald); color: var(--emerald-dark); }
+    .st-btn.active[data-st="H"] { background: #16a34a; border-color: #16a34a; color: #fff; }
+    .st-btn.active[data-st="I"] { background: #d97706; border-color: #d97706; color: #fff; }
+    .st-btn.active[data-st="S"] { background: #2563eb; border-color: #2563eb; color: #fff; }
+    .st-btn.active[data-st="A"] { background: #dc2626; border-color: #dc2626; color: #fff; }
+    .st-btn.active[data-st="L"] { background: #475569; border-color: #475569; color: #fff; }
+
+    .detail-table { font-size: 12px; }
+    .detail-table th, .detail-table td { padding: 6px 5px; text-align: center; min-width: 26px; }
+    .detail-table th.col-nama, .detail-table td.col-nama {
+      text-align: left; min-width: 190px; position: sticky; left: 0; background: var(--surface); z-index: 2;
+    }
+    .detail-table th.col-nama { background: #eef2f6; z-index: 3; }
+    .detail-table th.col-no, .detail-table td.col-no { min-width: 40px; }
+    .detail-table th.col-sum, .detail-table td.col-sum { min-width: 34px; font-weight: 700; }
+
+    .day-holiday { background: #eef2f6 !important; color: #475569; font-weight: 700; }
+    .code-H { color: #15803d; font-weight: 700; background: #f0fdf4; }
+    .code-I { color: #b45309; font-weight: 700; background: #fffbeb; }
+    .code-S { color: #1d4ed8; font-weight: 700; background: #eff6ff; }
+    .code-A { color: #b91c1c; font-weight: 700; background: #fef2f2; }
+    .code-L { color: #475569; font-weight: 700; background: #eef2f6; }
+
+    .detail-table td.holiday-merged {
+      background: #eef2f6 !important; color: #475569; font-weight: 700;
+      vertical-align: middle; text-align: center; padding: 6px 2px !important;
+    }
+    .holiday-merged-text {
+      writing-mode: vertical-rl; transform: rotate(180deg); white-space: nowrap;
+      font-size: 11px; letter-spacing: 0.4px; display: inline-block; line-height: 1;
+    }
+
+    .ket-input { width: 100%; height: 32px !important; font-size: 12.5px !important; background: var(--surface) !important; }
+    .mobile-meta { display: none; font-size: 11.5px; color: var(--ink-muted); margin-top: 3px; }
+    .alert-libur {
+      background: #fffbeb; border: 1px solid #fcd34d; color: #92400e;
+      padding: 10px 14px; border-radius: var(--radius-md); margin-bottom: 14px; font-size: 13px; font-weight: 500;
+    }
+    .toast {
+      position: fixed; bottom: 24px; right: 24px; background: var(--emerald-dark); color: #fff;
+      padding: 12px 18px; border-radius: 10px; font-size: 13.5px; font-weight: 500;
+      box-shadow: 0 12px 24px rgba(9, 92, 71, 0.25); display: none; z-index: 99;
+    }
+    .setting-box { background: var(--surface-subtle); border: 1px solid var(--grid); border-radius: var(--radius-md); padding: 14px 16px; margin-top: 14px; }
+
+    @media (max-width: 900px) { .chart-grid { grid-template-columns: 1fr; } }
+    @media (max-width: 768px) {
+      .top-header-inner { padding: 6px 14px; gap: 8px; }
+      .brand-logo-wrap { width: 30px; height: 30px; }
+      .brand-heading { font-size: 15px; }
+      .brand-school { font-size: 12px; }
+      .main { padding: 12px; }
+      .panel { padding: 14px; }
+      .stats-strip { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+      .stats-strip .stat-card:last-child { grid-column: span 2; }
+      .report-kop { flex-direction: column; text-align: center; gap: 8px; }
+      .signature-grid { grid-template-columns: 1fr; gap: 28px; }
+      .student-bar-row { grid-template-columns: 115px 1fr 48px; }
+
+      #sec-absensi .table-box { border: none; overflow: visible; background: transparent; }
+      #sec-absensi table, #sec-absensi thead, #sec-absensi tbody { display: block; width: 100%; }
+      #sec-absensi thead { display: none; }
+      #sec-absensi tr { display: block; width: 100%; background: var(--surface); border: 1px solid var(--grid); border-radius: 10px; padding: 12px; margin-bottom: 10px; }
+      #sec-absensi td { display: block; width: 100%; padding: 2px 0; border: none; text-align: left !important; }
+      #sec-absensi td.td-no, #sec-absensi td.td-nisn, #sec-absensi td.col-st { display: none !important; }
+      .mobile-meta { display: block; }
+      .mobile-st-row { display: flex !important; gap: 6px; margin-top: 8px; }
+      .mobile-st-row .st-btn { flex: 1; height: 36px; }
+      .ket-input { margin-top: 8px; height: 36px !important; }
+    }
+
+    @media print {
+      .top-header, .no-print, .stats-strip, .loading-overlay { display: none !important; }
+      body { background: #fff; }
+      .main { padding: 0; max-width: 100%; }
+      .panel { border: none; box-shadow: none; padding: 0; }
+      .report-kop { border: none; border-bottom: 3px solid #000; border-radius: 0; background: #fff; padding: 0 0 10px; }
+      .table-box { border: 1px solid #94a3b8; overflow: visible; }
+      .detail-table th.col-nama, .detail-table td.col-nama { position: static; min-width: 120px; }
+      .detail-table th, .detail-table td { padding: 4px 2px; min-width: 18px; font-size: 10px; }
+      .holiday-merged-text { font-size: 9px; }
+      .signature-grid { page-break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <div id="loadingOverlay" class="loading-overlay" aria-live="polite">
+    <div class="loading-box">
+      <div class="spinner"></div>
+      <div>
+        <div class="loading-title" id="loadingTitle">Harap tunggu...</div>
+        <div class="loading-sub" id="loadingSub">Sedang memproses data</div>
+      </div>
+    </div>
+  </div>
+
+  <header class="top-header no-print">
+    <div class="top-header-inner">
+      <div class="brand-area">
+        <div id="headerLogoWrap" class="brand-logo-wrap" style="display:none;">
+          <img id="headerLogo" class="brand-logo-img" src="" alt="Logo Madrasah"
+            onerror="document.getElementById('headerLogoWrap').style.display='none'; document.getElementById('headerFallbackIcon').style.display='grid';" />
+        </div>
+        <div id="headerFallbackIcon" class="brand-icon">📖</div>
+        <span class="brand-heading">Absensi Siswa</span>
+        <span class="brand-school" id="headerSchoolLabel"></span>
+      </div>
+
+      <nav class="nav-pill-group" aria-label="Menu Utama">
+        <button type="button" class="nav-pill-btn" onclick="navigatePage('beranda')">🏠 Beranda</button>
+        <button type="button" class="nav-pill-btn active" onclick="showTab('absensi', this)">1. Input Absensi</button>
+        <button type="button" class="nav-pill-btn" onclick="showTab('rekap', this)">2. Rekap &amp; Tanggal</button>
+        <button type="button" class="nav-pill-btn" onclick="showTab('libur', this)">3. Hari Libur</button>
+        <button type="button" class="nav-pill-btn" onclick="showTab('grafik', this)">4. Grafik</button>
+        <button type="button" class="nav-pill-btn" onclick="showTab('pengaturan', this)">5. Pengaturan</button>
+        <button type="button" class="nav-pill-btn" onclick="navigatePage('hafalan')">📖 Hafalan</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="main">
+    <div class="panel no-print" style="padding: 14px 20px;">
+      <div class="toolbar-row" style="margin:0; justify-content:space-between; align-items:center;">
+        <div style="display:flex; flex-wrap:wrap; gap:12px; align-items:flex-end;">
+          <label>Tahun Pelajaran
+            <select id="globalTP" onchange="onGlobalChange()"></select>
+          </label>
+          <label>Semester
+            <select id="globalSem" onchange="onGlobalChange()">
+              <option value="Ganjil">Ganjil</option>
+              <option value="Genap">Genap</option>
+            </select>
+          </label>
+        </div>
+        <div style="font-size:12.5px; color:var(--ink-muted);" id="kodeInfoLabel">
+          Kode: <b>H</b> Hadir · <b>I</b> Izin · <b>S</b> Sakit · <b>A</b> Alpha · <b>L</b> Libur (<span id="liburRutinLabel">Jumat otomatis <b>L</b></span>)
+        </div>
+      </div>
+    </div>
+
+    <!-- 1. INPUT ABSENSI -->
+    <section id="sec-absensi" class="panel">
+      <div class="panel-top">
+        <div>
+          <h2>Input Absensi Harian</h2>
+          <p class="subtitle">Klik rombongan kelas berjejer di bawah untuk membuka absensi kelas tersebut.</p>
+        </div>
+      </div>
+
+      <div class="toolbar-row no-print" style="justify-content:space-between; align-items:flex-end;">
+        <div style="display:flex; flex-direction:column; gap:6px; max-width:740px;">
+          <span style="font-size:12px; font-weight:600; color:var(--ink-muted);">Rombongan Kelas</span>
+          <div id="absClassStrip" style="display:flex; flex-wrap:wrap; gap:8px;"></div>
+        </div>
+
+        <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:flex-end;">
+          <label>Tanggal
+            <input type="date" id="absTanggal" onchange="loadAttendance()" />
+          </label>
+          <button type="button" class="btn" onclick="saveAttendance()">Simpan Absensi</button>
+          <button type="button" class="btn btn-outline" onclick="setAllStatus('H')">Set Semua H</button>
+        </div>
+      </div>
+
+      <div class="stats-strip">
+        <div class="stat-card"><span class="stat-name">Hadir (H)</span><span class="stat-num" id="cntH">0</span></div>
+        <div class="stat-card"><span class="stat-name">Izin (I)</span><span class="stat-num" id="cntI">0</span></div>
+        <div class="stat-card"><span class="stat-name">Sakit (S)</span><span class="stat-num" id="cntS">0</span></div>
+        <div class="stat-card"><span class="stat-name">Alpha (A)</span><span class="stat-num" id="cntA">0</span></div>
+        <div class="stat-card"><span class="stat-name">Libur (L)</span><span class="stat-num" id="cntL">0</span></div>
+      </div>
+
+      <div id="liburBanner" class="alert-libur" style="display:none;"></div>
+
+      <div class="table-box">
+        <table class="rapor-table">
+          <thead>
+            <tr>
+              <th style="width:48px; text-align:center;">No</th>
+              <th style="width:140px;">NIS / NISN</th>
+              <th>Nama Siswa</th>
+              <th class="col-st">H</th>
+              <th class="col-st">I</th>
+              <th class="col-st">S</th>
+              <th class="col-st">A</th>
+              <th class="col-st">L</th>
+              <th style="min-width:190px;">Keterangan</th>
+            </tr>
+          </thead>
+          <tbody id="absTbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 2. REKAP DETAIL TANGGAL, BULANAN & SEMESTER -->
+    <section id="sec-rekap" class="panel" style="display:none;">
+      <div class="panel-top no-print">
+        <div>
+          <h2>Rekapitulasi Kehadiran</h2>
+          <p class="subtitle">Rekap detail tanggal 1–31 (hari libur rutin otomatis L, hari libur khusus otomatis di-merge), rekap bulanan, dan rekap semester.</p>
+        </div>
+        <button type="button" class="btn btn-outline" onclick="window.print()">Cetak Rekap</button>
+      </div>
+
+      <div class="toolbar-row no-print">
+        <label>Tampilan Rekap
+          <select id="rekapMode" onchange="toggleBulanInput(); loadRecap();">
+            <option value="detail_tanggal" selected>Rekap Detail Tanggal (1–31)</option>
+            <option value="bulanan">Ringkasan Bulanan</option>
+            <option value="semester">Ringkasan Semester</option>
+          </select>
+        </label>
+        <label id="bulanWrap">Bulan
+          <select id="rekapBulan" onchange="loadRecap()">
+            <option value="7" selected>Juli</option>
+            <option value="8">Agustus</option>
+            <option value="9">September</option>
+            <option value="10">Oktober</option>
+            <option value="11">November</option>
+            <option value="12">Desember</option>
+            <option value="1">Januari</option>
+            <option value="2">Februari</option>
+            <option value="3">Maret</option>
+            <option value="4">April</option>
+            <option value="5">Mei</option>
+            <option value="6">Juni</option>
+          </select>
+        </label>
+        <label>Rombongan Kelas
+          <select id="rekapKelas" onchange="loadRecap()"></select>
+        </label>
+      </div>
+
+      <div class="report-kop">
+        <img id="logoMadrasah" class="report-logo" src="" alt="Logo Madrasah" style="display:none;" onerror="this.style.display='none';" />
+        <div class="report-kop-text">
+          <div class="report-kop-title">LAPORAN ABSENSI SISWA</div>
+          <div class="report-kop-school" id="kopNamaMadrasah"></div>
+          <div class="report-kop-meta">
+            NSM : <span id="kopNsm"></span> &nbsp;&nbsp; NPSN : <span id="kopNpsn"></span>
+          </div>
+          <div class="report-kop-addr" id="kopAlamatMadrasah"></div>
+          <div class="report-kop-sub" id="rekapPeriodeInfo">-</div>
+        </div>
+      </div>
+
+      <div id="detailWrap" class="table-box">
+        <table class="detail-table">
+          <thead id="detailThead"></thead>
+          <tbody id="detailTbody"></tbody>
+        </table>
+      </div>
+
+      <div id="summaryWrap" class="table-box" style="display:none;">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:52px; text-align:center;">No</th>
+              <th style="width:140px;">NIS / NISN</th>
+              <th>Nama Siswa</th>
+              <th style="text-align:center;">H</th>
+              <th style="text-align:center;">I</th>
+              <th style="text-align:center;">S</th>
+              <th style="text-align:center;">A</th>
+              <th style="text-align:center;">% Hadir</th>
+            </tr>
+          </thead>
+          <tbody id="rekapTbody"></tbody>
+        </table>
+      </div>
+
+      <div class="signature-grid">
+        <div class="sig-box">
+          <div>&nbsp;</div>
+          <div>Mengetahui,<br/>Kepala Madrasah</div>
+          <div class="sig-space"></div>
+          <div class="sig-name" id="namaKepsekLabel"></div>
+        </div>
+        <div class="sig-box">
+          <div id="tanggalTtdLabel"></div>
+          <div id="jabatanWaliLabel">Wali Kelas</div>
+          <div class="sig-space"></div>
+          <div class="sig-name" id="namaWaliLabel"></div>
+          <div class="sig-nip" id="nipWaliLabel"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. CATATAN HARI LIBUR -->
+    <section id="sec-libur" class="panel" style="display:none;">
+      <div class="panel-top">
+        <div>
+          <h2>Catatan Hari Libur Khusus</h2>
+          <p class="subtitle">Isi rentang tanggal untuk libur panjang/nasional/khusus. Untuk libur mingguan rutin (Jumat/Minggu), atur di tab <b>5. Pengaturan</b>.</p>
+        </div>
+      </div>
+
+      <div class="toolbar-row">
+        <label>Dari Tanggal <input type="date" id="liburMulai" onchange="syncLiburEndMin()" /></label>
+        <label>Sampai Tanggal <input type="date" id="liburSelesai" /></label>
+        <label style="flex:1 1 220px;">Keterangan Libur <input type="text" id="liburKet" placeholder="Contoh: Libur Semester" style="width:100%;" /></label>
+        <button type="button" class="btn" onclick="handleAddLibur()">+ Simpan Rentang Libur</button>
+      </div>
+
+      <div class="table-box">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:52px; text-align:center;">No</th>
+              <th>Tanggal</th>
+              <th>Keterangan</th>
+              <th>Tahun Pelajaran</th>
+              <th class="no-print" style="width:90px;">Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="liburTbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 4. GRAFIK KEHADIRAN -->
+    <section id="sec-grafik" class="panel" style="display:none;">
+      <div class="panel-top">
+        <div>
+          <h2>Grafik Kehadiran Siswa</h2>
+          <p class="subtitle">Visualisasi komposisi status kehadiran (H, I, S, A) dan persentase hadir per siswa.</p>
+        </div>
+        <button type="button" class="btn btn-outline no-print" onclick="window.print()">Cetak Grafik</button>
+      </div>
+
+      <div class="toolbar-row no-print">
+        <label>Periode Grafik
+          <select id="grafikPeriode" onchange="toggleGrafikBulan(); loadChart();">
+            <option value="bulanan" selected>Bulanan</option>
+            <option value="semester">Satu Semester</option>
+          </select>
+        </label>
+        <label id="grafikBulanWrap">Bulan
+          <select id="grafikBulan" onchange="loadChart()">
+            <option value="7" selected>Juli</option>
+            <option value="8">Agustus</option>
+            <option value="9">September</option>
+            <option value="10">Oktober</option>
+            <option value="11">November</option>
+            <option value="12">Desember</option>
+            <option value="1">Januari</option>
+            <option value="2">Februari</option>
+            <option value="3">Maret</option>
+            <option value="4">April</option>
+            <option value="5">Mei</option>
+            <option value="6">Juni</option>
+          </select>
+        </label>
+        <label>Rombongan Kelas
+          <select id="grafikKelas" onchange="loadChart()"></select>
+        </label>
+      </div>
+
+      <div class="stats-strip">
+        <div class="stat-card"><span class="stat-name">Total Hadir (H)</span><span class="stat-num" id="gTotalH">0</span></div>
+        <div class="stat-card"><span class="stat-name">Total Izin (I)</span><span class="stat-num" id="gTotalI">0</span></div>
+        <div class="stat-card"><span class="stat-name">Total Sakit (S)</span><span class="stat-num" id="gTotalS">0</span></div>
+        <div class="stat-card"><span class="stat-name">Total Alpha (A)</span><span class="stat-num" id="gTotalA">0</span></div>
+        <div class="stat-card"><span class="stat-name">Rata-Rata Hadir</span><span class="stat-num" id="gAvgPct">0%</span></div>
+      </div>
+
+      <div class="chart-grid">
+        <div class="chart-card">
+          <h3>Diagram Batang Jumlah Status (H / I / S / A)</h3>
+          <div id="statusBarSvgWrap" class="svg-wrap"></div>
+        </div>
+        <div class="chart-card">
+          <h3>Persentase Kehadiran per Siswa</h3>
+          <div id="studentBarsList"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. PENGATURAN MADRASAH & HARI LIBUR RUTIN -->
+    <section id="sec-pengaturan" class="panel" style="display:none;">
+      <div class="panel-top">
+        <div>
+          <h2>Pengaturan Madrasah &amp; Hari Libur Rutin</h2>
+          <p class="subtitle">Sesuaikan identitas lembaga serta hari libur mingguan (Jumat, Minggu, atau Sabtu &amp; Minggu).</p>
+        </div>
+      </div>
+
+      <div class="setting-box" style="margin-top:0; margin-bottom:16px;">
+        <h3 style="margin-bottom:8px;">Pengaturan Hari Libur Mingguan Rutin</h3>
+        <div class="toolbar-row" style="margin-bottom:0;">
+          <label style="min-width:260px;">Pilih Hari Libur Rutin Lembaga
+            <select id="cfgHariLibur" onchange="updateLiburRutinUI()">
+              <option value="jumat">Hari Jumat (6 hari masuk, libur Jumat)</option>
+              <option value="minggu">Hari Minggu (6 hari masuk, libur Minggu)</option>
+              <option value="sabtu_minggu">Sabtu &amp; Minggu (5 hari masuk)</option>
+            </select>
+          </label>
+          <div style="font-size:12.5px; color:var(--ink-muted); max-width:460px; padding-bottom:6px;">
+            Hari yang dipilih akan otomatis ditandai <b>L (Libur)</b> saat input absensi harian maupun pada rekap detail tanggal 1–31.
+          </div>
+        </div>
+      </div>
+
+      <div class="toolbar-row">
+        <label>Nama Lembaga <input type="text" id="cfgSekolah" /></label>
+        <label>NSM <input type="text" id="cfgNsm" /></label>
+        <label>NPSN <input type="text" id="cfgNpsn" /></label>
+        <label style="flex:1 1 240px;">Alamat <input type="text" id="cfgAlamat" style="width:100%;" /></label>
+        <label>Kepala Madrasah <input type="text" id="cfgKepsek" /></label>
+        <label style="flex:1 1 260px;">Link Logo (Drive / URL) <input type="text" id="cfgLogoUrl" placeholder="https://drive.google.com/..." style="width:100%;" /></label>
+        <button type="button" class="btn" onclick="handleSaveConfig()">Simpan Pengaturan</button>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    wajibLogin();
+    const ACTIVE_TENANT_ID = getTenantId();
+    let APP_STATE = null;
+    let SELECTED_ABS_KELAS = '';
+    let CURRENT_ABS_ITEMS = [];
+    let WALI_SK_MAP = {};
+    let WALI_SHEET_MAP = {};
+
+    const WALI_KELAS_MAP = {
+      1: { label: 'Wali Kelas 1', nama: 'UMI NAIMAH, S.Pd.I', nip: '' },
+      2: { label: 'Wali Kelas 2', nama: 'YASRI FIATUL UMMAH, S.Pd', nip: '' },
+      3: { label: 'Wali Kelas 3', nama: 'SUYARMI, S.Pd.I', nip: '' },
+      4: { label: 'Wali Kelas 4', nama: 'KAMSINAH, S.Pd', nip: '' },
+      5: { label: 'Wali Kelas 5', nama: 'DIAN MAULIDATUR ROHMANA, S.Pd.I', nip: '' },
+      6: { label: 'Wali Kelas 6', nama: 'SAMIAN, S.Pd.I', nip: '' }
+    };
+
+    const BULAN_NAMES = {
+      1: 'Januari', 2: 'Februari', 3: 'Maret', 4: 'April',
+      5: 'Mei', 6: 'Juni', 7: 'Juli', 8: 'Agustus',
+      9: 'September', 10: 'Oktober', 11: 'November', 12: 'Desember'
+    };
+
+    function getLiburRutinKey() { return 'KKM_LIBUR_RUTIN_' + (ACTIVE_TENANT_ID || 'DEFAULT'); }
+    function getActiveLiburRutin() {
+      const fromCfg = APP_STATE && APP_STATE.config && APP_STATE.config.hari_libur_rutin;
+      return fromCfg || localStorage.getItem(getLiburRutinKey()) || 'jumat';
+    }
+    function getLiburDaysArray(mode) {
+      if (mode === 'minggu') return [0];
+      if (mode === 'sabtu_minggu') return [0, 6];
+      return [5];
+    }
+    function getLiburLabelText(mode) {
+      if (mode === 'minggu') return 'Minggu otomatis L';
+      if (mode === 'sabtu_minggu') return 'Sabtu & Minggu otomatis L';
+      return 'Jumat otomatis L';
+    }
+    function isDateRoutineHoliday(isoDateStr) {
+      if (!isoDateStr) return false;
+      const p = String(isoDateStr).split('-').map(Number);
+      if (p.length !== 3) return false;
+      const d = new Date(p[0], p[1] - 1, p[2]);
+      return getLiburDaysArray(getActiveLiburRutin()).includes(d.getDay());
+    }
+    function updateLiburRutinUI() {
+      const el = document.getElementById('cfgHariLibur');
+      const mode = el ? el.value : getActiveLiburRutin();
+      const lbl = document.getElementById('liburRutinLabel');
+      if (lbl) lbl.innerHTML = '<b>' + esc(getLiburLabelText(mode)) + '</b>';
+    }
+
+    // Normalisasi kunci kelas mengikuti gs kkm_2.txt (normalizeKelasKey_)
+    function normalizeKelasKey(kelas) {
+      return String(kelas || '')
+        .trim()
+        .toUpperCase()
+        .replace(/^WALI\s+KELAS\s*/i, '')
+        .replace(/^KELAS\s*/i, '')
+        .replace(/\s+/g, ' ');
+    }
+
+    function extractKelasCompact(kelas) {
+      const k = normalizeKelasKey(kelas);
+      const m = k.match(/^(\d+|I|II|III|IV|V|VI)\s*[-–]?\s*([A-Z0-9]+)?$/);
+      if (!m) return k;
+      const romawi = { I: '1', II: '2', III: '3', IV: '4', V: '5', VI: '6' };
+      const t = romawi[m[1]] || m[1];
+      return m[2] ? `${t}-${m[2]}` : t;
+    }
+
+    function getSkCacheKey() {
+      const tp = (document.getElementById('globalTP') || {}).value || '';
+      const sem = (document.getElementById('globalSem') || {}).value || '';
+      return `SK_WALI_${ACTIVE_TENANT_ID || 'DEFAULT'}_${tp}_${sem}`;
+    }
+
+    function loadSkWaliFromGS() {
+      const tp = (document.getElementById('globalTP') || {}).value || '';
+      const sem = (document.getElementById('globalSem') || {}).value || '';
+
+      return Promise.all([
+        callBackend('getWaliKelasFromSk', [ACTIVE_TENANT_ID, { tahunAjaran: tp, semester: sem }]).catch(() => null),
+        callBackend('getSkPembagianTugasData', []).catch(() => null),
+        callBackend('getWaliKelasMap', []).catch(() => null)
+      ]).then(([skMapRes, skDataRes, sheetMapRes]) => {
+        WALI_SK_MAP = {};
+        WALI_SHEET_MAP = {};
+
+        if (sheetMapRes && typeof sheetMapRes === 'object') {
+          Object.keys(sheetMapRes).forEach(k => {
+            const nk = normalizeKelasKey(k);
+            const ck = extractKelasCompact(k);
+            const val = { kelas: k, nama: String(sheetMapRes[k] || '').trim(), nip: '' };
+            if (nk) WALI_SHEET_MAP[nk] = val;
+            if (ck) WALI_SHEET_MAP[ck] = val;
+          });
+        }
+
+        if (skMapRes && typeof skMapRes === 'object' && Object.keys(skMapRes).length > 0) {
+          Object.keys(skMapRes).forEach(k => {
+            const item = skMapRes[k] || {};
+            const nk = normalizeKelasKey(item.kelas || k);
+            const ck = extractKelasCompact(item.kelas || k);
+            const val = {
+              kelas: item.kelas || k,
+              nama: String(item.nama || '').trim(),
+              nip: String(item.nip || '').trim(),
+              nomorSk: String(item.nomorSk || '').trim()
+            };
+            if (nk) WALI_SK_MAP[nk] = val;
+            if (ck) WALI_SK_MAP[ck] = val;
+          });
+        } else if (skDataRes && Array.isArray(skDataRes.riwayat) && skDataRes.riwayat.length > 0) {
+          const best = skDataRes.riwayat.find(r =>
+            (!tp || String(r.tahunPelajaran || '').trim() === tp) &&
+            (!sem || String(r.semester || '').trim() === sem)
+          ) || skDataRes.riwayat[0];
+
+          const tugasTambahan = Array.isArray(best.tugasTambahan) ? best.tugasTambahan : [];
+          tugasTambahan.forEach(row => {
+            const tugas = String((row && (row.tugasTambahan || row.tugas || row.uraian || row.jenis)) || '').trim();
+            if (!/wali\s*kelas/i.test(tugas)) return;
+            const m = tugas.match(/wali\s*kelas\s*[:\-]?\s*(.+)$/i);
+            const kelasRaw = (row && row.kelas) || (m ? m[1].trim() : '');
+            const nk = normalizeKelasKey(kelasRaw);
+            const ck = extractKelasCompact(kelasRaw);
+            const val = {
+              kelas: kelasRaw,
+              nama: String((row && (row.namaGuru || row.nama)) || '').trim(),
+              nip: String((row && row.nip) || '').trim(),
+              nomorSk: String(best.nomorSk || '').trim()
+            };
+            if (nk) WALI_SK_MAP[nk] = val;
+            if (ck) WALI_SK_MAP[ck] = val;
+          });
+        }
+
+        try {
+          if (Object.keys(WALI_SK_MAP).length > 0) {
+            localStorage.setItem(getSkCacheKey(), JSON.stringify(WALI_SK_MAP));
+          } else {
+            const cached = localStorage.getItem(getSkCacheKey());
+            if (cached) WALI_SK_MAP = JSON.parse(cached) || {};
+          }
+        } catch (e) {}
+
+        const rekapSec = document.getElementById('sec-rekap');
+        const rekapKelasEl = document.getElementById('rekapKelas');
+        if (rekapSec && rekapSec.style.display !== 'none' && rekapKelasEl && rekapKelasEl.value) {
+          updateWaliSignature(rekapKelasEl.value);
+        }
+      });
+    }
+
+    function resolveWaliKelas(kelas) {
+      const raw = String(kelas || '').trim();
+      const nk = normalizeKelasKey(raw);
+      const ck = extractKelasCompact(raw);
+
+      if (WALI_SK_MAP[nk] && WALI_SK_MAP[nk].nama) return WALI_SK_MAP[nk];
+      if (WALI_SK_MAP[ck] && WALI_SK_MAP[ck].nama) return WALI_SK_MAP[ck];
+
+      for (const [k, v] of Object.entries(WALI_SK_MAP)) {
+        if (!v || !v.nama) continue;
+        if (ck && (k.endsWith(' ' + ck) || k.endsWith('-' + ck) || k === ck)) return v;
+      }
+
+      if (WALI_SHEET_MAP[nk] && WALI_SHEET_MAP[nk].nama) return WALI_SHEET_MAP[nk];
+      if (WALI_SHEET_MAP[ck] && WALI_SHEET_MAP[ck].nama) return WALI_SHEET_MAP[ck];
+
+      const m = raw.match(/Kelas\s*(\d)/i) || ck.match(/^(\d)/);
+      const num = m ? Number(m[1]) : 0;
+      if (WALI_KELAS_MAP[num]) return WALI_KELAS_MAP[num];
+      return { label: 'Wali Kelas', nama: '', nip: '' };
+    }
+
+    function updateWaliSignature(kelas) {
+      const raw = String(kelas || '').trim();
+      const label = raw ? ('Wali Kelas ' + raw.replace(/^Kelas\s*/i, '').trim()) : 'Wali Kelas';
+      const info = resolveWaliKelas(raw);
+      setText('jabatanWaliLabel', label);
+      setText('namaWaliLabel', info.nama || '');
+      setText('nipWaliLabel', info.nip ? ('NIP/NUPTK: ' + info.nip) : '');
+    }
+
+    function resolveLogoUrlFromConfig(cfg) {
+      const c = cfg || {};
+      const rawUrl = String(c.logo_url || '').trim();
+      const fileId = String(c.logo_file_id || '').trim();
+      const driveThumbBase = 'https://drive.google.com/thumbnail?id=';
+      if (rawUrl) {
+        if (/^https:\/\/https:\/\//i.test(rawUrl) && fileId) return driveThumbBase + encodeURIComponent(fileId) + '&sz=w500';
+        if (/drive\.google\.com/i.test(rawUrl) && rawUrl.indexOf('/thumbnail') === -1) {
+          const match = rawUrl.match(/\/d\/([a-zA-Z0-9_-]+)/) || rawUrl.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+          if (match && match[1]) return driveThumbBase + encodeURIComponent(match[1]) + '&sz=w500';
+        }
+        if (/^https?:\/\//i.test(rawUrl)) return rawUrl;
+      }
+      if (fileId) return driveThumbBase + encodeURIComponent(fileId) + '&sz=w500';
+      return '';
+    }
+
+    function navigatePage(pageKey) {
+      if (pageKey === 'beranda' || pageKey === 'index') window.location.href = 'index.html';
+      else window.location.href = pageKey + '.html';
+    }
+    function setText(id, text) { const el = document.getElementById(id); if (el) el.textContent = text; }
+    function setValue(id, val) { const el = document.getElementById(id); if (el && val !== undefined && val !== null) el.value = val; }
+    function setLoading(show, title, sub) {
+      const el = document.getElementById('loadingOverlay');
+      if (!el) return;
+      if (title) setText('loadingTitle', title);
+      if (sub) setText('loadingSub', sub);
+      el.classList.toggle('show', !!show);
+    }
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      if (!t) return;
+      t.textContent = String(msg || '');
+      t.style.display = 'block';
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => { t.style.display = 'none'; }, 3400);
+    }
+    function esc(s) {
+      return String(s || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+    function getLocalTodayIso() {
+      const now = new Date();
+      return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+    }
+    function formatTanggalIndonesia(isoStr) {
+      const p = String(isoStr || '').split('-');
+      if (p.length !== 3) return isoStr || '';
+      return `${Number(p[2])} ${BULAN_NAMES[Number(p[1])] || p[1]} ${p[0]}`;
+    }
+
+    function showTab(tabName, btn) {
+      ['absensi', 'rekap', 'libur', 'pengaturan', 'grafik'].forEach(t => {
+        const sec = document.getElementById('sec-' + t);
+        if (sec) sec.style.display = (t === tabName) ? 'block' : 'none';
+      });
+      document.querySelectorAll('.nav-pill-btn').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      if (tabName === 'rekap') loadRecap();
+      if (tabName === 'grafik') loadChart();
+    }
+
+    function initApp() {
+      if (!ACTIVE_TENANT_ID) {
+        showToast('Sesi lembaga tidak ditemukan. Kembali ke Beranda untuk login.');
+        return;
+      }
+      setLoading(true, 'Harap tunggu...', 'Memuat data sistem absensi');
+      callBackend('getAppState', [])
+        .then(function (state) {
+          setLoading(false);
+          APP_STATE = state || {};
+          applyAppState();
+          loadSkWaliFromGS();
+        })
+        .catch(function (err) {
+          setLoading(false);
+          showToast('Gagal memuat data: ' + (err && err.message ? err.message : err));
+        });
+    }
+
+    function applyAppState() {
+      try {
+        const cfg = (APP_STATE && APP_STATE.config) || {};
+        const sekolah = cfg.nama_sekolah || '';
+        const nsm = cfg.nsm || '';
+        const npsn = cfg.npsn || '';
+        const alamat = cfg.alamat_sekolah || '';
+        const kepsek = cfg.kepala_sekolah || '';
+        const liburRutin = getActiveLiburRutin();
+
+        document.title = sekolah ? ('Absensi Siswa - ' + sekolah) : 'Absensi Siswa';
+        setText('headerSchoolLabel', sekolah ? ('— ' + sekolah) : '');
+        setText('kopNamaMadrasah', sekolah);
+        setText('kopNsm', nsm);
+        setText('kopNpsn', npsn);
+        setText('kopAlamatMadrasah', alamat);
+        setText('namaKepsekLabel', kepsek);
+
+        const logoSrc = resolveLogoUrlFromConfig(cfg);
+        const headerLogoEl = document.getElementById('headerLogo');
+        const headerLogoWrap = document.getElementById('headerLogoWrap');
+        const headerFallbackIcon = document.getElementById('headerFallbackIcon');
+        if (headerLogoEl && headerLogoWrap && headerFallbackIcon) {
+          if (logoSrc) { headerLogoEl.src = logoSrc; headerLogoWrap.style.display = 'flex'; headerFallbackIcon.style.display = 'none'; }
+          else { headerLogoEl.removeAttribute('src'); headerLogoWrap.style.display = 'none'; headerFallbackIcon.style.display = 'grid'; }
+        }
+        const logoEl = document.getElementById('logoMadrasah');
+        if (logoEl) {
+          if (logoSrc) { logoEl.src = logoSrc; logoEl.style.display = 'block'; }
+          else { logoEl.removeAttribute('src'); logoEl.style.display = 'none'; }
+        }
+
+        setValue('cfgSekolah', sekolah); setValue('cfgNsm', nsm); setValue('cfgNpsn', npsn);
+        setValue('cfgAlamat', alamat); setValue('cfgKepsek', kepsek); setValue('cfgLogoUrl', cfg.logo_url || '');
+        setValue('cfgHariLibur', liburRutin);
+        updateLiburRutinUI();
+
+        const tpSel = document.getElementById('globalTP');
+        if (tpSel) {
+          const curTp = tpSel.value || cfg.tahun_pelajaran || '2026/2027';
+          const tpList = (APP_STATE && APP_STATE.tahunPelajaranList && APP_STATE.tahunPelajaranList.length)
+            ? APP_STATE.tahunPelajaranList : ['2025/2026', '2026/2027', '2027/2028'];
+          tpSel.innerHTML = tpList.map(tp => `<option value="${esc(tp)}" ${tp === curTp ? 'selected' : ''}>${esc(tp)}</option>`).join('');
+        }
+
+        const semSel = document.getElementById('globalSem');
+        if (semSel && !semSel.dataset.init) { semSel.value = cfg.semester || 'Ganjil'; semSel.dataset.init = '1'; }
+
+        const todayIso = getLocalTodayIso();
+        const absTgl = document.getElementById('absTanggal');
+        if (absTgl && !absTgl.value) absTgl.value = todayIso;
+
+        const matchKab = alamat.match(/ (?:Kab\.?|Kabupaten)\s+([A-Za-zÀ-ÿ\s]+?)(?:,|$)/i);
+        const kota = matchKab ? matchKab[1].trim() : 'Bojonegoro';
+        setText('tanggalTtdLabel', `${kota}, ${formatTanggalIndonesia(todayIso)}`);
+
+        const classList = (APP_STATE && APP_STATE.classes && APP_STATE.classes.length)
+          ? APP_STATE.classes.map(c => c.kelas)
+          : ['Kelas 1 - 1-A', 'Kelas 2 - 2-A', 'Kelas 3 - 3-A', 'Kelas 4 - 4-A', 'Kelas 5 - 5-A', 'Kelas 6 - 6-A'];
+
+        if (!SELECTED_ABS_KELAS || !classList.includes(SELECTED_ABS_KELAS)) SELECTED_ABS_KELAS = classList[0];
+
+        const strip = document.getElementById('absClassStrip');
+        if (strip) {
+          strip.innerHTML = classList.map(k => `
+            <button type="button" class="class-pill-btn ${k === SELECTED_ABS_KELAS ? 'active' : ''}"
+              onclick="selectAbsClass('${esc(k)}')">${esc(k)}</button>
+          `).join('');
+        }
+
+        ['rekapKelas', 'grafikKelas'].forEach(id => {
+          const el = document.getElementById(id);
+          if (!el) return;
+          const prev = el.value;
+          el.innerHTML = classList.map(k => `<option value="${esc(k)}">${esc(k)}</option>`).join('');
+          if (prev && classList.includes(prev)) el.value = prev;
+        });
+
+        renderLiburTable();
+        loadAttendance();
+      } catch (err) {
+        showToast('Error tampilan: ' + err.message);
+      }
+    }
+
+    function onGlobalChange() {
+      loadSkWaliFromGS();
+      loadAttendance();
+      const rekapSec = document.getElementById('sec-rekap');
+      const grafikSec = document.getElementById('sec-grafik');
+      if (rekapSec && rekapSec.style.display !== 'none') loadRecap();
+      if (grafikSec && grafikSec.style.display !== 'none') loadChart();
+    }
+
+    function selectAbsClass(kelas) {
+      SELECTED_ABS_KELAS = kelas;
+      document.querySelectorAll('#absClassStrip .class-pill-btn').forEach(btn => btn.classList.toggle('active', btn.textContent === kelas));
+      loadAttendance();
+    }
+
+    function loadAttendance() {
+      const tglEl = document.getElementById('absTanggal');
+      const tpEl = document.getElementById('globalTP');
+      const semEl = document.getElementById('globalSem');
+      if (!tglEl || !tpEl || !semEl || !SELECTED_ABS_KELAS || !tglEl.value) return;
+
+      const tgl = tglEl.value, tp = tpEl.value, sem = semEl.value;
+      const isRutinLibur = isDateRoutineHoliday(tgl);
+
+      setLoading(true, 'Memuat Absensi...', SELECTED_ABS_KELAS + ' (' + tgl + ')');
+      callBackend('getAttendanceForDate', [SELECTED_ABS_KELAS, tgl, tp, sem])
+        .then(function (res) {
+          setLoading(false);
+          CURRENT_ABS_ITEMS = (res && res.items) || [];
+          const banner = document.getElementById('liburBanner');
+          if (banner) {
+            if (res && res.libur) { banner.style.display = 'block'; banner.textContent = 'Hari Libur Khusus: ' + res.libur.keterangan; }
+            else if (isRutinLibur) { banner.style.display = 'block'; banner.textContent = 'Hari Libur Rutin Lembaga (' + getLiburLabelText(getActiveLiburRutin()) + ').'; }
+            else { banner.style.display = 'none'; }
+          }
+          renderAttendanceTable();
+        })
+        .catch(function (err) { setLoading(false); showToast('Error: ' + (err && err.message ? err.message : err)); });
+    }
+
+    function renderAttendanceTable() {
+      const tbody = document.getElementById('absTbody');
+      if (!tbody) return;
+      if (!CURRENT_ABS_ITEMS.length) {
+        tbody.innerHTML = '<tr><td colspan="9" style="text-align:center; color:#5f6c7b;">Belum ada siswa aktif di kelas ini.</td></tr>';
+        updateAbsCounters();
+        return;
+      }
+      const codes = ['H', 'I', 'S', 'A', 'L'];
+      tbody.innerHTML = CURRENT_ABS_ITEMS.map((item, idx) => `
+        <tr>
+          <td class="td-no" style="text-align:center;">${idx + 1}</td>
+          <td class="td-nisn">${esc(item.nisn)}</td>
+          <td>
+            <b>${esc(item.nama)}</b>
+            <div class="mobile-meta">NISN: ${esc(item.nisn || '-')}</div>
+            <div class="mobile-st-row" style="display:none;">
+              ${codes.map(c => `<button type="button" class="st-btn ${item.status === c ? 'active' : ''}" data-st="${c}" onclick="setRowStatus(${idx}, '${c}')">${c}</button>`).join('')}
+            </div>
+          </td>
+          ${codes.map(c => `<td class="col-st"><button type="button" class="st-btn ${item.status === c ? 'active' : ''}" data-st="${c}" onclick="setRowStatus(${idx}, '${c}')">${c}</button></td>`).join('')}
+          <td><input type="text" class="ket-input" value="${esc(item.keterangan)}" placeholder="Keterangan..." onchange="CURRENT_ABS_ITEMS[${idx}].keterangan = this.value" /></td>
+        </tr>
+      `).join('');
+      updateAbsCounters();
+    }
+
+    function setRowStatus(idx, st) { if (CURRENT_ABS_ITEMS[idx]) { CURRENT_ABS_ITEMS[idx].status = st; renderAttendanceTable(); } }
+    function setAllStatus(st) { CURRENT_ABS_ITEMS.forEach(item => { item.status = st; }); renderAttendanceTable(); }
+    function updateAbsCounters() {
+      const cnt = { H: 0, I: 0, S: 0, A: 0, L: 0 };
+      CURRENT_ABS_ITEMS.forEach(i => { if (i && Object.prototype.hasOwnProperty.call(cnt, i.status)) cnt[i.status]++; });
+      Object.keys(cnt).forEach(k => setText('cnt' + k, cnt[k]));
+    }
+
+    function saveAttendance() {
+      const tanggal = (document.getElementById('absTanggal') || {}).value;
+      const tahunPelajaran = (document.getElementById('globalTP') || {}).value;
+      const semester = (document.getElementById('globalSem') || {}).value;
+      if (!CURRENT_ABS_ITEMS.length) { showToast('Tidak ada data siswa untuk disimpan.'); return; }
+      setLoading(true, 'Menyimpan Absensi...', 'Menulis data ke ' + SELECTED_ABS_KELAS);
+      callBackend('saveAttendanceBatch', [{ kelas: SELECTED_ABS_KELAS, tanggal, tahunPelajaran, semester, records: CURRENT_ABS_ITEMS }])
+        .then(function (res) { setLoading(false); showToast((res && res.message) || 'Absensi tersimpan.'); })
+        .catch(function (err) { setLoading(false); showToast('Error: ' + (err && err.message ? err.message : err)); });
+    }
+
+    function syncLiburEndMin() {
+      const start = document.getElementById('liburMulai').value;
+      const endEl = document.getElementById('liburSelesai');
+      if (start && endEl) { endEl.min = start; if (!endEl.value || endEl.value < start) endEl.value = start; }
+    }
+
+    function renderLiburTable() {
+      const list = (APP_STATE && APP_STATE.libur) || [];
+      const tbody = document.getElementById('liburTbody');
+      if (!tbody) return;
+      if (!list.length) { tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; color:#5f6c7b;">Belum ada catatan hari libur khusus.</td></tr>'; return; }
+      tbody.innerHTML = list.map((l, idx) => `
+        <tr>
+          <td style="text-align:center;">${idx + 1}</td>
+          <td>${esc(l.tanggal)}</td>
+          <td>${esc(l.keterangan)}</td>
+          <td>${esc(l.tahunPelajaran)}</td>
+          <td class="no-print"><button type="button" class="btn-danger" onclick="handleDeleteLibur(${Number(l.rowIndex)})">Hapus</button></td>
+        </tr>
+      `).join('');
+    }
+
+    function handleAddLibur() {
+      const tanggalMulai = document.getElementById('liburMulai').value;
+      const tanggalSelesai = document.getElementById('liburSelesai').value || tanggalMulai;
+      const keterangan = (document.getElementById('liburKet').value || '').trim();
+      const tahunPelajaran = document.getElementById('globalTP').value;
+      if (!tanggalMulai || !keterangan) { showToast('Tanggal dan keterangan libur wajib diisi.'); return; }
+      setLoading(true, 'Menyimpan Hari Libur...', 'Memperbarui daftar hari libur');
+      callBackend('addHariLiburRange', [{ tanggalMulai, tanggalSelesai, keterangan, tahunPelajaran }])
+        .then(function (res) { showToast((res && res.message) || 'Hari libur disimpan.'); setValue('liburKet', ''); initApp(); })
+        .catch(function (err) { setLoading(false); showToast('Error: ' + (err && err.message ? err.message : err)); });
+    }
+
+    function handleDeleteLibur(rowIndex) {
+      setLoading(true, 'Menghapus Hari Libur...', 'Memperbarui data');
+      callBackend('deleteHariLibur', [rowIndex])
+        .then(function (res) { showToast((res && res.message) || 'Hari libur dihapus.'); initApp(); })
+        .catch(function (err) { setLoading(false); showToast('Error: ' + (err && err.message ? err.message : err)); });
+    }
+
+    function handleSaveConfig() {
+      const payload = {
+        nama_sekolah: (document.getElementById('cfgSekolah').value || '').trim(),
+        nsm: (document.getElementById('cfgNsm').value || '').trim(),
+        npsn: (document.getElementById('cfgNpsn').value || '').trim(),
+        alamat_sekolah: (document.getElementById('cfgAlamat').value || '').trim(),
+        kepala_sekolah: (document.getElementById('cfgKepsek').value || '').trim(),
+        logo_url: (document.getElementById('cfgLogoUrl').value || '').trim(),
+        hari_libur_rutin: (document.getElementById('cfgHariLibur').value || 'jumat').trim()
+      };
+      localStorage.setItem(getLiburRutinKey(), payload.hari_libur_rutin);
+      updateLiburRutinUI();
+      setLoading(true, 'Menyimpan Pengaturan...', 'Memperbarui identitas & hari libur rutin');
+      callBackend('saveConfig', [payload])
+        .then(function (res) { showToast((res && res.message) || 'Pengaturan tersimpan.'); initApp(); })
+        .catch(function (err) { setLoading(false); showToast('Error: ' + (err && err.message ? err.message : err)); });
+    }
+
+    function toggleBulanInput() {
+      const mode = document.getElementById('rekapMode').value;
+      const wrap = document.getElementById('bulanWrap');
+      if (wrap) wrap.style.display = (mode === 'semester') ? 'none' : 'flex';
+    }
+
+    function loadRecap() {
+      const mode = document.getElementById('rekapMode').value;
+      const bulan = document.getElementById('rekapBulan').value;
+      const kelas = document.getElementById('rekapKelas').value;
+      const tahunPelajaran = document.getElementById('globalTP').value;
+      const semester = document.getElementById('globalSem').value;
+      if (!kelas) return;
+
+      updateWaliSignature(kelas);
+      setLoading(true, 'Memuat Rekap...', kelas);
+      callBackend('getRecap', [{ mode, bulan, kelas, tahunPelajaran, semester }])
+        .then(function (res) {
+          setLoading(false);
+          const safeRes = res || {};
+          const periodeTxt = mode === 'semester'
+            ? `${kelas} · Semester ${semester} · Tahun Pelajaran ${tahunPelajaran}`
+            : `${kelas} · Bulan ${BULAN_NAMES[Number(bulan)]} ${safeRes.calYear || ''} · TP ${tahunPelajaran}`;
+          setText('rekapPeriodeInfo', periodeTxt);
+
+          const detailWrap = document.getElementById('detailWrap');
+          const summaryWrap = document.getElementById('summaryWrap');
+          if (mode === 'detail_tanggal') {
+            if (detailWrap) detailWrap.style.display = 'block';
+            if (summaryWrap) summaryWrap.style.display = 'none';
+            renderDetailRecap(safeRes);
+          } else {
+            if (detailWrap) detailWrap.style.display = 'none';
+            if (summaryWrap) summaryWrap.style.display = 'block';
+            renderSummaryRecap(safeRes.rows || []);
+          }
+        })
+        .catch(function (err) { setLoading(false); showToast('Error: ' + (err && err.message ? err.message : err)); });
+    }
+
+    function renderDetailRecap(res) {
+      const dayMeta = res.dayMeta || [];
+      const rows = res.detailRows || [];
+      const thead = document.getElementById('detailThead');
+      const tbody = document.getElementById('detailTbody');
+      if (!thead || !tbody) return;
+
+      const liburLocalMap = {};
+      if (APP_STATE && Array.isArray(APP_STATE.libur)) {
+        APP_STATE.libur.forEach(l => { if (l.tanggal) liburLocalMap[l.tanggal] = l.keterangan || 'Hari Libur'; });
+      }
+
+      thead.innerHTML = `
+        <tr>
+          <th class="col-no">No</th>
+          <th class="col-nama">Nama Siswa</th>
+          ${dayMeta.map(d => `<th class="${d.isHoliday ? 'day-holiday' : ''}">${d.day}</th>`).join('')}
+          <th class="col-sum">H</th><th class="col-sum">I</th><th class="col-sum">S</th><th class="col-sum">A</th><th class="col-sum">%</th>
+        </tr>
+      `;
+      if (!rows.length) { tbody.innerHTML = `<tr><td colspan="${dayMeta.length + 7}" style="text-align:center; color:#5f6c7b;">Tidak ada data.</td></tr>`; return; }
+
+      const totalRows = rows.length;
+      tbody.innerHTML = rows.map((r, idx) => `
+        <tr>
+          <td class="col-no">${idx + 1}</td>
+          <td class="col-nama">${esc(r.nama)}</td>
+          ${(r.days || []).map((d, dIdx) => {
+            const meta = dayMeta[dIdx] || {};
+            const ketKhusus = meta.keterangan || liburLocalMap[meta.iso] || '';
+            const isCustomHol = Boolean(meta.isCustomHoliday || ketKhusus);
+            if (isCustomHol) {
+              if (idx === 0) return `<td class="holiday-merged" rowspan="${totalRows}" title="${esc(ketKhusus)}"><span class="holiday-merged-text">${esc(ketKhusus)}</span></td>`;
+              return '';
+            }
+            return `<td class="${d.code ? 'code-' + d.code : (d.isHoliday ? 'day-holiday' : '')}">${esc(d.code)}</td>`;
+          }).join('')}
+          <td class="col-sum">${r.H}</td><td class="col-sum">${r.I}</td><td class="col-sum">${r.S}</td><td class="col-sum">${r.A}</td><td class="col-sum">${esc(r.pct)}</td>
+        </tr>
+      `).join('');
+    }
+
+    function renderSummaryRecap(rows) {
+      const tbody = document.getElementById('rekapTbody');
+      if (!tbody) return;
+      tbody.innerHTML = rows.map((r, idx) => {
+        const tot = r.H + r.I + r.S + r.A;
+        const pct = tot > 0 ? ((r.H / tot) * 100).toFixed(1) + '%' : '-';
+        return `<tr><td style="text-align:center;">${idx + 1}</td><td>${esc(r.nisn)}</td><td>${esc(r.nama)}</td><td style="text-align:center;">${r.H}</td><td style="text-align:center;">${r.I}</td><td style="text-align:center;">${r.S}</td><td style="text-align:center;">${r.A}</td><td style="text-align:center;"><b>${pct}</b></td></tr>`;
+      }).join('') || '<tr><td colspan="8" style="text-align:center; color:#5f6c7b;">Tidak ada data.</td></tr>';
+    }
+
+    function toggleGrafikBulan() {
+      const p = document.getElementById('grafikPeriode').value;
+      const wrap = document.getElementById('grafikBulanWrap');
+      if (wrap) wrap.style.display = (p === 'semester') ? 'none' : 'flex';
+    }
+
+    function loadChart() {
+      const mode = document.getElementById('grafikPeriode').value;
+      const bulan = document.getElementById('grafikBulan').value;
+      const kelas = document.getElementById('grafikKelas').value;
+      const tahunPelajaran = document.getElementById('globalTP').value;
+      const semester = document.getElementById('globalSem').value;
+      if (!kelas) return;
+
+      setLoading(true, 'Memuat Grafik...', kelas);
+      callBackend('getRecap', [{ mode, bulan, kelas, tahunPelajaran, semester }])
+        .then(function (res) {
+          setLoading(false);
+          const rows = (res && res.rows) || [];
+          let tH = 0, tI = 0, tS = 0, tA = 0;
+          rows.forEach(r => { tH += r.H; tI += r.I; tS += r.S; tA += r.A; });
+          const grand = tH + tI + tS + tA;
+          const avg = grand > 0 ? ((tH / grand) * 100).toFixed(1) + '%' : '0%';
+
+          setText('gTotalH', tH); setText('gTotalI', tI); setText('gTotalS', tS); setText('gTotalA', tA); setText('gAvgPct', avg);
+
+          const maxVal = Math.max(1, tH, tI, tS, tA);
+          const bars = [
+            { label: 'Hadir (H)', val: tH, color: '#16a34a' },
+            { label: 'Izin (I)', val: tI, color: '#d97706' },
+            { label: 'Sakit (S)', val: tS, color: '#2563eb' },
+            { label: 'Alpha (A)', val: tA, color: '#dc2626' }
+          ];
+          const svgWrap = document.getElementById('statusBarSvgWrap');
+          if (svgWrap) {
+            svgWrap.innerHTML = `<svg width="420" height="210" viewBox="0 0 420 210">${bars.map((b, i) => {
+              const barH = Math.round((b.val / maxVal) * 140), x = 45 + i * 90, y = 165 - barH;
+              return `<rect x="${x}" y="${y}" width="52" height="${barH}" rx="6" fill="${b.color}" /><text x="${x + 26}" y="${y - 6}" text-anchor="middle" font-size="12" font-weight="700" fill="#111827">${b.val}</text><text x="${x + 26}" y="188" text-anchor="middle" font-size="12" font-weight="600" fill="#4b5563">${b.label}</text>`;
+            }).join('')}</svg>`;
+          }
+          const listEl = document.getElementById('studentBarsList');
+          if (listEl) {
+            listEl.innerHTML = rows.map(r => {
+              const tot = r.H + r.I + r.S + r.A;
+              const pct = tot > 0 ? Math.round((r.H / tot) * 100) : 0;
+              return `<div class="student-bar-row"><div style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${esc(r.nama)}</div><div class="student-bar-track"><div class="student-bar-fill" style="width:${pct}%;"></div></div><div style="text-align:right; font-weight:700;">${pct}%</div></div>`;
+            }).join('') || '<div style="color:#5f6c7b; font-size:13px;">Belum ada data kehadiran.</div>';
+          }
+        })
+        .catch(function (err) { setLoading(false); showToast('Error: ' + (err && err.message ? err.message : err)); });
+    }
+
+    window.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>

@@ -1,0 +1,902 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Monitoring Hafalan Juz Amma</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="js/api.js"></script>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --ink: #0f172a;
+      --muted: #64748b;
+      --line: #e2e8f0;
+      --primary: #0d7a5f;
+      --primary-dark: #064e3b;
+      --primary-soft: #ecfdf5;
+      --radius: 16px;
+      --shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+      --hafal-bg: #dcfce7;
+      --hafal-border: #16a34a;
+      --hafal-text: #14532d;
+      --belum-bg: #fef9c3;
+      --belum-border: #eab308;
+      --belum-text: #713f12;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      min-height: 100vh;
+      overflow-x: hidden;
+      padding-bottom: 92px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app-header {
+      background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 65%, #109675 100%);
+      color: #fff;
+      padding: 14px 14px 16px;
+      border-bottom-left-radius: 22px;
+      border-bottom-right-radius: 22px;
+      box-shadow: 0 8px 22px rgba(6, 78, 59, 0.18);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+    .header-inner { max-width: 1180px; margin: 0 auto; }
+    .header-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .btn-back {
+      width: 36px; height: 36px; border-radius: 11px;
+      border: 1px solid rgba(255, 255, 255, 0.25); background: rgba(255, 255, 255, 0.16);
+      color: #fff; font-size: 16px; display: grid; place-items: center; cursor: pointer; flex-shrink: 0;
+    }
+    .btn-back:active { transform: scale(0.92); }
+    .header-logo-wrap {
+      width: 34px; height: 34px; border-radius: 10px; background: #fff; padding: 3px;
+      display: none; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .header-logo-img { width: 100%; height: 100%; object-fit: contain; display: block; }
+    .brand-text { min-width: 0; }
+    .brand-text h1 { margin: 0; font-size: 15.5px; font-weight: 800; letter-spacing: -0.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .brand-text p { margin: 1px 0 0; font-size: 11px; color: rgba(255, 255, 255, 0.85); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .nav-pills { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+    .nav-pills::-webkit-scrollbar { display: none; }
+    .nav-pill {
+      flex: 0 0 auto; height: 34px; padding: 0 13px; border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.24); background: rgba(255, 255, 255, 0.14);
+      color: #fff; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap;
+    }
+    .nav-pill.active { background: #fff; color: var(--primary-dark); border-color: #fff; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12); }
+
+    .main { max-width: 1180px; margin: 14px auto 0; padding: 0 14px; }
+    .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px; margin-bottom: 12px; box-shadow: var(--shadow); }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+    .input-ctrl, select {
+      height: 38px; padding: 0 11px; border: 1px solid var(--line); border-radius: 11px;
+      background: #f8fafc; color: var(--ink); font-size: 13px; font-weight: 600; outline: none;
+    }
+    .input-ctrl:focus, select:focus { border-color: var(--primary); background: #fff; }
+    .btn {
+      height: 38px; padding: 0 14px; border: none; border-radius: 11px; cursor: pointer;
+      font-weight: 800; font-size: 12.5px; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    }
+    .btn:active { transform: scale(0.96); }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-outline { background: #f1f5f9; color: var(--ink); border: 1px solid var(--line); }
+
+    .badge { padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 800; display: inline-block; }
+    .badge-ok { background: var(--hafal-bg); color: var(--hafal-text); border: 1px solid var(--hafal-border); }
+    .badge-no { background: var(--belum-bg); color: var(--belum-text); border: 1px solid var(--belum-border); }
+    .hidden { display: none !important; }
+
+    .table-box { overflow-x: auto; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 10px 12px; border-bottom: 1px solid #f1f5f9; text-align: left; }
+    th { background: #f8fafc; font-size: 11px; font-weight: 800; color: var(--muted); text-transform: uppercase; }
+    tbody tr:last-child td { border-bottom: none; }
+
+    .prog-track { width: 100%; height: 6px; background: #e2e8f0; border-radius: 999px; overflow: hidden; margin-top: 5px; }
+    .prog-fill { height: 100%; background: linear-gradient(90deg, var(--primary), #10b981); border-radius: 999px; }
+
+    .surah-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; margin-top: 10px; }
+    .surah-box { border-radius: 14px; padding: 12px; transition: all 0.18s ease; border: 2px solid var(--belum-border); background: var(--belum-bg); color: var(--belum-text); }
+    .surah-box.is-hafal { border-color: var(--hafal-border); background: var(--hafal-bg); color: var(--hafal-text); }
+    .surah-box-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
+    .surah-box-head b { font-size: 13.5px; }
+    .surah-box select { height: 32px; padding: 0 8px; font-size: 12px; font-weight: 800; background: #fff; border-radius: 8px; }
+    .surah-box input[type="text"] { width: 100%; height: 34px; padding: 0 10px; border-radius: 9px; border: 1px solid rgba(15, 23, 42, 0.15); background: #fff; font-size: 12px; }
+
+    .bottom-bar {
+      position: fixed; left: 0; right: 0; bottom: 0; background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(10px); border-top: 1px solid var(--line);
+      padding: 10px 14px calc(10px + env(safe-area-inset-bottom)); display: none; z-index: 50;
+      box-shadow: 0 -6px 20px rgba(15, 23, 42, 0.06);
+    }
+    .bottom-bar-inner { max-width: 1180px; margin: 0 auto; display: flex; gap: 8px; align-items: center; }
+
+    @page { size: folio portrait; margin: 8mm 10mm; }
+    .rapor-sheet { background: #fff; color: #0f172a; max-width: 860px; margin: 0 auto; }
+    .rapor-header { display: flex; align-items: center; gap: 14px; border-bottom: 3px double #0f172a; padding-bottom: 8px; margin-bottom: 10px; }
+    .rapor-logo { width: 62px; height: 62px; object-fit: contain; flex-shrink: 0; }
+    .rapor-title-block { flex: 1; text-align: center; }
+    .rapor-title-block .doc-title { font-size: 13px; font-weight: 800; letter-spacing: 0.6px; margin: 0; color: #0f172a; }
+    .rapor-title-block .school-name { font-size: 17px; font-weight: 800; color: #0f172a; margin: 1px 0; }
+    .rapor-title-block .meta-line { font-size: 10.5px; font-weight: 700; color: #334155; margin: 1px 0; }
+    .rapor-title-block .addr-line { font-size: 10px; color: #475569; margin: 1px 0 0; }
+
+    .rapor-meta-card {
+      display: grid; grid-template-columns: 1.5fr 1fr; gap: 12px; background: #ffffff;
+      border: 1px solid #64748b; border-left: 3px solid #0f172a; border-radius: 6px;
+      padding: 8px 12px; margin-bottom: 10px; font-size: 11px;
+    }
+    .rapor-meta-grid { display: grid; grid-template-columns: 62px 1fr; row-gap: 3px; }
+    .rapor-meta-summary { display: flex; flex-direction: column; justify-content: center; border-left: 1px dashed #64748b; padding-left: 12px; }
+    .rapor-meta-summary .big-score { font-size: 15px; font-weight: 800; color: #0f172a; line-height: 1.1; }
+    .rapor-bar-bg { width: 100%; height: 6px; background: #e2e8f0; border: 1px solid #94a3b8; border-radius: 999px; overflow: hidden; margin-top: 5px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .rapor-bar-fill { height: 100%; background: #0f172a; border-radius: 999px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+
+    .surah-print-2col { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: start; }
+    .tbl-compact { width: 100%; border-collapse: collapse; }
+    .tbl-compact th, .tbl-compact td {
+      border: 1px solid #475569;
+      padding: 2.5px 5px;
+      font-size: 9.2px;
+      line-height: 1.2;
+      background: #ffffff;
+      color: #0f172a;
+      vertical-align: top;
+    }
+    .tbl-compact th { font-weight: 800; text-align: center; border-bottom: 2px solid #0f172a; }
+    .st-pill { display: inline; padding: 0; border-radius: 0; font-size: 9px; background: transparent; color: #0f172a; }
+    .st-pill.ok { font-weight: 800; }
+    .st-pill.no { font-weight: 400; color: #475569; }
+
+    .print-summary-note {
+      margin-top: 6px;
+      font-size: 9.2px;
+      color: #334155;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 5px 8px;
+      background: #f8fafc;
+    }
+
+    .ttd-row {
+      margin-top: 10px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 48px;
+      max-width: 680px;
+      margin-left: auto;
+      margin-right: auto;
+      page-break-inside: avoid;
+    }
+    .ttd-box { text-align: center; font-size: 10.5px; line-height: 1.35; }
+    .ttd-space { height: 40px; }
+    .ttd-name { font-weight: 800; text-decoration: underline; }
+
+    .certificate { border: 8px double #b45309; background: #fffdf7; padding: 24px 18px; text-align: center; border-radius: 14px; max-width: 820px; margin: 0 auto; }
+    .cert-logo { width: 72px; height: 72px; object-fit: contain; margin: 0 auto 8px; display: block; }
+    .certificate h2 { font-size: 1.5rem; color: #92400e; margin: 6px 0; letter-spacing: 1.5px; }
+    .certificate .student-name { font-size: 1.45rem; font-weight: 800; color: #0f172a; margin: 10px 0; text-decoration: underline; }
+
+    .toast {
+      position: fixed; top: 16px; left: 50%; transform: translateX(-50%);
+      background: #0f172a; color: #fff; padding: 10px 18px; border-radius: 999px;
+      font-size: 12.5px; font-weight: 700; z-index: 999; display: none;
+      white-space: nowrap; max-width: 92vw; overflow: hidden; text-overflow: ellipsis;
+    }
+
+    @media (max-width: 768px) {
+      #tab-siswa .table-box { border: none; background: transparent; overflow: visible; }
+      #tab-siswa table, #tab-siswa thead, #tab-siswa tbody { display: block; width: 100%; }
+      #tab-siswa thead { display: none; }
+      #tab-siswa tr { display: block; background: var(--surface); border: 1px solid var(--line); border-radius: 15px; padding: 13px; margin-bottom: 10px; box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04); }
+      #tab-siswa td { display: block; border: none; padding: 2px 0; }
+      #tab-siswa td.td-no { display: none; }
+      #tab-siswa td.td-actions { display: flex; gap: 8px; margin-top: 10px; }
+      #tab-siswa td.td-actions .btn { flex: 1; height: 36px; font-size: 12px; }
+      .surah-grid { grid-template-columns: 1fr; gap: 8px; }
+      .rapor-header { flex-direction: column; text-align: center; gap: 6px; }
+      .rapor-meta-card { grid-template-columns: 1fr; }
+      .rapor-meta-summary { border-left: none; padding-left: 0; border-top: 1px dashed #64748b; padding-top: 8px; }
+      .surah-print-2col { grid-template-columns: 1fr; }
+      .ttd-row { grid-template-columns: 1fr; gap: 24px; }
+    }
+
+    @media print {
+      .app-header, .bottom-bar, .no-print, .toast { display: none !important; }
+      body { background: #fff !important; padding: 0 !important; margin: 0 !important; }
+      .main { max-width: 100% !important; margin: 0 !important; padding: 0 !important; }
+      .card { border: none !important; box-shadow: none !important; padding: 0 !important; margin: 0 !important; }
+      .rapor-header { flex-direction: row !important; text-align: center !important; }
+      .rapor-meta-card { grid-template-columns: 1.5fr 1fr !important; }
+      .rapor-meta-summary { border-left: 1px dashed #64748b !important; padding-left: 12px !important; border-top: none !important; padding-top: 0 !important; }
+      .surah-print-2col { grid-template-columns: 1fr 1fr !important; }
+      .ttd-row { grid-template-columns: 1fr 1fr !important; gap: 48px !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="app-header no-print">
+    <div class="header-inner">
+      <div class="header-top">
+        <div class="brand">
+          <button type="button" class="btn-back" onclick="navigatePage('beranda')" aria-label="Beranda">←</button>
+          <div id="headerLogoWrap" class="header-logo-wrap">
+            <img id="headerLogoImg" class="header-logo-img" src="" alt="Logo"
+              onerror="document.getElementById('headerLogoWrap').style.display='none';" />
+          </div>
+          <div class="brand-text">
+            <h1>Hafalan Juz Amma</h1>
+            <p id="headerNamaSekolah">Memuat...</p>
+          </div>
+        </div>
+        <button type="button" class="btn-back" onclick="initApp()" aria-label="Segarkan">🔄</button>
+      </div>
+      <nav class="nav-pills" aria-label="Menu Hafalan">
+        <button type="button" id="nav-siswa" class="nav-pill active" onclick="switchTab('siswa')">👥 Siswa</button>
+        <button type="button" id="nav-hafalan" class="nav-pill" onclick="switchTab('hafalan')">✏️ Edit Hafalan</button>
+        <button type="button" id="nav-cetak" class="nav-pill" onclick="switchTab('cetak')">🖨️ Cetak Raport</button>
+        <button type="button" id="nav-piagam" class="nav-pill" onclick="switchTab('piagam')">🏆 Piagam</button>
+        <button type="button" class="nav-pill" onclick="navigatePage('absensi')">📋 Absensi</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="main">
+    <section id="tab-siswa">
+      <div class="card" style="padding:10px 12px;">
+        <div class="toolbar" style="margin:0;">
+          <input type="search" id="searchSiswa" class="input-ctrl" style="flex:1 1 160px;" placeholder="🔍 Cari nama atau NIS..." oninput="renderStudentsTable()" />
+          <select id="filterKelas" style="min-width:125px;" onchange="renderStudentsTable()">
+            <option value="">Semua Kelas</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="table-box">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:44px; text-align:center;">No</th>
+              <th>Nama Siswa</th>
+              <th>Kelas</th>
+              <th style="width:190px;">Capaian Hafalan</th>
+              <th style="width:200px;" class="no-print">Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="studentsTableBody">
+            <tr><td colspan="5" style="text-align:center;color:var(--muted);">Memuat data siswa...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="tab-hafalan" class="hidden">
+      <div class="card" style="padding:12px;">
+        <div class="toolbar" style="margin:0;">
+          <select id="selectSiswaHafalan" style="flex:1 1 220px;" onchange="loadStudentSurahs()"></select>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <span id="ringkasanHafalan" class="badge badge-ok">0 / 38 Hafal</span>
+            <span class="badge badge-no">Kuning = Belum hafal</span>
+          </div>
+        </div>
+      </div>
+      <div id="surahEditorGrid" class="surah-grid"></div>
+    </section>
+
+    <section id="tab-cetak" class="card hidden">
+      <div class="toolbar no-print">
+        <div style="display:flex; gap:8px; flex-wrap:wrap; flex:1;">
+          <select id="modeCetak" onchange="onModeCetakChange()">
+            <option value="detail_siswa">Raport per Siswa</option>
+            <option value="rekap_kelas">Rekap per Kelas</option>
+          </select>
+          <select id="cetakKelas" onchange="onCetakKelasChange()">
+            <option value="">Semua Kelas</option>
+          </select>
+          <select id="cetakSiswa" style="flex:1 1 200px;" onchange="renderPrintView()"></select>
+        </div>
+        <button type="button" class="btn btn-primary" onclick="window.print()">🖨️ Cetak PDF</button>
+      </div>
+      <div id="printArea"></div>
+    </section>
+
+    <section id="tab-piagam" class="card hidden">
+      <div class="toolbar no-print">
+        <div style="display:flex; gap:8px; flex-wrap:wrap; flex:1;">
+          <select id="selectSiswaPiagam" style="flex:1 1 200px;" onchange="renderCertificate()"></select>
+          <input type="text" id="predikatPiagam" class="input-ctrl" style="flex:1 1 180px;" value="Tahfidz Juz Amma Terbaik" oninput="renderCertificate()" placeholder="Predikat" />
+          <input type="text" id="penandatanganPiagam" class="input-ctrl" style="flex:1 1 180px;" value="Nama Kepala Madrasah" oninput="onKepsekManualInput()" placeholder="Kepala Madrasah" />
+        </div>
+        <button type="button" class="btn btn-primary" onclick="window.print()">🏆 Cetak</button>
+      </div>
+      <div id="certificateArea"></div>
+    </section>
+  </main>
+
+  <div id="hafalanBottomBar" class="bottom-bar no-print">
+    <div class="bottom-bar-inner">
+      <button type="button" class="btn btn-primary" style="flex:1; height:42px; font-size:13.5px;" onclick="saveSurahChanges()">💾 Simpan Perubahan Hafalan</button>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    if (typeof wajibLogin === 'function') wajibLogin();
+    const ACTIVE_TENANT_ID = typeof getTenantId === 'function' ? getTenantId() : '';
+    const SCHOOL_INFO = { nama: 'MIS LOADING', nsm: '', npsn: '', alamat: '', kota: 'Bojonegoro', kepsek: 'Nama Kepala Madrasah', logoUrl: '' };
+
+    let allStudents = [];
+    let surahList = [];
+    let waliKelasDariSheet = {};
+    let isSaving = false;
+    let kepsekEditedManually = false;
+
+    function resolveLogoUrlFromConfig(cfg) {
+      const c = cfg || {};
+      const rawUrl = String(c.logo_url || '').trim();
+      const fileId = String(c.logo_file_id || '').trim();
+      const base = 'https://drive.google.com/thumbnail?id=';
+      if (rawUrl) {
+        if (/drive\.google\.com/i.test(rawUrl) && rawUrl.indexOf('/thumbnail') === -1) {
+          const m = rawUrl.match(/\/d\/([a-zA-Z0-9_-]+)/) || rawUrl.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+          if (m && m[1]) return base + encodeURIComponent(m[1]) + '&sz=w500';
+        }
+        if (/^https?:\/\//i.test(rawUrl)) return rawUrl;
+      }
+      return fileId ? (base + encodeURIComponent(fileId) + '&sz=w500') : '';
+    }
+
+    function extractKabupatenFromAlamat(alamatStr) {
+      const m = String(alamatStr || '').match(/\b(?:Kab\.?|Kabupaten)\s+([A-Za-zÀ-ÿ\s]+?)(?:,|$)/i);
+      return (m && m[1]) ? m[1].trim() : 'Bojonegoro';
+    }
+
+    function navigatePage(pageKey) {
+      if (pageKey === 'beranda' || pageKey === 'index') window.location.href = 'index.php';
+      else window.location.href = pageKey + '.html';
+    }
+
+    function esc(s) {
+      return String(s || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+
+    function showToast(msg, isError = false) {
+      const el = document.getElementById('toast');
+      if (!el) return;
+      el.textContent = String(msg || '');
+      el.style.background = isError ? '#991b1b' : '#0f172a';
+      el.style.display = 'block';
+      clearTimeout(window.toastTimer);
+      window.toastTimer = setTimeout(() => { el.style.display = 'none'; }, 3200);
+    }
+
+    function handleServerError(err) {
+      isSaving = false;
+      showToast((err && err.message) ? err.message : 'Terjadi kesalahan server.', true);
+    }
+
+    function getFormattedDateToday() {
+      const months = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+      const now = new Date();
+      return `${SCHOOL_INFO.kota}, ${now.getDate()} ${months[now.getMonth()]} ${now.getFullYear()}`;
+    }
+
+    function getSkWaliCacheKey() {
+      return 'sk_wali_kelas_map_' + (ACTIVE_TENANT_ID || 'default');
+    }
+
+    function normalizeKelasKey(raw) {
+      const s = String(raw || '')
+        .toLowerCase()
+        .replace(/^wali\s+kelas\s*/i, '')
+        .replace(/^kelas\s*/i, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+      if (!s) return '';
+
+      const romawiKeAngka = { i: '1', ii: '2', iii: '3', iv: '4', v: '5', vi: '6' };
+      const m = s.match(/^(vi|iv|v|iii|ii|i|[1-6])\s*[-–]?\s*([a-z0-9]+)?$/i);
+      if (m) {
+        const tingkat = romawiKeAngka[m[1].toLowerCase()] || m[1].toLowerCase();
+        const rombel = (m[2] || '').toLowerCase();
+        return rombel ? `${tingkat}-${rombel}` : tingkat;
+      }
+      return s.replace(/\s*[-–]\s*/g, '-');
+    }
+
+    function extractWaliKelasFromSkRecord(skRec) {
+      const map = {};
+      if (!skRec || typeof skRec !== 'object') return map;
+      const list = Array.isArray(skRec.tugasTambahan) ? skRec.tugasTambahan : [];
+      list.forEach(r => {
+        if (!r) return;
+        const jenis = String(r.jenis || r.tugas || r.jabatan || '').trim();
+        const nama = String(r.nama || r.wali_kelas || r.nama_guru || '').trim();
+        if (!jenis || !nama) return;
+        if (/wali\s*kelas/i.test(jenis)) {
+          const key = normalizeKelasKey(jenis);
+          if (key) map[key] = nama;
+        }
+      });
+      return map;
+    }
+
+    function pickSkRecordTerbaik(skData, cfg) {
+      const riwayat = (skData && Array.isArray(skData.riwayat)) ? skData.riwayat : [];
+      if (!riwayat.length) return null;
+
+      const c = cfg || {};
+      const tpAktif = String(c.tahun_pelajaran || c.tp || '').trim().toLowerCase();
+      const semAktif = String(c.semester || '').trim().toLowerCase();
+
+      if (tpAktif || semAktif) {
+        const exact = riwayat.find(r => {
+          const rTp = String((r && (r.tahun_pelajaran || r.tp)) || '').trim().toLowerCase();
+          const rSem = String((r && r.semester) || '').trim().toLowerCase();
+          const okTp = !tpAktif || !rTp || rTp === tpAktif;
+          const okSem = !semAktif || !rSem || rSem === semAktif;
+          return okTp && okSem && (rTp || rSem);
+        });
+        if (exact) return exact;
+      }
+      return riwayat[0];
+    }
+
+    function bacaCacheWaliKelasSk() {
+      try {
+        const raw = localStorage.getItem(getSkWaliCacheKey());
+        if (!raw) return {};
+        const parsed = JSON.parse(raw);
+        return (parsed && typeof parsed === 'object') ? parsed : {};
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function simpanCacheWaliKelasSk(map) {
+      try {
+        if (!map || typeof map !== 'object') return;
+        localStorage.setItem(getSkWaliCacheKey(), JSON.stringify(map));
+      } catch (e) {}
+    }
+
+    function mergeWaliKelasFromSkBackend(skData, cfg) {
+      const merged = {};
+      const bestSk = pickSkRecordTerbaik(skData, cfg);
+      const fromSk = extractWaliKelasFromSkRecord(bestSk);
+
+      if (Object.keys(fromSk).length) {
+        Object.assign(merged, fromSk);
+        simpanCacheWaliKelasSk(fromSk);
+      } else {
+        Object.assign(merged, bacaCacheWaliKelasSk());
+      }
+      return merged;
+    }
+
+    function normalizeWaliKelasData(raw) {
+      const map = {};
+      if (!raw) return map;
+      const source = (raw && typeof raw === 'object' && !Array.isArray(raw) && raw.map && typeof raw.map === 'object')
+        ? raw.map
+        : raw;
+
+      if (Array.isArray(source)) {
+        source.forEach(r => {
+          if (!r) return;
+          const k = String(r.kelas || r.tingkat_rombel || r.rombel || r[0] || '').trim();
+          const n = String(r.wali_kelas || r.nama_wali || r.nama_guru || r.nama || r[1] || '').trim();
+          const key = normalizeKelasKey(k);
+          if (key && n) map[key] = n;
+        });
+      } else if (typeof source === 'object') {
+        Object.keys(source).forEach(k => {
+          const val = source[k];
+          const n = typeof val === 'string'
+            ? val.trim()
+            : String((val && (val.wali_kelas || val.nama_wali || val.nama)) || '').trim();
+          const key = normalizeKelasKey(k);
+          if (key && n) map[key] = n;
+        });
+      }
+      return map;
+    }
+
+    function getWaliKelasForClass(kelas) {
+      const raw = String(kelas || '').trim();
+      if (!raw) return 'Wali Kelas / Penguji';
+
+      const keyFull = normalizeKelasKey(raw);
+      const keyTingkat = keyFull.split('-')[0] || '';
+      const map = waliKelasDariSheet || {};
+
+      if (keyFull && map[keyFull]) return map[keyFull];
+      if (keyTingkat && map[keyTingkat]) return map[keyTingkat];
+
+      for (const [k, nama] of Object.entries(map)) {
+        if (!nama) continue;
+        if (keyFull && (k === keyFull || k.startsWith(keyFull + '-') || keyFull.startsWith(k + '-'))) {
+          return nama;
+        }
+      }
+      return `Wali Kelas ${raw}`;
+    }
+
+    function onKepsekManualInput() {
+      kepsekEditedManually = true;
+      renderCertificate();
+      renderPrintView();
+    }
+
+    function getSchoolHeaderHtml() {
+      const logo = SCHOOL_INFO.logoUrl ? `<img src="${esc(SCHOOL_INFO.logoUrl)}" alt="Logo" class="rapor-logo" onerror="this.style.display='none';">` : '';
+      return `
+        <div class="rapor-header">
+          ${logo}
+          <div class="rapor-title-block">
+            <p class="doc-title">LAPORAN HASIL HAFALAN JUZ AMMA</p>
+            <p class="school-name">${esc(SCHOOL_INFO.nama)}</p>
+            <p class="meta-line">NSM : ${esc(SCHOOL_INFO.nsm)} &nbsp;&nbsp; NPSN : ${esc(SCHOOL_INFO.npsn)}</p>
+            <p class="addr-line">${esc(SCHOOL_INFO.alamat)}</p>
+          </div>
+        </div>`;
+    }
+
+    function getTandaTanganFooterHtml(namaWaliKelas) {
+      const kepsekName = (document.getElementById('penandatanganPiagam').value || SCHOOL_INFO.kepsek).trim();
+      return `
+        <div class="ttd-row">
+          <div class="ttd-box">
+            <div>&nbsp;</div>
+            <div>Mengetahui,<br>Kepala Madrasah</div>
+            <div class="ttd-space"></div>
+            <div class="ttd-name">${esc(kepsekName)}</div>
+          </div>
+          <div class="ttd-box">
+            <div>${esc(getFormattedDateToday())}</div>
+            <div>Penguji / Wali Kelas,</div>
+            <div class="ttd-space"></div>
+            <div class="ttd-name">${esc((namaWaliKelas || 'Wali Kelas').trim())}</div>
+          </div>
+        </div>`;
+    }
+
+    function switchTab(tabName) {
+      ['siswa', 'hafalan', 'cetak', 'piagam'].forEach(t => {
+        document.getElementById('tab-' + t)?.classList.toggle('hidden', t !== tabName);
+        document.getElementById('nav-' + t)?.classList.toggle('active', t === tabName);
+      });
+      document.getElementById('hafalanBottomBar').style.display = (tabName === 'hafalan') ? 'block' : 'none';
+      if (tabName === 'cetak') renderPrintView();
+      if (tabName === 'piagam') renderCertificate();
+      if (tabName === 'hafalan') loadStudentSurahs();
+    }
+
+    function applySchoolConfig(state) {
+      const cfg = (state && state.config) || {};
+      if (cfg.nama_sekolah) SCHOOL_INFO.nama = cfg.nama_sekolah;
+      if (cfg.nsm) SCHOOL_INFO.nsm = cfg.nsm;
+      if (cfg.npsn) SCHOOL_INFO.npsn = cfg.npsn;
+      if (cfg.alamat_sekolah) { SCHOOL_INFO.alamat = cfg.alamat_sekolah; SCHOOL_INFO.kota = extractKabupatenFromAlamat(cfg.alamat_sekolah); }
+      if (cfg.kepala_sekolah) {
+        SCHOOL_INFO.kepsek = cfg.kepala_sekolah;
+        if (!kepsekEditedManually) document.getElementById('penandatanganPiagam').value = cfg.kepala_sekolah;
+      }
+      SCHOOL_INFO.logoUrl = resolveLogoUrlFromConfig(cfg);
+      if (SCHOOL_INFO.logoUrl) {
+        document.getElementById('headerLogoImg').src = SCHOOL_INFO.logoUrl;
+        document.getElementById('headerLogoWrap').style.display = 'flex';
+      }
+      document.getElementById('headerNamaSekolah').textContent = SCHOOL_INFO.nama;
+    }
+
+    function initApp() {
+      if (!ACTIVE_TENANT_ID) {
+        showToast('Sesi lembaga tidak ditemukan. Silakan login ulang dari Beranda.', true);
+        return;
+      }
+      Promise.all([
+        callBackend('getAppState', []),
+        callBackend('getSkPembagianTugasData', []).catch(() => null),
+        callBackend('getWaliKelasMap', []).catch(() => null),
+        callBackend('getSurahList', []),
+        callBackend('getAllStudents', [])
+      ]).then(([state, skData, wMap, sList, stList]) => {
+        applySchoolConfig(state);
+        const cfg = (state && state.config) || {};
+        const fromSheet = normalizeWaliKelasData(wMap);
+        const fromSk = mergeWaliKelasFromSkBackend(skData, cfg);
+        waliKelasDariSheet = { ...fromSheet, ...fromSk };
+        surahList = Array.isArray(sList) ? sList : [];
+        allStudents = Array.isArray(stList) ? stList : [];
+        populateFiltersAndDropdowns();
+        renderStudentsTable();
+        loadStudentSurahs();
+        renderPrintView();
+        renderCertificate();
+      }).catch(handleServerError);
+    }
+
+    function populateFiltersAndDropdowns() {
+      const classes = [...new Set(allStudents.map(s => s.kelas).filter(Boolean))].sort();
+      const optsKelas = '<option value="">Semua Kelas</option>' + classes.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
+      document.getElementById('filterKelas').innerHTML = optsKelas;
+      document.getElementById('cetakKelas').innerHTML = optsKelas;
+
+      const optsAllSiswa = allStudents.length
+        ? allStudents.map(s => `<option value="${Number(s.rowNumber)}">${esc(s.nama)} (${esc(s.kelas || '-')}) — ${s.totalHafal}/${s.totalSurah}</option>`).join('')
+        : '<option value="">-- Belum ada siswa --</option>';
+      document.getElementById('selectSiswaHafalan').innerHTML = optsAllSiswa;
+      document.getElementById('selectSiswaPiagam').innerHTML = optsAllSiswa;
+      populateCetakSiswaDropdown();
+    }
+
+    function populateCetakSiswaDropdown() {
+      const kelasFilter = document.getElementById('cetakKelas').value;
+      const list = allStudents.filter(s => !kelasFilter || s.kelas === kelasFilter);
+      const selectEl = document.getElementById('cetakSiswa');
+      selectEl.innerHTML = list.length
+        ? list.map(s => `<option value="${Number(s.rowNumber)}">${esc(s.nama)} (${esc(s.kelas || '-')}) — ${s.totalHafal}/${s.totalSurah}</option>`).join('')
+        : '<option value="">-- Tidak ada siswa di kelas ini --</option>';
+    }
+
+    function onModeCetakChange() {
+      const mode = document.getElementById('modeCetak').value;
+      document.getElementById('cetakSiswa').classList.toggle('hidden', mode === 'rekap_kelas');
+      renderPrintView();
+    }
+
+    function onCetakKelasChange() {
+      populateCetakSiswaDropdown();
+      renderPrintView();
+    }
+
+    function renderStudentsTable() {
+      const q = (document.getElementById('searchSiswa').value || '').toLowerCase();
+      const k = document.getElementById('filterKelas').value;
+      const tbody = document.getElementById('studentsTableBody');
+      const filtered = allStudents.filter(s =>
+        (String(s.nama || '').toLowerCase().includes(q) || String(s.nis || '').toLowerCase().includes(q)) && (!k || s.kelas === k)
+      );
+      if (!filtered.length) {
+        tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:var(--muted);">Tidak ada data cocok.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = filtered.map((s, i) => {
+        const pct = s.totalSurah ? Math.round((s.totalHafal / s.totalSurah) * 100) : 0;
+        return `
+          <tr>
+            <td class="td-no" style="text-align:center;">${i + 1}</td>
+            <td>
+              <div style="font-weight:800;font-size:13.5px;">${esc(s.nama)}</div>
+              <div style="font-size:11px;color:var(--muted);">NIS: ${esc(s.nis || '-')}</div>
+            </td>
+            <td style="font-weight:700;color:var(--primary-dark);">${esc(s.kelas || '-')}</td>
+            <td>
+              <span class="badge badge-ok">${s.totalHafal} / ${s.totalSurah} Surah (${pct}%)</span>
+              <div class="prog-track"><div class="prog-fill" style="width:${pct}%"></div></div>
+            </td>
+            <td class="td-actions no-print">
+              <button type="button" class="btn btn-primary" onclick="goEditHafalan(${Number(s.rowNumber)})">✏️ Hafalan</button>
+              <button type="button" class="btn btn-outline" onclick="goRaportSiswa(${Number(s.rowNumber)})">📄 Raport</button>
+            </td>
+          </tr>`;
+      }).join('');
+    }
+
+    function goEditHafalan(rowNum) {
+      document.getElementById('selectSiswaHafalan').value = String(rowNum);
+      switchTab('hafalan');
+    }
+
+    function goRaportSiswa(rowNum) {
+      const st = allStudents.find(s => Number(s.rowNumber) === Number(rowNum));
+      document.getElementById('modeCetak').value = 'detail_siswa';
+      document.getElementById('cetakKelas').value = (st && st.kelas) ? st.kelas : '';
+      populateCetakSiswaDropdown();
+      document.getElementById('cetakSiswa').value = String(rowNum);
+      document.getElementById('cetakSiswa').classList.remove('hidden');
+      switchTab('cetak');
+    }
+
+    function updateSurahCardColor(index) {
+      const box = document.getElementById(`surah-box-${index}`);
+      const sel = document.getElementById(`status-${index}`);
+      if (box && sel) box.classList.toggle('is-hafal', sel.value === 'Hafal');
+      let count = 0;
+      surahList.forEach(s => { if (document.getElementById(`status-${s.index}`)?.value === 'Hafal') count++; });
+      document.getElementById('ringkasanHafalan').textContent = `${count} / ${surahList.length} Hafal`;
+    }
+
+    function loadStudentSurahs() {
+      const st = allStudents.find(s => Number(s.rowNumber) === Number(document.getElementById('selectSiswaHafalan').value));
+      const grid = document.getElementById('surahEditorGrid');
+      if (!st) { grid.innerHTML = '<div style="color:var(--muted);padding:12px;">Pilih siswa terlebih dahulu.</div>'; return; }
+      document.getElementById('ringkasanHafalan').textContent = `${st.totalHafal} / ${st.totalSurah} Hafal`;
+      grid.innerHTML = surahList.map(s => {
+        const info = (st.surahs && st.surahs[s.index]) || { status: 'Belum hafal', note: '' };
+        const isHafal = info.status === 'Hafal';
+        return `
+          <div id="surah-box-${s.index}" class="surah-box ${isHafal ? 'is-hafal' : ''}">
+            <div class="surah-box-head">
+              <b>${esc(s.name)}</b>
+              <select id="status-${s.index}" onchange="updateSurahCardColor(${s.index})">
+                <option value="Hafal" ${isHafal ? 'selected' : ''}>Hafal</option>
+                <option value="Belum hafal" ${!isHafal ? 'selected' : ''}>Belum hafal</option>
+              </select>
+            </div>
+            <input type="text" id="note-${s.index}" value="${esc(info.note)}" placeholder="Catatan tajwid / kelancaran..." />
+          </div>`;
+      }).join('');
+    }
+
+    function saveSurahChanges() {
+      if (isSaving) return;
+      const st = allStudents.find(s => Number(s.rowNumber) === Number(document.getElementById('selectSiswaHafalan').value));
+      if (!st) return;
+      isSaving = true;
+      showToast('Menyimpan hafalan...');
+      const updatedSurahs = {};
+      surahList.forEach(s => {
+        updatedSurahs[s.index] = {
+          status: document.getElementById(`status-${s.index}`)?.value || 'Belum hafal',
+          note: document.getElementById(`note-${s.index}`)?.value || ''
+        };
+      });
+      callBackend('saveStudentData', [{
+          rowNumber: st.rowNumber,
+          nis: st.nis,
+          nama: st.nama,
+          kelas: st.kelas,
+          surahs: updatedSurahs
+        }])
+        .then(res => { isSaving = false; showToast((res && res.message) || 'Hafalan tersimpan'); initApp(); })
+        .catch(handleServerError);
+    }
+
+    function renderPrintView() {
+      const mode = document.getElementById('modeCetak').value;
+      const kelasFilter = document.getElementById('cetakKelas').value;
+      const cetakSiswaSelect = document.getElementById('cetakSiswa');
+      const area = document.getElementById('printArea');
+
+      if (mode === 'rekap_kelas') {
+        cetakSiswaSelect.classList.add('hidden');
+        const list = allStudents.filter(s => !kelasFilter || s.kelas === kelasFilter);
+        area.innerHTML = `
+          <div class="rapor-sheet">
+            ${getSchoolHeaderHtml()}
+            <div style="margin-bottom:8px;font-size:12px;">
+              <b>REKAPITULASI CAPAIAN HAFALAN JUZ AMMA</b> — ${kelasFilter ? 'Kelas ' + esc(kelasFilter) : 'Semua Kelas'}
+            </div>
+            <table class="tbl-compact">
+              <thead>
+                <tr>
+                  <th style="width:36px;">No</th>
+                  <th style="width:95px;">NIS</th>
+                  <th style="text-align:left;">Nama Siswa</th>
+                  <th style="width:105px;">Kelas</th>
+                  <th style="width:90px;">Hafal</th>
+                  <th style="width:65px;">%</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${list.map((s, i) => {
+                  const pct = s.totalSurah ? ((s.totalHafal / s.totalSurah) * 100).toFixed(1) : '0.0';
+                  return `
+                    <tr>
+                      <td style="text-align:center;">${i + 1}</td>
+                      <td style="text-align:center;">${esc(s.nis || '-')}</td>
+                      <td><b>${esc(s.nama)}</b></td>
+                      <td style="text-align:center;">${esc(s.kelas || '-')}</td>
+                      <td style="text-align:center;"><b>${s.totalHafal}</b> / ${s.totalSurah}</td>
+                      <td style="text-align:center;">${pct}%</td>
+                    </tr>`;
+                }).join('') || '<tr><td colspan="6" style="text-align:center;">Belum ada data.</td></tr>'}
+              </tbody>
+            </table>
+            ${getTandaTanganFooterHtml(getWaliKelasForClass(kelasFilter))}
+          </div>`;
+        return;
+      }
+
+      cetakSiswaSelect.classList.remove('hidden');
+      const st = allStudents.find(s => Number(s.rowNumber) === Number(cetakSiswaSelect.value));
+      if (!st) { area.innerHTML = '<div style="color:var(--muted);padding:12px;">Pilih siswa untuk mencetak raport.</div>'; return; }
+
+      const pct = st.totalSurah ? Math.round((st.totalHafal / st.totalSurah) * 100) : 0;
+      const belumHafal = Math.max(0, Number(st.totalSurah || 0) - Number(st.totalHafal || 0));
+      const half = Math.ceil(surahList.length / 2);
+      const leftList = surahList.slice(0, half);
+      const rightList = surahList.slice(half);
+
+      const buildRows = (list, offset) => list.map((s, i) => {
+        const info = (st.surahs && st.surahs[s.index]) || { status: 'Belum hafal', note: '' };
+        const isOk = info.status === 'Hafal';
+        const namaSurah = String(s.name || '').replace(/^\d+\.\s*/, '');
+        return `
+          <tr>
+            <td style="width:24px;text-align:center;">${offset + i + 1}</td>
+            <td style="width:1%;white-space:nowrap;"><b>${esc(namaSurah)}</b></td>
+            <td style="width:46px;text-align:center;"><span class="st-pill ${isOk ? 'ok' : 'no'}">${isOk ? 'Hafal' : 'Belum'}</span></td>
+            <td style="color:#475569;">${esc(info.note || '-')}</td>
+          </tr>`;
+      }).join('');
+
+      const summaryHtml = `
+        <div class="print-summary-note">
+          <b>Ringkasan:</b> Hafal ${st.totalHafal} surah &bull; Belum hafal ${belumHafal} surah &bull; Total ${st.totalSurah} surah.
+        </div>`;
+
+      area.innerHTML = `
+        <div class="rapor-sheet">
+          ${getSchoolHeaderHtml()}
+          <div class="rapor-meta-card">
+            <div class="rapor-meta-grid">
+              <span>Nama</span><b>: ${esc(st.nama)}</b>
+              <span>NIS</span><span>: ${esc(st.nis || '-')}</span>
+              <span>Kelas</span><span>: ${esc(st.kelas || '-')}</span>
+            </div>
+            <div class="rapor-meta-summary">
+              <div style="font-size:9.5px;font-weight:700;color:#475569;text-transform:uppercase;">Capaian Juz Amma</div>
+              <div class="big-score">${st.totalHafal} / ${st.totalSurah} Surah (${pct}%)</div>
+              <div class="rapor-bar-bg"><div class="rapor-bar-fill" style="width:${pct}%"></div></div>
+            </div>
+          </div>
+          <div class="surah-print-2col">
+            <table class="tbl-compact">
+              <thead><tr><th>No</th><th style="width:1%;white-space:nowrap;text-align:left;">Nama Surah</th><th>Status</th><th>Catatan</th></tr></thead>
+              <tbody>${buildRows(leftList, 0)}</tbody>
+            </table>
+            <table class="tbl-compact">
+              <thead><tr><th>No</th><th style="width:1%;white-space:nowrap;text-align:left;">Nama Surah</th><th>Status</th><th>Catatan</th></tr></thead>
+              <tbody>${buildRows(rightList, half)}</tbody>
+            </table>
+          </div>
+          ${summaryHtml}
+          ${getTandaTanganFooterHtml(getWaliKelasForClass(st.kelas))}
+        </div>`;
+    }
+
+    function renderCertificate() {
+      const st = allStudents.find(s => Number(s.rowNumber) === Number(document.getElementById('selectSiswaPiagam').value));
+      const area = document.getElementById('certificateArea');
+      if (!st) { area.innerHTML = '<div style="color:var(--muted);">Pilih siswa untuk menampilkan piagam.</div>'; return; }
+      const logo = SCHOOL_INFO.logoUrl ? `<img src="${esc(SCHOOL_INFO.logoUrl)}" alt="Logo" class="cert-logo" onerror="this.style.display='none';">` : '';
+      area.innerHTML = `
+        <div class="certificate">
+          ${logo}
+          <div style="font-size:12px;font-weight:700;color:#78350f;">${esc(SCHOOL_INFO.nama)} • NSM: ${esc(SCHOOL_INFO.nsm)}</div>
+          <h2>PIAGAM PENGHARGAAN</h2>
+          <p style="margin:6px 0;">Diberikan dengan bangga kepada:</p>
+          <div class="student-name">${esc(st.nama)}</div>
+          <p style="margin:4px 0;">NIS: <b>${esc(st.nis || '-')}</b> &nbsp;|&nbsp; Kelas: <b>${esc(st.kelas || '-')}</b></p>
+          <p style="max-width:600px;margin:12px auto;line-height:1.55;">Atas capaian dan ketekunannya menghafalkan Al-Qur'an Juz Amma sebanyak <b>${st.totalHafal} dari ${st.totalSurah} surah</b> dengan predikat <b>"${esc(document.getElementById('predikatPiagam').value)}"</b>.</p>
+          <div style="margin-top:24px;display:flex;justify-content:flex-end;padding-right:24px;">
+            <div style="text-align:center;"><div>${esc(getFormattedDateToday())}</div><div style="margin-bottom:52px;">Kepala Madrasah,</div><b style="text-decoration:underline;">${esc(document.getElementById('penandatanganPiagam').value)}</b></div>
+          </div>
+        </div>`;
+    }
+
+    window.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>

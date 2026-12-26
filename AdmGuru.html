@@ -3,688 +3,983 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AdmGuru — Administrasi Guru Multi-Lembaga</title>
+  <title>AdmGuru — Generator Prompt &amp; Bundle Perangkat Ajar</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <script src="js/api.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+          colors: {
+            madrasah: {
+              50: '#E8F5E9', 100: '#C8E6C9', 200: '#A5D6A7',
+              500: '#2E7D32', 600: '#256B28', 700: '#1B5E20',
+              800: '#144718', 900: '#0D3010'
+            }
+          }
+        }
+      }
+    };
+  </script>
   <style>
-    .paper-adm {
-      width: 330mm;
-      min-height: 215mm;
-      background: #fff;
-      padding: 10mm 12mm;
-      margin: 0 auto 24px;
-      box-shadow: 0 4px 18px rgba(0,0,0,0.12);
-      font-family: "Times New Roman", Times, serif;
-      color: #000;
-      font-size: 9.5pt;
-    }
-    table.adm-tbl { width: 100%; border-collapse: collapse; font-size: 8.5pt; }
-    table.adm-tbl th, table.adm-tbl td { border: 1px solid #000; padding: 4px 5px; vertical-align: top; }
-    table.adm-tbl th { background: #e2e8f0; text-align: center; }
-    .tab-btn.active { background: #065f46; color: #fff; }
-    @media print {
-      .no-print { display: none !important; }
-      body { background: #fff; }
-      .paper-adm { width: auto; min-height: auto; box-shadow: none; padding: 0; margin: 0; }
-      @page { size: 330mm 215mm; margin: 8mm; }
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #f1f5f9; }
+    ::-webkit-scrollbar-thumb { background: #A5D6A7; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #1B5E20; }
+    .prompt-pre {
+      white-space: pre-wrap;
+      word-break: break-word;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
     }
   </style>
+  <script src="js/api.js"></script>
 </head>
-<body class="bg-slate-50 text-slate-800 min-h-screen">
-  <header class="bg-emerald-700 text-white shadow no-print sticky top-0 z-30">
-    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-2">
-      <div>
-        <h1 class="text-lg font-bold">AdmGuru</h1>
-        <p id="subInfo" class="text-xs text-emerald-100">Administrasi Guru • RPE, CP, TP, ATP, Prota, Promes &amp; Modul Ajar</p>
+<body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col">
+
+  <header class="bg-madrasah-700 text-white shadow-md sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-xl bg-white/15 border border-white/20 flex items-center justify-center shrink-0">
+          <svg class="w-6 h-6 text-madrasah-50" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path>
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-lg sm:text-xl font-bold leading-tight">AdmGuru — Generator Prompt &amp; Bundle Perangkat Ajar</h1>
+          <p id="lblLembagaSub" class="text-xs sm:text-sm text-madrasah-100">Memuat pengaturan lembaga &amp; Kaldik...</p>
+        </div>
       </div>
-      <div class="flex flex-wrap gap-2">
-        <button type="button" onclick="navigatePage('beranda')" class="px-3 py-1.5 rounded-lg bg-emerald-800 hover:bg-emerald-900 text-xs font-semibold">&larr; Beranda</button>
-        <button type="button" onclick="navigatePage('kaldik')" class="px-3 py-1.5 rounded-lg bg-emerald-800 hover:bg-emerald-900 text-xs font-semibold">Kaldik</button>
-        <button type="button" onclick="navigatePage('sk-pembagian-tugas')" class="px-3 py-1.5 rounded-lg bg-emerald-800 hover:bg-emerald-900 text-xs font-semibold">SK &amp; Jadwal</button>
-        <button type="button" onclick="hitungRpe()" class="px-3 py-1.5 rounded-lg bg-sky-500 hover:bg-sky-600 text-white text-xs font-bold">Hitung RPE</button>
-        <button type="button" onclick="simpanRpe('FINAL')" class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold">Kunci RPE</button>
-        <button type="button" onclick="simpanSemuaAdmGuru()" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">Simpan AdmGuru</button>
-        <button type="button" onclick="window.print()" class="px-3 py-1.5 rounded-lg bg-white text-emerald-800 text-xs font-bold">Cetak / PDF</button>
+      <div class="flex flex-wrap items-center gap-2">
+        <span id="tenantBadge" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-white/15 border border-white/20">ID Lembaga: -</span>
+        <button type="button" onclick="syncUpstreamBundle()" class="px-3 py-2 text-xs font-semibold bg-white/10 hover:bg-white/20 rounded-lg border border-white/20 transition">Sinkron Induk</button>
+        <button type="button" onclick="saveBundleToSheet()" class="px-3 py-2 text-xs font-semibold bg-slate-900 hover:bg-slate-800 rounded-lg transition">Simpan Bundle</button>
+        <button type="button" onclick="copyAllCurrentTab()" class="px-3.5 py-2 text-xs font-bold bg-madrasah-50 text-madrasah-800 hover:bg-white rounded-lg shadow-sm transition">Salin Semua di Tab Ini</button>
       </div>
     </div>
   </header>
 
-  <main class="max-w-7xl mx-auto px-4 py-4 space-y-4 no-print">
-    <!-- Filter Utama -->
-    <div class="bg-white rounded-xl border border-slate-200 p-4 flex flex-wrap items-end gap-3">
-      <div>
-        <label class="block text-xs font-semibold text-slate-600 mb-1">Kode Lembaga</label>
-        <input id="fKode" onchange="loadData()" class="rounded-lg border border-slate-300 px-3 py-1.5 text-sm w-36 bg-slate-50" />
-      </div>
-      <div>
-        <label class="block text-xs font-semibold text-slate-600 mb-1">Tahun Pelajaran</label>
-        <input id="fTapel" value="2026/2027" onchange="loadData()" class="rounded-lg border border-slate-300 px-3 py-1.5 text-sm w-32" />
-      </div>
-      <div>
-        <label class="block text-xs font-semibold text-slate-600 mb-1">Semester</label>
-        <select id="fSem" onchange="loadData()" class="rounded-lg border border-slate-300 px-3 py-1.5 text-sm bg-white">
-          <option value="Ganjil">Ganjil (Jul–Des)</option>
-          <option value="Genap">Genap (Jan–Jun)</option>
-        </select>
-      </div>
-      <div>
-        <label class="block text-xs font-semibold text-slate-600 mb-1">Acuan Mapel / Rombel</label>
-        <select id="selMapel" onchange="pilihMapelAcuan()" class="rounded-lg border border-slate-300 px-3 py-1.5 text-sm bg-white min-w-[240px]"></select>
-      </div>
-      <div>
-        <label class="block text-xs font-semibold text-slate-600 mb-1">Mode PE</label>
-        <select id="fMode" class="rounded-lg border border-slate-300 px-3 py-1.5 text-sm bg-white">
-          <option value="jadwal">Aktual Jadwal</option>
-          <option value="heb">Proporsional HEB</option>
-        </select>
-      </div>
-      <label class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 pb-2">
-        <input id="fPotongUjian" type="checkbox" class="rounded" />
-        Potong hari ujian
-      </label>
-      <div id="badgeAcuan" class="text-xs font-bold px-3 py-1.5 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200 ml-auto">
-        Acuan: -
-      </div>
-    </div>
+  <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 flex-1">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
 
-    <!-- Tab Menu AdmGuru -->
-    <div class="flex flex-wrap items-center gap-2">
-      <button type="button" data-tab="rpe" onclick="setTab('rpe')" class="tab-btn active px-3.5 py-2 rounded-lg bg-white border border-slate-200 text-xs font-bold">1. RPE</button>
-      <button type="button" data-tab="cptp" onclick="setTab('cptp')" class="tab-btn px-3.5 py-2 rounded-lg bg-white border border-slate-200 text-xs font-bold">2. CP &amp; TP</button>
-      <button type="button" data-tab="atp" onclick="setTab('atp')" class="tab-btn px-3.5 py-2 rounded-lg bg-white border border-slate-200 text-xs font-bold">3. ATP</button>
-      <button type="button" data-tab="prota" onclick="setTab('prota')" class="tab-btn px-3.5 py-2 rounded-lg bg-white border border-slate-200 text-xs font-bold">4. Prota &amp; Promes</button>
-      <button type="button" data-tab="modul" onclick="setTab('modul')" class="tab-btn px-3.5 py-2 rounded-lg bg-white border border-slate-200 text-xs font-bold">5. Modul Ajar</button>
-      <button type="button" data-tab="prompt" onclick="setTab('prompt')" class="tab-btn px-3.5 py-2 rounded-lg bg-white border border-slate-200 text-xs font-bold">6. Prompt AI</button>
-      <span id="statusMsg" class="text-xs text-slate-500 ml-auto"></span>
-    </div>
-
-    <!-- Panel 2: CP & TP -->
-    <section id="panel-cptp" class="hidden bg-white rounded-xl border border-slate-200 p-4 space-y-3">
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-        <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1">Capaian Pembelajaran (CP)</label>
-          <textarea id="txtCp" rows="5" oninput="renderKertas()" placeholder="Tempel atau tulis rumusan CP sesuai fase..." class="w-full rounded-lg border border-slate-300 p-2.5 text-xs"></textarea>
-        </div>
-        <div>
-          <div class="flex items-center justify-between mb-1">
-            <label class="block text-xs font-semibold text-slate-600">Tujuan Pembelajaran (TP — 1 baris = 1 TP)</label>
-            <button type="button" onclick="sinkronTpKeAtp()" class="text-xs font-semibold text-emerald-700 hover:underline">Salin ke ATP &rarr;</button>
+      <!-- PANEL KIRI -->
+      <section class="lg:col-span-4 space-y-5">
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+          <div class="bg-madrasah-50 px-5 py-3.5 border-b border-madrasah-100 flex items-center justify-between">
+            <h2 class="text-sm font-bold text-madrasah-800 flex items-center gap-2">
+              <span class="w-5 h-5 rounded-full bg-madrasah-700 text-white text-xs flex items-center justify-center font-bold">1</span>
+              Identitas Perangkat &amp; Guru
+            </h2>
+            <button type="button" onclick="resetCascadingFilter()" class="text-[11px] font-semibold text-madrasah-700 hover:underline">Reset Filter</button>
           </div>
-          <textarea id="txtTpLines" rows="5" oninput="syncTpFromLines(); renderKertas()" placeholder="TP 1: Memahami konsep dasar...&#10;TP 2: Menganalisis studi kasus..." class="w-full rounded-lg border border-slate-300 p-2.5 text-xs"></textarea>
+
+          <div class="p-5 space-y-3.5 text-sm">
+            <div>
+              <label for="selGuru" class="block text-xs font-semibold text-slate-600 mb-1">Nama Guru (dari Jadwal)</label>
+              <select id="selGuru" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white focus:border-madrasah-500 outline-none">
+                <option value="">-- Pilih Guru --</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="selMapel" class="block text-xs font-semibold text-slate-600 mb-1">Mata Pelajaran (berantai)</label>
+              <select id="selMapel" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white focus:border-madrasah-500 outline-none">
+                <option value="">-- Pilih Mapel --</option>
+              </select>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label for="selKelas" class="block text-xs font-semibold text-slate-600 mb-1">Kelas / Rombel</label>
+                <select id="selKelas" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white focus:border-madrasah-500 outline-none">
+                  <option value="">-- Pilih Kelas --</option>
+                </select>
+              </div>
+              <div>
+                <label for="inputSemester" class="block text-xs font-semibold text-slate-600 mb-1">Semester</label>
+                <select id="inputSemester" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white focus:border-madrasah-500 outline-none">
+                  <option value="Ganjil">Ganjil</option>
+                  <option value="Genap" selected>Genap</option>
+                  <option value="1 Tahun (Ganjil & Genap)">1 Tahun Penuh</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label for="inputTahun" class="block text-xs font-semibold text-slate-600 mb-1">Tahun Pelajaran</label>
+                <input id="inputTahun" type="text" value="2026/2027" class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:border-madrasah-500 outline-none">
+              </div>
+              <div>
+                <label for="inputDurasiJp" class="block text-xs font-semibold text-slate-600 mb-1">Menit / 1 JP</label>
+                <input id="inputDurasiJp" type="number" min="20" max="60" value="35" class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:border-madrasah-500 outline-none">
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label for="inputSekolah" class="block text-xs font-semibold text-slate-600 mb-1">Nama Madrasah</label>
+                <input id="inputSekolah" type="text" value="Madrasah" class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:border-madrasah-500 outline-none">
+              </div>
+              <div>
+                <label for="inputBundleId" class="block text-xs font-semibold text-slate-600 mb-1">ID Bundle</label>
+                <input id="inputBundleId" type="text" readonly placeholder="(Otomatis)" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 font-semibold text-madrasah-800">
+              </div>
+            </div>
+
+            <div id="rekapJadwalCard" class="p-3.5 rounded-xl bg-madrasah-50/80 border border-madrasah-200 space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <div>
+                  <div class="text-xs font-bold text-madrasah-900">Rekap Mapel &amp; JP dari Jadwal</div>
+                  <div id="rekapJadwalMeta" class="text-[11px] text-slate-600">Pilih guru untuk melihat beban mengajar</div>
+                </div>
+                <span id="rekapTotalBadge" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-madrasah-700 text-white shrink-0">0 JP/mgg</span>
+              </div>
+              <div id="rekapJadwalList" class="space-y-1.5 text-xs">
+                <div class="text-slate-500 italic">Belum ada data jadwal dimuat.</div>
+              </div>
+            </div>
+          </div>
         </div>
-      </div>
-    </section>
 
-    <!-- Panel 3: ATP -->
-    <section id="panel-atp" class="hidden bg-white rounded-xl border border-slate-200 p-4 space-y-3">
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <div class="text-xs font-bold text-slate-700">Alur Tujuan Pembelajaran (ATP) — Wajib selaras dengan Total JP RPE</div>
-        <div class="flex gap-2">
-          <button type="button" onclick="tambahBarisAtp()" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-semibold">+ Baris ATP</button>
-          <button type="button" onclick="bagiRataJpAtp()" class="px-3 py-1.5 rounded-lg bg-slate-700 text-white text-xs font-semibold">Bagi Rata JP RPE</button>
+        <!-- Card 2: RPE Otomatis dari Kaldik & Alokasi JP -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+          <div class="bg-madrasah-50 px-5 py-3.5 border-b border-madrasah-100 flex items-center justify-between">
+            <h2 class="text-sm font-bold text-madrasah-800 flex items-center gap-2">
+              <span class="w-5 h-5 rounded-full bg-madrasah-700 text-white text-xs flex items-center justify-center font-bold">2</span>
+              RPE Otomatis &amp; Alokasi JP
+            </h2>
+            <button type="button" onclick="hitungRpeDariKaldik_(true)" class="text-[11px] font-semibold text-madrasah-700 hover:underline">Hitung Ulang</button>
+          </div>
+          <div class="p-5 space-y-3.5 text-sm">
+            <div class="rounded-xl bg-sky-50 border border-sky-200 p-3 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-bold text-sky-900 uppercase">Hari Mengajar (Sinkron Kaldik)</span>
+                <button type="button" onclick="clearHariChecked()" class="text-[10px] font-semibold text-sky-700 hover:underline">Kosongkan</button>
+              </div>
+              <div class="flex flex-wrap gap-1.5">
+                <label class="inline-flex items-center gap-1 px-2 py-1 rounded bg-white border border-sky-300 cursor-pointer text-[11px] font-semibold text-slate-700"><input type="checkbox" class="chk-hari accent-madrasah-700" value="0" onchange="hitungRpeDariKaldik_(true)" /> Min</label>
+                <label class="inline-flex items-center gap-1 px-2 py-1 rounded bg-white border border-sky-300 cursor-pointer text-[11px] font-semibold text-slate-700"><input type="checkbox" class="chk-hari accent-madrasah-700" value="1" onchange="hitungRpeDariKaldik_(true)" /> Sen</label>
+                <label class="inline-flex items-center gap-1 px-2 py-1 rounded bg-white border border-sky-300 cursor-pointer text-[11px] font-semibold text-slate-700"><input type="checkbox" class="chk-hari accent-madrasah-700" value="2" onchange="hitungRpeDariKaldik_(true)" /> Sel</label>
+                <label class="inline-flex items-center gap-1 px-2 py-1 rounded bg-white border border-sky-300 cursor-pointer text-[11px] font-semibold text-slate-700"><input type="checkbox" class="chk-hari accent-madrasah-700" value="3" onchange="hitungRpeDariKaldik_(true)" /> Rab</label>
+                <label class="inline-flex items-center gap-1 px-2 py-1 rounded bg-white border border-sky-300 cursor-pointer text-[11px] font-semibold text-slate-700"><input type="checkbox" class="chk-hari accent-madrasah-700" value="4" onchange="hitungRpeDariKaldik_(true)" /> Kam</label>
+                <label class="inline-flex items-center gap-1 px-2 py-1 rounded bg-white border border-sky-300 cursor-pointer text-[11px] font-semibold text-slate-700"><input type="checkbox" class="chk-hari accent-madrasah-700" value="5" onchange="hitungRpeDariKaldik_(true)" /> Jum</label>
+                <label class="inline-flex items-center gap-1 px-2 py-1 rounded bg-white border border-sky-300 cursor-pointer text-[11px] font-semibold text-slate-700"><input type="checkbox" class="chk-hari accent-madrasah-700" value="6" onchange="hitungRpeDariKaldik_(true)" /> Sab</label>
+              </div>
+              <div id="rpeKaldikStatus" class="text-[10px] text-sky-800">Menunggu data Kaldik...</div>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2.5">
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Total JP</label>
+                <input id="inputTotalJp" type="number" min="2" max="400" value="28" class="w-full px-2.5 py-2 rounded-xl border border-madrasah-200 bg-madrasah-50/50 font-bold text-madrasah-800 text-center">
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-600 mb-1">JP / Minggu</label>
+                <input id="inputJpPerPertemuan" type="number" min="1" max="24" value="2" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 font-bold text-center">
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Pekan Ef.</label>
+                <input id="inputMingguEfektif" type="number" min="1" max="52" value="14" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 font-bold text-center">
+              </div>
+            </div>
+
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between text-xs">
+              <span class="text-slate-600 font-medium">Estimasi Modul Ajar:</span>
+              <span id="summaryPertemuanBadge" class="px-2.5 py-1 rounded-full bg-madrasah-700 text-white font-bold">14 Pertemuan (28 JP)</span>
+            </div>
+
+            <label for="fileRpe" class="flex flex-col items-center justify-center w-full h-14 border border-dashed border-madrasah-200 rounded-xl cursor-pointer bg-madrasah-50/30 hover:bg-madrasah-50 transition px-3 text-center">
+              <span id="rpeFileLabel" class="text-[11px] text-slate-600 font-semibold">Lampiran RPE eksternal (opsional)</span>
+              <span id="rpeFileMeta" class="text-[10px] text-slate-400">PDF, DOCX, XLSX, CSV</span>
+              <input id="fileRpe" type="file" accept=".pdf,.doc,.docx,.xls,.xlsx,.csv,.txt" class="hidden">
+            </label>
+          </div>
         </div>
-      </div>
-      <div class="overflow-x-auto">
-        <table class="w-full text-xs border border-slate-200">
-          <thead class="bg-slate-100">
-            <tr>
-              <th class="p-2 border w-12">No</th>
-              <th class="p-2 border">Elemen / Topik</th>
-              <th class="p-2 border">Alur Tujuan Pembelajaran (ATP)</th>
-              <th class="p-2 border w-24">JP</th>
-              <th class="p-2 border w-28">Semester/Bulan</th>
-              <th class="p-2 border w-16">Aksi</th>
-            </tr>
-          </thead>
-          <tbody id="tbodyAtpEditor"></tbody>
-        </table>
-      </div>
-      <div id="validasiJpBox" class="text-xs font-bold px-3 py-2 rounded-lg bg-slate-100 text-slate-700"></div>
-    </section>
 
-    <!-- Panel 4: Prota & Promes -->
-    <section id="panel-prota" class="hidden bg-white rounded-xl border border-slate-200 p-4 space-y-3">
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <div class="text-xs font-bold text-slate-700">Distribusi Prota &amp; Promes (Mengikuti JP Bulanan RPE)</div>
-        <button type="button" onclick="generateProtaPromesDariAtp()" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-semibold">Susun Otomatis dari ATP &amp; RPE</button>
-      </div>
-      <p class="text-xs text-slate-500">Klik "Susun Otomatis dari ATP &amp; RPE" untuk menyebarkan JP ATP ke bulan-bulan aktif sesuai kuota RPE, lalu cetak lewat tombol <b>Cetak / PDF</b>.</p>
-    </section>
-
-    <!-- Panel 5: Modul Ajar -->
-    <section id="panel-modul" class="hidden bg-white rounded-xl border border-slate-200 p-4 space-y-3">
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <div class="text-xs font-bold text-slate-700">Daftar Modul Ajar / RPP per Pertemuan</div>
-        <button type="button" onclick="tambahModul()" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-semibold">+ Modul Ajar</button>
-      </div>
-      <div id="modulEditorList" class="space-y-3"></div>
-    </section>
-
-    <!-- Panel 6: Prompt AI -->
-    <section id="panel-prompt" class="hidden bg-white rounded-xl border border-slate-200 p-4 space-y-3">
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <div class="text-xs font-bold text-slate-700">Prompt Terkunci RPE (Salin ke AI &rarr; Tempel Hasil JSON/CP)</div>
-        <div class="flex gap-2">
-          <button type="button" onclick="buatPromptRpe()" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-semibold">Generate Prompt</button>
-          <button type="button" onclick="salinPrompt()" class="px-3 py-1.5 rounded-lg bg-slate-700 text-white text-xs font-semibold">Salin</button>
-          <button type="button" onclick="terapkanJsonHasilAi()" class="px-3 py-1.5 rounded-lg bg-indigo-600 text-white text-xs font-semibold">Terapkan JSON ke Tab</button>
+        <!-- Card 3: Buku Sumber -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+          <div class="bg-madrasah-50 px-5 py-3.5 border-b border-madrasah-100">
+            <h2 class="text-sm font-bold text-madrasah-800 flex items-center gap-2">
+              <span class="w-5 h-5 rounded-full bg-madrasah-700 text-white text-xs flex items-center justify-center font-bold">3</span>
+              Buku Sumber &amp; Daftar Isi
+            </h2>
+          </div>
+          <div class="p-5 space-y-3 text-sm">
+            <input id="inputLinkBuku" type="url" value="https://online.fliphtml5.com/bcfou/mbsg/" placeholder="Link buku..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs">
+            <textarea id="inputDaftarIsi" rows="4" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs leading-relaxed">Bab 1: Peran &amp; Keteladanan Wali Songo dalam Dakwah Islam di Nusantara
+Bab 2: Ulama &amp; Tokoh Penyebar Islam Daerah serta Kearifan Lokal
+Bab 3: Perkembangan Pesantren &amp; Pendidikan Islam di Indonesia
+Bab 4: Moderasi Beragama, Toleransi &amp; Cinta Tanah Air</textarea>
+          </div>
         </div>
-      </div>
-      <textarea id="txtPrompt" rows="7" placeholder="Klik Generate Prompt..." class="w-full rounded-lg border border-slate-300 p-2.5 text-xs font-mono bg-slate-50"></textarea>
-      <div>
-        <label class="block text-xs font-semibold text-slate-600 mb-1">Tempel JSON Hasil AI (format: {"cpText":"","tp":[""],"atp":[{"elemen":"","tujuan":"","jp":4,"bulan":"Jul"}],"modulAjar":[{"judul":"","alokasiJp":2,"tujuan":"","langkah":"","asesmen":""}]})</label>
-        <textarea id="txtJsonAi" rows="4" class="w-full rounded-lg border border-slate-300 p-2.5 text-xs font-mono"></textarea>
-      </div>
-    </section>
+
+        <!-- Card 4: Distribusi Bab -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+          <div class="bg-madrasah-50 px-5 py-3.5 border-b border-madrasah-100 flex items-center justify-between">
+            <h2 class="text-sm font-bold text-madrasah-800 flex items-center gap-2">
+              <span class="w-5 h-5 rounded-full bg-madrasah-700 text-white text-xs flex items-center justify-center font-bold">4</span>
+              Distribusi Bab &amp; JP
+            </h2>
+            <button type="button" onclick="addBabRow()" class="text-xs font-semibold text-madrasah-700 bg-white px-2.5 py-1 rounded-lg border border-madrasah-200">+ Tambah Bab</button>
+          </div>
+          <div class="p-4 space-y-2.5">
+            <div id="babListContainer" class="space-y-2"></div>
+            <div id="babJpSyncNotice" class="mt-3 p-2.5 rounded-xl text-xs font-medium flex items-center justify-between border"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PANEL KANAN -->
+      <section class="lg:col-span-8 space-y-5">
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-3">
+            <div>
+              <h2 class="text-sm font-bold text-slate-800">Pelacak Alokasi JP &amp; Progres Pengerjaan</h2>
+              <p id="progressSubtitle" class="text-xs text-slate-500 mt-0.5">0 prompt selesai</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 text-xs">
+              <span class="px-2.5 py-1 rounded-full bg-madrasah-50 text-madrasah-800 font-semibold border border-madrasah-100">Total RPE: <strong id="statTotalJp">28 JP</strong></span>
+              <span class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 font-semibold border border-emerald-200">Tergenerate: <strong id="statCoveredJp">28 JP</strong></span>
+              <span class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 font-semibold">Sisa: <strong id="statRemainingJp">0 JP</strong></span>
+            </div>
+          </div>
+          <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden">
+            <div id="progressBarFill" class="h-full bg-madrasah-700 rounded-full transition-all duration-300" style="width:0%"></div>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-2 flex flex-wrap gap-1.5" role="tablist">
+          <button type="button" data-tab="rpe" class="tab-btn flex-1 min-w-[85px] px-3 py-2.5 rounded-xl text-xs font-bold text-slate-600 hover:bg-madrasah-50">0. RPE</button>
+          <button type="button" data-tab="cp" class="tab-btn flex-1 min-w-[95px] px-3 py-2.5 rounded-xl text-xs font-bold text-slate-600 hover:bg-madrasah-50">1. Prompt CP</button>
+          <button type="button" data-tab="tpatp" class="tab-btn flex-1 min-w-[95px] px-3 py-2.5 rounded-xl text-xs font-bold text-slate-600 hover:bg-madrasah-50">2. TP &amp; ATP</button>
+          <button type="button" data-tab="prota" class="tab-btn flex-1 min-w-[95px] px-3 py-2.5 rounded-xl text-xs font-bold text-slate-600 hover:bg-madrasah-50">3. Prota</button>
+          <button type="button" data-tab="promes" class="tab-btn flex-1 min-w-[95px] px-3 py-2.5 rounded-xl text-xs font-bold text-slate-600 hover:bg-madrasah-50">4. Promes</button>
+          <button type="button" data-tab="modul" class="tab-btn flex-1 min-w-[135px] px-3 py-2.5 rounded-xl text-xs font-bold bg-madrasah-700 text-white flex items-center justify-center gap-1.5">
+            5. Modul Ajar <span id="modulTabBadge" class="px-1.5 py-0.5 rounded-full text-[10px] bg-madrasah-100 text-madrasah-800">14</span>
+          </button>
+        </div>
+
+        <div id="promptOutputContainer" class="space-y-4"></div>
+
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+          <div class="flex items-center justify-between mb-3">
+            <h2 class="text-sm font-bold text-slate-800">Bundle Tersimpan di Lembaga (Google Sheet)</h2>
+            <button type="button" onclick="loadBundles()" class="px-3 py-1.5 text-xs font-semibold rounded-lg border border-slate-300 hover:bg-slate-50">Segarkan</button>
+          </div>
+          <div class="overflow-x-auto border border-slate-200 rounded-xl">
+            <table class="w-full text-xs">
+              <thead class="bg-slate-50 text-slate-600 uppercase">
+                <tr>
+                  <th class="p-2.5 text-left">ID / Waktu</th>
+                  <th class="p-2.5 text-left">Mapel</th>
+                  <th class="p-2.5 text-left">Kelas / Sem</th>
+                  <th class="p-2.5 text-center">Sah</th>
+                  <th class="p-2.5 text-center">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="bundleTbody" class="divide-y divide-slate-100">
+                <tr><td colspan="5" class="p-4 text-center text-slate-400">Belum ada bundle tersimpan.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </div>
   </main>
 
-  <!-- Area Kertas Cetak F4 Landscape -->
-  <div id="paperArea" class="px-2 pb-10 overflow-x-auto"></div>
+  <div id="toastBox" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+    <div id="toastInner" class="bg-madrasah-800 text-white px-4 py-3 rounded-xl shadow-lg text-xs font-semibold"></div>
+  </div>
 
   <script>
-    wajibLogin();
+    const BULAN_NAMA = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+    const HARI_NAMA = ['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
 
-    function navigatePage(pageKey) {
-      if (!pageKey || pageKey === 'beranda' || pageKey === 'index') window.location.href = 'index.html';
-      else window.location.href = pageKey + '.html';
+    function resolveTenant_() {
+      const q = new URLSearchParams(location.search).get('tenant') || '';
+      let sheetId = (q || (typeof getTenantId === 'function' ? getTenantId() : '') || localStorage.getItem('KKM_TENANT_ID') || '').trim();
+      let namaLembaga = ((typeof getNamaLembaga === 'function' ? getNamaLembaga() : '') || localStorage.getItem('KKM_NAMA') || '').trim();
+      try {
+        const raw = sessionStorage.getItem('KKM_SESSION') || localStorage.getItem('KKM_SESSION') || localStorage.getItem('lembaga_session') || '';
+        if (raw) {
+          const s = JSON.parse(raw);
+          sheetId = sheetId || s.idSheet || s.tenantId || s.sheetId || '';
+          namaLembaga = namaLembaga || s.namaLembaga || s.namaMadrasah || '';
+        }
+      } catch (e) {}
+      return { sheetId, namaLembaga };
     }
 
-    const BULAN_SHORT = {
-      '01':'Jan','02':'Feb','03':'Mar','04':'Apr','05':'Mei','06':'Jun',
-      '07':'Jul','08':'Agu','09':'Sep','10':'Okt','11':'Nov','12':'Des'
+    const normKey = s => String(s || '').trim().replace(/\s+/g, ' ').toLowerCase();
+    const escHtml = s => String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+
+    const TENANT = resolveTenant_();
+    const state = {
+      activeTab: 'rpe',
+      rpeFileName: '',
+      rpeFileSize: '',
+      jadwalRows: [],
+      guruFallback: [],
+      kelasFallback: [],
+      kaldikItems: [],
+      liburRutin: [5], // Default libur Jumat
+      rpeRows: [],
+      babs: [
+        { id: 1, title: 'Bab 1: Peran & Keteladanan Wali Songo', jp: 8 },
+        { id: 2, title: 'Bab 2: Ulama & Tokoh Penyebar Islam Daerah', jp: 8 },
+        { id: 3, title: 'Bab 3: Perkembangan Pesantren & Pendidikan Islam', jp: 6 },
+        { id: 4, title: 'Bab 4: Moderasi Beragama, Toleransi & Cinta Tanah Air', jp: 6 }
+      ],
+      completedPrompts: {},
+      bundles: []
     };
 
-    let ACTIVE_TAB = 'rpe';
-    let RPE_ITEMS = [];
-    let KURIKULUM_ITEMS = [];
-    let SELECTED_IDX = 0;
-
-    let STATE = {
-      cpText: '',
-      tp: [],
-      atp: [],
-      prota: [],
-      promes: [],
-      modulAjar: []
-    };
-
-    function esc(s) {
-      return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    let toastTimer;
+    function showToast(msg, isErr = false) {
+      const box = document.getElementById('toastBox');
+      const inner = document.getElementById('toastInner');
+      inner.textContent = msg;
+      inner.className = `${isErr ? 'bg-red-700' : 'bg-madrasah-800'} text-white px-4 py-3 rounded-xl shadow-lg text-xs font-semibold`;
+      box.classList.remove('translate-y-20', 'opacity-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => box.classList.add('translate-y-20', 'opacity-0'), 2600);
     }
 
-    function setStatus(msg) {
-      document.getElementById('statusMsg').textContent = msg || '';
+    function copyText(text, msg) {
+      navigator.clipboard?.writeText(text).then(() => showToast(msg)).catch(() => {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        showToast(msg);
+      });
     }
 
-    function getKodeLembaga() {
-      const el = document.getElementById('fKode');
-      if (el && el.value.trim()) return el.value.trim();
-      const t = (typeof getTenantId === 'function' && getTenantId()) || 'DEFAULT';
-      if (el) el.value = t;
-      return t;
+    async function callAdmApi(action, payload) {
+      const isAdmAction = [
+        'getAdmGuruBundle','saveAdmGuruBundle','verifyAdmGuruBundle',
+        'deleteAdmGuruBundle','syncAdmGuruUpstream','exportAdmGuruBundleJson'
+      ].includes(action);
+      const tenantId = TENANT.sheetId || (typeof getTenantId === 'function' ? getTenantId() : '');
+
+      if (action === 'runTenantAction' && Array.isArray(payload) && typeof callBackend === 'function') {
+        const r = await callBackend('runTenantAction', [payload[0], payload[1] || []]);
+        return r && r.data !== undefined ? r.data : r;
+      }
+      const p = Object.assign({}, payload || {}, tenantId ? { sheetId: tenantId } : {});
+      if (!isAdmAction && typeof callBackend === 'function') {
+        const r = await callBackend(action, [p]);
+        return r && r.data !== undefined ? r.data : r;
+      }
+      const url = (typeof GAS_API_URL === 'string' && GAS_API_URL) || window.API_URL || localStorage.getItem('GAS_WEBAPP_URL') || '';
+      if (!url) throw new Error('GAS_API_URL belum tersedia.');
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({
+          action,
+          tenantId,
+          args: action === 'runTenantAction' && Array.isArray(payload) ? payload : [p]
+        })
+      });
+      const json = await res.json();
+      if (!json || json.ok === false) throw new Error((json && json.error) || 'Gagal menghubungi server.');
+      return json.data !== undefined ? json.data : json;
     }
 
-    function getAcuanRpe() {
-      return RPE_ITEMS[SELECTED_IDX] || null;
+    // === MESIN RPE OTOMATIS DARI KALDIK ===
+    function getCheckedDays() {
+      return Array.from(document.querySelectorAll('.chk-hari:checked')).map(c => Number(c.value));
+    }
+    function clearHariChecked() {
+      document.querySelectorAll('.chk-hari').forEach(c => c.checked = false);
+      hitungRpeDariKaldik_(true);
+    }
+    function getYearRange_() {
+      const p = (document.getElementById('inputTahun').value || '2026/2027').split('/').map(Number);
+      return [p[0] || 2026, p[1] || ((p[0] || 2026) + 1)];
+    }
+    function getSemesterMonths_() {
+      const [y1, y2] = getYearRange_();
+      const sem = document.getElementById('inputSemester').value || 'Genap';
+      if (sem === 'Ganjil') return [[y1,7],[y1,8],[y1,9],[y1,10],[y1,11],[y1,12]];
+      if (sem === 'Genap') return [[y2,1],[y2,2],[y2,3],[y2,4],[y2,5],[y2,6]];
+      return [[y1,7],[y1,8],[y1,9],[y1,10],[y1,11],[y1,12],[y2,1],[y2,2],[y2,3],[y2,4],[y2,5],[y2,6]];
+    }
+    function getEventsForDate_(iso) {
+      return (state.kaldikItems || []).filter(x => {
+        const start = x.tanggalMulai || '';
+        const end = x.tanggalSelesai || start;
+        return start && iso >= start && iso <= end;
+      });
+    }
+    function isNonEfektifEvent_(e) {
+      const k = String(e.kategori || '').toLowerCase();
+      return k.includes('libur') || k.includes('fakultatif') || k.includes('asas') || k.includes('ujian') || k.includes('rapor') || k.includes('penyerahan');
+    }
+    function hitungRpeDariKaldik_(applyToInputs = false) {
+      const months = getSemesterMonths_();
+      const checkedDays = getCheckedDays();
+      const hariKerjaPerPekan = Math.max(1, 7 - state.liburRutin.length);
+
+      state.rpeRows = months.map(([year, month]) => {
+        const daysInMonth = new Date(year, month, 0).getDate();
+        const ketSet = new Set();
+
+        let awalMasukDate = '';
+        const ymPrefix = `${year}-${String(month).padStart(2,'0')}-`;
+        (state.kaldikItems || []).forEach(ev => {
+          const kat = String(ev.kategori || '').toLowerCase();
+          const keg = String(ev.kegiatan || '').toLowerCase();
+          const start = ev.tanggalMulai || '';
+          if ((kat.includes('awal') || keg.includes('awal masuk')) && start.startsWith(ymPrefix)) {
+            awalMasukDate = start;
+          }
+        });
+
+        let totalPekan = 0, pekanTidakEfektif = 0;
+
+        if (checkedDays.length > 0) {
+          for (let d = 1; d <= daysInMonth; d++) {
+            const dow = new Date(year, month - 1, d).getDay();
+            if (!checkedDays.includes(dow)) continue;
+            totalPekan++;
+            const iso = `${year}-${String(month).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+            if (awalMasukDate && iso < awalMasukDate) {
+              pekanTidakEfektif++;
+              ketSet.add(`Libur sebelum masuk (${Number(awalMasukDate.slice(8))} ${BULAN_NAMA[month - 1]})`);
+              continue;
+            }
+            const evs = getEventsForDate_(iso).filter(isNonEfektifEvent_);
+            if (evs.length) {
+              pekanTidakEfektif++;
+              evs.forEach(e => { if (e.kegiatan) ketSet.add(e.kegiatan); });
+            }
+          }
+        } else {
+          let totalHariKerja = 0, nonEfektifHari = 0;
+          for (let d = 1; d <= daysInMonth; d++) {
+            const dow = new Date(year, month - 1, d).getDay();
+            if (state.liburRutin.includes(dow)) continue;
+            totalHariKerja++;
+            const iso = `${year}-${String(month).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+            if (awalMasukDate && iso < awalMasukDate) {
+              nonEfektifHari++;
+              ketSet.add(`Libur sebelum masuk (${Number(awalMasukDate.slice(8))} ${BULAN_NAMA[month - 1]})`);
+              continue;
+            }
+            const evs = getEventsForDate_(iso).filter(isNonEfektifEvent_);
+            if (evs.length) {
+              nonEfektifHari++;
+              evs.forEach(e => { if (e.kegiatan) ketSet.add(e.kegiatan); });
+            }
+          }
+          totalPekan = Math.round(totalHariKerja / hariKerjaPerPekan);
+          pekanTidakEfektif = Math.min(totalPekan, Math.round(nonEfektifHari / hariKerjaPerPekan));
+        }
+
+        const pekanEfektif = Math.max(0, totalPekan - pekanTidakEfektif);
+        return {
+          bulan: `${BULAN_NAMA[month - 1]} ${year}`,
+          totalPekan,
+          pekanTidakEfektif,
+          pekanEfektif,
+          ket: Array.from(ketSet).join('; ') || '-'
+        };
+      });
+
+      const totEfektif = state.rpeRows.reduce((s, r) => s + r.pekanEfektif, 0);
+      const statusEl = document.getElementById('rpeKaldikStatus');
+      if (state.kaldikItems.length) {
+        statusEl.textContent = `✓ Tersinkron ${state.kaldikItems.length} agenda Kaldik • ${checkedDays.length ? 'Hari: ' + checkedDays.map(d => HARI_NAMA[d]).join(', ') : 'Semua hari kerja'} → ${totEfektif} efektif.`;
+      } else {
+        statusEl.textContent = '⚠ Data Kaldik kosong (menggunakan estimasi standar).';
+      }
+
+      if (applyToInputs && state.kaldikItems.length) {
+        const jpMinggu = Math.max(1, parseInt(document.getElementById('inputJpPerPertemuan').value, 10) || 2);
+        const pembagi = checkedDays.length > 1 ? checkedDays.length : 1;
+        const pekanEfektifReal = Math.max(1, Math.round(totEfektif / pembagi));
+        document.getElementById('inputMingguEfektif').value = pekanEfektifReal;
+        document.getElementById('inputTotalJp').value = pekanEfektifReal * jpMinggu;
+      }
+
+      renderAll();
     }
 
-    function updateBadgeAcuan() {
-      const r = getAcuanRpe();
-      const badge = document.getElementById('badgeAcuan');
-      if (!r) {
-        badge.textContent = 'Acuan: belum ada RPE';
+    function normalizeJadwal_(app) {
+      const raw = (app && (app.jadwal || app.schedule || app.jadwalPelajaran || app.jadwalMengajar || app.teachingSchedule)) || [];
+      if (!Array.isArray(raw)) return [];
+      return raw.map(r => ({
+        guru: String(r.nama_guru || r.guru || r.namaGuru || r.teacher || '').trim(),
+        mapel: String(r.mapel || r.mata_pelajaran || r.nama_mapel || r.subject || '').trim(),
+        kelas: String(r.kelas || r.rombel || r.nama_kelas || '').trim(),
+        hari: String(r.hari || '').trim(),
+        jp: Math.max(1, Number(r.jp || r.jumlah_jp || r.alokasi_jp || r.jam || 1) || 1)
+      })).filter(x => x.guru || x.mapel || x.kelas);
+    }
+
+    function fillSelectOptions_(selectEl, values, placeholder, selectedValue) {
+      const map = new Map();
+      values.forEach(v => {
+        const clean = String(v || '').trim();
+        if (!clean) return;
+        const k = normKey(clean);
+        if (!map.has(k)) map.set(k, clean);
+      });
+      const list = Array.from(map.values()).sort((a, b) => a.localeCompare(b, 'id'));
+      selectEl.innerHTML = `<option value="">${placeholder}</option>` +
+        list.map(v => `<option value="${escHtml(v)}">${escHtml(v)}</option>`).join('');
+      if (selectedValue) {
+        const match = list.find(v => normKey(v) === normKey(selectedValue));
+        if (match) selectEl.value = match;
+      }
+    }
+
+    function initGuruDropdown_(preserveGuru = '') {
+      const selGuru = document.getElementById('selGuru');
+      const gurus = state.jadwalRows.map(r => r.guru).filter(Boolean);
+      if (!gurus.length) {
+        state.guruFallback.forEach(g => {
+          const n = String(g.nama_guru || g.nama || '').trim();
+          if (n) gurus.push(n);
+        });
+      }
+      fillSelectOptions_(selGuru, gurus, '-- Pilih Guru --', preserveGuru);
+      syncMapelDropdown_('');
+    }
+
+    function syncMapelDropdown_(preserveMapel = '') {
+      const gKey = normKey(document.getElementById('selGuru').value);
+      const selMapel = document.getElementById('selMapel');
+      const rows = gKey ? state.jadwalRows.filter(r => normKey(r.guru) === gKey) : state.jadwalRows;
+      fillSelectOptions_(selMapel, rows.map(r => r.mapel).filter(Boolean), '-- Pilih Mapel --', preserveMapel);
+      syncKelasDropdown_('');
+    }
+
+    function syncKelasDropdown_(preserveKelas = '') {
+      const gKey = normKey(document.getElementById('selGuru').value);
+      const mKey = normKey(document.getElementById('selMapel').value);
+      const selKelas = document.getElementById('selKelas');
+      let rows = state.jadwalRows;
+      if (gKey) rows = rows.filter(r => normKey(r.guru) === gKey);
+      if (mKey) rows = rows.filter(r => normKey(r.mapel) === mKey);
+      const kelasList = rows.map(r => r.kelas).filter(Boolean);
+      if (!kelasList.length && !gKey && !mKey) {
+        state.kelasFallback.forEach(c => {
+          const k = String(c.kelas || c || '').trim();
+          if (k) kelasList.push(k);
+        });
+      }
+      fillSelectOptions_(selKelas, kelasList, '-- Pilih Kelas / Rombel --', preserveKelas);
+      renderRekapJadwal_();
+    }
+
+    function resetCascadingFilter() {
+      document.getElementById('selGuru').value = '';
+      syncMapelDropdown_('');
+      renderAll();
+    }
+
+    function renderRekapJadwal_() {
+      const gKey = normKey(document.getElementById('selGuru').value);
+      const mKey = normKey(document.getElementById('selMapel').value);
+      const kKey = normKey(document.getElementById('selKelas').value);
+      const metaEl = document.getElementById('rekapJadwalMeta');
+      const badgeEl = document.getElementById('rekapTotalBadge');
+      const listEl = document.getElementById('rekapJadwalList');
+
+      if (!state.jadwalRows.length) {
+        metaEl.textContent = 'Data jadwal belum tersedia di getAppState';
+        badgeEl.textContent = '0 JP/mgg';
+        listEl.innerHTML = '<div class="text-slate-500 italic">Anda tetap bisa memilih kelas/semester lalu atur JP manual.</div>';
         return;
       }
-      badge.textContent = `Acuan: ${r.mapel} (${r.kelas}) • ${r.totalPe} PE • ${r.totalJp} JP • ${r.statusKunci || 'DRAFT'}`;
-    }
 
-    function setTab(tab) {
-      ACTIVE_TAB = tab;
-      document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
-      ['cptp','atp','prota','modul','prompt'].forEach(k => {
-        const sec = document.getElementById('panel-' + k);
-        if (sec) sec.classList.toggle('hidden', k !== tab);
+      let rows = gKey ? state.jadwalRows.filter(r => normKey(r.guru) === gKey) : state.jadwalRows;
+      metaEl.textContent = gKey ? `${rows.length} sesi jadwal • Guru terpilih` : `${rows.length} sesi jadwal seluruh lembaga`;
+      badgeEl.textContent = `${rows.reduce((a, r) => a + r.jp, 0)} JP/mgg`;
+
+      const groups = new Map();
+      rows.forEach(r => {
+        const key = `${normKey(r.mapel)}__${normKey(r.kelas)}`;
+        if (!groups.has(key)) groups.set(key, { mapel: r.mapel || '-', kelas: r.kelas || '-', jp: 0, sesi: 0, hari: [] });
+        const item = groups.get(key);
+        item.jp += r.jp;
+        item.sesi += 1;
+        if (r.hari && !item.hari.includes(r.hari)) item.hari.push(r.hari);
       });
-      renderKertas();
+
+      const arr = Array.from(groups.values());
+      listEl.innerHTML = arr.length ? arr.map(item => {
+        const isMatch = (!mKey || normKey(item.mapel) === mKey) && (!kKey || normKey(item.kelas) === kKey);
+        return `
+          <div class="flex items-center justify-between gap-2 bg-white px-3 py-2 rounded-lg border ${isMatch && (mKey || kKey) ? 'border-madrasah-600 ring-1 ring-madrasah-200' : 'border-madrasah-100'}">
+            <div class="min-w-0">
+              <div class="font-bold text-slate-800 truncate">${escHtml(item.mapel)}</div>
+              <div class="text-[11px] text-slate-500">${escHtml(item.kelas)} • ${item.sesi} sesi${item.hari.length ? ' (' + escHtml(item.hari.join(', ')) + ')' : ''}</div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <span class="font-bold text-madrasah-800">${item.jp} JP</span>
+              <button type="button"
+                data-mapel="${escHtml(item.mapel)}"
+                data-kelas="${escHtml(item.kelas)}"
+                data-jp="${item.jp}"
+                data-hari="${escHtml(item.hari.join(','))}"
+                onclick="applyJadwalRekap_(this)"
+                class="px-2.5 py-1 rounded-lg bg-madrasah-700 hover:bg-madrasah-800 text-white text-[11px] font-semibold">
+                Pakai
+              </button>
+            </div>
+          </div>`;
+      }).join('') : '<div class="text-slate-500 italic">Tidak ada baris jadwal untuk filter ini.</div>';
     }
 
-    function pilihPaketUntukAcuan(rpeRow) {
-      if (!rpeRow) return KURIKULUM_ITEMS[0] || null;
-      return KURIKULUM_ITEMS.find(k => k.mapel === rpeRow.mapel && k.kelas === rpeRow.kelas)
-        || KURIKULUM_ITEMS.find(k => k.mapel === rpeRow.mapel)
-        || null;
+    function applyJadwalRekap_(btn) {
+      const mapel = btn.dataset.mapel || '';
+      const kelas = btn.dataset.kelas || '';
+      const jpPerMinggu = Math.max(1, Number(btn.dataset.jp) || 2);
+      const hariList = String(btn.dataset.hari || '').toLowerCase().split(',').map(s => s.trim()).filter(Boolean);
+
+      syncMapelDropdown_(mapel);
+      syncKelasDropdown_(kelas);
+      document.getElementById('inputJpPerPertemuan').value = jpPerMinggu;
+
+      // Auto-centang hari mengajar sesuai jadwal
+      document.querySelectorAll('.chk-hari').forEach(chk => {
+        const namaHari = HARI_NAMA[Number(chk.value)].toLowerCase();
+        chk.checked = hariList.some(h => h.includes(namaHari) || namaHari.includes(h));
+      });
+
+      hitungRpeDariKaldik_(true);
+      showToast(`Dipakai: ${mapel} • ${kelas} (${jpPerMinggu} JP/mgg${hariList.length ? ' • ' + hariList.join(', ') : ''})`);
     }
 
-    async function loadData() {
-      const kode = getKodeLembaga();
-      const tp = document.getElementById('fTapel').value.trim() || '2026/2027';
-      const sem = document.getElementById('fSem').value;
-      document.getElementById('subInfo').textContent = `Lembaga: ${kode} • ${tp} • ${sem}`;
-      setStatus('Memuat bundle RPE & kurikulum...');
-
-      try {
-        const res = await callBackend('getAdmGuruBundle', [tp, sem, '', '', kode]);
-        RPE_ITEMS = (res && Array.isArray(res.rpe)) ? res.rpe : [];
-        KURIKULUM_ITEMS = (res && Array.isArray(res.kurikulum)) ? res.kurikulum : [];
-        isiDropdownMapel();
-
-        const r = getAcuanRpe();
-        const pak = pilihPaketUntukAcuan(r);
-        muatStateDariPaket(pak);
-        updateBadgeAcuan();
-        renderSemuaEditor();
-        renderKertas();
-        setStatus(`RPE: ${RPE_ITEMS.length} baris • Paket tersimpan: ${KURIKULUM_ITEMS.length}`);
-      } catch (e) {
-        setStatus('Gagal memuat: ' + (e.message || e));
-      }
-    }
-
-    function isiDropdownMapel() {
-      const sel = document.getElementById('selMapel');
-      const prev = Number(sel.value || 0);
-      sel.innerHTML = RPE_ITEMS.length
-        ? RPE_ITEMS.map((r, i) => `<option value="${i}">${esc(r.mapel)} — ${esc(r.kelas)} (${esc(r.guru)}) | ${r.totalJp} JP</option>`).join('')
-        : '<option value="0">- Belum ada RPE (Klik Hitung RPE) -</option>';
-      SELECTED_IDX = (RPE_ITEMS.length && prev < RPE_ITEMS.length) ? prev : 0;
-      sel.value = String(SELECTED_IDX);
-    }
-
-    function pilihMapelAcuan() {
-      SELECTED_IDX = Number(document.getElementById('selMapel').value || 0);
-      const pak = pilihPaketUntukAcuan(getAcuanRpe());
-      muatStateDariPaket(pak);
-      updateBadgeAcuan();
-      renderSemuaEditor();
-      renderKertas();
-    }
-
-    function muatStateDariPaket(pak) {
-      STATE = {
-        cpText: (pak && pak.cpText) || '',
-        tp: Array.isArray(pak && pak.tp) ? pak.tp : [],
-        atp: Array.isArray(pak && pak.atp) ? pak.atp : [],
-        prota: Array.isArray(pak && pak.prota) ? pak.prota : [],
-        promes: Array.isArray(pak && pak.promes) ? pak.promes : [],
-        modulAjar: Array.isArray(pak && pak.modulAjar) ? pak.modulAjar : []
+    function getFormData() {
+      return {
+        guru: document.getElementById('selGuru').value.trim(),
+        mapel: document.getElementById('selMapel').value.trim() || 'Mata Pelajaran',
+        kelas: document.getElementById('selKelas').value.trim() || 'Kelas VI / Fase C',
+        semester: document.getElementById('inputSemester').value,
+        tahun: document.getElementById('inputTahun').value.trim() || '2026/2027',
+        durasiJp: Math.max(1, parseInt(document.getElementById('inputDurasiJp').value, 10) || 35),
+        sekolah: document.getElementById('inputSekolah').value.trim() || 'Madrasah',
+        bundleId: document.getElementById('inputBundleId').value.trim(),
+        totalJp: Math.max(1, parseInt(document.getElementById('inputTotalJp').value, 10) || 28),
+        jpPerPertemuan: Math.max(1, parseInt(document.getElementById('inputJpPerPertemuan').value, 10) || 2),
+        mingguEfektif: Math.max(1, parseInt(document.getElementById('inputMingguEfektif').value, 10) || 14),
+        linkBuku: document.getElementById('inputLinkBuku').value.trim(),
+        daftarIsi: document.getElementById('inputDaftarIsi').value.trim()
       };
     }
 
-    async function hitungRpe() {
-      const kode = getKodeLembaga();
-      const tp = document.getElementById('fTapel').value.trim() || '2026/2027';
-      const sem = document.getElementById('fSem').value;
-      const modePe = document.getElementById('fMode').value;
-      const potongUjian = document.getElementById('fPotongUjian').checked;
-
-      let jadwalList = [];
-      let hariLibur = ['Minggu'];
-      try {
-        const jRaw = localStorage.getItem('sk_jadwal_' + kode);
-        if (jRaw) jadwalList = JSON.parse(jRaw) || [];
-        const lRaw = localStorage.getItem('sk_libur_' + kode);
-        if (lRaw) hariLibur = JSON.parse(lRaw) || ['Minggu'];
-      } catch (e) {}
-
-      setStatus('Menghitung RPE dari Kaldik & SK...');
-      try {
-        const res = await callBackend('generateRpeFromLembaga', [{
-          kodeLembaga: kode,
-          tahunPelajaran: tp,
-          semester: sem,
-          modePe: modePe,
-          potongUjian: potongUjian,
-          jadwalList: jadwalList,
-          hariLibur: hariLibur,
-          autoSave: false
-        }]);
-        RPE_ITEMS = (res && Array.isArray(res.rows)) ? res.rows : [];
-        SELECTED_IDX = 0;
-        isiDropdownMapel();
-        updateBadgeAcuan();
-        renderKertas();
-        setStatus(`Terhitung ${RPE_ITEMS.length} baris RPE. Klik "Kunci RPE" untuk menyimpan.`);
-      } catch (e) {
-        setStatus('Gagal hitung RPE: ' + (e.message || e));
-      }
-    }
-
-    async function simpanRpe(statusKunci) {
-      if (!RPE_ITEMS.length) return alert('Belum ada data RPE untuk disimpan.');
-      const kode = getKodeLembaga();
-      const tp = document.getElementById('fTapel').value.trim() || '2026/2027';
-      const sem = document.getElementById('fSem').value;
-
-      setStatus('Menyimpan RPE...');
-      try {
-        const res = await callBackend('saveRpeBatch', [{
-          kodeLembaga: kode,
-          tahunPelajaran: tp,
-          semester: sem,
-          statusKunci: statusKunci,
-          rows: RPE_ITEMS
-        }]);
-        setStatus((res && res.message) || 'RPE tersimpan.');
-        await loadData();
-      } catch (e) {
-        setStatus('Gagal simpan RPE: ' + (e.message || e));
-      }
-    }
-
-    function renderSemuaEditor() {
-      document.getElementById('txtCp').value = STATE.cpText || '';
-      document.getElementById('txtTpLines').value = (STATE.tp || []).map(x => typeof x === 'string' ? x : (x.teks || '')).join('\n');
-      renderAtpEditor();
-      renderModulEditor();
-    }
-
-    function syncTpFromLines() {
-      const lines = document.getElementById('txtTpLines').value.split('\n').map(s => s.trim()).filter(Boolean);
-      STATE.tp = lines;
-    }
-
-    function sinkronTpKeAtp() {
-      syncTpFromLines();
-      if (!STATE.tp.length) return alert('Isi TP dulu.');
-      const r = getAcuanRpe();
-      const totalJp = r ? Number(r.totalJp) || 0 : 0;
-      const perItem = STATE.tp.length ? Math.floor((totalJp / STATE.tp.length) * 10) / 10 : 2;
-      STATE.atp = STATE.tp.map((t, i) => ({
-        elemen: 'Elemen ' + (i + 1),
-        tujuan: t,
-        jp: perItem,
-        bulan: ''
-      }));
-      renderAtpEditor();
-      renderKertas();
-      setTab('atp');
-    }
-
-    function tambahBarisAtp() {
-      STATE.atp.push({ elemen: '', tujuan: '', jp: 2, bulan: '' });
-      renderAtpEditor();
-      renderKertas();
-    }
-
-    function hapusBarisAtp(i) {
-      STATE.atp.splice(i, 1);
-      renderAtpEditor();
-      renderKertas();
-    }
-
-    function bagiRataJpAtp() {
-      const r = getAcuanRpe();
-      const totalJp = r ? Number(r.totalJp) || 0 : 0;
-      if (!STATE.atp.length || !totalJp) return alert('Pastikan ada baris ATP dan Total JP RPE.');
-      const base = Math.floor(totalJp / STATE.atp.length);
-      const sisa = Math.round((totalJp - base * STATE.atp.length) * 10) / 10;
-      STATE.atp.forEach((row, idx) => {
-        row.jp = base + (idx === STATE.atp.length - 1 ? sisa : 0);
+    function renderBabList() {
+      const c = document.getElementById('babListContainer');
+      c.innerHTML = '';
+      state.babs.forEach((b, i) => {
+        const row = document.createElement('div');
+        row.className = 'flex items-center gap-2 bg-slate-50 p-2 rounded-xl border border-slate-200';
+        row.innerHTML = `
+          <input type="text" value="${escHtml(b.title)}" onchange="state.babs[${i}].title=this.value;renderAll()" class="flex-1 min-w-0 px-2.5 py-1.5 text-xs rounded-lg border border-slate-300 bg-white">
+          <input type="number" min="1" max="100" value="${b.jp}" onchange="state.babs[${i}].jp=Math.max(1,parseInt(this.value,10)||1);renderAll()" class="w-14 px-2 py-1.5 text-xs font-bold text-center rounded-lg border border-slate-300 bg-white">
+          <button type="button" onclick="removeBabRow(${i})" class="p-1.5 text-slate-400 hover:text-red-600 text-xs">✕</button>
+        `;
+        c.appendChild(row);
       });
-      renderAtpEditor();
-      renderKertas();
+    }
+    function addBabRow() { state.babs.push({ id: Date.now(), title: `Bab ${state.babs.length + 1}: Materi Baru`, jp: 4 }); renderBabList(); renderAll(); }
+    function removeBabRow(i) { if (state.babs.length <= 1) return showToast('Minimal 1 Bab.', true); state.babs.splice(i, 1); renderBabList(); renderAll(); }
+
+    function generateModulSessions(d) {
+      let rem = d.totalJp, n = 1;
+      const q = state.babs.map(b => ({ title: b.title, rem: b.jp }));
+      let cur = 0;
+      const out = [];
+      while (rem > 0) {
+        const jp = Math.min(d.jpPerPertemuan, rem);
+        const start = d.totalJp - rem + 1, end = start + jp - 1;
+        rem -= jp;
+        while (cur < q.length && q[cur].rem <= 0) cur++;
+        let bab = 'Pengayaan / Asesmen';
+        if (cur < q.length) { bab = q[cur].title; q[cur].rem -= jp; }
+        out.push({ meetingNum: n++, jp, range: `${start}–${end}`, rem, bab });
+      }
+      return out;
     }
 
-    function renderAtpEditor() {
-      const tb = document.getElementById('tbodyAtpEditor');
-      tb.innerHTML = (STATE.atp || []).map((row, i) => `
-        <tr>
-          <td class="p-1.5 border text-center">${i + 1}</td>
-          <td class="p-1 border"><input value="${esc(row.elemen)}" oninput="STATE.atp[${i}].elemen=this.value;renderValidasiJp();renderKertas()" class="w-full border rounded px-2 py-1" /></td>
-          <td class="p-1 border"><input value="${esc(row.tujuan)}" oninput="STATE.atp[${i}].tujuan=this.value;renderKertas()" class="w-full border rounded px-2 py-1" /></td>
-          <td class="p-1 border"><input type="number" step="0.5" value="${esc(row.jp ?? 0)}" oninput="STATE.atp[${i}].jp=Number(this.value)||0;renderValidasiJp();renderKertas()" class="w-full border rounded px-2 py-1 text-center" /></td>
-          <td class="p-1 border"><input value="${esc(row.bulan)}" oninput="STATE.atp[${i}].bulan=this.value;renderKertas()" placeholder="Jul-Agu" class="w-full border rounded px-2 py-1" /></td>
-          <td class="p-1 border text-center"><button type="button" onclick="hapusBarisAtp(${i})" class="text-rose-600 font-bold">&#10005;</button></td>
-        </tr>
-      `).join('');
-      renderValidasiJp();
-    }
-
-    function renderValidasiJp() {
-      const r = getAcuanRpe();
-      const target = r ? Number(r.totalJp) || 0 : 0;
-      const sumAtp = (STATE.atp || []).reduce((acc, x) => acc + (Number(x.jp) || 0), 0);
-      const selisih = Math.round((sumAtp - target) * 10) / 10;
-      const box = document.getElementById('validasiJpBox');
-      const ok = target > 0 && Math.abs(selisih) < 0.01;
-      box.className = 'text-xs font-bold px-3 py-2 rounded-lg ' + (ok ? 'bg-emerald-50 text-emerald-800' : 'bg-amber-50 text-amber-800');
-      box.textContent = `Total JP ATP: ${sumAtp} JP | Acuan RPE: ${target} JP | Selisih: ${selisih > 0 ? '+' : ''}${selisih} JP`;
-    }
-
-    function generateProtaPromesDariAtp() {
-      const r = getAcuanRpe();
-      if (!r) return alert('Pilih acuan RPE dulu.');
-      if (!STATE.atp.length) return alert('Isi ATP dulu.');
-
-      STATE.prota = STATE.atp.map((row, idx) => ({
-        no: idx + 1,
-        materi: row.tujuan || row.elemen || ('Unit ' + (idx + 1)),
-        jp: Number(row.jp) || 0,
-        keterangan: row.bulan || ''
+    function buildPrompts(tab) {
+      const d = getFormData();
+      const babTxt = state.babs.map(b => `- ${b.title} (${b.jp} JP)`).join('\n');
+      const rpeSummary = state.rpeRows.map(r => `${r.bulan}: ${r.pekanEfektif} efektif (${r.ket})`).join('; ');
+      const rpeTxt = state.rpeFileName ? `${state.rpeFileName} (${state.rpeFileSize})` : `${d.totalJp} JP / ${d.mingguEfektif} pekan efektif`;
+      const refTxt = d.linkBuku || 'Sesuai Daftar Isi';
+      const guruLine = d.guru ? `Guru Pengampu: ${d.guru} | ` : '';
+      if (tab === 'cp') return [{ id: 'cp-1', badge: 'CP', title: 'Prompt Capaian Pembelajaran (CP)', meta: `${d.mapel} • ${d.kelas}`, text: `Susunkan CP Kurikulum Merdeka untuk ${d.sekolah}, ${guruLine}${d.mapel}, ${d.kelas}, ${d.semester} TP ${d.tahun}. RPE: ${rpeTxt}. Buku: ${refTxt}.\nDaftar Isi:\n${d.daftarIsi || babTxt}` }];
+      if (tab === 'tpatp') return [{ id: 'tpatp-1', badge: 'TP & ATP', title: 'Prompt TP & ATP', meta: `Total ${d.totalJp} JP`, text: `Buatkan tabel TP & ATP ${d.mapel} ${d.kelas} (${guruLine}total tepat ${d.totalJp} JP) sesuai bab:\n${babTxt}` }];
+      if (tab === 'prota') return [{ id: 'prota-1', badge: 'PROTA', title: 'Prompt Program Tahunan', meta: `${d.tahun} • ${d.totalJp} JP`, text: `Buatkan Prota ${d.sekolah} (${guruLine}${d.mapel}, ${d.kelas}, TP ${d.tahun}, ${d.totalJp} JP, 1 JP=${d.durasiJp} menit) sesuai bab:\n${babTxt}\nRincian RPE: ${rpeSummary}` }];
+      if (tab === 'promes') return [{ id: 'promes-1', badge: 'PROMES', title: 'Prompt Program Semester', meta: `${d.semester} • ${d.mingguEfektif} pekan`, text: `Buatkan Promes ${d.mapel} ${d.kelas} (${guruLine}${d.semester}, ${d.totalJp} JP, ${d.jpPerPertemuan} JP/pekan) sesuai bab:\n${babTxt}\nRincian RPE per bulan:\n${rpeSummary}` }];
+      const sessions = generateModulSessions(d);
+      return sessions.map(s => ({
+        id: `modul-${s.meetingNum}`,
+        badge: `Pertemuan ${s.meetingNum}`,
+        title: `Modul Ajar Pertemuan ${s.meetingNum} — ${s.bab}`,
+        meta: `${s.jp} JP (ke-${s.range}) • Sisa RPE: ${s.rem} JP`,
+        isLastZero: s.rem === 0,
+        text: `Buatkan Modul Ajar lengkap (Informasi Umum, Tujuan, Langkah Pembelajaran ${s.jp}x${d.durasiJp} menit, Asesmen & LKPD) untuk ${d.sekolah}, ${guruLine}${d.mapel}, ${d.kelas}, Pertemuan ${s.meetingNum}/${sessions.length}, Topik: ${s.bab}, Referensi: ${refTxt}.`
       }));
+    }
 
-      const bulanEntries = Object.entries(r.bulanan || {}).map(([k, v]) => ({
-        key: k,
-        label: v.label || k,
-        batasJp: Number(v.jp) || 0,
-        terpakai: 0,
-        topik: []
-      }));
+    function renderAll() {
+      renderRekapJadwal_();
+      const d = getFormData();
+      const sumBab = state.babs.reduce((a, b) => a + (parseInt(b.jp, 10) || 0), 0);
+      const diff = d.totalJp - sumBab;
+      const syncEl = document.getElementById('babJpSyncNotice');
+      syncEl.className = 'mt-3 p-2.5 rounded-xl text-xs font-medium flex items-center justify-between border ' + (diff === 0 ? 'bg-madrasah-50 border-madrasah-200 text-madrasah-800' : 'bg-amber-50 border-amber-200 text-amber-800');
+      syncEl.innerHTML = diff === 0 ? `<span>Total Bab: <strong>${sumBab} JP</strong></span><strong>✓ Sinkron</strong>` : `<span>Total Bab: <strong>${sumBab} JP</strong></span><span>Selisih <strong>${Math.abs(diff)} JP</strong></span>`;
 
-      let bIdx = 0;
-      STATE.atp.forEach(row => {
-        let sisa = Number(row.jp) || 0;
-        while (sisa > 0 && bIdx < bulanEntries.length) {
-          const be = bulanEntries[bIdx];
-          const ruang = Math.max(0, Math.round((be.batasJp - be.terpakai) * 10) / 10);
-          if (ruang <= 0.01) { bIdx++; continue; }
-          const ambil = Math.min(sisa, ruang);
-          be.terpakai = Math.round((be.terpakai + ambil) * 10) / 10;
-          be.topik.push(`${row.elemen || 'ATP'} (${ambil} JP)`);
-          sisa = Math.round((sisa - ambil) * 10) / 10;
-          if (be.terpakai >= be.batasJp - 0.01) bIdx++;
+      const sessions = generateModulSessions(d);
+      const covered = sessions.reduce((a, s) => a + s.jp, 0);
+      const ids = ['cp-1', 'tpatp-1', 'prota-1', 'promes-1', ...sessions.map(s => `modul-${s.meetingNum}`)];
+      const done = ids.filter(id => state.completedPrompts[id]).length;
+      document.getElementById('statTotalJp').textContent = `${d.totalJp} JP`;
+      document.getElementById('statCoveredJp').textContent = `${covered} JP`;
+      document.getElementById('statRemainingJp').textContent = `${Math.max(0, d.totalJp - covered)} JP`;
+      document.getElementById('modulTabBadge').textContent = sessions.length;
+      document.getElementById('summaryPertemuanBadge').textContent = `${sessions.length} Pertemuan (${covered} JP)`;
+      document.getElementById('progressSubtitle').textContent = `${done} dari ${ids.length} prompt selesai (${Math.round((done / ids.length) * 100)}%)`;
+      document.getElementById('progressBarFill').style.width = `${Math.round((done / ids.length) * 100)}%`;
+
+      const out = document.getElementById('promptOutputContainer');
+
+      // Render Tab 0: Tabel Rincian RPE Otomatis
+      if (state.activeTab === 'rpe') {
+        const totP = state.rpeRows.reduce((s, r) => s + r.totalPekan, 0);
+        const totT = state.rpeRows.reduce((s, r) => s + r.pekanTidakEfektif, 0);
+        const totE = state.rpeRows.reduce((s, r) => s + r.pekanEfektif, 0);
+        out.innerHTML = `
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="px-5 py-3.5 bg-madrasah-50 border-b border-madrasah-100 flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="text-sm font-bold text-madrasah-900">Rincian Pekan Efektif (RPE) — Otomatis dari Kaldik</h3>
+                <p class="text-[11px] text-slate-600">${escHtml(d.mapel)} • ${escHtml(d.kelas)} • ${escHtml(d.semester)} TP ${escHtml(d.tahun)}</p>
+              </div>
+              <span class="px-3 py-1 rounded-full bg-madrasah-700 text-white text-xs font-bold">${totE} Efektif × ${d.jpPerPertemuan} JP = ${d.totalJp} JP</span>
+            </div>
+            <div class="p-4 overflow-x-auto">
+              <table class="w-full text-xs border-collapse">
+                <thead>
+                  <tr class="bg-slate-100 text-slate-700 uppercase">
+                    <th class="p-2 border border-slate-200 text-left">Bulan</th>
+                    <th class="p-2 border border-slate-200 text-center">Jml</th>
+                    <th class="p-2 border border-slate-200 text-center">Tidak Efektif</th>
+                    <th class="p-2 border border-slate-200 text-center bg-emerald-50">Efektif</th>
+                    <th class="p-2 border border-slate-200 text-left">Keterangan (Kaldik)</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${state.rpeRows.map(r => `
+                    <tr class="hover:bg-slate-50">
+                      <td class="p-2 border border-slate-200 font-semibold">${escHtml(r.bulan)}</td>
+                      <td class="p-2 border border-slate-200 text-center">${r.totalPekan}</td>
+                      <td class="p-2 border border-slate-200 text-center text-rose-700 font-semibold">${r.pekanTidakEfektif}</td>
+                      <td class="p-2 border border-slate-200 text-center font-bold bg-emerald-50 text-emerald-800">${r.pekanEfektif}</td>
+                      <td class="p-2 border border-slate-200 text-slate-600">${escHtml(r.ket)}</td>
+                    </tr>`).join('')}
+                  <tr class="bg-slate-100 font-bold">
+                    <td class="p-2 border border-slate-200">JUMLAH</td>
+                    <td class="p-2 border border-slate-200 text-center">${totP}</td>
+                    <td class="p-2 border border-slate-200 text-center text-rose-700">${totT}</td>
+                    <td class="p-2 border border-slate-200 text-center bg-emerald-100 text-emerald-900">${totE}</td>
+                    <td class="p-2 border border-slate-200"></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>`;
+        return;
+      }
+
+      const prompts = buildPrompts(state.activeTab);
+      out.innerHTML = prompts.map(p => {
+        const isDone = !!state.completedPrompts[p.id];
+        return `<article class="bg-white rounded-2xl border ${isDone ? 'border-madrasah-300' : 'border-slate-200'} shadow-sm overflow-hidden">
+          <div class="px-5 py-3.5 ${isDone ? 'bg-madrasah-50' : 'bg-slate-50'} border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+            <label class="flex items-center gap-2.5 cursor-pointer">
+              <input type="checkbox" ${isDone ? 'checked' : ''} onchange="state.completedPrompts['${p.id}']=this.checked;renderAll()" class="w-4 h-4 rounded text-madrasah-700">
+              <div>
+                <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-madrasah-700 text-white mr-1.5">${p.badge}</span>
+                <span class="text-sm font-bold text-slate-800 ${isDone ? 'line-through opacity-70' : ''}">${escHtml(p.title)}</span>
+                <div class="text-[11px] text-slate-500">${p.meta}${p.isLastZero ? ' • <strong class="text-emerald-700">JP Habis (0)</strong>' : ''}</div>
+              </div>
+            </label>
+            <button type="button" onclick="copySingle('${p.id}')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-madrasah-700 hover:bg-madrasah-800 text-white">Salin Prompt</button>
+          </div>
+          <div class="p-4"><pre class="prompt-pre text-xs bg-slate-50 border border-slate-200 rounded-xl p-4">${escHtml(p.text)}</pre></div>
+        </article>`;
+      }).join('');
+    }
+
+    function copySingle(id) {
+      if (state.activeTab === 'rpe') return showToast('Tab RPE adalah ringkasan tabel, silakan pindah ke tab Prompt.');
+      const f = buildPrompts(state.activeTab).find(x => x.id === id);
+      if (f) copyText(f.text, `Prompt "${f.badge}" disalin.`);
+    }
+    function copyAllCurrentTab() {
+      if (state.activeTab === 'rpe') {
+        const txt = state.rpeRows.map(r => `${r.bulan}: Jml=${r.totalPekan}, Tdk=${r.pekanTidakEfektif}, Efektif=${r.pekanEfektif} (${r.ket})`).join('\n');
+        return copyText(txt, 'Ringkasan RPE disalin.');
+      }
+      const list = buildPrompts(state.activeTab);
+      copyText(list.map((p, i) => `=== ${i + 1}. ${p.title} ===\n${p.text}`).join('\n\n'), `${list.length} prompt disalin.`);
+    }
+
+    async function saveBundleToSheet() {
+      const d = getFormData();
+      try {
+        const res = await callAdmApi('saveAdmGuruBundle', {
+          idBundle: d.bundleId, tp: d.tahun, semester: d.semester, kelas: d.kelas, mapel: d.mapel, guru: d.guru, jpMinggu: d.jpPerPertemuan,
+          payload: { babs: state.babs, completedPrompts: state.completedPrompts, linkBuku: d.linkBuku, daftarIsi: d.daftarIsi, rpeRows: state.rpeRows }
+        });
+        if (res && res.idBundle) document.getElementById('inputBundleId').value = res.idBundle;
+        await loadBundles();
+        showToast('Bundle tersimpan ke lembaga.');
+      } catch (e) { showToast(e.message, true); }
+    }
+
+    async function syncUpstreamBundle() {
+      const d = getFormData();
+      try {
+        await callAdmApi('syncAdmGuruUpstream', { idBundle: d.bundleId, tp: d.tahun, semester: d.semester, jpMinggu: d.jpPerPertemuan });
+        await loadBundles();
+        showToast('Sinkronisasi induk selesai.');
+      } catch (e) { showToast(e.message, true); }
+    }
+
+    async function verifyBundle(idBundle) {
+      try {
+        await callAdmApi('verifyAdmGuruBundle', { idBundle, statusPengesahan: 'DISAHKAN', catatan: 'Disahkan via AdmGuru' });
+        await loadBundles();
+        showToast(`Bundle ${idBundle} disahkan.`);
+      } catch (e) { showToast(e.message, true); }
+    }
+
+    async function deleteBundle(idBundle) {
+      if (!confirm(`Hapus bundle ${idBundle}?`)) return;
+      try {
+        await callAdmApi('deleteAdmGuruBundle', { idBundle });
+        await loadBundles();
+        showToast('Bundle dihapus.');
+      } catch (e) { showToast(e.message, true); }
+    }
+
+    function openBundle(idBundle) {
+      const b = state.bundles.find(x => x.idBundle === idBundle);
+      if (!b) return;
+      document.getElementById('inputBundleId').value = b.idBundle;
+      if (b.tp) document.getElementById('inputTahun').value = b.tp;
+      if (b.semester) document.getElementById('inputSemester').value = b.semester;
+      initGuruDropdown_(b.guru || '');
+      syncMapelDropdown_(b.mapel || '');
+      syncKelasDropdown_(b.kelas || '');
+      if (b.jpMinggu) document.getElementById('inputJpPerPertemuan').value = b.jpMinggu;
+      const pl = b.payload || {};
+      if (Array.isArray(pl.babs) && pl.babs.length) state.babs = pl.babs;
+      if (pl.completedPrompts) state.completedPrompts = pl.completedPrompts;
+      if (pl.linkBuku) document.getElementById('inputLinkBuku').value = pl.linkBuku;
+      if (pl.daftarIsi) document.getElementById('inputDaftarIsi').value = pl.daftarIsi;
+      renderBabList(); hitungRpeDariKaldik_(false);
+      showToast(`Bundle ${idBundle} dimuat.`);
+    }
+
+    function renderBundles() {
+      const tb = document.getElementById('bundleTbody');
+      if (!state.bundles.length) {
+        tb.innerHTML = '<tr><td colspan="5" class="p-4 text-center text-slate-400">Belum ada bundle tersimpan.</td></tr>';
+        return;
+      }
+      tb.innerHTML = state.bundles.map(b => `<tr>
+        <td class="p-2.5"><strong>${escHtml(b.idBundle)}</strong><div class="text-[11px] text-slate-400">${escHtml(b.updatedAt || '-')}</div></td>
+        <td class="p-2.5 font-medium">${escHtml(b.mapel || '-')}</td>
+        <td class="p-2.5">${escHtml(b.kelas || '-')} • ${escHtml(b.semester || '')}</td>
+        <td class="p-2.5 text-center"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${b.statusPengesahan === 'DISAHKAN' ? 'bg-blue-100 text-blue-800' : 'bg-slate-100 text-slate-700'}">${escHtml(b.statusPengesahan || 'DRAFT')}</span></td>
+        <td class="p-2.5 text-center space-x-1 whitespace-nowrap">
+          <button type="button" onclick="openBundle('${escHtml(b.idBundle)}')" class="px-2 py-1 rounded bg-madrasah-50 text-madrasah-800 font-semibold">Buka</button>
+          <button type="button" onclick="verifyBundle('${escHtml(b.idBundle)}')" class="px-2 py-1 rounded bg-blue-50 text-blue-700 font-semibold">Sahkan</button>
+          <button type="button" onclick="deleteBundle('${escHtml(b.idBundle)}')" class="px-2 py-1 rounded bg-red-50 text-red-700 font-semibold">Hapus</button>
+        </td>
+      </tr>`).join('');
+    }
+
+    async function loadBundles() {
+      try {
+        const res = await callAdmApi('getAdmGuruBundle', { tp: getFormData().tahun, semester: getFormData().semester });
+        state.bundles = (res && Array.isArray(res.bundles)) ? res.bundles : [];
+        const kaldik = (res && res.upstream && res.upstream.kaldik) || {};
+        if (Array.isArray(kaldik.items)) state.kaldikItems = kaldik.items;
+        if (kaldik.liburRutin) {
+          const parsed = String(kaldik.liburRutin).split(',').map(Number).filter(n => !isNaN(n));
+          if (parsed.length) state.liburRutin = parsed;
         }
+        renderBundles();
+        hitungRpeDariKaldik_(false);
+      } catch (e) { renderBundles(); }
+    }
+
+    async function loadLembagaSettings() {
+      document.getElementById('tenantBadge').textContent = `ID Lembaga: ${TENANT.sheetId ? TENANT.sheetId.slice(0, 12) + '…' : 'Master'}`;
+      try {
+        const raw = await callAdmApi('runTenantAction', ['getAppState', []]);
+        const app = (raw && raw.data) ? raw.data : raw;
+        const nama = (app && app.profilMadrasah && app.profilMadrasah.nama_madrasah) || (app && app.config && app.config.nama_sekolah) || TENANT.namaLembaga || 'Madrasah';
+        document.getElementById('inputSekolah').value = nama;
+        document.getElementById('lblLembagaSub').textContent = `${nama} • Kaldik & Jadwal → RPE → CP/TP/ATP/Prota/Promes/Modul`;
+        state.guruFallback = Array.isArray(app && app.guru) ? app.guru : [];
+        state.kelasFallback = Array.isArray(app && app.classes) ? app.classes : [];
+        state.jadwalRows = normalizeJadwal_(app);
+        initGuruDropdown_('');
+      } catch (e) {
+        document.getElementById('lblLembagaSub').textContent = `${TENANT.namaLembaga || 'Madrasah'} • Mode Lokal/Offline`;
+        initGuruDropdown_('');
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      document.querySelectorAll('.tab-btn').forEach(btn => btn.addEventListener('click', () => {
+        state.activeTab = btn.dataset.tab;
+        document.querySelectorAll('.tab-btn').forEach(b => b.className = b.className.replace('bg-madrasah-700 text-white', 'text-slate-600 hover:bg-madrasah-50'));
+        btn.className = btn.className.replace('text-slate-600 hover:bg-madrasah-50', '') + ' bg-madrasah-700 text-white';
+        renderAll();
+      }));
+
+      document.getElementById('selGuru').addEventListener('change', () => { syncMapelDropdown_(''); renderAll(); });
+      document.getElementById('selMapel').addEventListener('change', () => { syncKelasDropdown_(''); renderAll(); });
+      document.getElementById('selKelas').addEventListener('change', renderAll);
+      document.getElementById('inputSemester').addEventListener('change', () => hitungRpeDariKaldik_(true));
+      document.getElementById('inputTahun').addEventListener('change', () => hitungRpeDariKaldik_(true));
+
+      ['inputDurasiJp','inputSekolah','inputTotalJp','inputJpPerPertemuan','inputMingguEfektif','inputLinkBuku','inputDaftarIsi']
+        .forEach(id => document.getElementById(id).addEventListener('input', renderAll));
+
+      document.getElementById('fileRpe').addEventListener('change', e => {
+        const f = e.target.files[0];
+        if (!f) return;
+        state.rpeFileName = f.name;
+        state.rpeFileSize = `${(f.size / 1024).toFixed(1)} KB`;
+        document.getElementById('rpeFileLabel').textContent = f.name;
+        document.getElementById('rpeFileMeta').textContent = state.rpeFileSize;
+        renderAll();
       });
 
-      STATE.promes = bulanEntries;
-      renderKertas();
-      setStatus('Prota & Promes tersusun sesuai batas JP bulanan RPE.');
-    }
-
-    function tambahModul() {
-      STATE.modulAjar.push({ judul: '', alokasiJp: 2, tujuan: '', langkah: '', asesmen: '' });
-      renderModulEditor();
-      renderKertas();
-    }
-
-    function renderModulEditor() {
-      const box = document.getElementById('modulEditorList');
-      box.innerHTML = (STATE.modulAjar || []).map((m, i) => `
-        <div class="border border-slate-200 rounded-lg p-3 space-y-2 bg-slate-50">
-          <div class="grid grid-cols-1 md:grid-cols-4 gap-2">
-            <input value="${esc(m.judul)}" oninput="STATE.modulAjar[${i}].judul=this.value;renderKertas()" placeholder="Judul Modul / Pertemuan" class="md:col-span-3 border rounded px-2.5 py-1.5 text-xs bg-white" />
-            <input type="number" step="0.5" value="${esc(m.alokasiJp ?? 2)}" oninput="STATE.modulAjar[${i}].alokasiJp=Number(this.value)||0;renderKertas()" placeholder="JP" class="border rounded px-2.5 py-1.5 text-xs bg-white" />
-          </div>
-          <textarea rows="2" oninput="STATE.modulAjar[${i}].tujuan=this.value;renderKertas()" placeholder="Tujuan pembelajaran..." class="w-full border rounded px-2.5 py-1.5 text-xs bg-white">${esc(m.tujuan)}</textarea>
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
-            <textarea rows="2" oninput="STATE.modulAjar[${i}].langkah=this.value;renderKertas()" placeholder="Langkah pembelajaran..." class="border rounded px-2.5 py-1.5 text-xs bg-white">${esc(m.langkah)}</textarea>
-            <textarea rows="2" oninput="STATE.modulAjar[${i}].asesmen=this.value;renderKertas()" placeholder="Asesmen..." class="border rounded px-2.5 py-1.5 text-xs bg-white">${esc(m.asesmen)}</textarea>
-          </div>
-        </div>
-      `).join('');
-    }
-
-    async function buatPromptRpe() {
-      const r = getAcuanRpe();
-      if (!r) return alert('Pilih acuan RPE dulu.');
-      const kode = getKodeLembaga();
-      const tp = document.getElementById('fTapel').value.trim() || '2026/2027';
-      const sem = document.getElementById('fSem').value;
-
-      try {
-        const res = await callBackend('buildRpeTurunanPrompt', [{
-          kodeLembaga: kode, tahunPelajaran: tp, semester: sem, mapel: r.mapel, kelas: r.kelas
-        }]);
-        if (res && res.ok && res.prompt) {
-          document.getElementById('txtPrompt').value = res.prompt;
-          renderKertas();
-        } else {
-          alert((res && res.message) || 'Simpan RPE dulu sebelum generate prompt.');
-        }
-      } catch (e) {
-        alert('Gagal generate prompt: ' + (e.message || e));
-      }
-    }
-
-    function salinPrompt() {
-      const el = document.getElementById('txtPrompt');
-      if (!el.value.trim()) return;
-      navigator.clipboard?.writeText(el.value);
-      setStatus('Prompt disalin.');
-    }
-
-    function terapkanJsonHasilAi() {
-      const raw = document.getElementById('txtJsonAi').value.trim();
-      if (!raw) return alert('Tempel JSON hasil AI dulu.');
-      try {
-        const p = JSON.parse(raw);
-        if (typeof p.cpText === 'string') STATE.cpText = p.cpText;
-        if (Array.isArray(p.tp)) STATE.tp = p.tp;
-        if (Array.isArray(p.atp)) STATE.atp = p.atp;
-        if (Array.isArray(p.prota)) STATE.prota = p.prota;
-        if (Array.isArray(p.promes)) STATE.promes = p.promes;
-        if (Array.isArray(p.modulAjar)) STATE.modulAjar = p.modulAjar;
-        renderSemuaEditor();
-        renderKertas();
-        setStatus('JSON AI diterapkan ke tab AdmGuru.');
-      } catch (e) {
-        alert('JSON tidak valid: ' + e.message);
-      }
-    }
-
-    async function simpanSemuaAdmGuru() {
-      const r = getAcuanRpe();
-      if (!r) return alert('Pilih acuan RPE dulu.');
-      syncTpFromLines();
-      const kode = getKodeLembaga();
-      const tp = document.getElementById('fTapel').value.trim() || '2026/2027';
-      const sem = document.getElementById('fSem').value;
-
-      setStatus('Menyimpan paket AdmGuru...');
-      try {
-        const res = await callBackend('saveRpeTurunanPaket', [{
-          kodeLembaga: kode,
-          tahunPelajaran: tp,
-          semester: sem,
-          mapel: r.mapel,
-          kelas: r.kelas,
-          guru: r.guru,
-          totalPeAcuan: r.totalPe,
-          totalJpAcuan: r.totalJp,
-          cpText: STATE.cpText,
-          tp: STATE.tp,
-          atp: STATE.atp,
-          prota: STATE.prota,
-          promes: STATE.promes,
-          modulAjar: STATE.modulAjar
-        }]);
-        setStatus((res && res.message) || 'Paket AdmGuru tersimpan.');
-        await loadData();
-      } catch (e) {
-        setStatus('Gagal simpan paket: ' + (e.message || e));
-      }
-    }
-
-    function renderKertas() {
-      const kode = getKodeLembaga();
-      const tp = document.getElementById('fTapel').value.trim() || '2026/2027';
-      const sem = document.getElementById('fSem').value;
-      const r = getAcuanRpe();
-
-      const kop = `
-        <div style="text-align:center;font-weight:bold;margin-bottom:10px;">
-          <div style="font-size:12pt;">DOKUMEN ADMINISTRASI GURU (${ACTIVE_TAB.toUpperCase()})</div>
-          <div style="font-size:9.5pt;font-weight:normal;">
-            Lembaga: ${esc(kode)} • TP: ${esc(tp)} • Semester: ${esc(sem)}
-            ${r ? ` • Mapel: <b>${esc(r.mapel)}</b> (${esc(r.kelas)}) • Acuan: <b>${r.totalPe} PE / ${r.totalJp} JP</b>` : ''}
-          </div>
-        </div>`;
-
-      let body = '';
-
-      if (ACTIVE_TAB === 'rpe') {
-        const monthKeys = Array.from(new Set(RPE_ITEMS.flatMap(it => Object.keys(it.bulanan || {})))).sort();
-        const thM = monthKeys.map(k => {
-          const [y, m] = k.split('-');
-          return `<th colspan="2">${BULAN_SHORT[m] || m} ${y}</th>`;
-        }).join('');
-        const thS = monthKeys.map(() => `<th>PE</th><th>JP</th>`).join('');
-        const rows = RPE_ITEMS.length
-          ? RPE_ITEMS.map((it, i) => {
-              const cells = monthKeys.map(k => {
-                const b = (it.bulanan && it.bulanan[k]) || { pe: 0, jp: 0 };
-                return `<td style="text-align:center;">${b.pe ?? 0}</td><td style="text-align:center;">${b.jp ?? 0}</td>`;
-              }).join('');
-              return `<tr>
-                <td style="text-align:center;">${i + 1}</td>
-                <td><b>${esc(it.mapel)}</b></td>
-                <td style="text-align:center;">${esc(it.kelas)}</td>
-                <td>${esc(it.guru)}</td>
-                <td style="text-align:center;">${it.jpPerMinggu}</td>
-                ${cells}
-                <td style="text-align:center;">${it.totalPe}</td>
-                <td style="text-align:center;font-weight:bold;">${it.totalJp}</td>
-              </tr>`;
-            }).join('')
-          : `<tr><td colspan="${7 + monthKeys.length * 2}" style="text-align:center;padding:12px;">Belum ada data RPE.</td></tr>`;
-
-        body = `<table class="adm-tbl"><thead>
-          <tr><th rowspan="2">No</th><th rowspan="2">Mapel</th><th rowspan="2">Kelas</th><th rowspan="2">Guru</th><th rowspan="2">JP/Mgg</th>${thM}<th rowspan="2">Tot PE</th><th rowspan="2">Tot JP</th></tr>
-          <tr>${thS}</tr>
-        </thead><tbody>${rows}</tbody></table>`;
-      } else if (ACTIVE_TAB === 'cptp') {
-        const tpRows = (STATE.tp || []).map((t, i) => `<tr><td style="text-align:center;">${i + 1}</td><td>${esc(typeof t === 'string' ? t : (t.teks || ''))}</td></tr>`).join('');
-        body = `
-          <div style="margin-bottom:10px;"><b>Capaian Pembelajaran (CP):</b><div style="border:1px solid #000;padding:8px;margin-top:4px;white-space:pre-line;">${esc(STATE.cpText || '-')}</div></div>
-          <table class="adm-tbl"><thead><tr><th style="width:45px;">No</th><th>Tujuan Pembelajaran (TP)</th></tr></thead><tbody>${tpRows || '<tr><td colspan="2" style="text-align:center;">Belum ada TP.</td></tr>'}</tbody></table>`;
-      } else if (ACTIVE_TAB === 'atp') {
-        const totalJp = (STATE.atp || []).reduce((a, b) => a + (Number(b.jp) || 0), 0);
-        const rows = (STATE.atp || []).map((x, i) => `<tr>
-          <td style="text-align:center;">${i + 1}</td><td>${esc(x.elemen)}</td><td>${esc(x.tujuan)}</td>
-          <td style="text-align:center;">${x.jp ?? 0}</td><td style="text-align:center;">${esc(x.bulan)}</td>
-        </tr>`).join('');
-        body = `<table class="adm-tbl"><thead><tr><th>No</th><th>Elemen</th><th>Alur Tujuan Pembelajaran</th><th>JP</th><th>Bulan</th></tr></thead>
-          <tbody>${rows || '<tr><td colspan="5" style="text-align:center;">Belum ada ATP.</td></tr>'}
-          <tr><td colspan="3" style="text-align:right;font-weight:bold;">Total JP ATP</td><td style="text-align:center;font-weight:bold;">${totalJp}</td><td></td></tr></tbody></table>`;
-      } else if (ACTIVE_TAB === 'prota') {
-        const protaRows = (STATE.prota || []).map((x, i) => `<tr>
-          <td style="text-align:center;">${i + 1}</td><td>${esc(x.materi)}</td><td style="text-align:center;">${x.jp ?? 0}</td><td>${esc(x.keterangan)}</td>
-        </tr>`).join('');
-        const promesRows = (STATE.promes || []).map((x, i) => `<tr>
-          <td style="text-align:center;">${i + 1}</td><td>${esc(x.label)}</td><td style="text-align:center;">${x.batasJp ?? 0}</td>
-          <td style="text-align:center;">${x.terpakai ?? 0}</td><td>${esc((x.topik || []).join('; '))}</td>
-        </tr>`).join('');
-        body = `
-          <div style="font-weight:bold;margin-bottom:4px;">Program Tahunan / Semester (Prota)</div>
-          <table class="adm-tbl" style="margin-bottom:14px;"><thead><tr><th>No</th><th>Materi / Unit</th><th>JP</th><th>Keterangan</th></tr></thead><tbody>${protaRows || '<tr><td colspan="4" style="text-align:center;">Belum disusun.</td></tr>'}</tbody></table>
-          <div style="font-weight:bold;margin-bottom:4px;">Program Semester (Promes)</div>
-          <table class="adm-tbl"><thead><tr><th>No</th><th>Bulan</th><th>Batas JP RPE</th><th>JP Terpakai</th><th>Sebaran Topik</th></tr></thead><tbody>${promesRows || '<tr><td colspan="5" style="text-align:center;">Belum disusun.</td></tr>'}</tbody></table>`;
-      } else if (ACTIVE_TAB === 'modul') {
-        const rows = (STATE.modulAjar || []).map((m, i) => `<tr>
-          <td style="text-align:center;">${i + 1}</td><td><b>${esc(m.judul)}</b></td><td style="text-align:center;">${m.alokasiJp ?? 0}</td>
-          <td>${esc(m.tujuan)}</td><td>${esc(m.langkah)}</td><td>${esc(m.asesmen)}</td>
-        </tr>`).join('');
-        body = `<table class="adm-tbl"><thead><tr><th>No</th><th>Judul / Pertemuan</th><th>JP</th><th>Tujuan</th><th>Langkah</th><th>Asesmen</th></tr></thead><tbody>${rows || '<tr><td colspan="6" style="text-align:center;">Belum ada Modul Ajar.</td></tr>'}</tbody></table>`;
-      } else {
-        body = `<div style="white-space:pre-wrap;border:1px solid #000;padding:10px;font-family:monospace;font-size:8.5pt;">${esc(document.getElementById('txtPrompt').value || 'Belum ada prompt.')}</div>`;
-      }
-
-      document.getElementById('paperArea').innerHTML = `<div class="paper-adm">${kop}${body}</div>`;
-    }
-
-    window.addEventListener('DOMContentLoaded', () => {
-      getKodeLembaga();
-      loadData();
+      renderBabList();
+      hitungRpeDariKaldik_(false);
+      await loadLembagaSettings();
+      await loadBundles();
     });
   </script>
 </body>

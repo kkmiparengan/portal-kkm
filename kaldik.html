@@ -784,20 +784,17 @@ Penyerahan Rapor & Libur       : Sesuai penetapan`;
 
       const huruf = ['a', 'b', 'c', 'd', 'e', 'f'];
       const menimbangHtml = (el('skMenimbang')?.value || '')
-        .split('
-').map(s => s.trim()).filter(Boolean)
+        .split('\n').map(s => s.trim()).filter(Boolean)
         .map((line, i) => `<div class="sk-list-item"><span class="sk-list-num">${huruf[i] || (i+1)}.</span><span>${esc(line)}</span></div>`)
         .join('');
 
       const mengingatHtml = (el('skMengingat')?.value || '')
-        .split('
-').map(s => s.trim()).filter(Boolean)
+        .split('\n').map(s => s.trim()).filter(Boolean)
         .map((line, i) => `<div class="sk-list-item"><span class="sk-list-num">${i + 1}.</span><span>${esc(line)}</span></div>`)
         .join('');
 
       const tembusanHtml = (el('skTembusan')?.value || '')
-        .split('
-').map(s => s.trim()).filter(Boolean)
+        .split('\n').map(s => s.trim()).filter(Boolean)
         .map((line, i) => `<div class="sk-tembusan-item"><span>${i + 1}.</span><span>${esc(line)}</span></div>`).join('');
 
       const kopSk = `

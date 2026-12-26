@@ -1,0 +1,1314 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Catatan Prestasi & Pelanggaran Siswa</title>
+  <script src="js/api.js"></script>
+  <style>
+    :root {
+      --primary: #0e7a5f;
+      --primary-dark: #095c47;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --ink: #0f172a;
+      --muted: #64748b;
+      --border: #cbd5e1;
+      --prestasi-bg: #dcfce7;
+      --prestasi-ink: #166534;
+      --pelanggaran-bg: #fee2e2;
+      --pelanggaran-ink: #991b1b;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Arial, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+    }
+
+    nav {
+      background: var(--primary);
+      color: #ffffff;
+      padding: 12px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    nav h1 {
+      margin: 0;
+      font-size: 18px;
+    }
+
+    .nav-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .nav-btn {
+      background: rgba(255, 255, 255, 0.16);
+      color: #ffffff;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 6px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      font-size: 13px;
+    }
+
+    .nav-btn:hover {
+      background: #ffffff;
+      color: var(--primary);
+    }
+
+    .container {
+      max-width: 1160px;
+      margin: 20px auto 40px;
+      padding: 0 16px;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .stat-box {
+      background: var(--card);
+      border-left: 4px solid var(--primary);
+      border-radius: 8px;
+      padding: 14px 16px;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.05);
+    }
+
+    .stat-label {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .stat-value {
+      font-size: 20px;
+      font-weight: 700;
+      margin-top: 4px;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 10px;
+      padding: 20px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+      margin-bottom: 18px;
+    }
+
+    .card-header-flex {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .toolbar-controls {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .tab-bar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+    }
+
+    .tab-btn {
+      background: #f1f5f9;
+      color: #334155;
+      border: 1px solid var(--border);
+      padding: 7px 14px;
+      border-radius: 6px;
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: #475569;
+      margin-bottom: 4px;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 13.5px;
+      background: #ffffff;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 6px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-dark);
+    }
+
+    .btn-secondary {
+      background: #e2e8f0;
+      color: #0f172a;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 6px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-print {
+      background: #334155;
+      color: #ffffff;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 6px;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 13px;
+    }
+
+    .btn-print:hover {
+      background: #1e293b;
+    }
+
+    .btn-edit {
+      background: #e0f2fe;
+      color: #075985;
+      border: none;
+      padding: 4px 9px;
+      border-radius: 5px;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 12px;
+    }
+
+    .btn-del {
+      background: #fee2e2;
+      color: #991b1b;
+      border: none;
+      padding: 4px 9px;
+      border-radius: 5px;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 12px;
+    }
+
+    .aksi-wrap {
+      display: flex;
+      gap: 6px;
+      justify-content: center;
+    }
+
+    .siswa-group {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      margin-top: 12px;
+      overflow: hidden;
+      background: #ffffff;
+    }
+
+    .siswa-head {
+      background: #f8fafc;
+      padding: 12px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      cursor: pointer;
+    }
+
+    .siswa-head:hover {
+      background: #f1f5f9;
+    }
+
+    .siswa-title {
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    .siswa-sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .siswa-poin-summary {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+      font-size: 13px;
+    }
+
+    .siswa-body {
+      padding: 0 14px 14px;
+      border-top: 1px solid #e2e8f0;
+    }
+
+    .raport-sheet {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 20px;
+      margin-top: 14px;
+      background: #ffffff;
+    }
+
+    .raport-kop {
+      text-align: center;
+      border-bottom: 2px solid #0f172a;
+      padding-bottom: 10px;
+      margin-bottom: 14px;
+    }
+
+    .raport-kop h4 {
+      margin: 0;
+      font-size: 16px;
+      text-transform: uppercase;
+    }
+
+    .raport-kop p {
+      margin: 3px 0 0;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    .raport-identitas {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 8px 18px;
+      font-size: 13.5px;
+      margin-bottom: 14px;
+      background: #f8fafc;
+      padding: 12px;
+      border-radius: 6px;
+      border: 1px solid #e2e8f0;
+    }
+
+    .raport-poin-box {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .raport-poin-card {
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 10px;
+      text-align: center;
+    }
+
+    .raport-ttd {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 24px;
+      margin-top: 24px;
+      font-size: 13px;
+      text-align: center;
+    }
+
+    .ttd-space {
+      height: 58px;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+      font-size: 13.5px;
+    }
+
+    th, td {
+      border: 1px solid var(--border);
+      padding: 8px 10px;
+      text-align: left;
+    }
+
+    th {
+      background: #f8fafc;
+    }
+
+    .center {
+      text-align: center;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .badge-prestasi {
+      background: var(--prestasi-bg);
+      color: var(--prestasi-ink);
+    }
+
+    .badge-pelanggaran {
+      background: var(--pelanggaran-bg);
+      color: var(--pelanggaran-ink);
+    }
+
+    .poin-plus {
+      color: #166534;
+      font-weight: 700;
+    }
+
+    .poin-minus {
+      color: #991b1b;
+      font-weight: 700;
+    }
+
+    .print-title {
+      display: none;
+      margin-bottom: 10px;
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    #loader {
+      position: fixed;
+      inset: 0;
+      background: rgba(255, 255, 255, 0.92);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-weight: 700;
+      color: var(--primary);
+      z-index: 50;
+    }
+
+    #toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #0f172a;
+      color: #ffffff;
+      padding: 12px 18px;
+      border-radius: 8px;
+      display: none;
+      z-index: 60;
+    }
+
+    @media print {
+      nav, .no-print, #toast, #loader {
+        display: none !important;
+      }
+      body, .container {
+        background: #ffffff;
+        margin: 0;
+        padding: 0;
+        max-width: 100%;
+      }
+      .card {
+        box-shadow: none;
+        border: none;
+        padding: 0;
+        margin-bottom: 0;
+      }
+      .raport-sheet {
+        border: 1px solid #000;
+        margin-top: 0;
+      }
+      .siswa-body {
+        display: block !important;
+      }
+      .print-title {
+        display: block;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="loader">Memuat catatan prestasi &amp; pelanggaran...</div>
+  <div id="toast"></div>
+
+  <nav>
+    <h1>PRESTASI &amp; PELANGGARAN — <span id="lembagaHeader">MIS LOADING...</span></h1>
+    <div class="nav-actions">
+      <button type="button" class="nav-btn" onclick="navigatePage('')">Beranda</button>
+      <button type="button" class="nav-btn" onclick="navigatePage('absensi')">Absensi</button>
+      <button type="button" class="nav-btn" onclick="navigatePage('hafalan')">Hafalan</button>
+      <button type="button" class="nav-btn" onclick="navigatePage('raport')">Raport</button>
+      <button type="button" class="nav-btn" onclick="navigatePage('tabungan')">Tabungan</button>
+      <button type="button" class="nav-btn" onclick="navigatePage('kas_kelas')">Kas Kelas</button>
+    </div>
+  </nav>
+
+  <div class="container">
+    <div class="summary-grid no-print">
+      <div class="stat-box">
+        <div class="stat-label">Total Poin Prestasi (+)</div>
+        <div class="stat-value poin-plus" id="totalPoinPrestasi">+0</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">Total Poin Pelanggaran (-)</div>
+        <div class="stat-value poin-minus" id="totalPoinPelanggaran">-0</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">Saldo / Poin Bersih</div>
+        <div class="stat-value" id="saldoPoinBersih">0</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">Jumlah Catatan</div>
+        <div class="stat-value" id="totalCatatan">0</div>
+      </div>
+    </div>
+
+    <div class="card no-print">
+      <h3 id="formTitle" style="margin-top:0;">Input Catatan Prestasi / Pelanggaran Siswa</h3>
+      <input type="hidden" id="p-row-index" value="" />
+
+      <div class="form-grid">
+        <div>
+          <label>Tanggal</label>
+          <input type="date" id="p-tanggal" />
+        </div>
+        <div>
+          <label>Pilih Kelas</label>
+          <select id="p-kelas" onchange="populateSiswaByKelas()"></select>
+        </div>
+        <div>
+          <label>Pilih Nama Siswa</label>
+          <select id="p-siswa"></select>
+        </div>
+        <div>
+          <label>Kategori</label>
+          <select id="p-kategori">
+            <option value="Prestasi">Prestasi (+ Poin)</option>
+            <option value="Pelanggaran">Pelanggaran (- Poin)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-grid">
+        <div>
+          <label>Judul / Jenis Prestasi atau Pelanggaran</label>
+          <input type="text" id="p-judul" placeholder="Contoh: Juara 1 Lomba Adzan / Terlambat masuk" />
+        </div>
+        <div>
+          <label>Besar Poin</label>
+          <input type="number" id="p-poin" min="0" step="1" placeholder="Contoh: 10 (naik) atau 5 (kurang)" />
+        </div>
+        <div>
+          <label>Guru Pencatat</label>
+          <input type="text" id="p-pencatat" list="daftar-guru-catatan" placeholder="Nama guru / wali kelas" />
+          <datalist id="daftar-guru-catatan"></datalist>
+        </div>
+      </div>
+
+      <div style="margin-bottom:14px;">
+        <label>Keterangan / Tindak Lanjut</label>
+        <input type="text" id="p-keterangan" placeholder="Detail lomba, tingkat kegiatan, atau pembinaan/tindak lanjut" />
+      </div>
+
+      <div class="btn-row">
+        <button type="button" class="btn-primary" id="btnSimpanCatatan" onclick="simpanCatatan()">Simpan Catatan</button>
+        <button type="button" class="btn-secondary" id="btnBatalEdit" style="display:none;" onclick="batalEdit()">Batal Edit</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header-flex no-print">
+        <h3 id="judulBagianAktif" style="margin:0;">Rincian Poin per Siswa</h3>
+
+        <div class="toolbar-controls">
+          <select id="filter-kategori" onchange="renderSemua()" style="width:auto; min-width:145px;">
+            <option value="">Semua Kategori</option>
+            <option value="Prestasi">Prestasi (+)</option>
+            <option value="Pelanggaran">Pelanggaran (-)</option>
+          </select>
+
+          <select id="filter-kelas" onchange="onFilterKelasChange()" style="width:auto; min-width:160px;">
+            <option value="">Semua Kelas</option>
+          </select>
+
+          <select id="pilih-siswa-raport" onchange="renderSemua()" style="display:none; width:auto; min-width:210px;">
+            <option value="">Pilih Siswa</option>
+          </select>
+
+          <button type="button" class="btn-print" id="btnCetakAktif" onclick="window.print()">Cetak Rekap Siswa</button>
+        </div>
+      </div>
+
+      <div class="tab-bar no-print">
+        <button type="button" class="tab-btn active" id="tab-siswa_rinci" onclick="switchTab('siswa_rinci')">Rincian Poin Siswa</button>
+        <button type="button" class="tab-btn" id="tab-kelas" onclick="switchTab('kelas')">Rekap per Kelas</button>
+        <button type="button" class="tab-btn" id="tab-laporan_siswa" onclick="switchTab('laporan_siswa')">Laporan Poin Siswa (Raport)</button>
+      </div>
+
+      <div class="print-title" id="printTitleAktif">Rincian Poin per Siswa</div>
+      <div id="konten-dinamis"></div>
+    </div>
+  </div>
+
+  <script>
+    wajibLogin();
+    const ACTIVE_TENANT_ID = getTenantId();
+    var STATE = { siswa: [], catatan: [], profil: {}, guruList: [] };
+    var ACTIVE_TAB = 'siswa_rinci';
+    var COLLAPSED_KEYS = {};
+
+    function navigatePage(pageKey) {
+      if (!pageKey || pageKey === 'beranda' || pageKey === 'index') {
+        window.location.href = 'index.php';
+      } else {
+        window.location.href = pageKey + '.html';
+      }
+    }
+
+    function esc(str) {
+      return String(str == null ? '' : str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function showToast(msg, isError) {
+      const el = document.getElementById('toast');
+      if (!el) return;
+      el.textContent = String(msg || '');
+      el.style.background = isError ? '#991b1b' : '#0f172a';
+      el.style.display = 'block';
+      clearTimeout(window.presToastTimer);
+      window.presToastTimer = setTimeout(function () { el.style.display = 'none'; }, 3500);
+    }
+
+    function setLoading(show) {
+      document.getElementById('loader').style.display = show ? 'flex' : 'none';
+    }
+
+    function siswaKey(nis, nama) {
+      const n = String(nis || '').trim().toLowerCase();
+      const nm = String(nama || '').trim().toLowerCase().replace(/\s+/g, ' ');
+      return (n && nm) ? (n + '::' + nm) : (n || nm);
+    }
+
+    function deltaPoin(kategori, poin) {
+      const absPoin = Math.abs(Number(poin) || 0);
+      const isPelanggaran = String(kategori || '').toLowerCase().includes('pelanggaran');
+      return isPelanggaran ? -absPoin : absPoin;
+    }
+
+    function formatSigned(num) {
+      const val = Number(num) || 0;
+      return (val > 0 ? '+' : '') + val;
+    }
+
+    function switchTab(tabName) {
+      ACTIVE_TAB = tabName;
+      ['siswa_rinci', 'kelas', 'laporan_siswa'].forEach(function (t) {
+        const btn = document.getElementById('tab-' + t);
+        if (btn) btn.classList.toggle('active', t === tabName);
+      });
+      populateSiswaRaportDropdown();
+      renderSemua();
+    }
+
+    function onFilterKelasChange() {
+      populateSiswaRaportDropdown();
+      renderSemua();
+    }
+
+    function toggleSiswaGroup(encodedKey) {
+      const key = decodeURIComponent(encodedKey);
+      COLLAPSED_KEYS[key] = !COLLAPSED_KEYS[key];
+      renderSemua();
+    }
+
+    function resetFormMode() {
+      document.getElementById('p-row-index').value = '';
+      document.getElementById('formTitle').textContent = 'Input Catatan Prestasi / Pelanggaran Siswa';
+      document.getElementById('btnSimpanCatatan').textContent = 'Simpan Catatan';
+      document.getElementById('btnBatalEdit').style.display = 'none';
+      document.getElementById('p-judul').value = '';
+      document.getElementById('p-poin').value = '';
+      document.getElementById('p-keterangan').value = '';
+      const today = new Date().toISOString().slice(0, 10);
+      const tglInput = document.getElementById('p-tanggal');
+      if (tglInput) tglInput.value = today;
+    }
+
+    function batalEdit() {
+      resetFormMode();
+      showToast('Mode edit dibatalkan.');
+    }
+
+    function mulaiEdit(rowIndex) {
+      const item = (STATE.catatan || []).find(function (c) {
+        return Number(c.rowIndex) === Number(rowIndex);
+      });
+      if (!item) {
+        showToast('Data catatan tidak ditemukan.', true);
+        return;
+      }
+
+      document.getElementById('p-row-index').value = String(item.rowIndex);
+      document.getElementById('formTitle').textContent = 'Edit Catatan Prestasi / Pelanggaran Siswa';
+      document.getElementById('btnSimpanCatatan').textContent = 'Update Catatan';
+      document.getElementById('btnBatalEdit').style.display = 'inline-block';
+
+      if (item.tanggal) document.getElementById('p-tanggal').value = item.tanggal;
+
+      const selKelas = document.getElementById('p-kelas');
+      if (item.kelas && Array.from(selKelas.options).some(function (o) { return o.value === item.kelas; })) {
+        selKelas.value = item.kelas;
+      }
+      populateSiswaByKelas();
+
+      const selSiswa = document.getElementById('p-siswa');
+      const allSiswa = STATE.siswa || [];
+      const matchedIdx = allSiswa.findIndex(function (s) {
+        return siswaKey(s.nis, s.nama) === siswaKey(item.nis, item.nama) ||
+          String(s.nama || '').trim().toLowerCase() === String(item.nama || '').trim().toLowerCase();
+      });
+      if (matchedIdx >= 0) selSiswa.value = String(matchedIdx);
+
+      document.getElementById('p-kategori').value = String(item.kategori || '').toLowerCase().includes('pelanggaran')
+        ? 'Pelanggaran'
+        : 'Prestasi';
+      document.getElementById('p-judul').value = item.judul || '';
+      document.getElementById('p-poin').value = item.poin != null ? String(item.poin) : '0';
+      document.getElementById('p-pencatat').value = item.pencatat || '';
+      document.getElementById('p-keterangan').value = item.keterangan || '';
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      showToast('Data dimuat ke form untuk diedit.');
+    }
+
+    function hapusCatatan(rowIndex, namaSiswa, judul) {
+      if (!rowIndex) return;
+      const label = namaSiswa ? (namaSiswa + (judul ? ' - ' + judul : '')) : 'catatan ini';
+      if (!confirm('Hapus catatan "' + label + '"? Poin siswa akan dihitung ulang.')) {
+        return;
+      }
+
+      setLoading(true);
+      callBackend('deletePrestasiPelanggaran', [Number(rowIndex)])
+        .then(function (res) {
+          if (Number(document.getElementById('p-row-index').value) === Number(rowIndex)) {
+            resetFormMode();
+          }
+          STATE.catatan = (STATE.catatan || [])
+            .filter(function (c) { return Number(c.rowIndex) !== Number(rowIndex); })
+            .map(function (c) {
+              return Number(c.rowIndex) > Number(rowIndex)
+                ? Object.assign({}, c, { rowIndex: Number(c.rowIndex) - 1 })
+                : c;
+            });
+          populateSiswaRaportDropdown();
+          renderSemua();
+          setLoading(false);
+          showToast((res && res.message) || 'Catatan dihapus.');
+        })
+        .catch(function (err) {
+          setLoading(false);
+          showToast('Gagal menghapus catatan: ' + (err && err.message ? err.message : err), true);
+        });
+    }
+
+    function muatData() {
+      setLoading(true);
+      const today = new Date().toISOString().slice(0, 10);
+      const tglInput = document.getElementById('p-tanggal');
+      if (tglInput && !tglInput.value) tglInput.value = today;
+
+      if (!ACTIVE_TENANT_ID) {
+        setLoading(false);
+        showToast('Sesi lembaga tidak ditemukan. Silakan login ulang.', true);
+        return;
+      }
+
+      callBackend('getPrestasiPelanggaranData', [])
+        .then(function (data) {
+          STATE = data || { siswa: [], catatan: [], profil: {}, guruList: [] };
+          if (STATE.profil && STATE.profil.namaUnit) {
+            document.getElementById('lembagaHeader').textContent = STATE.profil.namaUnit;
+          }
+          populateGuruList();
+          populateKelasDropdowns();
+          populateSiswaRaportDropdown();
+          renderSemua();
+          setLoading(false);
+        })
+        .catch(function (err) {
+          setLoading(false);
+          showToast('Gagal memuat data: ' + (err && err.message ? err.message : err), true);
+        });
+    }
+
+    function populateGuruList() {
+      const dl = document.getElementById('daftar-guru-catatan');
+      if (!dl) return;
+      const setG = new Set((STATE.guruList || []).filter(Boolean));
+      (STATE.catatan || []).forEach(function (c) {
+        if (c.pencatat) setG.add(String(c.pencatat).trim());
+      });
+      dl.innerHTML = Array.from(setG).map(function (g) {
+        return '<option value="' + esc(g) + '"></option>';
+      }).join('');
+    }
+
+    function populateKelasDropdowns() {
+      const selKelas = document.getElementById('p-kelas');
+      const selFilterKelas = document.getElementById('filter-kelas');
+
+      const prevKelas = selKelas.value;
+      const prevFilter = selFilterKelas.value;
+
+      const kelasSet = new Set();
+      (STATE.siswa || []).forEach(function (s) {
+        if (s.kelas) kelasSet.add(String(s.kelas).trim());
+      });
+      (STATE.catatan || []).forEach(function (c) {
+        if (c.kelas) kelasSet.add(String(c.kelas).trim());
+      });
+
+      const list = Array.from(kelasSet).sort();
+      selKelas.innerHTML = '';
+      selFilterKelas.innerHTML = '<option value="">Semua Kelas</option>';
+
+      if (list.length > 0) {
+        list.forEach(function (k) {
+          const o1 = document.createElement('option');
+          o1.value = k;
+          o1.textContent = k;
+          selKelas.appendChild(o1);
+
+          const o2 = document.createElement('option');
+          o2.value = k;
+          o2.textContent = k;
+          selFilterKelas.appendChild(o2);
+        });
+      } else {
+        const oAll = document.createElement('option');
+        oAll.value = '__ALL__';
+        oAll.textContent = 'Semua Siswa';
+        selKelas.appendChild(oAll);
+      }
+
+      if (prevKelas && Array.from(selKelas.options).some(function (o) { return o.value === prevKelas; })) {
+        selKelas.value = prevKelas;
+      }
+      if (prevFilter && (prevFilter === '' || list.includes(prevFilter))) {
+        selFilterKelas.value = prevFilter;
+      }
+
+      populateSiswaByKelas();
+    }
+
+    function populateSiswaByKelas() {
+      const kelasDipilih = document.getElementById('p-kelas').value;
+      const selSiswa = document.getElementById('p-siswa');
+      const prevVal = selSiswa.value;
+
+      const all = STATE.siswa || [];
+      const list = (!kelasDipilih || kelasDipilih === '__ALL__')
+        ? all
+        : all.filter(function (s) { return String(s.kelas || '').trim() === kelasDipilih; });
+
+      selSiswa.innerHTML = '';
+      if (!list.length) {
+        const optEmpty = document.createElement('option');
+        optEmpty.value = '';
+        optEmpty.textContent = 'Tidak ada siswa di kelas ini';
+        selSiswa.appendChild(optEmpty);
+        return;
+      }
+
+      list.forEach(function (s) {
+        const globalIdx = all.indexOf(s);
+        const opt = document.createElement('option');
+        opt.value = String(globalIdx);
+        opt.textContent = (s.nis ? s.nis + ' - ' : '') + s.nama;
+        selSiswa.appendChild(opt);
+      });
+
+      if (prevVal && Array.from(selSiswa.options).some(function (o) { return o.value === prevVal; })) {
+        selSiswa.value = prevVal;
+      }
+    }
+
+    function collectSiswaMap_() {
+      const enriched = buildEnrichedCatatan_();
+      const mapSiswa = {};
+
+      (STATE.siswa || []).forEach(function (s) {
+        const key = siswaKey(s.nis, s.nama);
+        if (!key) return;
+        mapSiswa[key] = {
+          key: key,
+          nis: s.nis || '-',
+          nama: s.nama || '-',
+          kelas: s.kelas || '-',
+          poinPrestasi: 0,
+          poinPelanggaran: 0,
+          poinBersih: 0,
+          items: []
+        };
+      });
+
+      enriched.forEach(function (r) {
+        const key = siswaKey(r.nis, r.nama) || ('row-' + r.rowIndex);
+        if (!mapSiswa[key]) {
+          mapSiswa[key] = {
+            key: key,
+            nis: r.nis || '-',
+            nama: r.nama || '-',
+            kelas: r.kelas || '-',
+            poinPrestasi: 0,
+            poinPelanggaran: 0,
+            poinBersih: 0,
+            items: []
+          };
+        }
+        if (r.kelas) mapSiswa[key].kelas = r.kelas;
+        if (r.deltaPoin < 0) mapSiswa[key].poinPelanggaran += Math.abs(r.deltaPoin);
+        else mapSiswa[key].poinPrestasi += Math.abs(r.deltaPoin);
+        mapSiswa[key].poinBersih += r.deltaPoin;
+        mapSiswa[key].items.push(r);
+      });
+
+      return Object.values(mapSiswa).sort(function (a, b) {
+        const kCmp = String(a.kelas || '').localeCompare(String(b.kelas || ''));
+        return kCmp !== 0 ? kCmp : String(a.nama || '').localeCompare(String(b.nama || ''));
+      });
+    }
+
+    function populateSiswaRaportDropdown() {
+      const selRaport = document.getElementById('pilih-siswa-raport');
+      if (!selRaport) return;
+      const filterKelas = document.getElementById('filter-kelas').value;
+      const prevVal = selRaport.value;
+
+      const list = collectSiswaMap_().filter(function (s) {
+        return !filterKelas || String(s.kelas || '') === filterKelas;
+      });
+
+      selRaport.innerHTML = '';
+      if (!list.length) {
+        const opt = document.createElement('option');
+        opt.value = '';
+        opt.textContent = 'Belum ada data siswa';
+        selRaport.appendChild(opt);
+        return;
+      }
+
+      list.forEach(function (s) {
+        const opt = document.createElement('option');
+        opt.value = s.key;
+        opt.textContent = s.nama + (s.kelas && s.kelas !== '-' ? ' (' + s.kelas + ')' : '');
+        selRaport.appendChild(opt);
+      });
+
+      if (prevVal && Array.from(selRaport.options).some(function (o) { return o.value === prevVal; })) {
+        selRaport.value = prevVal;
+      }
+    }
+
+    function buildEnrichedCatatan_() {
+      const all = STATE.catatan || [];
+      const saldoBerjalanSiswa = {};
+      return all.map(function (r) {
+        const key = siswaKey(r.nis, r.nama);
+        const delta = deltaPoin(r.kategori, r.poin);
+        saldoBerjalanSiswa[key] = (saldoBerjalanSiswa[key] || 0) + delta;
+        return Object.assign({}, r, {
+          deltaPoin: delta,
+          poinSiswa: saldoBerjalanSiswa[key]
+        });
+      });
+    }
+
+    function renderSemua() {
+      const filterKat = document.getElementById('filter-kategori').value;
+      const filterKelas = document.getElementById('filter-kelas').value;
+      const selRaport = document.getElementById('pilih-siswa-raport');
+
+      document.getElementById('filter-kategori').style.display = (ACTIVE_TAB === 'siswa_rinci') ? 'inline-block' : 'none';
+      document.getElementById('filter-kelas').style.display = (ACTIVE_TAB === 'kelas') ? 'none' : 'inline-block';
+      selRaport.style.display = (ACTIVE_TAB === 'laporan_siswa') ? 'inline-block' : 'none';
+
+      const enriched = buildEnrichedCatatan_();
+      const filtered = enriched.filter(function (item) {
+        if (filterKat && String(item.kategori || '') !== filterKat) return false;
+        if (filterKelas && String(item.kelas || '') !== filterKelas) return false;
+        return true;
+      });
+
+      let poinPrestasi = 0;
+      let poinPelanggaran = 0;
+      filtered.forEach(function (r) {
+        if (r.deltaPoin < 0) poinPelanggaran += Math.abs(r.deltaPoin);
+        else poinPrestasi += Math.abs(r.deltaPoin);
+      });
+
+      const netPoin = poinPrestasi - poinPelanggaran;
+      document.getElementById('totalPoinPrestasi').textContent = '+' + poinPrestasi;
+      document.getElementById('totalPoinPelanggaran').textContent = '-' + poinPelanggaran;
+
+      const netEl = document.getElementById('saldoPoinBersih');
+      netEl.textContent = formatSigned(netPoin);
+      netEl.className = 'stat-value ' + (netPoin < 0 ? 'poin-minus' : (netPoin > 0 ? 'poin-plus' : ''));
+      document.getElementById('totalCatatan').textContent = String(filtered.length);
+
+      const lembaga = (STATE.profil && STATE.profil.namaUnit) || 'Madrasah';
+      const judulEl = document.getElementById('judulBagianAktif');
+      const btnCetak = document.getElementById('btnCetakAktif');
+      const printTitle = document.getElementById('printTitleAktif');
+      const konten = document.getElementById('konten-dinamis');
+
+      if (ACTIVE_TAB === 'laporan_siswa') {
+        judulEl.textContent = 'Laporan Poin Siswa (Raport)';
+        btnCetak.textContent = 'Cetak Laporan Siswa';
+        printTitle.textContent = '';
+
+        const semuaSiswa = collectSiswaMap_();
+        const selectedKey = selRaport.value || (semuaSiswa[0] ? semuaSiswa[0].key : '');
+        const siswaDipilih = semuaSiswa.find(function (s) { return s.key === selectedKey; });
+
+        if (!siswaDipilih) {
+          konten.innerHTML = '<p style="color:#64748b; margin-top:14px;">Belum ada data siswa untuk laporan poin.</p>';
+          return;
+        }
+
+        const bersihCls = siswaDipilih.poinBersih < 0 ? 'poin-minus' : (siswaDipilih.poinBersih > 0 ? 'poin-plus' : '');
+        const listRincian = siswaDipilih.items.slice().reverse();
+        const rowsHtml = listRincian.length
+          ? listRincian.map(function (r, idx) {
+              const isPel = r.deltaPoin < 0;
+              const badgeCls = isPel ? 'badge-pelanggaran' : 'badge-prestasi';
+              const deltaCls = isPel ? 'poin-minus' : 'poin-plus';
+              return (
+                '<tr>' +
+                  '<td class="center">' + (idx + 1) + '</td>' +
+                  '<td>' + esc(r.tanggal) + '</td>' +
+                  '<td><span class="badge ' + badgeCls + '">' + esc(r.kategori) + '</span></td>' +
+                  '<td><strong>' + esc(r.judul) + '</strong></td>' +
+                  '<td class="center ' + deltaCls + '">' + esc(formatSigned(r.deltaPoin)) + '</td>' +
+                  '<td>' + esc(r.pencatat || '-') + '</td>' +
+                  '<td>' + esc(r.keterangan || '-') + '</td>' +
+                '</tr>'
+              );
+            }).join('')
+          : '<tr><td colspan="7" style="text-align:center; color:#64748b;">Belum ada catatan prestasi maupun pelanggaran untuk siswa ini.</td></tr>';
+
+        const kepala = (STATE.profil && STATE.profil.kepalaUnit) || 'Kepala Madrasah';
+        const tglCetak = new Date().toISOString().slice(0, 10);
+
+        konten.innerHTML =
+          '<div class="raport-sheet">' +
+            '<div class="raport-kop">' +
+              '<h4>LAPORAN CATATAN POIN PRESTASI &amp; PELANGGARAN SISWA</h4>' +
+              '<p>' + esc(lembaga) + (STATE.profil && STATE.profil.nsm ? ' • NSM: ' + esc(STATE.profil.nsm) : '') + '</p>' +
+            '</div>' +
+            '<div class="raport-identitas">' +
+              '<div><strong>Nama Siswa:</strong> ' + esc(siswaDipilih.nama) + '</div>' +
+              '<div><strong>NIS:</strong> ' + esc(siswaDipilih.nis) + '</div>' +
+              '<div><strong>Kelas:</strong> ' + esc(siswaDipilih.kelas) + '</div>' +
+              '<div><strong>Jumlah Catatan:</strong> ' + siswaDipilih.items.length + ' catatan</div>' +
+            '</div>' +
+            '<div class="raport-poin-box">' +
+              '<div class="raport-poin-card"><div class="stat-label">Poin Prestasi (+)</div><div class="stat-value poin-plus">+' + siswaDipilih.poinPrestasi + '</div></div>' +
+              '<div class="raport-poin-card"><div class="stat-label">Poin Pelanggaran (-)</div><div class="stat-value poin-minus">-' + siswaDipilih.poinPelanggaran + '</div></div>' +
+              '<div class="raport-poin-card"><div class="stat-label">Poin Bersih Akhir</div><div class="stat-value ' + bersihCls + '">' + formatSigned(siswaDipilih.poinBersih) + '</div></div>' +
+            '</div>' +
+            '<div class="table-wrap"><table><thead><tr>' +
+              '<th class="center" style="width:45px;">No</th>' +
+              '<th>Tanggal</th>' +
+              '<th>Kategori</th>' +
+              '<th>Uraian Prestasi / Pelanggaran</th>' +
+              '<th class="center">Poin</th>' +
+              '<th>Pencatat</th>' +
+              '<th>Keterangan</th>' +
+            '</tr></thead><tbody>' + rowsHtml + '</tbody></table></div>' +
+            '<div class="raport-ttd">' +
+              '<div><div>Mengetahui,</div><div>Kepala Madrasah</div><div class="ttd-space"></div><div><strong>' + esc(kepala) + '</strong></div></div>' +
+              '<div><div>Tanggal Cetak: ' + esc(tglCetak) + '</div><div>Petugas / Wali Kelas</div><div class="ttd-space"></div><div><strong>_______________________</strong></div></div>' +
+            '</div>' +
+          '</div>';
+        return;
+      }
+
+      if (ACTIVE_TAB === 'kelas') {
+        judulEl.textContent = 'Rekap Poin per Kelas';
+        btnCetak.textContent = 'Cetak Rekap Kelas';
+        printTitle.textContent = 'Rekap Poin per Kelas — ' + lembaga;
+
+        const mapKelas = {};
+        enriched.forEach(function (r) {
+          const kelas = String(r.kelas || '').trim() || 'Tanpa Kelas';
+          const sKey = siswaKey(r.nis, r.nama);
+          if (!mapKelas[kelas]) {
+            mapKelas[kelas] = {
+              kelas: kelas,
+              siswaSet: new Set(),
+              jumlahCatatan: 0,
+              poinPrestasi: 0,
+              poinPelanggaran: 0,
+              poinBersih: 0
+            };
+          }
+          if (sKey) mapKelas[kelas].siswaSet.add(sKey);
+          mapKelas[kelas].jumlahCatatan += 1;
+          if (r.deltaPoin < 0) mapKelas[kelas].poinPelanggaran += Math.abs(r.deltaPoin);
+          else mapKelas[kelas].poinPrestasi += Math.abs(r.deltaPoin);
+          mapKelas[kelas].poinBersih += r.deltaPoin;
+        });
+
+        const listKelas = Object.values(mapKelas).sort(function (a, b) {
+          return String(a.kelas || '').localeCompare(String(b.kelas || ''));
+        });
+
+        if (!listKelas.length) {
+          konten.innerHTML = '<p style="color:#64748b;">Belum ada data poin per kelas.</p>';
+          return;
+        }
+
+        konten.innerHTML =
+          '<div class="table-wrap"><table><thead><tr>' +
+            '<th class="center" style="width:45px;">No</th>' +
+            '<th>Kelas</th>' +
+            '<th class="center">Siswa Tercatat</th>' +
+            '<th class="center">Catatan</th>' +
+            '<th class="center">Poin Prestasi (+)</th>' +
+            '<th class="center">Poin Pelanggaran (-)</th>' +
+            '<th class="center">Poin Bersih Kelas</th>' +
+          '</tr></thead><tbody>' +
+          listKelas.map(function (k, idx) {
+            const bersihCls = k.poinBersih < 0 ? 'poin-minus' : (k.poinBersih > 0 ? 'poin-plus' : '');
+            return (
+              '<tr>' +
+                '<td class="center">' + (idx + 1) + '</td>' +
+                '<td><strong>' + esc(k.kelas) + '</strong></td>' +
+                '<td class="center">' + k.siswaSet.size + '</td>' +
+                '<td class="center">' + k.jumlahCatatan + '</td>' +
+                '<td class="center poin-plus">+' + k.poinPrestasi + '</td>' +
+                '<td class="center poin-minus">-' + k.poinPelanggaran + '</td>' +
+                '<td class="center ' + bersihCls + '">' + formatSigned(k.poinBersih) + '</td>' +
+              '</tr>'
+            );
+          }).join('') +
+          '</tbody></table></div>';
+        return;
+      }
+
+      judulEl.textContent = 'Rincian Poin per Siswa';
+      btnCetak.textContent = 'Cetak Rekap Siswa';
+      printTitle.textContent =
+        'Rincian Poin per Siswa — ' + lembaga +
+        (filterKelas ? ' (Kelas: ' + filterKelas + ')' : '') +
+        (filterKat ? ' [' + filterKat + ']' : '');
+
+      const mapSiswa = {};
+      filtered.forEach(function (r) {
+        const key = siswaKey(r.nis, r.nama) || ('row-' + r.rowIndex);
+        if (!mapSiswa[key]) {
+          mapSiswa[key] = {
+            key: key,
+            nis: r.nis || '-',
+            nama: r.nama || '-',
+            kelas: r.kelas || '-',
+            poinPrestasi: 0,
+            poinPelanggaran: 0,
+            poinBersih: 0,
+            items: []
+          };
+        }
+        if (r.kelas) mapSiswa[key].kelas = r.kelas;
+        if (r.deltaPoin < 0) mapSiswa[key].poinPelanggaran += Math.abs(r.deltaPoin);
+        else mapSiswa[key].poinPrestasi += Math.abs(r.deltaPoin);
+        mapSiswa[key].poinBersih += r.deltaPoin;
+        mapSiswa[key].items.push(r);
+      });
+
+      const groups = Object.values(mapSiswa).sort(function (a, b) {
+        const kCmp = String(a.kelas || '').localeCompare(String(b.kelas || ''));
+        return kCmp !== 0 ? kCmp : String(a.nama || '').localeCompare(String(b.nama || ''));
+      });
+
+      if (!groups.length) {
+        konten.innerHTML = '<p style="color:#64748b;">Belum ada catatan prestasi atau pelanggaran.</p>';
+        return;
+      }
+
+      konten.innerHTML = groups.map(function (g) {
+        const isCollapsed = !!COLLAPSED_KEYS[g.key];
+        const bersihCls = g.poinBersih < 0 ? 'poin-minus' : (g.poinBersih > 0 ? 'poin-plus' : '');
+        const rowsHtml = g.items.slice().reverse().map(function (r) {
+          const isPel = r.deltaPoin < 0;
+          const badgeCls = isPel ? 'badge-pelanggaran' : 'badge-prestasi';
+          const deltaCls = isPel ? 'poin-minus' : 'poin-plus';
+          return (
+            '<tr>' +
+              '<td>' + esc(r.tanggal) + '</td>' +
+              '<td><span class="badge ' + badgeCls + '">' + esc(r.kategori) + '</span></td>' +
+              '<td><strong>' + esc(r.judul) + '</strong></td>' +
+              '<td class="center ' + deltaCls + '">' + esc(formatSigned(r.deltaPoin)) + '</td>' +
+              '<td>' + esc(r.pencatat || '-') + '</td>' +
+              '<td>' + esc(r.keterangan || '-') + '</td>' +
+              '<td class="center no-print"><div class="aksi-wrap">' +
+                '<button type="button" class="btn-edit" onclick="event.stopPropagation(); mulaiEdit(' + Number(r.rowIndex) + ')">Edit</button>' +
+                '<button type="button" class="btn-del" onclick="event.stopPropagation(); hapusCatatan(' + Number(r.rowIndex) + ', \'' + esc(r.nama).replace(/'/g, "\\'") + '\', \'' + esc(r.judul).replace(/'/g, "\\'") + '\')">Hapus</button>' +
+              '</div></td>' +
+            '</tr>'
+          );
+        }).join('');
+
+        return (
+          '<div class="siswa-group">' +
+            '<div class="siswa-head" onclick="toggleSiswaGroup(\'' + encodeURIComponent(g.key) + '\')">' +
+              '<div>' +
+                '<div class="siswa-title">' + esc(g.nama) + ' <span style="font-weight:500; color:#64748b;">(' + esc(g.kelas) + ' • NIS: ' + esc(g.nis) + ')</span></div>' +
+                '<div class="siswa-sub">' + g.items.length + ' catatan poin • Klik untuk ' + (isCollapsed ? 'buka rincian' : 'sembunyikan rincian') + '</div>' +
+              '</div>' +
+              '<div class="siswa-poin-summary">' +
+                '<span class="poin-plus">+' + g.poinPrestasi + '</span>' +
+                '<span class="poin-minus">-' + g.poinPelanggaran + '</span>' +
+                '<span>Total: <strong class="' + bersihCls + '">' + formatSigned(g.poinBersih) + '</strong></span>' +
+              '</div>' +
+            '</div>' +
+            '<div class="siswa-body" style="display:' + (isCollapsed ? 'none' : 'block') + ';">' +
+              '<div class="table-wrap"><table><thead><tr>' +
+                '<th>Tanggal</th>' +
+                '<th>Kategori</th>' +
+                '<th>Judul Catatan</th>' +
+                '<th class="center">Poin</th>' +
+                '<th>Guru Pencatat</th>' +
+                '<th>Keterangan</th>' +
+                '<th class="center no-print">Aksi</th>' +
+              '</tr></thead><tbody>' + rowsHtml + '</tbody></table></div>' +
+            '</div>' +
+          '</div>'
+        );
+      }).join('');
+    }
+
+    function simpanCatatan() {
+      const rawIdx = document.getElementById('p-siswa').value;
+      const s = rawIdx !== '' ? (STATE.siswa || [])[Number(rawIdx)] : null;
+      if (!s) {
+        showToast('Pilih kelas dan nama siswa terlebih dahulu.', true);
+        return;
+      }
+
+      const judul = document.getElementById('p-judul').value.trim();
+      if (!judul) {
+        showToast('Isi judul/jenis prestasi atau pelanggaran terlebih dahulu.', true);
+        return;
+      }
+
+      const editRowIndex = Number(document.getElementById('p-row-index').value || 0);
+      const isEditing = editRowIndex >= 2;
+
+      const payload = {
+        rowIndex: isEditing ? editRowIndex : undefined,
+        tanggal: document.getElementById('p-tanggal').value,
+        nis: s.nis,
+        nama: s.nama,
+        kelas: s.kelas || document.getElementById('p-kelas').value,
+        kategori: document.getElementById('p-kategori').value,
+        judul: judul,
+        poin: Math.abs(Number(document.getElementById('p-poin').value) || 0),
+        pencatat: document.getElementById('p-pencatat').value.trim(),
+        keterangan: document.getElementById('p-keterangan').value.trim()
+      };
+
+      setLoading(true);
+      callBackend(isEditing ? 'updatePrestasiPelanggaran' : 'savePrestasiPelanggaran', [payload])
+        .then(function (res) {
+          const savedItem = {
+            rowIndex: isEditing ? editRowIndex : ((res && res.rowIndex) || ((STATE.catatan || []).length + 2)),
+            tanggal: payload.tanggal,
+            nis: payload.nis,
+            nama: payload.nama,
+            kelas: payload.kelas,
+            kategori: payload.kategori,
+            judul: payload.judul,
+            poin: payload.poin,
+            pencatat: payload.pencatat,
+            keterangan: payload.keterangan
+          };
+
+          if (isEditing) {
+            STATE.catatan = (STATE.catatan || []).map(function (c) {
+              return Number(c.rowIndex) === editRowIndex ? savedItem : c;
+            });
+          } else {
+            STATE.catatan = (STATE.catatan || []).concat([savedItem]);
+          }
+
+          resetFormMode();
+          populateSiswaRaportDropdown();
+          renderSemua();
+          setLoading(false);
+          showToast((res && res.message) || 'Catatan tersimpan.');
+        })
+        .catch(function (err) {
+          setLoading(false);
+          showToast('Gagal menyimpan catatan: ' + (err && err.message ? err.message : err), true);
+        });
+    }
+
+    window.addEventListener('DOMContentLoaded', muatData);
+  </script>
+</body>
+</html>

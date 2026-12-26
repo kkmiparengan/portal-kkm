@@ -1,0 +1,2467 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Modul PPDB Madrasah — Terintegrasi Sheet</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="js/api.js"></script>
+  <style>
+    :root {
+      --bg: #eef3f7;
+      --surface: #ffffff;
+      --surface-soft: #f8fafc;
+      --ink: #0f172a;
+      --muted: #526071;
+      --line: #dbe3ec;
+      --primary: #0e7a5f;
+      --primary-dark: #074f3d;
+      --primary-soft: #e6f5f0;
+      --accent: #d97706;
+      --accent-soft: #fef3c7;
+      --danger: #be123c;
+      --danger-soft: #ffe4e6;
+      --info: #1d4ed8;
+      --info-soft: #dbeafe;
+      --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.05);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      background:
+        radial-gradient(circle at 10% 0%, rgba(14, 122, 95, 0.11) 0%, transparent 40%),
+        radial-gradient(circle at 92% 6%, rgba(217, 119, 6, 0.08) 0%, transparent 38%),
+        var(--bg);
+      color: var(--ink);
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .topbar {
+      background: linear-gradient(105deg, var(--primary-dark) 0%, var(--primary) 62%, #138a6c 100%);
+      color: #ffffff;
+      padding: 16px 24px;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      box-shadow: 0 6px 20px rgba(7, 79, 61, 0.22);
+      border-bottom: 2px solid rgba(251, 191, 36, 0.55);
+    }
+
+    .topbar-inner {
+      max-width: 1260px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .brand-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      display: grid;
+      place-items: center;
+      font-size: 21px;
+      flex-shrink: 0;
+    }
+
+    .brand-title h1 {
+      margin: 0;
+      font-size: 17.5px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-title p {
+      margin: 2px 0 0;
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.88);
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 10px;
+      padding: 8px 13px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.14s ease, filter 0.14s ease, background 0.14s ease;
+    }
+
+    .btn:hover { transform: translateY(-1px); }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+    .btn-light { background: #ffffff; color: var(--primary-dark); }
+    .btn-primary { background: var(--primary); color: #ffffff; }
+    .btn-accent { background: #10b981; color: #ffffff; }
+    .btn-amber { background: var(--accent); color: #ffffff; }
+    .btn-info { background: var(--info); color: #ffffff; }
+    .btn-secondary { background: #e2e8f0; color: #1e293b; border: 1px solid #cbd5e1; }
+    .btn-danger-soft { background: var(--danger-soft); color: var(--danger); border: 1px solid #fda4af; }
+    .btn-outline { background: transparent; color: #ffffff; border: 1px solid rgba(255,255,255,0.55); }
+    .btn-sm { padding: 6px 10px; font-size: 11.5px; border-radius: 8px; }
+
+    .container {
+      max-width: 1260px;
+      margin: 20px auto 52px;
+      padding: 0 20px;
+    }
+
+    .sync-bar {
+      background: #ffffff;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 9px 14px;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--primary-dark);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .summary-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .sum-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 13px 15px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .sum-label {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+    }
+
+    .sum-val {
+      margin-top: 4px;
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--ink);
+    }
+
+    .sum-sub {
+      margin-top: 2px;
+      font-size: 11.5px;
+      color: var(--primary-dark);
+      font-weight: 600;
+    }
+
+    .main-nav-tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 15px;
+      padding: 10px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .main-tab {
+      border: 1px solid transparent;
+      background: var(--surface-soft);
+      color: var(--muted);
+      padding: 9px 14px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .main-tab:hover {
+      border-color: var(--primary);
+      color: var(--primary-dark);
+    }
+
+    .main-tab.active {
+      background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(7, 79, 61, 0.18);
+    }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 18px 20px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 18px;
+    }
+
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    .card-head h2 {
+      margin: 0;
+      font-size: 15.5px;
+      font-weight: 800;
+      color: var(--ink);
+    }
+
+    .card-head p {
+      margin: 2px 0 0;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 12px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #334155;
+      margin-bottom: 4px;
+    }
+
+    .field input,
+    .field select,
+    .field textarea {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 9px;
+      font-size: 12.5px;
+      color: var(--ink);
+      background: #ffffff;
+    }
+
+    .field input:focus,
+    .field select:focus,
+    .field textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(14, 122, 95, 0.12);
+    }
+
+    .field-hint {
+      margin-top: 4px;
+      font-size: 11px;
+      color: var(--muted);
+      line-height: 1.35;
+    }
+
+    .check-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+      padding: 10px 12px;
+      background: var(--surface-soft);
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+    }
+
+    .check-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #1e293b;
+      cursor: pointer;
+    }
+
+    .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .filters {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .filters input,
+    .filters select {
+      height: 36px;
+      padding: 0 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 600;
+      background: #ffffff;
+    }
+
+    .table-wrap {
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      overflow-x: auto;
+      background: #ffffff;
+    }
+
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+
+    table.data-table th,
+    table.data-table td {
+      padding: 9px 10px;
+      border-bottom: 1px solid #edf2f7;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    table.data-table th {
+      background: #f1f5f9;
+      color: #334155;
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      white-space: nowrap;
+    }
+
+    table.data-table tr:last-child td { border-bottom: none; }
+    table.data-table td.num, table.data-table th.num { text-align: right; font-variant-numeric: tabular-nums; }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 800;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+
+    .b-ok { background: #dcfce7; border-color: #86efac; color: #166534; }
+    .b-warn { background: #fef3c7; border-color: #fde68a; color: #92400e; }
+    .b-bad { background: #ffe4e6; border-color: #fda4af; color: #9f1239; }
+    .b-info { background: #dbeafe; border-color: #93c5fd; color: #1e40af; }
+    .b-muted { background: #f1f5f9; border-color: #cbd5e1; color: #475569; }
+
+    .status-banner {
+      margin-top: 10px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--primary-dark);
+    }
+
+    .bukti-card {
+      border: 2px solid #0f172a;
+      border-radius: 12px;
+      padding: 18px 22px;
+      background: #ffffff;
+      color: #000000;
+      font-family: "Times New Roman", Times, Georgia, serif;
+      margin-top: 12px;
+    }
+
+    .bukti-grid {
+      display: grid;
+      grid-template-columns: 185px 1fr;
+      gap: 6px 12px;
+      font-size: 12.5px;
+      margin: 12px 0;
+    }
+
+    .report-sheet {
+      background: #ffffff;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 24px 28px;
+      box-shadow: var(--shadow-sm);
+      font-family: "Times New Roman", Times, Georgia, serif;
+      color: #000000;
+    }
+
+    .kop-surat {
+      text-align: center;
+      border-bottom: 3px double #000000;
+      padding-bottom: 10px;
+      margin-bottom: 16px;
+    }
+
+    .kop-surat .kop-top { font-size: 13px; font-weight: 700; text-transform: uppercase; }
+    .kop-surat .kop-nama { font-size: 17px; font-weight: 700; text-transform: uppercase; margin: 2px 0; }
+    .kop-surat .kop-alamat { font-size: 11.5px; }
+
+    .doc-title {
+      text-align: center;
+      font-size: 15px;
+      font-weight: 700;
+      text-transform: uppercase;
+      margin: 14px 0 4px;
+      text-decoration: underline;
+    }
+
+    .doc-sub {
+      text-align: center;
+      font-size: 12px;
+      margin-bottom: 16px;
+    }
+
+    .lpj-sec-title {
+      font-size: 12.5px;
+      font-weight: 700;
+      margin: 14px 0 6px;
+      background: #f1f5f9;
+      padding: 4px 8px;
+      border-left: 4px solid #065f46;
+    }
+
+    .lpj-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11.5px;
+      margin-bottom: 10px;
+    }
+
+    .lpj-table th,
+    .lpj-table td {
+      border: 1px solid #000000;
+      padding: 5px 7px;
+      vertical-align: top;
+    }
+
+    .lpj-table th {
+      background: #e2e8f0;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .ttd-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-top: 24px;
+      font-size: 11.5px;
+      text-align: center;
+    }
+
+    .ttd-space { height: 58px; }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 60;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal-box {
+      background: #ffffff;
+      border-radius: 16px;
+      max-width: 680px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 18px 20px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+    }
+
+    @media print {
+      body { background: #ffffff; }
+      .topbar, .no-print, .sync-bar, .summary-strip, .main-nav-tabs, .card-head .no-print, .modal-backdrop { display: none !important; }
+      .container { max-width: none; margin: 0; padding: 0; }
+      .card { border: none; box-shadow: none; padding: 0; margin: 0; }
+      .report-sheet { border: none; box-shadow: none; padding: 8mm 10mm; }
+      .lpj-table th, .lpj-sec-title {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      body.printing-bukti .report-sheet { display: none !important; }
+      body.printing-bukti #cetakBuktiArea { display: block !important; position: static; }
+    }
+
+    #cetakBuktiArea { display: none; }
+
+    @media (max-width: 640px) {
+      .topbar { position: static; padding: 12px 14px; }
+      .container { padding: 0 12px; margin: 14px auto 32px; }
+      .card { padding: 14px; border-radius: 14px; }
+      .report-sheet { padding: 14px; }
+      .ttd-grid { grid-template-columns: 1fr; gap: 18px; }
+      .bukti-grid { grid-template-columns: 1fr; gap: 2px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-left">
+        <div id="headerLogoWrap" style="width:42px;height:42px;border-radius:10px;background:#fff;padding:3px;display:none;align-items:center;justify-content:center;flex-shrink:0;">
+          <img id="headerLogoImg" src="" alt="Logo Madrasah" style="width:100%;height:100%;object-fit:contain;display:block;" onerror="document.getElementById('headerLogoWrap').style.display='none'; document.getElementById('headerIcon').style.display='grid';" />
+        </div>
+        <div class="brand-icon" id="headerIcon">🎓</div>
+        <div class="brand-title">
+          <h1>MODUL PPDB — <span id="hdrMadrasah">MEMUAT DATA SHEET...</span></h1>
+          <p id="hdrSub">Terintegrasi Google Sheet: Profil Madrasah, Master Guru, Rombel &amp; LPJ</p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button type="button" class="btn btn-outline btn-sm" onclick="kembaliBeranda()">🏠 Beranda</button>
+        <button type="button" class="btn btn-outline btn-sm" onclick="navigatePage('input_data')">🗂️ Master Siswa &amp; Guru</button>
+        <button type="button" class="btn btn-light btn-sm" id="btnRefreshSheet" onclick="muatUlangData()">🔄 Muat dari Sheet</button>
+        <button type="button" class="btn btn-accent btn-sm" onclick="bukaLaporanCetak()">🖨️ Cetak LPJ</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="sync-bar no-print">
+      <span id="cloudStatusText">⏳ Menghubungkan ke Google Sheet...</span>
+      <span id="cloudMetaInfo" style="color:var(--muted);font-weight:600;"></span>
+    </div>
+
+    <section class="summary-strip" aria-label="Ringkasan PPDB">
+      <div class="sum-card">
+        <div class="sum-label">Total Pendaftar</div>
+        <div class="sum-val" id="sumTotal">0</div>
+        <div class="sum-sub" id="sumLP">L: 0 · P: 0</div>
+      </div>
+      <div class="sum-card">
+        <div class="sum-label">Berkas Lengkap</div>
+        <div class="sum-val" id="sumBerkasOk">0</div>
+        <div class="sum-sub" id="sumBerkasPending">Belum lengkap: 0</div>
+      </div>
+      <div class="sum-card">
+        <div class="sum-label">Diterima &amp; Rombel</div>
+        <div class="sum-val" id="sumDiterima">0</div>
+        <div class="sum-sub" id="sumRombelAssigned">Masuk rombel: 0</div>
+      </div>
+      <div class="sum-card">
+        <div class="sum-label">Susunan Panitia</div>
+        <div class="sum-val" id="sumPanitia">0</div>
+        <div class="sum-sub" id="sumMasterGuruCount">Guru dari Sheet: 0</div>
+      </div>
+      <div class="sum-card">
+        <div class="sum-label">Jadwal Piket</div>
+        <div class="sum-val" id="sumPiket">0</div>
+        <div class="sum-sub">Petugas terdaftar</div>
+      </div>
+      <div class="sum-card">
+        <div class="sum-label">Program Kerja</div>
+        <div class="sum-val" id="sumProker">0 / 0</div>
+        <div class="sum-sub" id="sumProkerPct">Keterlaksanaan: 0%</div>
+      </div>
+    </section>
+
+    <nav class="main-nav-tabs no-print" role="tablist" aria-label="Menu Modul PPDB">
+      <button type="button" class="main-tab active" data-tab="pendaftar" onclick="switchTab('pendaftar')">
+        1. Pendaftar, Berkas, Seleksi &amp; Rombel
+      </button>
+      <button type="button" class="main-tab" data-tab="panitia" onclick="switchTab('panitia')">
+        2. Susunan Panitia
+      </button>
+      <button type="button" class="main-tab" data-tab="piket" onclick="switchTab('piket')">
+        3. Jadwal Piket
+      </button>
+      <button type="button" class="main-tab" data-tab="proker" onclick="switchTab('proker')">
+        4. Program Kerja
+      </button>
+      <button type="button" class="main-tab" data-tab="laporan" onclick="switchTab('laporan')">
+        5. Akhir Laporan (LPJ)
+      </button>
+      <button type="button" class="main-tab" data-tab="pengaturan" onclick="switchTab('pengaturan')">
+        6. Data Guru Sheet, Identitas &amp; Backup
+      </button>
+    </nav>
+
+    <!-- TAB 1: PENDAFTAR -->
+    <section id="tab-pendaftar" class="tab-panel active no-print">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2>Form Pendataan, Verifikasi Berkas, Seleksi &amp; Penetapan Kelas Awal</h2>
+            <p>Data tersimpan langsung ke tab <strong>PPDB_Pendaftar</strong> dan siswa berstatus <strong>Diterima</strong> dapat dikirim langsung ke <strong>Input_Data_Siswa</strong>.</p>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-secondary btn-sm" onclick="resetFormPendaftar()">+ Pendaftar Baru</button>
+          </div>
+        </div>
+
+        <form id="formPendaftar" onsubmit="simpanPendaftar(event)">
+          <input type="hidden" id="pendaftarId" />
+
+          <div class="grid-4">
+            <div class="field">
+              <label>No. Pendaftaran</label>
+              <input type="text" id="pNoDaftar" required placeholder="PPDB-001" />
+            </div>
+            <div class="field">
+              <label>Jalur Pendaftaran</label>
+              <select id="pJalur">
+                <option value="Reguler">Reguler</option>
+                <option value="Prestasi">Prestasi</option>
+                <option value="Afirmasi">Afirmasi</option>
+                <option value="Mutasi / Pindahan">Mutasi / Pindahan</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Gelombang</label>
+              <select id="pGelombang">
+                <option value="Gelombang 1">Gelombang 1</option>
+                <option value="Gelombang 2">Gelombang 2</option>
+                <option value="Gelombang 3">Gelombang 3</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Tanggal Daftar</label>
+              <input type="date" id="pTglDaftar" required />
+            </div>
+
+            <div class="field">
+              <label>Nama Lengkap Calon Siswa</label>
+              <input type="text" id="pNama" required placeholder="Nama lengkap siswa" />
+            </div>
+            <div class="field">
+              <label>Jenis Kelamin (L / P)</label>
+              <select id="pJK">
+                <option value="L">L (Laki-laki)</option>
+                <option value="P">P (Perempuan)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>NISN / NIK</label>
+              <input type="text" id="pNisn" placeholder="NISN atau NIK" />
+            </div>
+            <div class="field">
+              <label>Asal Sekolah / TK / RA</label>
+              <input type="text" id="pAsalSekolah" placeholder="Contoh: RA Al-Hidayah" />
+            </div>
+
+            <div class="field">
+              <label>Nama Orang Tua / Wali</label>
+              <input type="text" id="pWali" placeholder="Nama ayah/ibu/wali" />
+            </div>
+            <div class="field">
+              <label>No. HP / WhatsApp</label>
+              <input type="text" id="pHp" placeholder="08xxxxxxxxxx" />
+            </div>
+            <div class="field">
+              <label>Nilai Tes / Seleksi (0–100)</label>
+              <input type="number" id="pNilaiSeleksi" min="0" max="100" step="0.1" value="0" />
+            </div>
+            <div class="field">
+              <label>Status Seleksi</label>
+              <select id="pStatusSeleksi">
+                <option value="Menunggu Seleksi">Menunggu Seleksi</option>
+                <option value="Diterima">Diterima</option>
+                <option value="Cadangan">Cadangan</option>
+                <option value="Tidak Diterima">Tidak Diterima</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label>Penetapan Kelas Awal (Dari Sheet Siswa)</label>
+              <select id="pRombelAwal">
+                <option value="">-- Belum Ditetapkan --</option>
+              </select>
+            </div>
+            <div class="field" style="grid-column: span 3;">
+              <label>Alamat &amp; Catatan Verifikasi / Seleksi</label>
+              <input type="text" id="pCatatan" placeholder="Alamat domisili atau catatan berkas/wawancara/tes baca tulis Al-Qur'an" />
+            </div>
+          </div>
+
+          <div class="check-row" aria-label="Kelengkapan Berkas">
+            <span style="font-size:12px;font-weight:800;color:#065f46;margin-right:6px;">Berkas Pendaftaran:</span>
+            <label class="check-item"><input type="checkbox" id="bKK" /> Kartu Keluarga (KK)</label>
+            <label class="check-item"><input type="checkbox" id="bAkta" /> Akta Kelahiran</label>
+            <label class="check-item"><input type="checkbox" id="bIjazah" /> Ijazah / SKL / Ket. Asal</label>
+            <label class="check-item"><input type="checkbox" id="bFoto" /> Pas Foto</label>
+            <label class="check-item"><input type="checkbox" id="bPendukung" /> KIP / PKH / Prestasi</label>
+          </div>
+
+          <div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+            <button type="submit" class="btn btn-primary" id="btnSimpanPendaftar">💾 Simpan ke Google Sheet</button>
+            <button type="button" class="btn btn-amber" onclick="tetapkanRombelOtomatis()">⚖️ Bagi Rombel Otomatis (L/P Seimbang)</button>
+            <button type="button" class="btn btn-info" id="btnKirimMaster" onclick="kirimDiterimaKeMasterSiswa()">📤 Kirim Siswa Diterima ke Master Siswa</button>
+            <button type="button" class="btn btn-secondary" onclick="exportCsvPendaftar()">⬇️ Unduh CSV Pendaftar</button>
+          </div>
+          <div class="status-banner" id="msgPendaftar"></div>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2>Daftar Calon Siswa Baru (Tersimpan di Google Sheet)</h2>
+            <p>Klik <strong>Bukti</strong> untuk mencetak tanda terima pendaftaran, <strong>Edit</strong> untuk mengubah, atau <strong>Hapus</strong>.</p>
+          </div>
+        </div>
+
+        <div class="toolbar">
+          <div class="filters">
+            <input type="search" id="cariPendaftar" placeholder="Cari nama / no. daftar / asal..." oninput="renderTabelPendaftar()" />
+            <select id="filterJalur" onchange="renderTabelPendaftar()">
+              <option value="ALL">Semua Jalur</option>
+              <option value="Reguler">Reguler</option>
+              <option value="Prestasi">Prestasi</option>
+              <option value="Afirmasi">Afirmasi</option>
+              <option value="Mutasi / Pindahan">Mutasi / Pindahan</option>
+            </select>
+            <select id="filterBerkas" onchange="renderTabelPendaftar()">
+              <option value="ALL">Semua Berkas</option>
+              <option value="Lengkap">Berkas Lengkap</option>
+              <option value="Belum Lengkap">Belum Lengkap</option>
+            </select>
+            <select id="filterStatus" onchange="renderTabelPendaftar()">
+              <option value="ALL">Semua Status</option>
+              <option value="Menunggu Seleksi">Menunggu Seleksi</option>
+              <option value="Diterima">Diterima</option>
+              <option value="Cadangan">Cadangan</option>
+              <option value="Tidak Diterima">Tidak Diterima</option>
+            </select>
+          </div>
+          <span style="font-size:12px;font-weight:700;color:var(--muted);" id="labelJumlahTampil">0 data</span>
+        </div>
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>No. Daftar</th>
+                <th>Nama &amp; L/P</th>
+                <th>Jalur / Gel.</th>
+                <th>Asal Sekolah</th>
+                <th>Berkas</th>
+                <th class="num">Nilai</th>
+                <th>Status</th>
+                <th>Rombel Awal</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="tbodyPendaftar"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: SUSUNAN PANITIA -->
+    <section id="tab-panitia" class="tab-panel no-print">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2>Susunan Panitia PPDB</h2>
+            <p>Nama guru diambil langsung dari sheet <strong>Input_Data_Guru</strong>; info NIP/NUPTK/jabatan terisi otomatis.</p>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-info btn-sm" onclick="navigatePage('input_data')">+ Tambah Guru di Master Data</button>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="muatTemplatePanitiaDariSheet()">↺ Susun Otomatis dari Guru Sheet</button>
+          </div>
+        </div>
+
+        <form id="formPanitia" onsubmit="simpanPanitia(event)">
+          <input type="hidden" id="panitiaId" />
+          <div class="grid-4">
+            <div class="field">
+              <label>Jabatan dalam Kepanitiaan</label>
+              <select id="paJabatan">
+                <option value="Penanggung Jawab / Pelindung">Penanggung Jawab / Pelindung</option>
+                <option value="Ketua Panitia">Ketua Panitia</option>
+                <option value="Sekretaris">Sekretaris</option>
+                <option value="Bendahara">Bendahara</option>
+                <option value="Koordinator Pendaftaran &amp; Berkas">Koordinator Pendaftaran &amp; Berkas</option>
+                <option value="Koordinator Seleksi &amp; Penguji">Koordinator Seleksi &amp; Penguji</option>
+                <option value="Koordinator Publikasi &amp; Humas">Koordinator Publikasi &amp; Humas</option>
+                <option value="Anggota Panitia">Anggota Panitia</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Nama Lengkap Panitia (Sheet Input_Data_Guru)</label>
+              <select id="paNama" required onchange="onPilihGuruPanitia()">
+                <option value="">-- Pilih Guru dari Sheet --</option>
+              </select>
+              <div class="field-hint" id="infoGuruTerpilih">Sumber: Sheet Input_Data_Guru</div>
+            </div>
+            <div class="field">
+              <label>NIP / NUPTK / Jabatan Struktural</label>
+              <input type="text" id="paInfo" placeholder="Otomatis dari sheet guru" />
+            </div>
+            <div class="field">
+              <label>Uraian Tugas / Keterangan</label>
+              <input type="text" id="paTugas" placeholder="Contoh: Koordinasi pendaftaran &amp; rekap berkas" />
+            </div>
+          </div>
+          <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="submit" class="btn btn-primary">💾 Simpan Panitia ke Sheet</button>
+            <button type="button" class="btn btn-secondary" onclick="resetFormPanitia()">Bersihkan Form</button>
+          </div>
+          <div class="status-banner" id="msgPanitia"></div>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2>Daftar Susunan Panitia PPDB</h2>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th style="width:45px;">No</th>
+                <th>Jabatan Panitia</th>
+                <th>Nama Lengkap</th>
+                <th>NIP / NUPTK / Jabatan</th>
+                <th>Uraian Tugas</th>
+                <th style="width:130px;">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="tbodyPanitia"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: JADWAL PIKET -->
+    <section id="tab-piket" class="tab-panel no-print">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2>Jadwal Piket Panitia PPDB</h2>
+            <p>Petugas diambil dari daftar panitia dan sheet <strong>Input_Data_Guru</strong>.</p>
+          </div>
+        </div>
+
+        <form id="formPiket" onsubmit="simpanPiket(event)">
+          <input type="hidden" id="piketId" />
+          <div class="grid-4">
+            <div class="field">
+              <label>Hari / Shift / Gelombang</label>
+              <input type="text" id="pkHari" required placeholder="Contoh: Senin (Pagi 07.30-11.30)" />
+            </div>
+            <div class="field">
+              <label>Nama Petugas (Panitia / Guru Sheet)</label>
+              <select id="pkNama" required>
+                <option value="">-- Pilih Petugas --</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Peran / Pos Tugas</label>
+              <select id="pkPeran">
+                <option value="Penerima Tamu &amp; Pendaftaran">Penerima Tamu &amp; Pendaftaran</option>
+                <option value="Verifikator Berkas">Verifikator Berkas</option>
+                <option value="Penguji / Seleksi">Penguji / Seleksi</option>
+                <option value="Administrasi &amp; Rombel">Administrasi &amp; Rombel</option>
+                <option value="Koordinator Pos">Koordinator Pos</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Catatan Tugas</label>
+              <input type="text" id="pkCatatan" placeholder="Contoh: Cek berkas KK &amp; Akta" />
+            </div>
+          </div>
+          <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="submit" class="btn btn-primary">💾 Simpan Jadwal Piket</button>
+            <button type="button" class="btn btn-secondary" onclick="resetFormPiket()">Bersihkan Form</button>
+          </div>
+          <div class="status-banner" id="msgPiket"></div>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2>Daftar Jadwal Piket Panitia</h2>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th style="width:45px;">No</th>
+                <th>Hari / Shift</th>
+                <th>Nama Petugas</th>
+                <th>Peran / Pos</th>
+                <th>Catatan</th>
+                <th style="width:130px;">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="tbodyPiket"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: PROGRAM KERJA -->
+    <section id="tab-proker" class="tab-panel no-print">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2>Program Kerja Panitia PPDB</h2>
+            <p>Penanggung jawab (PIC) diambil dari daftar panitia &amp; guru di Google Sheet.</p>
+          </div>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="muatTemplateProkerDariSheet()">↺ Buat Proker Standar dari Panitia</button>
+        </div>
+
+        <form id="formProker" onsubmit="simpanProker(event)">
+          <input type="hidden" id="prokerId" />
+          <div class="grid-4">
+            <div class="field">
+              <label>Nama Program / Kegiatan</label>
+              <input type="text" id="prNama" required placeholder="Contoh: Sosialisasi &amp; Publikasi Brosur" />
+            </div>
+            <div class="field">
+              <label>Penanggung Jawab / PIC (Sheet Guru)</label>
+              <select id="prPic" required>
+                <option value="">-- Pilih PIC Kegiatan --</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Waktu Pelaksanaan</label>
+              <input type="text" id="prWaktu" placeholder="Contoh: Feb – Mar 2027" />
+            </div>
+            <div class="field">
+              <label>Status Pelaksanaan</label>
+              <select id="prStatus">
+                <option value="Belum Mulai">Belum Mulai</option>
+                <option value="Berjalan">Berjalan</option>
+                <option value="Selesai">Selesai</option>
+                <option value="Tertunda">Tertunda</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label>Rencana Anggaran (Rp)</label>
+              <input type="number" id="prAnggaran" min="0" value="0" />
+            </div>
+            <div class="field">
+              <label>Realisasi Biaya (Rp)</label>
+              <input type="number" id="prRealisasi" min="0" value="0" />
+            </div>
+            <div class="field" style="grid-column: span 2;">
+              <label>Sasaran / Output &amp; Catatan Evaluasi</label>
+              <input type="text" id="prKeterangan" placeholder="Target capaian atau kendala/tindak lanjut" />
+            </div>
+          </div>
+          <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="submit" class="btn btn-primary">💾 Simpan Program Kerja</button>
+            <button type="button" class="btn btn-secondary" onclick="resetFormProker()">Bersihkan Form</button>
+          </div>
+          <div class="status-banner" id="msgProker"></div>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2>Matriks Program Kerja &amp; Anggaran PPDB</h2>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th style="width:45px;">No</th>
+                <th>Program / Kegiatan</th>
+                <th>PIC</th>
+                <th>Waktu</th>
+                <th class="num">Anggaran</th>
+                <th class="num">Realisasi</th>
+                <th>Status</th>
+                <th>Keterangan</th>
+                <th style="width:130px;">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="tbodyProker"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: AKHIR LAPORAN (LPJ PPDB) -->
+    <section id="tab-laporan" class="tab-panel">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2>Akhir Laporan / Laporan Pertanggungjawaban (LPJ) PPDB</h2>
+            <p>Kop madrasah, kepala madrasah, tahun pelajaran, dan penandatangan otomatis bersumber dari Google Sheet.</p>
+          </div>
+          <div class="no-print" style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-primary btn-sm" onclick="simpanMetaLpj()">💾 Simpan Pengaturan LPJ</button>
+            <button type="button" class="btn btn-accent btn-sm" onclick="cetakLpj()">🖨️ Cetak / Simpan PDF</button>
+          </div>
+        </div>
+
+        <div class="grid-3 no-print" style="margin-bottom:16px;">
+          <div class="field">
+            <label>Tahun Pelajaran PPDB</label>
+            <input type="text" id="lpjTp" value="" oninput="renderLpj()" />
+          </div>
+          <div class="field">
+            <label>Ketua Panitia PPDB (Sheet Guru)</label>
+            <select id="lpjKetua" onchange="onTtdDropdownChange('lpjKetua')"></select>
+          </div>
+          <div class="field">
+            <label>Sekretaris / Bendahara (Sheet Guru)</label>
+            <select id="lpjSekretaris" onchange="onTtdDropdownChange('lpjSekretaris')"></select>
+          </div>
+          <div class="field">
+            <label>Kepala Madrasah (Dari Profil Madrasah)</label>
+            <select id="lpjKamad" onchange="onTtdDropdownChange('lpjKamad')"></select>
+          </div>
+          <div class="field">
+            <label>Daftar Nama Anak di LPJ</label>
+            <select id="lpjTampilNama" onchange="renderLpj()">
+              <option value="YA">Tampilkan Daftar Nama Anak</option>
+              <option value="TIDAK">Sembunyikan (Rekap Saja)</option>
+            </select>
+          </div>
+          <div class="field" style="grid-column: span 2;">
+            <label>Catatan Evaluasi &amp; Rekomendasi Akhir Tahun</label>
+            <input type="text" id="lpjEvaluasi" value="Pelaksanaan PPDB berjalan tertib; verifikasi berkas dan pembagian rombel awal telah diselesaikan sesuai jadwal." oninput="renderLpj()" />
+          </div>
+        </div>
+
+        <div class="report-sheet" id="lpjSheet"></div>
+      </div>
+    </section>
+
+    <!-- TAB 6: DATA GURU SHEET, IDENTITAS MADRASAH & BACKUP -->
+    <section id="tab-pengaturan" class="tab-panel no-print">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2>Master Data Guru (Sinkron dari Sheet Input_Data_Guru)</h2>
+            <p>Daftar guru di bawah ini ditarik langsung dari Google Sheet <strong>Input_Data_Guru</strong>. Untuk menambah/mengubah master guru permanen, gunakan halaman Master Siswa &amp; Guru.</p>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-primary btn-sm" onclick="navigatePage('input_data')">🗂️ Buka Input_Data_Guru</button>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="muatUlangData()">🔄 Segarkan dari Sheet</button>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th style="width:45px;">No</th>
+                <th>Nama Guru / Tendik</th>
+                <th>NIP / NUPTK / NIK</th>
+                <th>Pangkat / Jabatan</th>
+                <th>Sumber Data</th>
+              </tr>
+            </thead>
+            <tbody id="tbodyMasterGuru"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2>Identitas Madrasah (Dari Sheet Profil_Madrasah &amp; Pengaturan)</h2>
+            <p>Otomatis terisi dari pengaturan madrasah di Google Sheet, serta fasilitas ekspor/impor cadangan JSON.</p>
+          </div>
+        </div>
+
+        <div class="grid-3">
+          <div class="field">
+            <label>Nama Madrasah (Sheet)</label>
+            <input type="text" id="cfgNamaMadrasah" readonly style="background:#f8fafc;" />
+          </div>
+          <div class="field" style="grid-column: span 2;">
+            <label>Alamat Lengkap Madrasah (Sheet)</label>
+            <input type="text" id="cfgAlamatMadrasah" readonly style="background:#f8fafc;" />
+          </div>
+        </div>
+        <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-primary" onclick="navigatePage('input_data')">✏️ Ubah Profil Madrasah di Sheet</button>
+          <button type="button" class="btn btn-info" onclick="exportJsonBackup()">⬇️ Unduh Backup JSON</button>
+          <label class="btn btn-secondary" style="margin:0;">
+            ⬆️ Pulihkan Backup JSON ke Sheet
+            <input type="file" accept=".json,application/json" onchange="importJsonBackup(event)" style="display:none;" />
+          </label>
+        </div>
+        <div class="status-banner" id="msgPengaturan"></div>
+      </div>
+    </section>
+  </main>
+
+  <div id="cetakBuktiArea"></div>
+
+  <div class="modal-backdrop no-print" id="modalBukti" role="dialog" aria-modal="true" aria-labelledby="modalBuktiTitle">
+    <div class="modal-box">
+      <div class="card-head" style="margin-bottom:8px;">
+        <div>
+          <h2 id="modalBuktiTitle">Bukti Pendaftaran Calon Peserta Didik Baru</h2>
+          <p>Dapat langsung dicetak atau disimpan sebagai PDF.</p>
+        </div>
+        <button type="button" class="btn btn-secondary btn-sm" onclick="tutupModalBukti()">✕ Tutup</button>
+      </div>
+      <div id="modalBuktiBody"></div>
+      <div style="margin-top:14px;display:flex;gap:8px;justify-content:flex-end;">
+        <button type="button" class="btn btn-accent" onclick="cetakBuktiSekarang()">🖨️ Cetak Bukti Pendaftaran</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    wajibLogin();
+    const ACTIVE_TENANT_ID = getTenantId();
+
+    let STATE = {
+      madrasah: {
+        nama: '',
+        alamat: '',
+        kepalaMadrasah: '',
+        tahunPelajaran: ''
+      },
+      kelasList: ['1 - A', '1 - B'],
+      masterGuru: [],
+      panitia: [],
+      pendaftar: [],
+      piket: [],
+      proker: [],
+      lpjMeta: {}
+    };
+
+    let ttdCustom = { lpjKetua: false, lpjSekretaris: false, lpjKamad: false };
+
+    function hasAppsScript_() {
+      return true;
+    }
+
+    function setCloudStatus_(text, meta) {
+      const el = document.getElementById('cloudStatusText');
+      const metaEl = document.getElementById('cloudMetaInfo');
+      if (el) el.textContent = text;
+      if (metaEl && meta !== undefined) metaEl.textContent = meta;
+    }
+
+    function resolveLogoUrlFromConfig_(cfg) {
+      const c = cfg || {};
+      const rawUrl = String(c.logo_url || '').trim();
+      const fileId = String(c.logo_file_id || '').trim();
+      const driveThumbBase = 'https://drive.google.com/thumbnail?id=';
+      if (rawUrl) {
+        if (/^https:\/\/https:\/\//i.test(rawUrl) && fileId) {
+          return driveThumbBase + encodeURIComponent(fileId) + '&sz=w500';
+        }
+        if (/drive\.google\.com/i.test(rawUrl) && rawUrl.indexOf('/thumbnail') === -1) {
+          const match = rawUrl.match(/\/d\/([a-zA-Z0-9_-]+)/) || rawUrl.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+          if (match && match[1]) return driveThumbBase + encodeURIComponent(match[1]) + '&sz=w500';
+        }
+        if (/^https?:\/\//i.test(rawUrl)) return rawUrl;
+      }
+      return fileId ? (driveThumbBase + encodeURIComponent(fileId) + '&sz=w500') : '';
+    }
+
+    function navigatePage(pageKey) {
+      if (!pageKey || pageKey === 'beranda' || pageKey === 'index') {
+        window.location.href = 'index.php';
+      } else {
+        window.location.href = pageKey + '.html';
+      }
+    }
+
+    function kembaliBeranda() {
+      navigatePage('beranda');
+    }
+
+    function getCurrentLpjMeta_() {
+      return {
+        tahunPelajaran: document.getElementById('lpjTp')?.value || '',
+        ketua: document.getElementById('lpjKetua')?.value || '',
+        sekretaris: document.getElementById('lpjSekretaris')?.value || '',
+        kamad: document.getElementById('lpjKamad')?.value || '',
+        tampilNama: document.getElementById('lpjTampilNama')?.value || 'YA',
+        evaluasi: document.getElementById('lpjEvaluasi')?.value || ''
+      };
+    }
+
+    function syncToGoogleSheet_(customMessage) {
+      if (!hasAppsScript_()) {
+        setCloudStatus_('⚠️ Mode pratinjau lokal (API tidak tersedia).');
+        return;
+      }
+      setCloudStatus_('⏳ Menyimpan perubahan ke Google Sheet...');
+      STATE.lpjMeta = getCurrentLpjMeta_();
+
+      const payloadToSave = {
+        panitia: STATE.panitia || [],
+        pendaftar: STATE.pendaftar || [],
+        piket: STATE.piket || [],
+        proker: STATE.proker || [],
+        lpjMeta: STATE.lpjMeta
+      };
+
+      callBackend('savePpdbState', [payloadToSave])
+        .then(function(res) {
+          const info = (res && res.message) || customMessage || 'Data PPDB tersimpan ke Google Sheet.';
+          const waktu = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+          setCloudStatus_('✅ ' + info, 'Sinkron terakhir: ' + waktu);
+        })
+        .catch(function(err) {
+          const m = (err && err.message) ? err.message : 'Gagal menyimpan ke Google Sheet.';
+          setCloudStatus_('❌ ' + m);
+        });
+    }
+
+    function applyPpdbDataFromSheet_(res) {
+      if (!res || !res.ok) return;
+      const cfg = res.config || {};
+      const ppdb = res.ppdb || {};
+      const lpjMeta = ppdb.lpjMeta || {};
+
+      STATE.madrasah = {
+        nama: cfg.nama_madrasah || cfg.nama_sekolah || 'MADRASAH',
+        alamat: cfg.alamat_sekolah || '',
+        kepalaMadrasah: cfg.kepala_madrasah || cfg.kepala_sekolah || '',
+        tahunPelajaran: cfg.tahun_pelajaran || '2026/2027'
+      };
+
+      const kelasSet = new Set(['1 - A', '1 - B']);
+      (Array.isArray(res.kelasList) ? res.kelasList : []).forEach(k => {
+        if (k && String(k).trim()) kelasSet.add(String(k).trim());
+      });
+      STATE.kelasList = Array.from(kelasSet).sort((a, b) =>
+        a.localeCompare(b, 'id', { numeric: true, sensitivity: 'base' })
+      );
+
+      STATE.masterGuru = Array.isArray(res.masterGuru) ? res.masterGuru : [];
+      STATE.pendaftar = Array.isArray(ppdb.pendaftar) ? ppdb.pendaftar : [];
+      STATE.panitia = Array.isArray(ppdb.panitia) ? ppdb.panitia : [];
+      STATE.piket = Array.isArray(ppdb.piket) ? ppdb.piket : [];
+      STATE.proker = Array.isArray(ppdb.proker) ? ppdb.proker : [];
+      STATE.lpjMeta = lpjMeta;
+
+      const lpjTpInput = document.getElementById('lpjTp');
+      if (lpjTpInput) {
+        lpjTpInput.value = lpjMeta.tahunPelajaran || STATE.madrasah.tahunPelajaran || '2026/2027';
+      }
+      const lpjTampilInput = document.getElementById('lpjTampilNama');
+      if (lpjTampilInput && lpjMeta.tampilNama) {
+        lpjTampilInput.value = lpjMeta.tampilNama;
+      }
+      const lpjEvalInput = document.getElementById('lpjEvaluasi');
+      if (lpjEvalInput && lpjMeta.evaluasi) {
+        lpjEvalInput.value = lpjMeta.evaluasi;
+      }
+
+      const logoUrl = resolveLogoUrlFromConfig_(cfg);
+      const wrap = document.getElementById('headerLogoWrap');
+      const img = document.getElementById('headerLogoImg');
+      const icon = document.getElementById('headerIcon');
+      if (wrap && img && icon) {
+        if (logoUrl) {
+          img.src = logoUrl;
+          wrap.style.display = 'flex';
+          icon.style.display = 'none';
+        } else {
+          img.removeAttribute('src');
+          wrap.style.display = 'none';
+          icon.style.display = 'grid';
+        }
+      }
+
+      const waktu = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      setCloudStatus_(
+        `✅ Terhubung ke Google Sheet (${STATE.masterGuru.length} Guru, ${STATE.pendaftar.length} Pendaftar)`,
+        'Dimuat pukul ' + waktu
+      );
+
+      syncPengaturanForm();
+      renderAll();
+
+      if (lpjMeta.ketua) {
+        document.getElementById('lpjKetua').value = lpjMeta.ketua;
+        ttdCustom.lpjKetua = true;
+      }
+      if (lpjMeta.sekretaris) {
+        document.getElementById('lpjSekretaris').value = lpjMeta.sekretaris;
+        ttdCustom.lpjSekretaris = true;
+      }
+      if (lpjMeta.kamad) {
+        document.getElementById('lpjKamad').value = lpjMeta.kamad;
+        ttdCustom.lpjKamad = true;
+      }
+      renderLpj();
+
+      if (!document.getElementById('pendaftarId').value) {
+        document.getElementById('pNoDaftar').value = nextNoDaftar();
+      }
+    }
+
+    function fetchCloudPpdbData_() {
+      if (!hasAppsScript_()) {
+        setCloudStatus_('⚠️ Jalankan melalui Web App Google Apps Script untuk memuat data Sheet.');
+        renderAll();
+        return;
+      }
+      const btn = document.getElementById('btnRefreshSheet');
+      if (btn) btn.disabled = true;
+      setCloudStatus_('⏳ Mengambil data dari Google Sheet...');
+      callBackend('getPpdbData', [])
+        .then(function(res) {
+          if (btn) btn.disabled = false;
+          applyPpdbDataFromSheet_(res);
+        })
+        .catch(function(err) {
+          if (btn) btn.disabled = false;
+          setCloudStatus_('❌ Gagal memuat data Sheet: ' + ((err && err.message) || err));
+        });
+    }
+
+    function saveState(customMessage) {
+      renderAll();
+      syncToGoogleSheet_(customMessage);
+    }
+
+    function muatUlangData() {
+      fetchCloudPpdbData_();
+    }
+
+    function simpanMetaLpj() {
+      saveState('Pengaturan LPJ & penandatangan berhasil disimpan ke Google Sheet.');
+    }
+
+    function switchTab(tabName) {
+      document.querySelectorAll('.main-tab').forEach(btn => {
+        btn.classList.toggle('active', btn.getAttribute('data-tab') === tabName);
+      });
+      document.querySelectorAll('.tab-panel').forEach(panel => {
+        panel.classList.toggle('active', panel.id === 'tab-' + tabName);
+      });
+      if (tabName === 'laporan') renderLpj();
+      if (tabName === 'pengaturan') {
+        syncPengaturanForm();
+        renderTabelMasterGuru();
+      }
+    }
+
+    function cetakLpj() {
+      document.body.classList.remove('printing-bukti');
+      window.print();
+    }
+
+    function bukaLaporanCetak() {
+      switchTab('laporan');
+      setTimeout(() => cetakLpj(), 120);
+    }
+
+    function isBerkasLengkap(b) {
+      if (!b) return false;
+      return Boolean(b.kk && b.akta && b.ijazah && b.foto);
+    }
+
+    function formatBerkasSingkat(b) {
+      if (!b) return '-';
+      const items = [];
+      if (b.kk) items.push('KK');
+      if (b.akta) items.push('Akta');
+      if (b.ijazah) items.push('Ijazah/SKL');
+      if (b.foto) items.push('Foto');
+      if (b.pendukung) items.push('Pendukung');
+      return items.length ? items.join(', ') : 'Belum ada';
+    }
+
+    function formatRp(n) {
+      return 'Rp ' + (Number(n) || 0).toLocaleString('id-ID');
+    }
+
+    function esc(str) {
+      return String(str == null ? '' : str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function escAttr(str) {
+      return esc(str).replace(/'/g, '&#39;');
+    }
+
+    function nextNoDaftar() {
+      const yr = new Date().getFullYear();
+      const num = (STATE.pendaftar.length || 0) + 1;
+      return `PPDB-${yr}-${String(num).padStart(3, '0')}`;
+    }
+
+    function getAllCandidateNames() {
+      const set = new Set();
+      (STATE.panitia || []).forEach(p => { if (p && p.nama) set.add(p.nama.trim()); });
+      (STATE.masterGuru || []).forEach(g => { if (g && g.nama) set.add(g.nama.trim()); });
+      if (STATE.madrasah.kepalaMadrasah) set.add(STATE.madrasah.kepalaMadrasah.trim());
+      return Array.from(set).filter(Boolean);
+    }
+
+    function populateSelectOptions(selectEl, names, placeholder, currentValue) {
+      if (!selectEl) return;
+      const list = Array.from(new Set([...names, ...(currentValue ? [currentValue] : [])])).filter(Boolean);
+      const html = [`<option value="">${esc(placeholder)}</option>`]
+        .concat(list.map(n => `<option value="${escAttr(n)}">${esc(n)}</option>`));
+      selectEl.innerHTML = html.join('');
+      if (currentValue && list.includes(currentValue)) {
+        selectEl.value = currentValue;
+      } else {
+        selectEl.value = '';
+      }
+    }
+
+    function syncRombelDropdown_() {
+      const rombelSelect = document.getElementById('pRombelAwal');
+      if (!rombelSelect) return;
+      const prevVal = rombelSelect.value;
+      const rombels = Array.from(new Set([...(STATE.kelasList || ['1 - A', '1 - B']), ...(prevVal ? [prevVal] : [])])).filter(Boolean);
+      rombelSelect.innerHTML = ['<option value="">-- Belum Ditetapkan --</option>']
+        .concat(rombels.map(r => `<option value="${escAttr(r)}">${esc(r)}</option>`))
+        .join('');
+      rombelSelect.value = prevVal || '';
+    }
+
+    function syncDropdowns() {
+      syncRombelDropdown_();
+
+      const paSelect = document.getElementById('paNama');
+      const prevPa = paSelect ? paSelect.value : '';
+      const guruNames = (STATE.masterGuru || []).map(g => g.nama).filter(Boolean);
+      populateSelectOptions(paSelect, guruNames, '-- Pilih Guru dari Sheet Input_Data_Guru --', prevPa);
+
+      const allNames = getAllCandidateNames();
+      const pkSelect = document.getElementById('pkNama');
+      const prevPk = pkSelect ? pkSelect.value : '';
+      populateSelectOptions(pkSelect, allNames, '-- Pilih Petugas (Panitia / Guru Sheet) --', prevPk);
+
+      const prSelect = document.getElementById('prPic');
+      const prevPr = prSelect ? prSelect.value : '';
+      populateSelectOptions(prSelect, allNames, '-- Pilih PIC Kegiatan --', prevPr);
+
+      const ketuaObj = STATE.panitia.find(p => /ketua/i.test(p.jabatan));
+      const sekObj = STATE.panitia.find(p => /sekretaris|bendahara/i.test(p.jabatan));
+      const kamadObj = STATE.panitia.find(p => /penanggung jawab|kamad|kepala/i.test(p.jabatan));
+
+      const lpjKetuaEl = document.getElementById('lpjKetua');
+      const lpjSekEl = document.getElementById('lpjSekretaris');
+      const lpjKamadEl = document.getElementById('lpjKamad');
+
+      const curKetua = ttdCustom.lpjKetua ? lpjKetuaEl.value : (ketuaObj?.nama || lpjKetuaEl.value || '');
+      const curSek = ttdCustom.lpjSekretaris ? lpjSekEl.value : (sekObj?.nama || lpjSekEl.value || '');
+      const curKamad = ttdCustom.lpjKamad
+        ? lpjKamadEl.value
+        : (kamadObj?.nama || STATE.madrasah.kepalaMadrasah || lpjKamadEl.value || '');
+
+      populateSelectOptions(lpjKetuaEl, allNames, '-- Pilih Ketua Panitia --', curKetua);
+      populateSelectOptions(lpjSekEl, allNames, '-- Pilih Sekretaris / Bendahara --', curSek);
+      populateSelectOptions(lpjKamadEl, allNames, '-- Pilih Kepala Madrasah --', curKamad);
+    }
+
+    function onTtdDropdownChange(id) {
+      ttdCustom[id] = true;
+      renderLpj();
+    }
+
+    function onPilihGuruPanitia() {
+      const nama = document.getElementById('paNama').value;
+      const hint = document.getElementById('infoGuruTerpilih');
+      const guru = STATE.masterGuru.find(g => g.nama === nama);
+      if (!guru) {
+        if (hint) hint.textContent = 'Sumber: Sheet Input_Data_Guru';
+        return;
+      }
+      const infoParts = [];
+      if (guru.jabatan) infoParts.push(guru.jabatan);
+      if (guru.nip) infoParts.push('NIP/NUPTK: ' + guru.nip);
+      const infoField = document.getElementById('paInfo');
+      if (infoField) {
+        infoField.value = infoParts.join(' · ');
+      }
+      if (hint) {
+        hint.textContent = `Terpilih dari Sheet: ${guru.jabatan || 'Guru'}`;
+      }
+    }
+
+    function renderTabelMasterGuru() {
+      const tbody = document.getElementById('tbodyMasterGuru');
+      if (!tbody) return;
+      if (!STATE.masterGuru.length) {
+        tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:var(--muted);">Belum ada data guru di sheet Input_Data_Guru. Silakan isi di menu Master Siswa &amp; Guru.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = STATE.masterGuru.map((g, i) => `
+        <tr>
+          <td>${i + 1}</td>
+          <td><strong>${esc(g.nama)}</strong></td>
+          <td>${esc(g.nip || '-')}</td>
+          <td>${esc(g.jabatan || '-')}</td>
+          <td><span class="badge b-ok">Sheet Input_Data_Guru</span></td>
+        </tr>
+      `).join('');
+    }
+
+    function resetFormPanitia() {
+      document.getElementById('panitiaId').value = '';
+      document.getElementById('paJabatan').value = 'Ketua Panitia';
+      document.getElementById('paNama').value = '';
+      document.getElementById('paInfo').value = '';
+      document.getElementById('paTugas').value = '';
+      const hint = document.getElementById('infoGuruTerpilih');
+      if (hint) hint.textContent = 'Sumber: Sheet Input_Data_Guru';
+    }
+
+    function simpanPanitia(e) {
+      e.preventDefault();
+      const namaVal = document.getElementById('paNama').value.trim();
+      if (!namaVal) {
+        document.getElementById('msgPanitia').textContent = 'Silakan pilih nama panitia dari dropdown Sheet Guru terlebih dahulu.';
+        return;
+      }
+      const idVal = document.getElementById('panitiaId').value.trim();
+      const item = {
+        id: idVal || ('PA-' + Date.now()),
+        jabatan: document.getElementById('paJabatan').value,
+        nama: namaVal,
+        info: document.getElementById('paInfo').value.trim(),
+        tugas: document.getElementById('paTugas').value.trim()
+      };
+      const idx = STATE.panitia.findIndex(x => x.id === item.id);
+      if (idx >= 0) STATE.panitia[idx] = item;
+      else STATE.panitia.push(item);
+      saveState();
+      document.getElementById('msgPanitia').textContent = `Anggota panitia "${item.nama}" tersimpan ke Google Sheet.`;
+      resetFormPanitia();
+    }
+
+    function editPanitia(id) {
+      const item = STATE.panitia.find(x => x.id === id);
+      if (!item) return;
+      document.getElementById('panitiaId').value = item.id;
+      document.getElementById('paJabatan').value = item.jabatan;
+      const paSelect = document.getElementById('paNama');
+      populateSelectOptions(paSelect, (STATE.masterGuru || []).map(g => g.nama), '-- Pilih Guru dari Sheet --', item.nama);
+      paSelect.value = item.nama;
+      document.getElementById('paInfo').value = item.info || '';
+      document.getElementById('paTugas').value = item.tugas || '';
+    }
+
+    function hapusPanitia(id) {
+      STATE.panitia = STATE.panitia.filter(x => x.id !== id);
+      saveState();
+    }
+
+    function muatTemplatePanitiaDariSheet() {
+      if (!STATE.masterGuru.length) {
+        document.getElementById('msgPanitia').textContent = 'Data guru di sheet Input_Data_Guru masih kosong.';
+        return;
+      }
+      const kamadName = STATE.madrasah.kepalaMadrasah || STATE.masterGuru[0].nama;
+      const kamadObj = STATE.masterGuru.find(g => g.nama === kamadName) || STATE.masterGuru[0];
+      const gList = STATE.masterGuru.filter(g => g.nama !== kamadObj.nama);
+      const jabatanDefaults = [
+        { jab: 'Ketua Panitia', tugas: 'Koordinasi umum pelaksanaan PPDB' },
+        { jab: 'Sekretaris', tugas: 'Administrasi pendaftaran, berkas & LPJ' },
+        { jab: 'Bendahara', tugas: 'Pengelolaan anggaran & biaya PPDB' },
+        { jab: 'Koordinator Seleksi & Penguji', tugas: 'Pelaksanaan tes baca tulis & wawancara' },
+        { jab: 'Koordinator Publikasi & Humas', tugas: 'Sosialisasi & penyebaran informasi PPDB' }
+      ];
+
+      const hasil = [{
+        id: 'PA-' + Date.now() + '-0',
+        jabatan: 'Penanggung Jawab / Pelindung',
+        nama: kamadObj.nama,
+        info: [kamadObj.jabatan || 'Kepala Madrasah', kamadObj.nip ? ('NIP: ' + kamadObj.nip) : ''].filter(Boolean).join(' · '),
+        tugas: 'Pengarah & pengesahan kebijakan PPDB'
+      }];
+
+      jabatanDefaults.forEach((jd, i) => {
+        const g = gList[i];
+        if (!g) return;
+        hasil.push({
+          id: 'PA-' + Date.now() + '-' + (i + 1),
+          jabatan: jd.jab,
+          nama: g.nama,
+          info: [g.jabatan || 'Guru', g.nip ? ('NIP/NUPTK: ' + g.nip) : ''].filter(Boolean).join(' · '),
+          tugas: jd.tugas
+        });
+      });
+
+      STATE.panitia = hasil;
+      saveState();
+      document.getElementById('msgPanitia').textContent = `Susunan panitia (${hasil.length} personel) otomatis disusun dari sheet Input_Data_Guru.`;
+    }
+
+    function renderTabelPanitia() {
+      const tbody = document.getElementById('tbodyPanitia');
+      if (!STATE.panitia.length) {
+        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:var(--muted);">Belum ada data susunan panitia di Sheet.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = STATE.panitia.map((p, i) => `
+        <tr>
+          <td>${i + 1}</td>
+          <td><span class="badge b-info">${esc(p.jabatan)}</span></td>
+          <td><strong>${esc(p.nama)}</strong></td>
+          <td>${esc(p.info || '-')}</td>
+          <td>${esc(p.tugas || '-')}</td>
+          <td>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="editPanitia('${escAttr(p.id)}')">Edit</button>
+            <button type="button" class="btn btn-danger-soft btn-sm" onclick="hapusPanitia('${escAttr(p.id)}')">Hapus</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function resetFormPendaftar() {
+      document.getElementById('pendaftarId').value = '';
+      document.getElementById('pNoDaftar').value = nextNoDaftar();
+      document.getElementById('pJalur').value = 'Reguler';
+      document.getElementById('pGelombang').value = 'Gelombang 1';
+      document.getElementById('pTglDaftar').value = new Date().toISOString().slice(0, 10);
+      document.getElementById('pNama').value = '';
+      document.getElementById('pJK').value = 'L';
+      document.getElementById('pNisn').value = '';
+      document.getElementById('pAsalSekolah').value = '';
+      document.getElementById('pWali').value = '';
+      document.getElementById('pHp').value = '';
+      document.getElementById('pNilaiSeleksi').value = '0';
+      document.getElementById('pStatusSeleksi').value = 'Menunggu Seleksi';
+      document.getElementById('pRombelAwal').value = '';
+      document.getElementById('pCatatan').value = '';
+      document.getElementById('bKK').checked = false;
+      document.getElementById('bAkta').checked = false;
+      document.getElementById('bIjazah').checked = false;
+      document.getElementById('bFoto').checked = false;
+      document.getElementById('bPendukung').checked = false;
+      document.getElementById('msgPendaftar').textContent = '';
+    }
+
+    function simpanPendaftar(e) {
+      e.preventDefault();
+      const idVal = document.getElementById('pendaftarId').value.trim();
+      const item = {
+        id: idVal || ('PD-' + Date.now()),
+        noDaftar: document.getElementById('pNoDaftar').value.trim(),
+        jalur: document.getElementById('pJalur').value,
+        gelombang: document.getElementById('pGelombang').value,
+        tglDaftar: document.getElementById('pTglDaftar').value,
+        nama: document.getElementById('pNama').value.trim(),
+        jk: document.getElementById('pJK').value,
+        nisn: document.getElementById('pNisn').value.trim(),
+        asalSekolah: document.getElementById('pAsalSekolah').value.trim(),
+        wali: document.getElementById('pWali').value.trim(),
+        hp: document.getElementById('pHp').value.trim(),
+        nilaiSeleksi: Number(document.getElementById('pNilaiSeleksi').value) || 0,
+        statusSeleksi: document.getElementById('pStatusSeleksi').value,
+        rombelAwal: document.getElementById('pRombelAwal').value,
+        catatan: document.getElementById('pCatatan').value.trim(),
+        berkas: {
+          kk: document.getElementById('bKK').checked,
+          akta: document.getElementById('bAkta').checked,
+          ijazah: document.getElementById('bIjazah').checked,
+          foto: document.getElementById('bFoto').checked,
+          pendukung: document.getElementById('bPendukung').checked
+        }
+      };
+
+      const idx = STATE.pendaftar.findIndex(x => x.id === item.id);
+      if (idx >= 0) STATE.pendaftar[idx] = item;
+      else STATE.pendaftar.push(item);
+
+      saveState();
+      document.getElementById('msgPendaftar').textContent = `Data "${item.nama}" berhasil disimpan ke tab PPDB_Pendaftar.`;
+      resetFormPendaftar();
+    }
+
+    function editPendaftar(id) {
+      const item = STATE.pendaftar.find(x => x.id === id);
+      if (!item) return;
+      document.getElementById('pendaftarId').value = item.id;
+      document.getElementById('pNoDaftar').value = item.noDaftar || '';
+      document.getElementById('pJalur').value = item.jalur || 'Reguler';
+      document.getElementById('pGelombang').value = item.gelombang || 'Gelombang 1';
+      document.getElementById('pTglDaftar').value = item.tglDaftar || '';
+      document.getElementById('pNama').value = item.nama || '';
+      document.getElementById('pJK').value = item.jk || 'L';
+      document.getElementById('pNisn').value = item.nisn || '';
+      document.getElementById('pAsalSekolah').value = item.asalSekolah || '';
+      document.getElementById('pWali').value = item.wali || '';
+      document.getElementById('pHp').value = item.hp || '';
+      document.getElementById('pNilaiSeleksi').value = item.nilaiSeleksi ?? 0;
+      document.getElementById('pStatusSeleksi').value = item.statusSeleksi || 'Menunggu Seleksi';
+      syncRombelDropdown_();
+      document.getElementById('pRombelAwal').value = item.rombelAwal || '';
+      document.getElementById('pCatatan').value = item.catatan || '';
+      const b = item.berkas || {};
+      document.getElementById('bKK').checked = Boolean(b.kk);
+      document.getElementById('bAkta').checked = Boolean(b.akta);
+      document.getElementById('bIjazah').checked = Boolean(b.ijazah);
+      document.getElementById('bFoto').checked = Boolean(b.foto);
+      document.getElementById('bPendukung').checked = Boolean(b.pendukung);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function hapusPendaftar(id) {
+      STATE.pendaftar = STATE.pendaftar.filter(x => x.id !== id);
+      saveState();
+    }
+
+    function tetapkanRombelOtomatis() {
+      const diterima = STATE.pendaftar.filter(p => p.statusSeleksi === 'Diterima');
+      if (!diterima.length) {
+        document.getElementById('msgPendaftar').textContent = 'Belum ada pendaftar berstatus "Diterima" untuk dibagi rombel.';
+        return;
+      }
+      const kelas1List = (STATE.kelasList || []).filter(k => /^1\b/.test(k));
+      const rombelList = kelas1List.length ? kelas1List : ['1 - A', '1 - B'];
+      let idxL = 0, idxP = 0;
+      diterima.forEach(p => {
+        if (p.jk === 'P') {
+          p.rombelAwal = rombelList[idxP % rombelList.length];
+          idxP++;
+        } else {
+          p.rombelAwal = rombelList[idxL % rombelList.length];
+          idxL++;
+        }
+      });
+      saveState();
+      document.getElementById('msgPendaftar').textContent = `Rombel awal otomatis ditetapkan untuk ${diterima.length} siswa diterima (${rombelList.join(' & ')}).`;
+    }
+
+    function kirimDiterimaKeMasterSiswa() {
+      if (!hasAppsScript_()) {
+        document.getElementById('msgPendaftar').textContent = 'Fitur ini hanya berjalan saat terhubung dengan Google Apps Script.';
+        return;
+      }
+      const diterima = STATE.pendaftar.filter(p => p.statusSeleksi === 'Diterima' && String(p.nama || '').trim() !== '');
+      if (!diterima.length) {
+        document.getElementById('msgPendaftar').textContent = 'Tidak ada pendaftar berstatus "Diterima" untuk dikirim.';
+        return;
+      }
+
+      const btn = document.getElementById('btnKirimMaster');
+      if (btn) btn.disabled = true;
+      document.getElementById('msgPendaftar').textContent = '⏳ Menyinkronkan siswa diterima ke sheet Input_Data_Siswa...';
+
+      callBackend('sinkronPpdbKeMasterSiswa', [STATE.pendaftar])
+        .then(function(res) {
+          if (btn) btn.disabled = false;
+          const prefix = (res && res.ok) ? '✅ ' : '⚠️ ';
+          document.getElementById('msgPendaftar').textContent = prefix + ((res && res.message) || 'Sinkronisasi selesai.');
+        })
+        .catch(function(err) {
+          if (btn) btn.disabled = false;
+          document.getElementById('msgPendaftar').textContent = '❌ Gagal sinkron: ' + ((err && err.message) || err);
+        });
+    }
+
+    function buildBuktiHtml(p) {
+      const tp = document.getElementById('lpjTp')?.value || STATE.madrasah.tahunPelajaran || '2026/2027';
+      const sek = document.getElementById('lpjSekretaris')?.value || 'Panitia PPDB';
+      return `
+        <div class="bukti-card">
+          <div class="kop-surat" style="margin-bottom:10px;padding-bottom:8px;">
+            <div class="kop-top">Panitia Penerimaan Peserta Didik Baru (PPDB)</div>
+            <div class="kop-nama" style="font-size:15.5px;">${esc(STATE.madrasah.nama || 'MADRASAH')}</div>
+            <div class="kop-alamat">${esc(STATE.madrasah.alamat || '')}</div>
+          </div>
+          <div class="doc-title" style="font-size:13.5px;margin:8px 0 2px;">BUKTI PENDAFTARAN CALON PESERTA DIDIK BARU</div>
+          <div class="doc-sub" style="margin-bottom:10px;">Tahun Pelajaran ${esc(tp)}</div>
+          <div class="bukti-grid">
+            <div><strong>No. Pendaftaran</strong></div><div>: <strong>${esc(p.noDaftar)}</strong></div>
+            <div><strong>Tanggal Daftar</strong></div><div>: ${esc(p.tglDaftar || '-')}</div>
+            <div><strong>Nama Calon Siswa</strong></div><div>: <strong>${esc(p.nama)}</strong> (${esc(p.jk === 'P' ? 'Perempuan' : 'Laki-laki')})</div>
+            <div><strong>NISN / NIK</strong></div><div>: ${esc(p.nisn || '-')}</div>
+            <div><strong>Jalur / Gelombang</strong></div><div>: ${esc(p.jalur)} / ${esc(p.gelombang)}</div>
+            <div><strong>Asal Sekolah / TK/RA</strong></div><div>: ${esc(p.asalSekolah || '-')}</div>
+            <div><strong>Nama Orang Tua / Wali</strong></div><div>: ${esc(p.wali || '-')} (${esc(p.hp || '-')})</div>
+            <div><strong>Kelengkapan Berkas</strong></div><div>: ${esc(isBerkasLengkap(p.berkas) ? 'Lengkap' : 'Belum Lengkap')} (${esc(formatBerkasSingkat(p.berkas))})</div>
+            <div><strong>Status Seleksi / Rombel</strong></div><div>: <strong>${esc(p.statusSeleksi)}</strong>${p.rombelAwal ? ` · Kelas Awal: <strong>${esc(p.rombelAwal)}</strong>` : ''}</div>
+            <div><strong>Catatan</strong></div><div>: ${esc(p.catatan || '-')}</div>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-top:16px;font-size:12px;">
+            <div style="color:#334155;">Simpan lembar bukti ini sebagai tanda terima resmi pendaftaran.</div>
+            <div style="text-align:center;min-width:170px;">
+              <div>Petugas Pendaftaran,</div>
+              <div style="height:44px;"></div>
+              <div><strong><u>${esc(sek)}</u></strong></div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function lihatBuktiPendaftar(id) {
+      const p = STATE.pendaftar.find(x => x.id === id);
+      if (!p) return;
+      const html = buildBuktiHtml(p);
+      document.getElementById('modalBuktiBody').innerHTML = html;
+      document.getElementById('cetakBuktiArea').innerHTML = html;
+      document.getElementById('modalBukti').classList.add('open');
+    }
+
+    function tutupModalBukti() {
+      document.getElementById('modalBukti').classList.remove('open');
+    }
+
+    function cetakBuktiSekarang() {
+      document.body.classList.add('printing-bukti');
+      window.print();
+      setTimeout(() => document.body.classList.remove('printing-bukti'), 250);
+    }
+
+    function renderTabelPendaftar() {
+      const q = (document.getElementById('cariPendaftar').value || '').toLowerCase().trim();
+      const jalurF = document.getElementById('filterJalur').value;
+      const berkasF = document.getElementById('filterBerkas').value;
+      const statusF = document.getElementById('filterStatus').value;
+
+      const filtered = STATE.pendaftar.filter(p => {
+        const lengkap = isBerkasLengkap(p.berkas);
+        if (jalurF !== 'ALL' && p.jalur !== jalurF) return false;
+        if (berkasF === 'Lengkap' && !lengkap) return false;
+        if (berkasF === 'Belum Lengkap' && lengkap) return false;
+        if (statusF !== 'ALL' && p.statusSeleksi !== statusF) return false;
+        if (q) {
+          const hay = `${p.noDaftar} ${p.nama} ${p.asalSekolah} ${p.wali} ${p.nisn}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      document.getElementById('labelJumlahTampil').textContent = `Menampilkan ${filtered.length} dari ${STATE.pendaftar.length} data`;
+      const tbody = document.getElementById('tbodyPendaftar');
+      if (!filtered.length) {
+        tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;color:var(--muted);">Belum ada data pendaftar di Google Sheet.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(p => {
+        const lengkap = isBerkasLengkap(p.berkas);
+        const stBadge = p.statusSeleksi === 'Diterima'
+          ? 'b-ok'
+          : p.statusSeleksi === 'Cadangan'
+            ? 'b-warn'
+            : p.statusSeleksi === 'Tidak Diterima'
+              ? 'b-bad'
+              : 'b-info';
+        return `
+          <tr>
+            <td><strong>${esc(p.noDaftar)}</strong><br/><span style="color:var(--muted);font-size:11px;">${esc(p.tglDaftar || '-')}</span></td>
+            <td><strong>${esc(p.nama)}</strong> <span class="badge b-muted">${esc(p.jk)}</span><br/><span style="color:var(--muted);font-size:11px;">NISN: ${esc(p.nisn || '-')}</span></td>
+            <td>${esc(p.jalur)}<br/><span style="color:var(--muted);font-size:11px;">${esc(p.gelombang)}</span></td>
+            <td>${esc(p.asalSekolah || '-')}<br/><span style="color:var(--muted);font-size:11px;">Wali: ${esc(p.wali || '-')}</span></td>
+            <td>
+              <span class="badge ${lengkap ? 'b-ok' : 'b-warn'}">${lengkap ? 'Lengkap' : 'Belum Lengkap'}</span><br/>
+              <span style="color:var(--muted);font-size:10.5px;">${esc(formatBerkasSingkat(p.berkas))}</span>
+            </td>
+            <td class="num"><strong>${Number(p.nilaiSeleksi || 0)}</strong></td>
+            <td><span class="badge ${stBadge}">${esc(p.statusSeleksi)}</span></td>
+            <td>${p.rombelAwal ? `<span class="badge b-info">${esc(p.rombelAwal)}</span>` : '<span style="color:var(--muted);">-</span>'}</td>
+            <td style="white-space:nowrap;">
+              <button type="button" class="btn btn-secondary btn-sm" onclick="lihatBuktiPendaftar('${escAttr(p.id)}')">Bukti</button>
+              <button type="button" class="btn btn-secondary btn-sm" onclick="editPendaftar('${escAttr(p.id)}')">Edit</button>
+              <button type="button" class="btn btn-danger-soft btn-sm" onclick="hapusPendaftar('${escAttr(p.id)}')">Hapus</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function exportCsvPendaftar() {
+      const headers = ['No Daftar', 'Nama', 'JK', 'NISN', 'Jalur', 'Gelombang', 'Asal Sekolah', 'Wali', 'HP', 'Berkas Lengkap', 'Nilai Seleksi', 'Status', 'Rombel Awal'];
+      const rows = STATE.pendaftar.map(p => [
+        p.noDaftar, p.nama, p.jk, p.nisn, p.jalur, p.gelombang, p.asalSekolah,
+        p.wali, p.hp, isBerkasLengkap(p.berkas) ? 'Lengkap' : 'Belum Lengkap',
+        p.nilaiSeleksi, p.statusSeleksi, p.rombelAwal
+      ]);
+      const csv = '\uFEFF' + [headers, ...rows]
+        .map(r => r.map(v => '"' + String(v ?? '').replace(/"/g, '""') + '"').join(','))
+        .join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'rekap-ppdb-madrasah.csv';
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function resetFormPiket() {
+      document.getElementById('piketId').value = '';
+      document.getElementById('pkHari').value = '';
+      document.getElementById('pkNama').value = '';
+      document.getElementById('pkPeran').value = 'Penerima Tamu & Pendaftaran';
+      document.getElementById('pkCatatan').value = '';
+    }
+
+    function simpanPiket(e) {
+      e.preventDefault();
+      const idVal = document.getElementById('piketId').value.trim();
+      const item = {
+        id: idVal || ('PK-' + Date.now()),
+        hari: document.getElementById('pkHari').value.trim(),
+        nama: document.getElementById('pkNama').value.trim(),
+        peran: document.getElementById('pkPeran').value,
+        catatan: document.getElementById('pkCatatan').value.trim()
+      };
+      const idx = STATE.piket.findIndex(x => x.id === item.id);
+      if (idx >= 0) STATE.piket[idx] = item;
+      else STATE.piket.push(item);
+      saveState();
+      document.getElementById('msgPiket').textContent = 'Jadwal piket tersimpan ke Google Sheet.';
+      resetFormPiket();
+    }
+
+    function editPiket(id) {
+      const item = STATE.piket.find(x => x.id === id);
+      if (!item) return;
+      document.getElementById('piketId').value = item.id;
+      document.getElementById('pkHari').value = item.hari;
+      const pkSelect = document.getElementById('pkNama');
+      populateSelectOptions(pkSelect, getAllCandidateNames(), '-- Pilih Petugas --', item.nama);
+      pkSelect.value = item.nama;
+      document.getElementById('pkPeran').value = item.peran;
+      document.getElementById('pkCatatan').value = item.catatan;
+    }
+
+    function hapusPiket(id) {
+      STATE.piket = STATE.piket.filter(x => x.id !== id);
+      saveState();
+    }
+
+    function renderTabelPiket() {
+      const tbody = document.getElementById('tbodyPiket');
+      if (!STATE.piket.length) {
+        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:var(--muted);">Belum ada jadwal piket di Sheet.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = STATE.piket.map((p, i) => `
+        <tr>
+          <td>${i + 1}</td>
+          <td><strong>${esc(p.hari)}</strong></td>
+          <td>${esc(p.nama)}</td>
+          <td><span class="badge b-info">${esc(p.peran)}</span></td>
+          <td>${esc(p.catatan || '-')}</td>
+          <td>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="editPiket('${escAttr(p.id)}')">Edit</button>
+            <button type="button" class="btn btn-danger-soft btn-sm" onclick="hapusPiket('${escAttr(p.id)}')">Hapus</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function resetFormProker() {
+      document.getElementById('prokerId').value = '';
+      document.getElementById('prNama').value = '';
+      document.getElementById('prPic').value = '';
+      document.getElementById('prWaktu').value = '';
+      document.getElementById('prStatus').value = 'Belum Mulai';
+      document.getElementById('prAnggaran').value = '0';
+      document.getElementById('prRealisasi').value = '0';
+      document.getElementById('prKeterangan').value = '';
+    }
+
+    function simpanProker(e) {
+      e.preventDefault();
+      const idVal = document.getElementById('prokerId').value.trim();
+      const item = {
+        id: idVal || ('PR-' + Date.now()),
+        nama: document.getElementById('prNama').value.trim(),
+        pic: document.getElementById('prPic').value.trim(),
+        waktu: document.getElementById('prWaktu').value.trim(),
+        status: document.getElementById('prStatus').value,
+        anggaran: Number(document.getElementById('prAnggaran').value) || 0,
+        realisasi: Number(document.getElementById('prRealisasi').value) || 0,
+        keterangan: document.getElementById('prKeterangan').value.trim()
+      };
+      const idx = STATE.proker.findIndex(x => x.id === item.id);
+      if (idx >= 0) STATE.proker[idx] = item;
+      else STATE.proker.push(item);
+      saveState();
+      document.getElementById('msgProker').textContent = 'Program kerja tersimpan ke Google Sheet.';
+      resetFormProker();
+    }
+
+    function editProker(id) {
+      const item = STATE.proker.find(x => x.id === id);
+      if (!item) return;
+      document.getElementById('prokerId').value = item.id;
+      document.getElementById('prNama').value = item.nama;
+      const prSelect = document.getElementById('prPic');
+      populateSelectOptions(prSelect, getAllCandidateNames(), '-- Pilih PIC Kegiatan --', item.pic);
+      prSelect.value = item.pic;
+      document.getElementById('prWaktu').value = item.waktu;
+      document.getElementById('prStatus').value = item.status;
+      document.getElementById('prAnggaran').value = item.anggaran || 0;
+      document.getElementById('prRealisasi').value = item.realisasi || 0;
+      document.getElementById('prKeterangan').value = item.keterangan || '';
+    }
+
+    function hapusProker(id) {
+      STATE.proker = STATE.proker.filter(x => x.id !== id);
+      saveState();
+    }
+
+    function muatTemplateProkerDariSheet() {
+      const names = getAllCandidateNames();
+      const ketua = STATE.panitia.find(p => /ketua/i.test(p.jabatan))?.nama || names[0] || '';
+      const sek = STATE.panitia.find(p => /sekretaris/i.test(p.jabatan))?.nama || names[1] || ketua;
+      const penguji = STATE.panitia.find(p => /seleksi|penguji/i.test(p.jabatan))?.nama || names[2] || ketua;
+
+      STATE.proker = [
+        { id: 'PR-' + Date.now() + '-1', nama: 'Rapat Koordinasi Panitia & Penyusunan Panduan PPDB', pic: ketua, waktu: 'Tahap 1', anggaran: 0, realisasi: 0, status: 'Selesai', keterangan: 'Pembagian tugas dan alur pendaftaran disepakati.' },
+        { id: 'PR-' + Date.now() + '-2', nama: 'Sosialisasi, Pemasangan Spanduk & Kunjungan TK/RA', pic: ketua, waktu: 'Tahap 2', anggaran: 0, realisasi: 0, status: 'Berjalan', keterangan: 'Informasi PPDB tersampaikan ke TK/RA sekitar.' },
+        { id: 'PR-' + Date.now() + '-3', nama: 'Pelayanan Pendaftaran, Cek Berkas & Tes Seleksi', pic: penguji, waktu: 'Tahap 3', anggaran: 0, realisasi: 0, status: 'Berjalan', keterangan: 'Piket berjalan sesuai jadwal.' },
+        { id: 'PR-' + Date.now() + '-4', nama: 'Pengumuman Kelulusan, Penetapan Rombel & Daftar Ulang', pic: sek, waktu: 'Tahap 4', anggaran: 0, realisasi: 0, status: 'Belum Mulai', keterangan: 'Penempatan kelas awal L/P seimbang.' },
+        { id: 'PR-' + Date.now() + '-5', nama: 'Penyusunan Laporan Akhir (LPJ) & Sinkron Master Siswa', pic: sek, waktu: 'Tahap 5', anggaran: 0, realisasi: 0, status: 'Belum Mulai', keterangan: 'Data siswa baru disinkronkan ke Input_Data_Siswa.' }
+      ];
+      saveState();
+      document.getElementById('msgProker').textContent = 'Template program kerja dengan PIC dari Google Sheet dimuat.';
+    }
+
+    function renderTabelProker() {
+      const tbody = document.getElementById('tbodyProker');
+      if (!STATE.proker.length) {
+        tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;color:var(--muted);">Belum ada program kerja di Sheet.</td></tr>';
+        return;
+      }
+      let totAng = 0, totReal = 0;
+      const rows = STATE.proker.map((p, i) => {
+        totAng += Number(p.anggaran) || 0;
+        totReal += Number(p.realisasi) || 0;
+        const stCls = p.status === 'Selesai' ? 'b-ok' : p.status === 'Berjalan' ? 'b-info' : p.status === 'Tertunda' ? 'b-bad' : 'b-muted';
+        return `
+          <tr>
+            <td>${i + 1}</td>
+            <td><strong>${esc(p.nama)}</strong></td>
+            <td>${esc(p.pic || '-')}</td>
+            <td>${esc(p.waktu || '-')}</td>
+            <td class="num">${formatRp(p.anggaran)}</td>
+            <td class="num">${formatRp(p.realisasi)}</td>
+            <td><span class="badge ${stCls}">${esc(p.status)}</span></td>
+            <td>${esc(p.keterangan || '-')}</td>
+            <td>
+              <button type="button" class="btn btn-secondary btn-sm" onclick="editProker('${escAttr(p.id)}')">Edit</button>
+              <button type="button" class="btn btn-danger-soft btn-sm" onclick="hapusProker('${escAttr(p.id)}')">Hapus</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      const foot = `
+        <tr style="background:#f8fafc;font-weight:800;">
+          <td colspan="4">Total Anggaran &amp; Realisasi</td>
+          <td class="num">${formatRp(totAng)}</td>
+          <td class="num">${formatRp(totReal)}</td>
+          <td colspan="3"></td>
+        </tr>
+      `;
+      tbody.innerHTML = rows + foot;
+    }
+
+    function syncPengaturanForm() {
+      document.getElementById('cfgNamaMadrasah').value = STATE.madrasah.nama || '';
+      document.getElementById('cfgAlamatMadrasah').value = STATE.madrasah.alamat || '';
+    }
+
+    function exportJsonBackup() {
+      const blob = new Blob([JSON.stringify(STATE, null, 2)], { type: 'application/json;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'backup-modul-ppdb-madrasah.json';
+      a.click();
+      URL.revokeObjectURL(url);
+      document.getElementById('msgPengaturan').textContent = 'File backup JSON berhasil diunduh.';
+    }
+
+    function importJsonBackup(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result || '{}'));
+          if (Array.isArray(parsed.panitia)) STATE.panitia = parsed.panitia;
+          if (Array.isArray(parsed.pendaftar)) STATE.pendaftar = parsed.pendaftar;
+          if (Array.isArray(parsed.piket)) STATE.piket = parsed.piket;
+          if (Array.isArray(parsed.proker)) STATE.proker = parsed.proker;
+          ttdCustom = { lpjKetua: false, lpjSekretaris: false, lpjKamad: false };
+          saveState();
+          document.getElementById('msgPengaturan').textContent = 'Backup JSON berhasil dipulihkan dan disimpan ke Google Sheet.';
+        } catch (err) {
+          document.getElementById('msgPengaturan').textContent = 'Gagal membaca file JSON: format tidak valid.';
+        }
+      };
+      reader.readAsText(file, 'utf-8');
+      e.target.value = '';
+    }
+
+    function renderSummary() {
+      const total = STATE.pendaftar.length;
+      const lCount = STATE.pendaftar.filter(p => p.jk === 'L').length;
+      const pCount = STATE.pendaftar.filter(p => p.jk === 'P').length;
+      const berkasOk = STATE.pendaftar.filter(p => isBerkasLengkap(p.berkas)).length;
+      const diterima = STATE.pendaftar.filter(p => p.statusSeleksi === 'Diterima').length;
+      const rombelAssigned = STATE.pendaftar.filter(p => p.statusSeleksi === 'Diterima' && p.rombelAwal).length;
+
+      const prokerTotal = STATE.proker.length;
+      const prokerSelesai = STATE.proker.filter(p => p.status === 'Selesai').length;
+      const prokerPct = prokerTotal ? Math.round((prokerSelesai / prokerTotal) * 100) : 0;
+
+      document.getElementById('sumTotal').textContent = String(total);
+      document.getElementById('sumLP').textContent = `L: ${lCount} · P: ${pCount}`;
+      document.getElementById('sumBerkasOk').textContent = String(berkasOk);
+      document.getElementById('sumBerkasPending').textContent = `Belum lengkap: ${total - berkasOk}`;
+      document.getElementById('sumDiterima').textContent = String(diterima);
+      document.getElementById('sumRombelAssigned').textContent = `Masuk rombel: ${rombelAssigned}`;
+      document.getElementById('sumPanitia').textContent = String(STATE.panitia.length);
+      document.getElementById('sumMasterGuruCount').textContent = `Guru dari Sheet: ${STATE.masterGuru.length}`;
+      document.getElementById('sumPiket').textContent = String(STATE.piket.length);
+      document.getElementById('sumProker').textContent = `${prokerSelesai} / ${prokerTotal}`;
+      document.getElementById('sumProkerPct').textContent = `Keterlaksanaan: ${prokerPct}%`;
+    }
+
+    function renderLpj() {
+      const tp = document.getElementById('lpjTp').value || STATE.madrasah.tahunPelajaran || '2026/2027';
+      const ketua = document.getElementById('lpjKetua').value || 'Ketua Panitia PPDB';
+      const sek = document.getElementById('lpjSekretaris').value || 'Sekretaris Panitia PPDB';
+      const kamad = document.getElementById('lpjKamad').value || STATE.madrasah.kepalaMadrasah || 'Kepala Madrasah';
+      const tampilNama = (document.getElementById('lpjTampilNama')?.value || 'YA') === 'YA';
+      const evaluasi = document.getElementById('lpjEvaluasi').value || '-';
+
+      const total = STATE.pendaftar.length;
+      const lCount = STATE.pendaftar.filter(p => p.jk === 'L').length;
+      const pCount = STATE.pendaftar.filter(p => p.jk === 'P').length;
+      const berkasOk = STATE.pendaftar.filter(p => isBerkasLengkap(p.berkas)).length;
+      const diterima = STATE.pendaftar.filter(p => p.statusSeleksi === 'Diterima').length;
+      const cadangan = STATE.pendaftar.filter(p => p.statusSeleksi === 'Cadangan').length;
+      const ditolak = STATE.pendaftar.filter(p => p.statusSeleksi === 'Tidak Diterima').length;
+
+      const panitiaRows = STATE.panitia.map((pa, idx) => `
+        <tr>
+          <td style="text-align:center;">${idx + 1}</td>
+          <td><strong>${esc(pa.jabatan)}</strong></td>
+          <td>${esc(pa.nama)}</td>
+          <td>${esc(pa.info || '-')}</td>
+          <td>${esc(pa.tugas || '-')}</td>
+        </tr>
+      `).join('') || '<tr><td colspan="5" style="text-align:center;">Belum ada susunan panitia.</td></tr>';
+
+      const jalurList = ['Reguler', 'Prestasi', 'Afirmasi', 'Mutasi / Pindahan'];
+      const jalurRows = jalurList.map(j => {
+        const grp = STATE.pendaftar.filter(p => p.jalur === j);
+        const jl = grp.filter(p => p.jk === 'L').length;
+        const jp = grp.filter(p => p.jk === 'P').length;
+        const jb = grp.filter(p => isBerkasLengkap(p.berkas)).length;
+        const jd = grp.filter(p => p.statusSeleksi === 'Diterima').length;
+        return `
+          <tr>
+            <td><strong>${esc(j)}</strong></td>
+            <td style="text-align:center;">${jl}</td>
+            <td style="text-align:center;">${jp}</td>
+            <td style="text-align:center;">${grp.length}</td>
+            <td style="text-align:center;">${jb}</td>
+            <td style="text-align:center;">${jd}</td>
+          </tr>
+        `;
+      }).join('');
+
+      const rombelMap = {};
+      STATE.pendaftar.filter(p => p.statusSeleksi === 'Diterima').forEach(p => {
+        const key = p.rombelAwal || 'Belum Ditetapkan';
+        if (!rombelMap[key]) rombelMap[key] = { l: 0, p: 0, total: 0 };
+        if (p.jk === 'P') rombelMap[key].p++;
+        else rombelMap[key].l++;
+        rombelMap[key].total++;
+      });
+
+      const rombelRows = Object.keys(rombelMap).sort().map(k => `
+        <tr>
+          <td><strong>${esc(k)}</strong></td>
+          <td style="text-align:center;">${rombelMap[k].l}</td>
+          <td style="text-align:center;">${rombelMap[k].p}</td>
+          <td style="text-align:center;"><strong>${rombelMap[k].total}</strong></td>
+        </tr>
+      `).join('') || '<tr><td colspan="4" style="text-align:center;">Belum ada siswa diterima / rombel ditetapkan.</td></tr>';
+
+      const piketRows = STATE.piket.map((pk, idx) => `
+        <tr>
+          <td style="text-align:center;">${idx + 1}</td>
+          <td>${esc(pk.hari)}</td>
+          <td>${esc(pk.nama)}</td>
+          <td>${esc(pk.peran)}</td>
+          <td>${esc(pk.catatan || '-')}</td>
+        </tr>
+      `).join('') || '<tr><td colspan="5" style="text-align:center;">Belum ada jadwal piket.</td></tr>';
+
+      const prokerRows = STATE.proker.map((pr, idx) => `
+        <tr>
+          <td style="text-align:center;">${idx + 1}</td>
+          <td>${esc(pr.nama)}</td>
+          <td>${esc(pr.pic)}</td>
+          <td>${esc(pr.waktu || '-')}</td>
+          <td style="text-align:right;">${formatRp(pr.anggaran)}</td>
+          <td style="text-align:right;">${formatRp(pr.realisasi)}</td>
+          <td style="text-align:center;">${esc(pr.status)}</td>
+        </tr>
+      `).join('') || '<tr><td colspan="7" style="text-align:center;">Belum ada program kerja.</td></tr>';
+
+      const anakRows = STATE.pendaftar.map((p, idx) => `
+        <tr>
+          <td style="text-align:center;">${idx + 1}</td>
+          <td><strong>${esc(p.noDaftar)}</strong></td>
+          <td><strong>${esc(p.nama)}</strong></td>
+          <td style="text-align:center;">${esc(p.jk)}</td>
+          <td>${esc(p.jalur)} / ${esc(p.gelombang)}</td>
+          <td>${esc(p.asalSekolah || '-')}</td>
+          <td style="text-align:center;">${esc(isBerkasLengkap(p.berkas) ? 'Lengkap' : 'Belum Lengkap')}</td>
+          <td style="text-align:center;">${Number(p.nilaiSeleksi || 0)}</td>
+          <td style="text-align:center;"><strong>${esc(p.statusSeleksi)}</strong></td>
+          <td style="text-align:center;">${esc(p.rombelAwal || '-')}</td>
+        </tr>
+      `).join('') || '<tr><td colspan="10" style="text-align:center;">Belum ada data calon peserta didik.</td></tr>';
+
+      const daftarAnakSection = tampilNama ? `
+        <div class="lpj-sec-title">C. Daftar Nama Calon Peserta Didik Baru</div>
+        <table class="lpj-table">
+          <thead>
+            <tr>
+              <th style="width:36px;">No</th>
+              <th>No. Daftar</th>
+              <th>Nama Calon Peserta Didik</th>
+              <th>L/P</th>
+              <th>Jalur / Gel.</th>
+              <th>Asal Sekolah</th>
+              <th>Berkas</th>
+              <th>Nilai</th>
+              <th>Status</th>
+              <th>Rombel</th>
+            </tr>
+          </thead>
+          <tbody>${anakRows}</tbody>
+        </table>
+      ` : '';
+
+      const rombelSecTitle = tampilNama
+        ? 'D. Penetapan Kelas Awal (Rekap Rombel Siswa Diterima)'
+        : 'C. Penetapan Kelas Awal (Rekap Rombel Siswa Diterima)';
+      const piketSecTitle = tampilNama ? 'E. Rekap Jadwal Piket Panitia' : 'D. Rekap Jadwal Piket Panitia';
+      const prokerSecTitle = tampilNama ? 'F. Keterlaksanaan Program Kerja &amp; Anggaran' : 'E. Keterlaksanaan Program Kerja &amp; Anggaran';
+      const evalSecTitle = tampilNama ? 'G. Evaluasi &amp; Rekomendasi Penutup' : 'F. Evaluasi &amp; Rekomendasi Penutup';
+
+      document.getElementById('lpjSheet').innerHTML = `
+        <div class="kop-surat">
+          <div class="kop-top">Panitia Penerimaan Peserta Didik Baru (PPDB)</div>
+          <div class="kop-nama">${esc(STATE.madrasah.nama || 'MADRASAH')}</div>
+          <div class="kop-alamat">${esc(STATE.madrasah.alamat || '')}</div>
+        </div>
+
+        <div class="doc-title">LAPORAN PERTANGGUNGJAWABAN (LPJ) PPDB</div>
+        <div class="doc-sub">Tahun Pelajaran ${esc(tp)}</div>
+
+        <div class="lpj-sec-title">A. Susunan Panitia PPDB</div>
+        <table class="lpj-table">
+          <thead>
+            <tr>
+              <th style="width:40px;">No</th>
+              <th>Jabatan Panitia</th>
+              <th>Nama Lengkap</th>
+              <th>NIP / NUPTK / Jabatan</th>
+              <th>Uraian Tugas</th>
+            </tr>
+          </thead>
+          <tbody>${panitiaRows}</tbody>
+        </table>
+
+        <div class="lpj-sec-title">B. Rekapitulasi Pendaftar, Berkas &amp; Hasil Seleksi (Rekap Angka)</div>
+        <table class="lpj-table">
+          <thead>
+            <tr>
+              <th>Total Pendaftar</th>
+              <th>Laki-laki (L)</th>
+              <th>Perempuan (P)</th>
+              <th>Berkas Lengkap</th>
+              <th>Diterima</th>
+              <th>Cadangan</th>
+              <th>Tidak Diterima</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td style="text-align:center;"><strong>${total}</strong></td>
+              <td style="text-align:center;">${lCount}</td>
+              <td style="text-align:center;">${pCount}</td>
+              <td style="text-align:center;">${berkasOk}</td>
+              <td style="text-align:center;"><strong>${diterima}</strong></td>
+              <td style="text-align:center;">${cadangan}</td>
+              <td style="text-align:center;">${ditolak}</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <table class="lpj-table">
+          <thead>
+            <tr>
+              <th>Jalur Pendaftaran</th>
+              <th>Laki-laki (L)</th>
+              <th>Perempuan (P)</th>
+              <th>Jumlah Pendaftar</th>
+              <th>Berkas Lengkap</th>
+              <th>Diterima</th>
+            </tr>
+          </thead>
+          <tbody>${jalurRows}</tbody>
+        </table>
+
+        ${daftarAnakSection}
+
+        <div class="lpj-sec-title">${rombelSecTitle}</div>
+        <table class="lpj-table">
+          <thead>
+            <tr>
+              <th>Rombel / Kelas</th>
+              <th>Laki-laki (L)</th>
+              <th>Perempuan (P)</th>
+              <th>Jumlah Siswa</th>
+            </tr>
+          </thead>
+          <tbody>${rombelRows}</tbody>
+        </table>
+
+        <div class="lpj-sec-title">${piketSecTitle}</div>
+        <table class="lpj-table">
+          <thead>
+            <tr>
+              <th style="width:40px;">No</th>
+              <th>Hari / Shift</th>
+              <th>Nama Petugas</th>
+              <th>Peran / Pos</th>
+              <th>Catatan</th>
+            </tr>
+          </thead>
+          <tbody>${piketRows}</tbody>
+        </table>
+
+        <div class="lpj-sec-title">${prokerSecTitle}</div>
+        <table class="lpj-table">
+          <thead>
+            <tr>
+              <th style="width:40px;">No</th>
+              <th>Program / Kegiatan</th>
+              <th>PIC</th>
+              <th>Waktu</th>
+              <th>Anggaran</th>
+              <th>Realisasi</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>${prokerRows}</tbody>
+        </table>
+
+        <div class="lpj-sec-title">${evalSecTitle}</div>
+        <p style="font-size:12px;line-height:1.5;margin:6px 0 14px;">${esc(evaluasi)}</p>
+
+        <div class="ttd-grid">
+          <div>
+            <div>Sekretaris / Bendahara,</div>
+            <div class="ttd-space"></div>
+            <div><strong><u>${esc(sek)}</u></strong></div>
+          </div>
+          <div>
+            <div>Ketua Panitia PPDB,</div>
+            <div class="ttd-space"></div>
+            <div><strong><u>${esc(ketua)}</u></strong></div>
+          </div>
+          <div>
+            <div>Mengetahui,<br/>Kepala Madrasah,</div>
+            <div class="ttd-space"></div>
+            <div><strong><u>${esc(kamad)}</u></strong></div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderAll() {
+      document.getElementById('hdrMadrasah').textContent = STATE.madrasah.nama || 'MADRASAH';
+      syncDropdowns();
+      renderSummary();
+      renderTabelMasterGuru();
+      renderTabelPanitia();
+      renderTabelPendaftar();
+      renderTabelPiket();
+      renderTabelProker();
+      renderLpj();
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      resetFormPendaftar();
+      renderAll();
+      fetchCloudPpdbData_();
+    });
+  </script>
+</body>
+</html>

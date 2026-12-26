@@ -1,0 +1,1496 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Konversi &amp; Analisis Butir Soal — Multi-Tenant</title>
+  <script src="js/api.js"></script>
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+  <style>
+    :root {
+      --primary: #14532d;
+      --primary-light: #166534;
+      --accent: #0f766e;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --muted: #475569;
+      --ok: #15803d;
+      --warn: #b45309;
+      --bad: #b91c1c;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 13px;
+      line-height: 1.45;
+    }
+    .topbar {
+      background: var(--primary);
+      color: #fff;
+      padding: 10px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      box-shadow: 0 2px 6px rgba(0,0,0,.15);
+    }
+    .topbar-left { display: flex; align-items: center; gap: 12px; }
+    .btn-beranda {
+      background: #ffffff;
+      color: var(--primary);
+      border: 1px solid #dcfce7;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .btn-beranda:hover { background: #dcfce7; }
+    .topbar-title h1 { margin: 0; font-size: 15px; font-weight: 700; }
+    .topbar-title small { color: #bbf7d0; font-size: 11.5px; }
+    .topbar-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .badge-status {
+      background: rgba(255,255,255,.16);
+      color: #ecfdf5;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .badge-status.ok { background: #dcfce7; color: var(--ok); }
+    .badge-status.warn { background: #fef3c7; color: var(--warn); }
+    .badge-status.err { background: #fee2e2; color: var(--bad); }
+    .tenant-badge {
+      background: rgba(255,255,255,.12);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,.28);
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-family: Consolas, monospace;
+      font-size: 11px;
+    }
+    button, .btn {
+      border: 1px solid rgba(255,255,255,.28);
+      background: rgba(255,255,255,.12);
+      color: #fff;
+      padding: 6px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button:hover, .btn:hover { background: rgba(255,255,255,.22); }
+    button.primary { background: #fff; color: var(--primary); border-color: #fff; }
+    button.accent { background: var(--accent); border-color: var(--accent); color: #fff; }
+    button.danger { background: #7f1d1d; border-color: #fca5a5; color: #fff; }
+    button.mini {
+      background: #fff;
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 3px 7px;
+      font-size: 11px;
+    }
+
+    .container { max-width: 1280px; margin: 16px auto 44px; padding: 0 14px; }
+    .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+    .tab-btn {
+      background: #fff;
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 8px 12px;
+      border-radius: 7px;
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+    .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    .panel { display: none; }
+    .panel.active { display: block; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    .cover-frame {
+      border: 3px double var(--primary);
+      padding: 20px;
+      border-radius: 8px;
+      background: #fff;
+    }
+    .cover-head {
+      display: grid;
+      grid-template-columns: 92px 1fr 92px;
+      gap: 14px;
+      align-items: center;
+      border-bottom: 2px solid var(--primary);
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+    }
+    .logo-box {
+      width: 88px;
+      height: 88px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      background: #f8fafc;
+    }
+    .logo-box img { max-width: 100%; max-height: 100%; object-fit: contain; }
+    .cover-center { text-align: center; }
+    .cover-center h1 { margin: 2px 0; font-size: 19px; color: var(--primary); }
+    .cover-center p { margin: 2px 0; font-size: 12px; color: var(--muted); }
+    .cover-meta-line { font-size: 11.5px; color: var(--text); font-weight: 600; margin-top: 4px; }
+
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 10px;
+      margin: 12px 0;
+    }
+    .kpi {
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--primary);
+      border-radius: 7px;
+      padding: 10px 12px;
+      background: #f8fafc;
+    }
+    .kpi .lbl { font-size: 11px; color: var(--muted); text-transform: uppercase; font-weight: 700; }
+    .kpi .val { font-size: 20px; font-weight: 800; color: var(--primary); margin-top: 2px; }
+
+    .section-subtitle {
+      margin: 16px 0 6px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--primary);
+      border-left: 4px solid var(--primary);
+      padding-left: 8px;
+    }
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+      margin-top: 8px;
+    }
+    .field label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 3px; }
+    .field input, .field select {
+      width: 100%;
+      padding: 7px 9px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 13px;
+      background: #fff;
+    }
+    .field input[readonly] { background: #f8fafc; color: #334155; }
+
+    .sig-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(220px, 1fr));
+      gap: 24px;
+      margin-top: 22px;
+      padding-top: 14px;
+      border-top: 1px dashed var(--border);
+      text-align: center;
+      font-size: 12px;
+    }
+    .sig-space { height: 64px; }
+    .sig-name { font-weight: 700; text-decoration: underline; }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .toolbar button { background: var(--primary-light); color: #fff; border: none; }
+    .toolbar button.secondary { background: #334155; }
+    .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 6px; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    thead { display: table-header-group; }
+    th, td { border: 1px solid var(--border); padding: 5px 6px; text-align: left; vertical-align: middle; }
+    th { background: #ecfdf5; color: var(--primary); font-weight: 700; }
+    tr.ignored { opacity: .55; background: #f8fafc; }
+    .cell-01 { text-align: center; cursor: pointer; font-weight: 700; user-select: none; min-width: 26px; }
+    .badge { display: inline-block; padding: 2px 6px; border-radius: 4px; font-size: 11px; font-weight: 700; }
+    .b-ok { background: #dcfce7; color: var(--ok); }
+    .b-warn { background: #fef3c7; color: var(--warn); }
+    .b-bad { background: #fee2e2; color: var(--bad); }
+
+    .bar-row { display: grid; grid-template-columns: 220px 1fr 56px; gap: 8px; align-items: center; margin: 5px 0; font-size: 12px; }
+    .bar-track { height: 12px; background: #e2e8f0; border-radius: 4px; overflow: hidden; }
+    .bar-fill { height: 100%; background: var(--primary-light); }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, .52);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 80;
+      padding: 14px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      width: 100%;
+      max-width: 460px;
+      padding: 16px;
+      box-shadow: 0 14px 36px rgba(0,0,0,.22);
+    }
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 8px;
+      margin-bottom: 12px;
+    }
+    .modal-head h3 { margin: 0; font-size: 15px; color: var(--primary); }
+    .modal-field { margin-bottom: 10px; }
+    .modal-field label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
+    .modal-field input { width: 100%; padding: 7px 9px; border: 1px solid var(--border); border-radius: 6px; font-size: 13px; }
+    .modal-actions { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; margin-top: 12px; }
+    .modal-actions button { background: var(--primary-light); color: #fff; border: none; }
+    .modal-actions button.secondary { background: #e2e8f0; color: var(--text); }
+
+    .toast {
+      position: fixed;
+      right: 14px;
+      bottom: 14px;
+      background: #0f172a;
+      color: #fff;
+      padding: 9px 14px;
+      border-radius: 7px;
+      font-size: 12px;
+      z-index: 99;
+      display: none;
+    }
+
+    /* Dedicated Print Sheet (hidden on screen, rendered cleanly for PDF/Print) */
+    #printSheet { display: none; }
+    .ps-page {
+      background: #fff;
+      color: #0f172a;
+      padding: 4mm 2mm;
+      page-break-after: always;
+      break-after: page;
+    }
+    .ps-page:last-child { page-break-after: auto; break-after: auto; }
+    .ps-page.landscape { page: ps_landscape; }
+    .ps-kop {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      border-bottom: 3px double var(--primary);
+      padding-bottom: 8px;
+      margin-bottom: 10px;
+    }
+    .ps-kop-left { display: flex; align-items: center; gap: 10px; }
+    .ps-kop h2 { margin: 0; font-size: 15px; color: var(--primary); }
+    .ps-kop p { margin: 1px 0; font-size: 10px; color: var(--muted); }
+    .ps-tag {
+      border: 1px solid #86efac;
+      background: #f0fdf4;
+      color: var(--primary);
+      padding: 4px 8px;
+      border-radius: 5px;
+      font-size: 10px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .ps-grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+    .ps-box { border: 1px solid var(--border); border-radius: 5px; padding: 8px 10px; }
+    .ps-box h3 { margin: 0 0 6px; font-size: 10.5px; color: var(--primary); text-transform: uppercase; border-bottom: 1px solid #e2e8f0; padding-bottom: 3px; }
+    .ps-meta { width: 100%; border-collapse: collapse; font-size: 10.5px; }
+    .ps-meta td { border: none; padding: 2px 3px; vertical-align: top; }
+    .ps-meta td:first-child { width: 40%; color: var(--muted); }
+    .ps-meta td:last-child { font-weight: 600; overflow-wrap: anywhere; }
+    .ps-kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 10px; }
+    .ps-kpi { border: 1px solid var(--border); border-top: 2.5px solid var(--primary); border-radius: 5px; padding: 6px 8px; background: #f8fafc; }
+    .ps-kpi .l { font-size: 9px; color: var(--muted); font-weight: 700; text-transform: uppercase; }
+    .ps-kpi .v { font-size: 14px; font-weight: 800; color: var(--primary); }
+    .ps-title { font-size: 11.5px; font-weight: 800; color: var(--primary); text-transform: uppercase; margin: 10px 0 5px; }
+    .ps-table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 9.2px; }
+    .ps-table thead { display: table-header-group; }
+    .ps-table tr { break-inside: avoid; page-break-inside: avoid; }
+    .ps-table th, .ps-table td { border: 1px solid var(--border); padding: 3px 4px; overflow-wrap: anywhere; word-break: break-word; }
+    .ps-table th { background: #ecfdf5; color: var(--primary); text-align: center; }
+    .ps-matrix { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 7.8px; }
+    .ps-matrix thead { display: table-header-group; }
+    .ps-matrix tr { break-inside: avoid; page-break-inside: avoid; }
+    .ps-matrix th, .ps-matrix td { border: 1px solid var(--border); padding: 2px 1px; text-align: center; }
+    .ps-matrix th.nc, .ps-matrix td.nc { width: 170px; text-align: left; padding-left: 4px; font-weight: 600; overflow-wrap: anywhere; }
+    .ps-matrix th { background: #ecfdf5; color: var(--primary); }
+    .ps-sig { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 16px; text-align: center; font-size: 10.5px; break-inside: avoid; }
+    .ps-sig .sp { height: 48px; }
+
+    @page { size: A4 portrait; margin: 10mm; }
+    @page ps_landscape { size: A4 landscape; margin: 8mm; }
+
+    @media print {
+      body { background: #fff; }
+      .topbar, .container, .modal-backdrop, .toast { display: none !important; }
+      #printSheet { display: block !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <button type="button" class="btn-beranda" onclick="kembaliKeBeranda()">🏠 Beranda</button>
+      <div class="topbar-title">
+        <h1 id="topbarTitle" data-bind="namaMadrasah">Konversi &amp; Analisis Butir Soal</h1>
+        <small id="headerMeta">Memuat profil lembaga...</small>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <span class="badge-status" id="modeBadge">Menghubungkan...</span>
+      <span class="tenant-badge" id="tenantIdBadge">ID: -</span>
+      <button type="button" id="btnToggleLock" onclick="toggleLockState()">🔓 Kunci Edit</button>
+      <button type="button" class="accent" onclick="saveToSheet()">💾 Simpan ke Sheet</button>
+      <button type="button" onclick="loadFromSheet()">🔄 Muat dari Sheet</button>
+      <button type="button" onclick="openGasModal()">⚙️ Fallback GAS</button>
+      <button type="button" class="primary" onclick="printActive()">Cetak Dokumen Aktif</button>
+      <button type="button" class="primary" onclick="printTotal()">Cetak Total (A4 + Lampiran)</button>
+      <button type="button" onclick="exportCsv()">Ekspor CSV</button>
+      <button type="button" onclick="exportJson()">Cadangan JSON</button>
+      <button type="button" onclick="clearLocalCache()">🧹 Bersihkan Cache</button>
+      <button type="button" class="danger" onclick="resetDefaultData()">Reset Data</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <nav class="tabs" role="tablist">
+      <button type="button" class="tab-btn active" data-tab="identitas" onclick="switchTab('identitas')">1. Identitas &amp; Audit</button>
+      <button type="button" class="tab-btn" data-tab="matriks" onclick="switchTab('matriks')">2. Matriks 0/1</button>
+      <button type="button" class="tab-btn" data-tab="psikometri" onclick="switchTab('psikometri')">3. Psikometri (P, D, KR-20)</button>
+      <button type="button" class="tab-btn" data-tab="klaster" onclick="switchTab('klaster')">4. Rekap &amp; Klaster</button>
+      <button type="button" class="tab-btn" data-tab="lampiran" onclick="switchTab('lampiran')">5. Tindak Lanjut &amp; Lampiran</button>
+    </nav>
+
+    <!-- TAB 1 -->
+    <section id="panel-identitas" class="panel active">
+      <div class="card">
+        <div class="cover-frame">
+          <div class="cover-head">
+            <div class="logo-box" id="logoPreview"></div>
+            <div class="cover-center">
+              <div style="font-size:11px;font-weight:700;color:var(--primary)">DOKUMEN KONVERSI PSIKOMETRI</div>
+              <h1 id="coverMadrasah" data-bind="namaMadrasah">LEMBAGA / MADRASAH</h1>
+              <p id="coverYayasan" data-bind="yayasan">YAYASAN / LEMBAGA PENDIDIKAN</p>
+              <p id="coverAlamat" data-bind="alamat">Alamat &amp; Identitas Lembaga</p>
+              <div class="cover-meta-line">
+                NSM: <span data-bind="nsm">-</span> · NPSN: <span data-bind="npsn">-</span> ·
+                TP: <span data-bind="tahunPelajaran">-</span> · Semester: <span data-bind="semester">-</span>
+              </div>
+            </div>
+            <div class="screen-only" style="display:flex;flex-direction:column;gap:4px">
+              <input type="file" id="logoFileInput" accept="image/*" style="display:none" onchange="handleLogoUpload(event)" />
+              <button type="button" class="mini" onclick="document.getElementById('logoFileInput').click()">Unggah Logo</button>
+              <button type="button" class="mini" onclick="resetLogo()">Reset Logo</button>
+              <button type="button" class="mini" onclick="syncProfilOnly()">Sinkron Profil</button>
+            </div>
+          </div>
+
+          <div class="kpis" id="auditKpis"></div>
+
+          <div class="section-subtitle">Identitas Lembaga (Tersambung ke Profil Madrasah / GAS)</div>
+          <div class="form-grid">
+            <div class="field"><label>Yayasan / Lembaga</label><input id="idYayasan" data-field="yayasan" oninput="syncIdentitas()" /></div>
+            <div class="field"><label>Nama Madrasah / Sekolah</label><input id="idMadrasah" data-field="namaMadrasah" oninput="syncIdentitas()" /></div>
+            <div class="field"><label>NSM</label><input id="idNsm" data-field="nsm" oninput="syncIdentitas()" /></div>
+            <div class="field"><label>NPSN</label><input id="idNpsn" data-field="npsn" oninput="syncIdentitas()" /></div>
+            <div class="field"><label>Alamat Lengkap</label><input id="idAlamat" data-field="alamat" oninput="syncIdentitas()" /></div>
+            <div class="field"><label>Desa / Kelurahan</label><input id="idDesa" data-field="desa" oninput="syncIdentitas()" /></div>
+            <div class="field"><label>Kecamatan</label><input id="idKecamatan" data-field="kecamatan" oninput="syncIdentitas()" /></div>
+            <div class="field"><label>Kabupaten / Kota</label><input id="idKabupaten" data-field="kabupaten" oninput="syncIdentitas()" /></div>
+            <div class="field"><label>Provinsi</label><input id="idProvinsi" data-field="provinsi" oninput="syncIdentitas()" /></div>
+            <div class="field"><label>Kota Tanda Tangan</label><input id="idKotaTtd" data-field="kotaTtd" oninput="syncIdentitas()" /></div>
+            <div class="field"><label>Kepala Madrasah / Sekolah</label><input id="idKepalaMadrasah" data-field="kepalaMadrasah" oninput="syncIdentitas()" /></div>
+            <div class="field"><label>NIP / NUPTK Kepala</label><input id="idNipKepala" data-field="nipKepala" oninput="syncIdentitas()" /></div>
+            <div class="field"><label>Tahun Pelajaran</label><input id="idTahunPelajaran" data-field="tahunPelajaran" oninput="syncIdentitas()" /></div>
+            <div class="field"><label>Semester</label><input id="idSemester" data-field="semester" oninput="syncIdentitas()" /></div>
+          </div>
+
+          <div class="section-subtitle">Identitas Penilaian &amp; Parameter Analisis</div>
+          <div class="form-grid">
+            <div class="field"><label>Jenis Penilaian / Mapel</label><input id="idMapel" oninput="syncIdentitas()" /></div>
+            <div class="field"><label>Kelas / Rombel</label><input id="idKelas" oninput="syncIdentitas()" /></div>
+            <div class="field"><label>Tanggal Analisis</label><input type="date" id="idTanggal" onchange="syncIdentitas()" /></div>
+            <div class="field"><label>Guru Pengampu / Penelaah</label><input id="idGuruPenelaah" oninput="syncIdentitas()" list="guruDatalist" /><datalist id="guruDatalist"></datalist></div>
+            <div class="field"><label>Jumlah Soal Efektif (N)</label><input type="number" id="idJumlahSoal" min="1" max="100" onchange="changeItemCount(this.value)" /></div>
+            <div class="field"><label>Ambang Ketuntasan KKTP (%)</label><input type="number" id="idKktp" min="1" max="100" onchange="changeKktp(this.value)" /></div>
+          </div>
+
+          <div class="sig-grid">
+            <div>
+              <div>Mengetahui,</div>
+              <div>Kepala <span data-bind="namaMadrasah">Madrasah/Sekolah</span></div>
+              <div class="sig-space"></div>
+              <div class="sig-name" data-bind="kepalaMadrasah">-</div>
+              <div data-bind="nipKepala"></div>
+            </div>
+            <div>
+              <div><span data-bind="kotaTtd"></span>, <span id="sigTanggal">-</span></div>
+              <div>Guru Mata Pelajaran / Penelaah</div>
+              <div class="sig-space"></div>
+              <div class="sig-name" id="sigGuru">-</div>
+              <div>&nbsp;</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2 -->
+    <section id="panel-matriks" class="panel">
+      <div class="card">
+        <div class="toolbar">
+          <input type="file" id="excelFileInput" accept=".xlsx,.xls,.csv" style="display:none" onchange="handleExcelUpload(event)" />
+          <button type="button" onclick="document.getElementById('excelFileInput').click()">Upload Excel (.xlsx / .csv)</button>
+          <button type="button" class="secondary" onclick="addStudentRow()">+ Tambah Peserta</button>
+          <button type="button" class="secondary" onclick="importSiswaDariProfil()">Impor Siswa dari Profil</button>
+          <select id="riwayatSesiSelect" onchange="loadSessionById(this.value)" style="padding:5px 8px;border:1px solid var(--border);border-radius:6px;font-size:12px;background:#fff">
+            <option value="">-- Riwayat di Sheet --</option>
+          </select>
+          <button type="button" class="secondary" onclick="deleteCurrentSession()">Hapus Sesi</button>
+          <label style="font-size:12px;display:inline-flex;align-items:center;gap:4px;cursor:pointer">
+            <input type="checkbox" id="autoSaveAfterImport" checked /> Auto-simpan ke Sheet saat upload
+          </label>
+          <span id="matrixInfo" style="font-size:12px;color:var(--muted)">Klik sel 0/1 untuk mengubah nilai secara ketat.</span>
+        </div>
+        <div class="table-wrap">
+          <table id="matrixTable"></table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3 -->
+    <section id="panel-psikometri" class="panel">
+      <div class="card">
+        <div class="toolbar" style="justify-content:space-between">
+          <strong>Analisis Psikometri Butir Soal (P, D, KR-20)</strong>
+          <span class="badge b-ok" id="kr20Badge">KR-20: 0.00</span>
+        </div>
+        <div class="kpis" id="psychKpis"></div>
+        <div class="table-wrap">
+          <table id="psychTable"></table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4 -->
+    <section id="panel-klaster" class="panel">
+      <div class="card">
+        <h3>Grafik Persentase Capaian Peserta Didik</h3>
+        <div id="chartBars"></div>
+      </div>
+      <div class="card">
+        <h3>Rekapitulasi &amp; Klaster Capaian</h3>
+        <div class="table-wrap">
+          <table id="clusterTable"></table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5 -->
+    <section id="panel-lampiran" class="panel panel-lampiran">
+      <div class="card">
+        <h3>Matriks Tindak Lanjut Analisis Butir Soal</h3>
+        <div class="table-wrap">
+          <table id="followupTable"></table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Lampiran Matriks Respons 0/1 (Halaman Lanskap)</h3>
+        <div id="appendixMeta" style="font-size:12px;color:var(--muted);margin-bottom:8px"></div>
+        <div id="appendixTablesWrap"></div>
+      </div>
+    </section>
+  </main>
+
+  <div id="printSheet" aria-hidden="true"></div>
+
+  <div class="modal-backdrop" id="gasModal" role="dialog" aria-modal="true" aria-labelledby="gasModalTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="gasModalTitle">Fallback Koneksi GAS (Jika Tanpa js/api.js)</h3>
+        <button type="button" class="mini" onclick="closeGasModal()">Tutup</button>
+      </div>
+      <div class="modal-field">
+        <label for="gasUrl">URL Web App GAS (/exec)</label>
+        <input type="url" id="gasUrl" placeholder="https://script.google.com/macros/s/.../exec" />
+      </div>
+      <div class="modal-field">
+        <label for="gasTenantId">ID Lembaga / Tenant</label>
+        <input type="text" id="gasTenantId" placeholder="ID Lembaga / idSheet" />
+      </div>
+      <div class="modal-field">
+        <label for="gasUser">Username Lembaga</label>
+        <input type="text" id="gasUser" placeholder="Username lembaga" />
+      </div>
+      <div class="modal-field">
+        <label for="gasPass">Password</label>
+        <input type="password" id="gasPass" placeholder="Password" />
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="secondary" onclick="applyManualTenant()">Simpan ID/URL</button>
+        <button type="button" onclick="loginGas()">Login GAS</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const HAS_API_JS = (
+      typeof wajibLogin === 'function' &&
+      typeof getTenantId === 'function' &&
+      typeof callBackend === 'function'
+    );
+    if (HAS_API_JS) wajibLogin();
+
+    const ACTIVE_TENANT_ID = HAS_API_JS ? String(getTenantId() || '').trim() : '';
+    const ACTIVE_TENANT_NAME = (typeof getNamaLembaga === 'function') ? String(getNamaLembaga() || '').trim() : '';
+
+    function callSheet(funcName, args) {
+      if (HAS_API_JS) return callBackend(funcName, args || []);
+      return callGas('runTenantAction', {
+        tenantId: ACTIVE_TENANT_ID || (state && state.gas && state.gas.tenantId) || '',
+        args: [funcName, args || []]
+      });
+    }
+
+    function kembaliKeBeranda() {
+      window.location.href = HAS_API_JS ? 'index.php' : 'index.php';
+    }
+
+    const BASE_STORAGE_KEY = 'ANALISIS_BUTIR_SOAL_V3';
+    const DEFAULT_SVG_LOGO = `<svg viewBox="0 0 64 64" width="52" height="52" xmlns="http://www.w3.org/2000/svg"><circle cx="32" cy="32" r="29" fill="#14532d"/><path d="M32 13l18 14v19H14V27z" fill="#dcfce7"/><circle cx="32" cy="33" r="7" fill="#14532d"/></svg>`;
+    const IDENTITAS_KEYS = [
+      'yayasan', 'namaMadrasah', 'nsm', 'npsn', 'alamat', 'desa',
+      'kecamatan', 'kabupaten', 'provinsi', 'kotaTtd',
+      'kepalaMadrasah', 'nipKepala', 'tahunPelajaran', 'semester', 'logoUrl'
+    ];
+
+    const SEED_NAMES = [
+      'PESERTA 01', 'PESERTA 02', 'PESERTA 03', 'PESERTA 04', 'PESERTA 05',
+      'BARIS ANOMALI / RINGKASAN EXCEL'
+    ];
+
+    function makeSeedMatrix(rows, cols) {
+      return Array.from({ length: rows }, (_, r) => {
+        if (r === rows - 1) return Array.from({ length: cols }, () => 1);
+        return Array.from({ length: cols }, (_, c) => (((r * 7 + c * 3) % 5 === 0 || (r + c) % 2 === 0) ? 1 : 0));
+      });
+    }
+
+    function createDefaultState() {
+      const jumlahSoal = 39;
+      return {
+        locked: false,
+        idAnalisis: '',
+        tanggal: new Date().toLocaleDateString('en-CA'),
+        guruPenelaah: '',
+        identitas: {
+          yayasan: 'YAYASAN / LEMBAGA PENDIDIKAN',
+          namaMadrasah: ACTIVE_TENANT_NAME || 'LEMBAGA / MADRASAH',
+          nsm: '',
+          npsn: '',
+          alamat: 'Alamat Lembaga',
+          desa: '',
+          kecamatan: '',
+          kabupaten: '',
+          provinsi: '',
+          kotaTtd: '',
+          kepalaMadrasah: '',
+          nipKepala: '',
+          tahunPelajaran: '',
+          semester: '',
+          logoUrl: '',
+          mapel: 'PENILAIAN / MAPEL',
+          kelas: 'Kelas / Rombel'
+        },
+        jumlahSoal,
+        kktpPersen: 70,
+        siswa: SEED_NAMES.map((nama, idx) => ({ nama, aktif: idx < SEED_NAMES.length - 1 })),
+        matriks: makeSeedMatrix(SEED_NAMES.length, jumlahSoal),
+        catatanButir: {},
+        masterProfil: null,
+        guruList: [],
+        siswaMaster: [],
+        riwayatSesi: [],
+        gas: { url: '', username: '', tenantId: ACTIVE_TENANT_ID, role: '', namaLembaga: ACTIVE_TENANT_NAME }
+      };
+    }
+
+    function getStorageKey(tenantId) {
+      const tid = String(tenantId || ACTIVE_TENANT_ID || '').trim();
+      return tid ? `${BASE_STORAGE_KEY}__${tid}` : `${BASE_STORAGE_KEY}__DEFAULT`;
+    }
+
+    function loadState() {
+      const def = createDefaultState();
+      try {
+        const raw = localStorage.getItem(getStorageKey(ACTIVE_TENANT_ID));
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          const merged = Object.assign(def, parsed, {
+            identitas: Object.assign({}, def.identitas, (parsed && parsed.identitas) || {}),
+            gas: Object.assign({}, def.gas, (parsed && parsed.gas) || {})
+          });
+          if (ACTIVE_TENANT_ID) merged.gas.tenantId = ACTIVE_TENANT_ID;
+          if (ACTIVE_TENANT_NAME && !merged.gas.namaLembaga) merged.gas.namaLembaga = ACTIVE_TENANT_NAME;
+          return merged;
+        }
+      } catch (e) {}
+      return def;
+    }
+
+    let state = loadState();
+    let activeTabKey = 'identitas';
+
+    function saveLocal() {
+      try {
+        localStorage.setItem(getStorageKey(state.gas && state.gas.tenantId), JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.style.display = 'block';
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => { el.style.display = 'none'; }, 2800);
+    }
+
+    function setBadge(txt, level) {
+      const el = document.getElementById('modeBadge');
+      if (!el) return;
+      el.textContent = txt;
+      el.classList.remove('ok', 'warn', 'err');
+      if (level === 'ok') el.classList.add('ok');
+      else if (level === 'warn') el.classList.add('warn');
+      else if (level === 'err') el.classList.add('err');
+    }
+
+    function updateTenantUI() {
+      const tid = ACTIVE_TENANT_ID || (state.gas && state.gas.tenantId) || '';
+      const badge = document.getElementById('tenantIdBadge');
+      if (badge) badge.textContent = `ID: ${tid || '-'}`;
+    }
+
+    function toggleLockState() {
+      state.locked = !state.locked;
+      applyLockUI();
+      saveLocal();
+      showToast(state.locked ? 'Mode edit dikunci.' : 'Mode edit dibuka.');
+    }
+
+    function applyLockUI() {
+      const btn = document.getElementById('btnToggleLock');
+      if (btn) btn.textContent = state.locked ? '🔒 Buka Edit' : '🔓 Kunci Edit';
+      document.querySelectorAll('main input, main select, main textarea').forEach(el => {
+        el.disabled = !!state.locked;
+      });
+    }
+
+    function pickFirst(obj, keys, fallback = '') {
+      if (!obj || typeof obj !== 'object') return fallback;
+      for (const k of keys) {
+        const v = obj[k];
+        if (v !== undefined && v !== null && String(v).trim() !== '') return String(v).trim();
+      }
+      return fallback;
+    }
+
+    function gabungAlamatProfil(src, fallback = '') {
+      const langsung = pickFirst(src, ['alamat_lengkap', 'alamat_sekolah']);
+      if (langsung) return langsung;
+      const parts = [
+        pickFirst(src, ['alamat_jalan', 'alamat']),
+        pickFirst(src, ['dusun_desa', 'desa']),
+        src.kecamatan ? 'Kec. ' + String(src.kecamatan).replace(/^kec\.?\s*/i, '').trim() : '',
+        src.kabupaten_kota ? 'Kab. ' + String(src.kabupaten_kota).replace(/^kab\.?\s*/i, '').trim() : '',
+        pickFirst(src, ['provinsi'])
+      ].filter(Boolean);
+      return Array.from(new Set(parts)).join(', ') || fallback;
+    }
+
+    function buildIdentitasDariProfil(masterRes, existing = {}) {
+      const profil = (masterRes && masterRes.profil) || {};
+      const cfg = (masterRes && masterRes.config) || {};
+      const src = Object.assign({}, cfg, profil);
+
+      const namaLembaga = pickFirst(
+        src,
+        ['nama_madrasah', 'nama_sekolah', 'namaUnit'],
+        ACTIVE_TENANT_NAME || existing.namaMadrasah || 'LEMBAGA / MADRASAH'
+      );
+      const kota = pickFirst(src, ['kabupaten_kota', 'kecamatan', 'kota'], existing.kotaTtd || '');
+
+      return Object.assign({}, existing, {
+        yayasan: pickFirst(src, ['nama_yayasan', 'yayasan', 'yayasan_lembaga', 'instansi'], existing.yayasan || ''),
+        namaMadrasah: namaLembaga,
+        nsm: pickFirst(src, ['nsm'], existing.nsm || ''),
+        npsn: pickFirst(src, ['npsn'], existing.npsn || ''),
+        alamat: gabungAlamatProfil(src, existing.alamat || ''),
+        desa: pickFirst(src, ['dusun_desa', 'desa'], existing.desa || ''),
+        kecamatan: pickFirst(src, ['kecamatan'], existing.kecamatan || ''),
+        kabupaten: pickFirst(src, ['kabupaten_kota', 'kabupaten'], existing.kabupaten || ''),
+        provinsi: pickFirst(src, ['provinsi'], existing.provinsi || ''),
+        kotaTtd: kota,
+        kepalaMadrasah: pickFirst(src, ['kepala_madrasah', 'nama_kepala', 'kepala_sekolah', 'kamad'], existing.kepalaMadrasah || ''),
+        nipKepala: pickFirst(src, ['nip_kepala', 'nip_kepala_madrasah', 'nip_npk_nuptk'], existing.nipKepala || ''),
+        tahunPelajaran: pickFirst(src, ['tahun_pelajaran'], existing.tahunPelajaran || ''),
+        semester: pickFirst(src, ['semester'], existing.semester || ''),
+        logoUrl: pickFirst(src, ['logo_url', 'logoUrl'], existing.logoUrl || '')
+      });
+    }
+
+    function mergeIdentitasAnalisis(savedIdentitas, profilIdentitas) {
+      const merged = Object.assign({}, savedIdentitas || {});
+      IDENTITAS_KEYS.forEach((k) => {
+        const v = profilIdentitas[k];
+        if (v !== undefined && v !== null && String(v).trim() !== '') merged[k] = String(v).trim();
+      });
+      return merged;
+    }
+
+    async function syncProfilOnly() {
+      try {
+        const master = await callSheet('getMasterEvaluasiData', []);
+        state.masterProfil = master;
+        if (Array.isArray(master.guru)) state.guruList = master.guru;
+        if (Array.isArray(master.siswa)) state.siswaMaster = master.siswa;
+        state.identitas = mergeIdentitasAnalisis(state.identitas, buildIdentitasDariProfil(master, state.identitas));
+        state.gas.namaLembaga = state.identitas.namaMadrasah;
+        renderAll();
+        showToast('Identitas profil lembaga disinkronkan.');
+      } catch (err) {
+        showToast('Gagal sinkron profil: ' + err.message);
+      }
+    }
+
+    async function muatSemuaDataDariSheet(opts) {
+      const options = Object.assign({ silentMissing: false }, opts || {});
+      updateTenantUI();
+      setBadge('Memuat...', 'warn');
+      renderAll();
+
+      if (!HAS_API_JS && !(state.gas && state.gas.url && state.gas.tenantId)) {
+        setBadge('Offline / Belum Login', 'warn');
+        return;
+      }
+
+      let profilOk = false;
+      let analisisOk = false;
+
+      try {
+        const master = await callSheet('getMasterEvaluasiData', []);
+        profilOk = Boolean(master && master.ok !== false);
+        state.masterProfil = master;
+        if (Array.isArray(master.guru)) state.guruList = master.guru;
+        if (Array.isArray(master.siswa)) state.siswaMaster = master.siswa;
+      } catch (err) {
+        console.warn('getMasterEvaluasiData:', err);
+      }
+
+      const tid = ACTIVE_TENANT_ID || (state.gas && state.gas.tenantId);
+      if (!tid) {
+        openGasModal();
+        return;
+      }
+
+      try {
+        const reqId = (options && options.idAnalisis) || '';
+        const res = await callSheet('getAnalisisButirSoalData', [reqId]);
+        const d = (res && res.data) || res || {};
+        analisisOk = Boolean(d && d.ok !== false);
+        state.riwayatSesi = Array.isArray(d && d.riwayat) ? d.riwayat : [];
+        if (d && d.aktif) {
+          const a = d.aktif;
+          state.idAnalisis = a.idAnalisis || state.idAnalisis;
+          state.tanggal = a.tanggal || state.tanggal;
+          state.guruPenelaah = a.guruPenelaah || state.guruPenelaah;
+          state.jumlahSoal = Number(a.jumlahSoal) || state.jumlahSoal;
+          state.kktpPersen = Number(a.kktpPersen) || state.kktpPersen;
+          state.siswa = Array.isArray(a.siswa) && a.siswa.length ? a.siswa : state.siswa;
+          state.matriks = Array.isArray(a.matriks) && a.matriks.length ? a.matriks : state.matriks;
+          state.catatanButir = a.catatanButir || {};
+          state.identitas = Object.assign({}, state.identitas, a.identitas || {});
+          if (a.mapel) state.identitas.mapel = a.mapel;
+          if (a.kelas) state.identitas.kelas = a.kelas;
+        } else if (!options.silentMissing) {
+          showToast('Belum ada data analisis tersimpan di Sheet.');
+        }
+      } catch (err) {
+        console.warn('getAnalisisButirSoalData:', err);
+        if (!options.silentMissing) alert('Gagal memuat data: ' + err.message);
+      }
+
+      state.identitas = mergeIdentitasAnalisis(state.identitas, buildIdentitasDariProfil(state.masterProfil, state.identitas));
+      state.gas.namaLembaga = state.identitas.namaMadrasah;
+      renderAll();
+
+      if (profilOk && analisisOk) setBadge(`Tersinkron: ${state.identitas.namaMadrasah}`, 'ok');
+      else if (profilOk || analisisOk) setBadge(`Sebagian: ${state.identitas.namaMadrasah}`, 'warn');
+      else setBadge('Gagal muat', 'err');
+    }
+
+    async function loadFromSheet(opts) {
+      return muatSemuaDataDariSheet(opts);
+    }
+
+    async function saveToSheet() {
+      const tid = ACTIVE_TENANT_ID || (state.gas && state.gas.tenantId);
+      if (!tid) {
+        openGasModal();
+        return;
+      }
+      setBadge('Menyimpan...', 'warn');
+      state.identitas = mergeIdentitasAnalisis(state.identitas, buildIdentitasDariProfil(state.masterProfil, state.identitas));
+
+      const idClean = Object.assign({}, state.identitas);
+      if (typeof idClean.logoUrl === 'string' && idClean.logoUrl.startsWith('data:')) idClean.logoUrl = '';
+      const matriksCompact = (state.matriks || []).map(row =>
+        (Array.isArray(row) ? row : []).map(v => (Number(v) === 1 ? '1' : '0')).join('')
+      );
+
+      const payload = {
+        idAnalisis: state.idAnalisis || '',
+        tanggal: state.tanggal || new Date().toLocaleDateString('en-CA'),
+        guruPenelaah: state.guruPenelaah || '',
+        kelas: state.identitas.kelas,
+        mapel: state.identitas.mapel,
+        jumlahSoal: state.jumlahSoal,
+        kktpPersen: state.kktpPersen,
+        identitas: idClean,
+        siswa: state.siswa,
+        matriksCompact,
+        catatanButir: state.catatanButir
+      };
+      try {
+        const res = await callSheet('saveAnalisisButirSoal', [payload]);
+        const d = (res && res.data) || res || {};
+        if (d.ok === false) throw new Error(d.message || 'Gagal simpan.');
+        if (d.idAnalisis) state.idAnalisis = d.idAnalisis;
+        saveLocal();
+        setBadge(`Tersimpan: ${state.identitas.namaMadrasah}`, 'ok');
+        showToast('Data tersimpan ke Sheet.');
+      } catch (err) {
+        setBadge('Gagal simpan', 'err');
+        alert('Gagal menyimpan: ' + err.message);
+      }
+    }
+
+    function openGasModal() {
+      document.getElementById('gasUrl').value = (state.gas && state.gas.url) || '';
+      document.getElementById('gasTenantId').value = (state.gas && state.gas.tenantId) || ACTIVE_TENANT_ID || '';
+      document.getElementById('gasUser').value = (state.gas && state.gas.username) || '';
+      document.getElementById('gasPass').value = '';
+      document.getElementById('gasModal').classList.add('open');
+    }
+    function closeGasModal() { document.getElementById('gasModal').classList.remove('open'); }
+    function applyManualTenant() {
+      state.gas.url = document.getElementById('gasUrl').value.trim();
+      state.gas.tenantId = document.getElementById('gasTenantId').value.trim();
+      state.gas.username = document.getElementById('gasUser').value.trim();
+      saveLocal();
+      updateTenantUI();
+      closeGasModal();
+      loadFromSheet({ silentMissing: true });
+    }
+    async function callGas(action, payload) {
+      const url = ((state.gas && state.gas.url) || '').trim();
+      if (!url) throw new Error('URL Web App GAS belum diatur.');
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action, ...payload })
+      });
+      return JSON.parse(await res.text());
+    }
+    async function loginGas() {
+      try {
+        const url = document.getElementById('gasUrl').value.trim();
+        const username = document.getElementById('gasUser').value.trim();
+        const password = document.getElementById('gasPass').value;
+        state.gas.url = url;
+        const json = await callGas('loginLembaga', { args: [username, password] });
+        const d = json.data || json;
+        if (!d.ok) throw new Error(d.message || 'Login gagal.');
+        state.gas = { url, username, tenantId: d.idSheet, role: d.role || '', namaLembaga: d.namaLembaga || d.idSheet };
+        state.identitas.namaMadrasah = d.namaLembaga || d.idSheet;
+        saveLocal();
+        closeGasModal();
+        renderAll();
+        loadFromSheet({ silentMissing: true });
+      } catch (err) {
+        alert(err.message);
+      }
+    }
+
+    function renderRiwayatSelect() {
+      const sel = document.getElementById('riwayatSesiSelect');
+      if (!sel) return;
+      const list = Array.isArray(state.riwayatSesi) ? state.riwayatSesi : [];
+      const opts = ['<option value="">-- Riwayat di Sheet (' + list.length + ') --</option>'];
+      list.forEach(item => {
+        const label = `${item.idAnalisis} · ${item.kelas || '-'} · ${item.mapel || '-'} (KR-20: ${Number(item.kr20 || 0).toFixed(2)})`;
+        const selected = item.idAnalisis === state.idAnalisis ? ' selected' : '';
+        opts.push(`<option value="${escapeAttr(item.idAnalisis)}"${selected}>${escapeHtml(label)}</option>`);
+      });
+      sel.innerHTML = opts.join('');
+    }
+    async function loadSessionById(idAnalisis) {
+      if (!idAnalisis) return;
+      await muatSemuaDataDariSheet({ idAnalisis, silentMissing: false });
+    }
+    async function deleteCurrentSession() {
+      if (!state.idAnalisis) { showToast('Belum ada sesi tersimpan yang dipilih.'); return; }
+      if (!confirm(`Hapus sesi ${state.idAnalisis} dari Sheet?`)) return;
+      try {
+        const res = await callSheet('deleteAnalisisButirSoal', [state.idAnalisis]);
+        const d = (res && res.data) || res || {};
+        if (d.ok === false) throw new Error(d.message || 'Gagal hapus.');
+        state.idAnalisis = '';
+        showToast('Sesi dihapus dari Sheet.');
+        await muatSemuaDataDariSheet({ silentMissing: true });
+      } catch (err) {
+        alert('Gagal menghapus sesi: ' + err.message);
+      }
+    }
+
+    function switchTab(tabKey) {
+      activeTabKey = tabKey;
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tabKey));
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      const target = document.getElementById('panel-' + tabKey);
+      if (target) target.classList.add('active');
+    }
+
+    function computeStats() {
+      const nItems = Math.max(1, Number(state.jumlahSoal) || 39);
+      const kktp = Number(state.kktpPersen) || 70;
+      const activeIdx = state.siswa.map((s, i) => (s.aktif ? i : -1)).filter(i => i >= 0);
+      const nValid = activeIdx.length;
+
+      const scores = activeIdx.map(i =>
+        (state.matriks[i] || []).slice(0, nItems).reduce((a, b) => a + (Number(b) === 1 ? 1 : 0), 0)
+      );
+
+      const grp = Math.max(1, Math.floor(nValid * 0.27));
+      const ranked = activeIdx.map((idx, k) => ({ idx, score: scores[k] })).sort((a, b) => b.score - a.score);
+      const upperSet = new Set(ranked.slice(0, grp).map(x => x.idx));
+      const lowerSet = new Set((nValid >= grp * 2 ? ranked.slice(-grp) : ranked.slice(grp)).map(x => x.idx));
+
+      const butir = [];
+      let sumPQ = 0;
+      for (let c = 0; c < nItems; c++) {
+        let sumV = 0, sumU = 0, sumL = 0;
+        activeIdx.forEach(idx => {
+          const v = Number((state.matriks[idx] || [])[c]) === 1 ? 1 : 0;
+          sumV += v;
+          if (upperSet.has(idx)) sumU += v;
+          if (lowerSet.has(idx)) sumL += v;
+        });
+        const p = nValid ? sumV / nValid : 0;
+        const d = (sumU - sumL) / grp;
+        sumPQ += p * (1 - p);
+        const kategoriP = p > 0.7 ? 'Mudah' : (p < 0.3 ? 'Sukar' : 'Sedang');
+        const status = d < 0 ? 'Drop' : (d < 0.2 ? 'Revisi' : 'Pakai Ulang');
+        const defaultNote = status === 'Drop'
+          ? 'Daya beda negatif; hapus atau ganti butir.'
+          : (status === 'Revisi' ? 'Daya beda rendah; perbaiki pengecoh/redaksi.' : 'Memenuhi kriteria P & D.');
+        butir.push({ kode: 'Q' + (c + 1), p, kategoriP, d, status, catatan: state.catatanButir['Q' + (c + 1)] ?? defaultNote });
+      }
+
+      let kr20 = 0;
+      if (nItems > 1 && nValid > 1) {
+        const mean = scores.reduce((a, b) => a + b, 0) / nValid;
+        const variance = scores.reduce((acc, s) => acc + Math.pow(s - mean, 2), 0) / (nValid - 1);
+        if (variance > 0) kr20 = (nItems / (nItems - 1)) * (1 - (sumPQ / variance));
+      }
+
+      const siswaStats = state.siswa.map((s, idx) => {
+        const skor = (state.matriks[idx] || []).slice(0, nItems).reduce((a, b) => a + (Number(b) === 1 ? 1 : 0), 0);
+        const pct = (skor / nItems) * 100;
+        const klaster = pct >= kktp ? 'Tuntas' : (pct >= 50 ? 'Ambang' : 'Remedial');
+        return { ...s, idx, skor, pct, klaster };
+      });
+
+      return { nValid, nItems, kktp, kr20, butir, siswaStats };
+    }
+
+    function setBindText(key, value) {
+      document.querySelectorAll(`[data-bind="${key}"]`).forEach((el) => { el.textContent = value; });
+    }
+    function setFieldVal(id, value) {
+      const el = document.getElementById(id);
+      if (el && document.activeElement !== el) el.value = value ?? '';
+    }
+
+    function renderAll() {
+      saveLocal();
+      updateTenantUI();
+      const id = state.identitas;
+      const label = id.namaMadrasah || (state.gas && state.gas.namaLembaga) || 'LEMBAGA / MADRASAH';
+
+      document.getElementById('topbarTitle').textContent = `Konversi & Analisis Butir Soal — ${label}`;
+      document.title = `Konversi & Analisis Butir Soal — ${label}`;
+      document.getElementById('headerMeta').textContent =
+        `${id.mapel || '-'} · ${id.kelas || '-'} · TP ${id.tahunPelajaran || '-'} (${id.semester || '-'}) · N=${state.jumlahSoal} · KKTP=${state.kktpPersen}%`;
+
+      setBindText('namaMadrasah', label);
+      setBindText('yayasan', id.yayasan || '-');
+      setBindText('alamat', id.alamat || '-');
+      setBindText('nsm', id.nsm || '-');
+      setBindText('npsn', id.npsn || '-');
+      setBindText('tahunPelajaran', id.tahunPelajaran || '-');
+      setBindText('semester', id.semester || '-');
+      setBindText('kotaTtd', id.kotaTtd || id.kabupaten || id.kecamatan || '-');
+      setBindText('kepalaMadrasah', id.kepalaMadrasah || '-');
+      setBindText('nipKepala', id.nipKepala ? `NIP/NUPTK: ${id.nipKepala}` : '');
+
+      const sigTgl = document.getElementById('sigTanggal');
+      if (sigTgl) sigTgl.textContent = state.tanggal || '-';
+      const sigGuru = document.getElementById('sigGuru');
+      if (sigGuru) sigGuru.textContent = state.guruPenelaah || '-';
+
+      setFieldVal('idYayasan', id.yayasan);
+      setFieldVal('idMadrasah', id.namaMadrasah);
+      setFieldVal('idNsm', id.nsm);
+      setFieldVal('idNpsn', id.npsn);
+      setFieldVal('idAlamat', id.alamat);
+      setFieldVal('idDesa', id.desa);
+      setFieldVal('idKecamatan', id.kecamatan);
+      setFieldVal('idKabupaten', id.kabupaten);
+      setFieldVal('idProvinsi', id.provinsi);
+      setFieldVal('idKotaTtd', id.kotaTtd);
+      setFieldVal('idKepalaMadrasah', id.kepalaMadrasah);
+      setFieldVal('idNipKepala', id.nipKepala);
+      setFieldVal('idTahunPelajaran', id.tahunPelajaran);
+      setFieldVal('idSemester', id.semester);
+      setFieldVal('idMapel', id.mapel);
+      setFieldVal('idKelas', id.kelas);
+      setFieldVal('idTanggal', state.tanggal);
+      setFieldVal('idGuruPenelaah', state.guruPenelaah);
+      setFieldVal('idJumlahSoal', state.jumlahSoal);
+      setFieldVal('idKktp', state.kktpPersen);
+
+      const dl = document.getElementById('guruDatalist');
+      if (dl && Array.isArray(state.guruList)) {
+        dl.innerHTML = state.guruList.map(g => `<option value="${escapeAttr(g.nama || g.nama_guru || '')}"></option>`).join('');
+      }
+
+      const logoBox = document.getElementById('logoPreview');
+      logoBox.innerHTML = DEFAULT_SVG_LOGO;
+      if (id.logoUrl) {
+        const img = document.createElement('img');
+        img.src = id.logoUrl;
+        img.alt = 'Logo Lembaga';
+        img.onerror = () => { logoBox.innerHTML = DEFAULT_SVG_LOGO; };
+        logoBox.innerHTML = '';
+        logoBox.appendChild(img);
+      }
+
+      const stats = computeStats();
+      const ignoredCount = state.siswa.filter(s => !s.aktif).length;
+      document.getElementById('auditKpis').innerHTML = `
+        <div class="kpi"><div class="lbl">Total Baris Mentah</div><div class="val">${state.siswa.length} Baris</div></div>
+        <div class="kpi"><div class="lbl">Peserta Valid</div><div class="val">${stats.nValid} Siswa</div></div>
+        <div class="kpi"><div class="lbl">Baris Diabaikan</div><div class="val">${ignoredCount} Baris</div></div>
+        <div class="kpi"><div class="lbl">Soal Efektif &amp; KKTP</div><div class="val">${stats.nItems} Butir · ${stats.kktp}%</div></div>
+      `;
+
+      renderRiwayatSelect();
+      renderMatrixTable(stats);
+      renderPsychTable(stats);
+      renderClusterTab(stats);
+      renderFollowupAndAppendix(stats);
+      applyLockUI();
+    }
+
+    function renderMatrixTable(stats) {
+      const n = stats.nItems;
+      let html = '<thead><tr><th>No</th><th>Nama Peserta</th><th class="screen-only">Status</th><th>Skor</th><th>%</th>';
+      for (let c = 0; c < n; c++) html += `<th>Q${c + 1}</th>`;
+      html += '</tr></thead><tbody>';
+      stats.siswaStats.forEach((s, i) => {
+        html += `<tr class="${s.aktif ? '' : 'ignored'}">
+          <td>${i + 1}</td><td>${escapeHtml(s.nama)}</td>
+          <td class="screen-only" style="white-space:nowrap">
+            <button type="button" class="mini" onclick="toggleStudent(${i})">${s.aktif ? 'Abaikan' : 'Aktifkan'}</button>
+            <button type="button" class="mini" onclick="removeStudent(${i})">Hapus</button>
+          </td>
+          <td>${s.skor}/${n}</td><td>${s.pct.toFixed(1)}%</td>`;
+        for (let c = 0; c < n; c++) {
+          const v = Number((state.matriks[i] || [])[c]) === 1 ? 1 : 0;
+          html += `<td class="cell-01" onclick="toggleCell(${i},${c})">${v}</td>`;
+        }
+        html += '</tr>';
+      });
+      document.getElementById('matrixTable').innerHTML = html + '</tbody>';
+    }
+
+    function renderPsychTable(stats) {
+      const reuse = stats.butir.filter(b => b.status === 'Pakai Ulang').length;
+      const rev = stats.butir.filter(b => b.status === 'Revisi').length;
+      const drop = stats.butir.filter(b => b.status === 'Drop').length;
+      document.getElementById('kr20Badge').textContent = `KR-20: ${stats.kr20.toFixed(2)}`;
+      document.getElementById('psychKpis').innerHTML = `
+        <div class="kpi"><div class="lbl">Pakai Ulang</div><div class="val">${reuse}</div></div>
+        <div class="kpi"><div class="lbl">Revisi</div><div class="val">${rev}</div></div>
+        <div class="kpi"><div class="lbl">Drop</div><div class="val">${drop}</div></div>
+        <div class="kpi"><div class="lbl">Reliabilitas KR-20</div><div class="val">${stats.kr20.toFixed(2)}</div></div>
+      `;
+      let html = '<thead><tr><th>Butir</th><th>P</th><th>Kategori P</th><th>D</th><th>Status</th><th>Catatan Revisi / Drop</th></tr></thead><tbody>';
+      stats.butir.forEach(b => {
+        const cls = b.status === 'Pakai Ulang' ? 'b-ok' : (b.status === 'Revisi' ? 'b-warn' : 'b-bad');
+        html += `<tr><td><strong>${b.kode}</strong></td><td>${b.p.toFixed(2)}</td><td>${b.kategoriP}</td><td>${b.d.toFixed(2)}</td><td><span class="badge ${cls}">${b.status}</span></td><td><input type="text" value="${escapeAttr(b.catatan)}" onchange="updateNote('${b.kode}',this.value)" style="width:100%;border:1px solid var(--border);border-radius:4px;padding:3px 6px;font-size:12px" /></td></tr>`;
+      });
+      document.getElementById('psychTable').innerHTML = html + '</tbody>';
+    }
+
+    function renderClusterTab(stats) {
+      const validRows = stats.siswaStats.filter(s => s.aktif).sort((a, b) => b.pct - a.pct);
+      document.getElementById('chartBars').innerHTML = validRows.map(s => `
+        <div class="bar-row">
+          <div style="overflow-wrap:anywhere">${escapeHtml(s.nama)}</div>
+          <div class="bar-track"><div class="bar-fill" style="width:${Math.min(100, s.pct).toFixed(1)}%"></div></div>
+          <div style="text-align:right;font-weight:700">${s.pct.toFixed(1)}%</div>
+        </div>
+      `).join('');
+      let html = '<thead><tr><th>Rank</th><th>Nama Peserta</th><th>Skor</th><th>Persentase</th><th>Klaster</th></tr></thead><tbody>';
+      validRows.forEach((s, i) => {
+        const cls = s.klaster === 'Tuntas' ? 'b-ok' : (s.klaster === 'Ambang' ? 'b-warn' : 'b-bad');
+        html += `<tr><td>${i + 1}</td><td>${escapeHtml(s.nama)}</td><td>${s.skor}/${stats.nItems}</td><td>${s.pct.toFixed(1)}%</td><td><span class="badge ${cls}">${s.klaster}</span></td></tr>`;
+      });
+      document.getElementById('clusterTable').innerHTML = html + '</tbody>';
+    }
+
+    function renderFollowupAndAppendix(stats) {
+      const validRows = stats.siswaStats.filter(s => s.aktif);
+      const tuntas = validRows.filter(s => s.klaster === 'Tuntas').map(s => s.nama);
+      const ambang = validRows.filter(s => s.klaster === 'Ambang').map(s => s.nama);
+      const remedial = validRows.filter(s => s.klaster === 'Remedial').map(s => s.nama);
+      document.getElementById('followupTable').innerHTML = `
+        <thead><tr><th>Klaster</th><th>Jumlah</th><th>Daftar Peserta Didik</th><th>Fokus Tindak Lanjut</th></tr></thead>
+        <tbody>
+          <tr><td>Tuntas (&ge;${stats.kktp}%)</td><td>${tuntas.length}</td><td>${escapeHtml(tuntas.join(', ') || '-')}</td><td>Pengayaan &amp; tutor sebaya</td></tr>
+          <tr><td>Ambang (50-${stats.kktp - 1}%)</td><td>${ambang.length}</td><td>${escapeHtml(ambang.join(', ') || '-')}</td><td>Latihan terarah butir sulit</td></tr>
+          <tr><td>Remedial (&lt;50%)</td><td>${remedial.length}</td><td>${escapeHtml(remedial.join(', ') || '-')}</td><td>Pembelajaran ulang &amp; penilaian ulang</td></tr>
+        </tbody>
+      `;
+      document.getElementById('appendixMeta').textContent =
+        `${state.identitas.namaMadrasah} · ${state.identitas.mapel} · ${state.identitas.kelas} · Peserta Valid: ${stats.nValid} · Soal Efektif: ${stats.nItems}`;
+
+      const chunks = [];
+      for (let start = 0; start < stats.nItems; start += 25) chunks.push([start, Math.min(stats.nItems, start + 25)]);
+      document.getElementById('appendixTablesWrap').innerHTML = chunks.map(([start, end], idx) => {
+        let aHtml = `<div style="${idx > 0 ? 'margin-top:14px;' : ''}"><div style="font-weight:700;font-size:11px;margin-bottom:4px;color:var(--primary)">Blok Butir Q${start + 1}–Q${end}</div><div class="table-wrap"><table class="ps-matrix"><thead><tr><th class="nc">Nama Peserta</th>`;
+        for (let c = start; c < end; c++) aHtml += `<th>Q${c + 1}</th>`;
+        aHtml += '</tr></thead><tbody>';
+        validRows.forEach(s => {
+          aHtml += `<tr><td class="nc">${escapeHtml(s.nama)}</td>`;
+          for (let c = start; c < end; c++) aHtml += `<td>${Number((state.matriks[s.idx] || [])[c]) === 1 ? 1 : 0}</td>`;
+          aHtml += '</tr>';
+        });
+        return aHtml + '</tbody></table></div></div>';
+      }).join('');
+    }
+
+    function buildPrintHtml(mode) {
+      const id = state.identitas;
+      const stats = computeStats();
+      const validRows = stats.siswaStats.filter(s => s.aktif).sort((a, b) => b.pct - a.pct);
+      const reuse = stats.butir.filter(b => b.status === 'Pakai Ulang').length;
+      const rev = stats.butir.filter(b => b.status === 'Revisi').length;
+      const drop = stats.butir.filter(b => b.status === 'Drop').length;
+      const tuntas = validRows.filter(s => s.klaster === 'Tuntas').map(s => s.nama);
+      const ambang = validRows.filter(s => s.klaster === 'Ambang').map(s => s.nama);
+      const remedial = validRows.filter(s => s.klaster === 'Remedial').map(s => s.nama);
+      const kota = id.kotaTtd || id.kabupaten || id.kecamatan || '-';
+
+      const logoHtml = id.logoUrl
+        ? `<img src="${escapeAttr(id.logoUrl)}" alt="Logo" style="width:54px;height:54px;object-fit:contain;border:1px solid #cbd5e1;border-radius:5px;padding:2px;background:#fff" />`
+        : DEFAULT_SVG_LOGO;
+      const kop = `<div class="ps-kop">
+        <div class="ps-kop-left">${logoHtml}<div>
+          ${id.yayasan ? `<div style="font-size:10px;font-weight:700;letter-spacing:.4px;color:#334155;text-transform:uppercase">${escapeHtml(id.yayasan)}</div>` : ''}
+          <h2>${escapeHtml(id.namaMadrasah || '-')}</h2>
+          <p>${escapeHtml(id.alamat || '')}</p>
+          <p>NSM: ${escapeHtml(id.nsm || '-')} · NPSN: ${escapeHtml(id.npsn || '-')} · TP: ${escapeHtml(id.tahunPelajaran || '-')} · Semester: ${escapeHtml(id.semester || '-')}</p>
+        </div></div>
+        <div class="ps-tag">KKTP ${stats.kktp}% · N=${stats.nItems} · KR-20 ${stats.kr20.toFixed(2)}</div>
+      </div>`;
+
+      const pageIdentitas = `<section class="ps-page">${kop}
+        <div class="ps-kpis">
+          <div class="ps-kpi"><div class="l">Baris Mentah</div><div class="v">${state.siswa.length}</div></div>
+          <div class="ps-kpi"><div class="l">Peserta Valid</div><div class="v">${stats.nValid}</div></div>
+          <div class="ps-kpi"><div class="l">Butir (Ulang/Rev/Drop)</div><div class="v">${reuse}/${rev}/${drop}</div></div>
+          <div class="ps-kpi"><div class="l">Reliabilitas KR-20</div><div class="v">${stats.kr20.toFixed(2)}</div></div>
+        </div>
+        <div class="ps-grid2">
+          <div class="ps-box"><h3>Identitas Lembaga</h3><table class="ps-meta">
+            <tr><td>Yayasan</td><td>${escapeHtml(id.yayasan || '-')}</td></tr>
+            <tr><td>Madrasah</td><td>${escapeHtml(id.namaMadrasah || '-')}</td></tr>
+            <tr><td>NSM / NPSN</td><td>${escapeHtml(id.nsm || '-')} / ${escapeHtml(id.npsn || '-')}</td></tr>
+            <tr><td>Alamat</td><td>${escapeHtml(id.alamat || '-')}</td></tr>
+            <tr><td>Kepala</td><td>${escapeHtml(id.kepalaMadrasah || '-')}</td></tr>
+          </table></div>
+          <div class="ps-box"><h3>Identitas Penilaian</h3><table class="ps-meta">
+            <tr><td>Mapel / Tes</td><td>${escapeHtml(id.mapel || '-')}</td></tr>
+            <tr><td>Kelas / Rombel</td><td>${escapeHtml(id.kelas || '-')}</td></tr>
+            <tr><td>Guru Penelaah</td><td>${escapeHtml(state.guruPenelaah || '-')}</td></tr>
+            <tr><td>Tanggal</td><td>${escapeHtml(state.tanggal || '-')}</td></tr>
+            <tr><td>KKTP / Soal</td><td>${stats.kktp}% / ${stats.nItems} Butir</td></tr>
+          </table></div>
+        </div>
+        <div class="ps-sig">
+          <div>Mengetahui,<br/>Kepala ${escapeHtml(id.namaMadrasah || '')}<div class="sp"></div><strong>${escapeHtml(id.kepalaMadrasah || '-')}</strong></div>
+          <div>${escapeHtml(kota)}, ${escapeHtml(state.tanggal || '-')}<br/>Guru Mata Pelajaran / Penelaah<div class="sp"></div><strong>${escapeHtml(state.guruPenelaah || '-')}</strong></div>
+        </div>
+      </section>`;
+
+      const pageRekap = `<section class="ps-page">${kop}
+        <div class="ps-title">Rekapitulasi, Peringkat &amp; Klaster Capaian</div>
+        <table class="ps-table"><thead><tr><th style="width:42px">Rank</th><th>Nama Peserta</th><th style="width:62px">Skor</th><th style="width:64px">%</th><th style="width:82px">Klaster</th></tr></thead><tbody>
+          ${validRows.map((s, i) => `<tr><td style="text-align:center">${i + 1}</td><td>${escapeHtml(s.nama)}</td><td style="text-align:right">${s.skor}/${stats.nItems}</td><td style="text-align:right">${s.pct.toFixed(1)}%</td><td style="text-align:center">${s.klaster}</td></tr>`).join('')}
+        </tbody></table>
+        <div class="ps-title">Matriks Tindak Lanjut</div>
+        <table class="ps-table"><thead><tr><th style="width:110px">Klaster</th><th style="width:52px">Jml</th><th>Daftar Peserta Didik</th><th style="width:170px">Fokus Tindak Lanjut</th></tr></thead><tbody>
+          <tr><td>Tuntas (&ge;${stats.kktp}%)</td><td style="text-align:center">${tuntas.length}</td><td>${escapeHtml(tuntas.join(', ') || '-')}</td><td>Pengayaan &amp; tutor sebaya</td></tr>
+          <tr><td>Ambang (50-${stats.kktp - 1}%)</td><td style="text-align:center">${ambang.length}</td><td>${escapeHtml(ambang.join(', ') || '-')}</td><td>Latihan terarah butir sulit</td></tr>
+          <tr><td>Remedial (&lt;50%)</td><td style="text-align:center">${remedial.length}</td><td>${escapeHtml(remedial.join(', ') || '-')}</td><td>Pembelajaran ulang &amp; penilaian ulang</td></tr>
+        </tbody></table>
+      </section>`;
+
+      const pageButir = `<section class="ps-page">${kop}
+        <div class="ps-title">Analisis Butir Soal (P, D, Status)</div>
+        <table class="ps-table"><thead><tr><th style="width:52px">Butir</th><th style="width:48px">P</th><th style="width:68px">Kategori</th><th style="width:48px">D</th><th style="width:82px">Status</th><th>Catatan</th></tr></thead><tbody>
+          ${stats.butir.map(b => `<tr><td style="text-align:center"><strong>${b.kode}</strong></td><td style="text-align:right">${b.p.toFixed(2)}</td><td style="text-align:center">${b.kategoriP}</td><td style="text-align:right">${b.d.toFixed(2)}</td><td style="text-align:center">${b.status}</td><td>${escapeHtml(b.catatan)}</td></tr>`).join('')}
+        </tbody></table>
+      </section>`;
+
+      const chunks = [];
+      for (let start = 0; start < stats.nItems; start += 25) chunks.push([start, Math.min(stats.nItems, start + 25)]);
+      const pagesLampiran = chunks.map(([start, end]) => `<section class="ps-page landscape">${kop}
+        <div class="ps-title">Lampiran Matriks Respons 0/1 (Q${start + 1}–Q${end})</div>
+        <table class="ps-matrix"><thead><tr><th class="nc">Nama Peserta</th>${Array.from({ length: end - start }, (_, k) => `<th>Q${start + k + 1}</th>`).join('')}</tr></thead><tbody>
+          ${validRows.map(s => `<tr><td class="nc">${escapeHtml(s.nama)}</td>${Array.from({ length: end - start }, (_, k) => `<td>${Number((state.matriks[s.idx] || [])[start + k]) === 1 ? 1 : 0}</td>`).join('')}</tr>`).join('')}
+        </tbody></table>
+      </section>`).join('');
+
+      if (mode === 'total') return pageIdentitas + pageRekap + pageButir + pagesLampiran;
+      if (mode === 'identitas') return pageIdentitas;
+      if (mode === 'psikometri') return pageButir;
+      if (mode === 'klaster' || mode === 'matriks') return pageRekap;
+      return pageRekap + pagesLampiran;
+    }
+
+    function runPrintWithMode(mode) {
+      document.getElementById('printSheet').innerHTML = buildPrintHtml(mode);
+      window.print();
+    }
+    function printActive() { runPrintWithMode(activeTabKey); }
+    function printTotal() { runPrintWithMode('total'); }
+
+    function syncIdentitas() {
+      const id = state.identitas;
+      id.yayasan = document.getElementById('idYayasan').value;
+      id.namaMadrasah = document.getElementById('idMadrasah').value;
+      id.nsm = document.getElementById('idNsm').value;
+      id.npsn = document.getElementById('idNpsn').value;
+      id.alamat = document.getElementById('idAlamat').value;
+      id.desa = document.getElementById('idDesa').value;
+      id.kecamatan = document.getElementById('idKecamatan').value;
+      id.kabupaten = document.getElementById('idKabupaten').value;
+      id.provinsi = document.getElementById('idProvinsi').value;
+      id.kotaTtd = document.getElementById('idKotaTtd').value;
+      id.kepalaMadrasah = document.getElementById('idKepalaMadrasah').value;
+      id.nipKepala = document.getElementById('idNipKepala').value;
+      id.tahunPelajaran = document.getElementById('idTahunPelajaran').value;
+      id.semester = document.getElementById('idSemester').value;
+      id.mapel = document.getElementById('idMapel').value;
+      id.kelas = document.getElementById('idKelas').value;
+      state.tanggal = document.getElementById('idTanggal').value;
+      state.guruPenelaah = document.getElementById('idGuruPenelaah').value;
+      renderAll();
+    }
+
+    function importSiswaDariProfil() {
+      if (state.locked) return;
+      const masterSiswa = Array.isArray(state.siswaMaster) ? state.siswaMaster : [];
+      if (!masterSiswa.length) { showToast('Belum ada daftar siswa dari profil lembaga.'); return; }
+      const kelasFilter = String(state.identitas.kelas || '').trim().toLowerCase();
+      const filtered = kelasFilter
+        ? masterSiswa.filter(s => String(s.kelas || '').trim().toLowerCase().includes(kelasFilter))
+        : masterSiswa;
+      const list = filtered.length ? filtered : masterSiswa;
+      state.siswa = list.map(s => ({ nama: s.nama || s.nisn || 'PESERTA', aktif: true }));
+      state.matriks = state.siswa.map(() => Array.from({ length: state.jumlahSoal }, () => 0));
+      renderAll();
+      showToast(`Diimpor ${state.siswa.length} peserta dari profil lembaga.`);
+    }
+
+    function changeItemCount(val) {
+      const n = Math.max(1, Math.min(100, Number(val) || 39));
+      state.jumlahSoal = n;
+      state.matriks = state.siswa.map((_, r) => {
+        const row = Array.isArray(state.matriks[r]) ? state.matriks[r].slice(0, n) : [];
+        while (row.length < n) row.push(0);
+        return row;
+      });
+      renderAll();
+    }
+    function changeKktp(val) { state.kktpPersen = Math.max(1, Math.min(100, Number(val) || 70)); renderAll(); }
+    function toggleCell(r, c) { if (state.locked) return; state.matriks[r][c] = Number(state.matriks[r][c]) === 1 ? 0 : 1; renderAll(); }
+    function toggleStudent(i) { if (state.locked) return; state.siswa[i].aktif = !state.siswa[i].aktif; renderAll(); }
+    function removeStudent(i) { if (state.locked) return; state.siswa.splice(i, 1); state.matriks.splice(i, 1); renderAll(); }
+    function addStudentRow() { if (state.locked) return; state.siswa.push({ nama: 'PESERTA BARU', aktif: true }); state.matriks.push(Array.from({ length: state.jumlahSoal }, () => 0)); renderAll(); }
+    function updateNote(kode, val) { state.catatanButir[kode] = val; saveLocal(); }
+    function handleLogoUpload(e) {
+      const f = e.target.files && e.target.files[0];
+      if (!f) return;
+      const reader = new FileReader();
+      reader.onload = () => { state.identitas.logoUrl = reader.result; renderAll(); showToast('Logo diperbarui.'); };
+      reader.readAsDataURL(f);
+    }
+    function resetLogo() { state.identitas.logoUrl = ''; renderAll(); showToast('Logo direset.'); }
+
+    async function handleExcelUpload(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      try {
+        let rows = [];
+        if (file.name.toLowerCase().endsWith('.csv')) {
+          rows = (await file.text()).split(/\r?\n/).filter(Boolean).map(line => line.split(/[;,]/));
+        } else {
+          const buf = await file.arrayBuffer();
+          const wb = XLSX.read(buf, { type: 'array' });
+          rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, defval: '' });
+        }
+        let hIdx = rows.findIndex(r => r.some(c => String(c).trim().toLowerCase() === 'nomor soal'));
+        if (hIdx === -1) hIdx = 5;
+        const numRow = rows[hIdx + 1] || rows[hIdx] || [];
+        const qCols = [];
+        for (let c = 3; c < numRow.length; c++) if (/^\d+$/.test(String(numRow[c]).trim())) qCols.push(c);
+        const siswa = [], matriks = [];
+        for (let r = hIdx + 2; r < rows.length; r++) {
+          const nama = String((rows[r] && rows[r][2]) || '').trim();
+          if (!nama) continue;
+          siswa.push({ nama, aktif: !/anomali|ringkasan|rata|jumlah|total/i.test(nama) });
+          matriks.push(qCols.map(c => (Number(String(rows[r][c] ?? '').replace(',', '.')) === 1 ? 1 : 0)));
+        }
+        if (!siswa.length || !qCols.length) throw new Error('Data siswa/kolom soal tidak terdeteksi.');
+        state.jumlahSoal = qCols.length;
+        state.siswa = siswa;
+        state.matriks = matriks;
+        const grupExcel = String((rows[2] && rows[2][1]) || '').trim();
+        const tesExcel = String((rows[3] && rows[3][1]) || '').trim();
+        if (grupExcel) state.identitas.kelas = grupExcel;
+        if (tesExcel) state.identitas.mapel = tesExcel;
+        state.idAnalisis = '';
+        renderAll();
+        switchTab('psikometri');
+        const autoSave = document.getElementById('autoSaveAfterImport');
+        if (autoSave && autoSave.checked) {
+          showToast(`Impor berhasil (${siswa.length} siswa, ${qCols.length} butir). Menyimpan ke Sheet...`);
+          await saveToSheet();
+        } else {
+          showToast(`Impor berhasil: ${siswa.length} peserta, ${qCols.length} butir. Klik "Simpan ke Sheet".`);
+        }
+      } catch (err) {
+        alert('Gagal impor: ' + err.message);
+      } finally {
+        e.target.value = '';
+      }
+    }
+
+    function exportCsv() {
+      const n = state.jumlahSoal;
+      const lines = [['No', 'Nama', 'Status', ...Array.from({ length: n }, (_, i) => 'Q' + (i + 1))].join(',')];
+      state.siswa.forEach((s, i) => {
+        const vals = (state.matriks[i] || []).slice(0, n).map(v => (Number(v) === 1 ? 1 : 0));
+        lines.push([i + 1, `"${String(s.nama).replace(/"/g, '""')}"`, s.aktif ? 'VALID' : 'DIABAIKAN', ...vals].join(','));
+      });
+      downloadBlob(lines.join('\n'), 'analisis_butir_soal.csv', 'text/csv;charset=utf-8;');
+    }
+    function exportJson() { downloadBlob(JSON.stringify(state, null, 2), 'cadangan_analisis_butir_soal.json', 'application/json'); }
+    function downloadBlob(content, filename, mime) {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = filename; a.click();
+      URL.revokeObjectURL(url);
+    }
+    function clearLocalCache() {
+      const tid = String((state && state.gas && state.gas.tenantId) || ACTIVE_TENANT_ID || '').trim();
+      const targetKey = getStorageKey(tid);
+      const msg = tid
+        ? `Bersihkan cache lokal untuk lembaga (${tid}) dan muat ulang data dari Sheet?`
+        : 'Bersihkan cache lokal analisis di browser ini?';
+      if (!confirm(msg)) return;
+
+      try {
+        localStorage.removeItem(targetKey);
+        Object.keys(localStorage).forEach((k) => {
+          if (k.startsWith(BASE_STORAGE_KEY + '__') && (!tid || k === targetKey)) {
+            localStorage.removeItem(k);
+          }
+        });
+      } catch (e) {}
+
+      const savedGas = Object.assign({}, state.gas);
+      state = createDefaultState();
+      state.gas = savedGas;
+      renderAll();
+      showToast('Cache lokal dibersihkan.');
+
+      if (HAS_API_JS || (savedGas && savedGas.url && savedGas.tenantId)) {
+        muatSemuaDataDariSheet({ silentMissing: true });
+      }
+    }
+    function resetDefaultData() {
+      if (!confirm('Reset data analisis ke bawaan?')) return;
+      const savedGas = Object.assign({}, state.gas);
+      const savedMaster = state.masterProfil;
+      localStorage.removeItem(getStorageKey(savedGas && savedGas.tenantId));
+      state = createDefaultState();
+      state.gas = savedGas;
+      state.masterProfil = savedMaster;
+      if (savedMaster) {
+        state.identitas = mergeIdentitasAnalisis(state.identitas, buildIdentitasDariProfil(savedMaster, state.identitas));
+      }
+      renderAll();
+      showToast('Data analisis direset.');
+    }
+    function escapeHtml(s) { return String(s ?? '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m])); }
+    function escapeAttr(s) { return escapeHtml(s).replace(/`/g, '&#96;'); }
+
+    document.getElementById('gasModal').addEventListener('click', (e) => { if (e.target.id === 'gasModal') closeGasModal(); });
+    document.addEventListener('DOMContentLoaded', () => { muatSemuaDataDariSheet({ silentMissing: true }); });
+  </script>
+</body>
+</html>

@@ -1,0 +1,1627 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mutasi Siswa</title>
+  <script src="js/api.js"></script>
+  <style>
+    :root {
+      --primary: #0f766e;
+      --primary-dark: #115e59;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #cbd5e1;
+      --ok-bg: #dcfce7;
+      --ok-border: #16a34a;
+      --ok-text: #14532d;
+      --warn-bg: #fef9c3;
+      --warn-border: #eab308;
+      --warn-text: #713f12;
+      --danger-bg: #fee2e2;
+      --danger-border: #ef4444;
+      --danger-text: #7f1d1d;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    header {
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: #fff;
+      padding: 14px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .header-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .header-logo-wrap {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      background: #fff;
+      padding: 3px;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .header-logo-img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 1.15rem;
+    }
+
+    nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    nav button {
+      background: rgba(255, 255, 255, 0.15);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      padding: 8px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: 0.2s;
+    }
+
+    nav button.active,
+    nav button:hover {
+      background: #fff;
+      color: var(--primary-dark);
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 20px auto;
+      padding: 0 16px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 20px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    input,
+    select,
+    textarea {
+      padding: 8px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.92rem;
+      font-family: inherit;
+      background: #fff;
+      color: var(--text);
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 76px;
+      resize: vertical;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+
+    .form-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.84rem;
+      font-weight: 700;
+      margin-bottom: 5px;
+      color: var(--text);
+    }
+
+    .field input,
+    .field select {
+      width: 100%;
+    }
+
+    .btn {
+      padding: 8px 14px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-dark);
+    }
+
+    .btn-outline {
+      background: #fff;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-outline:hover {
+      background: #f1f5f9;
+    }
+
+    .btn-danger {
+      background: #fff;
+      color: #991b1b;
+      border: 1px solid #fca5a5;
+    }
+
+    .btn-danger:hover {
+      background: #fef2f2;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+    }
+
+    th,
+    td {
+      border: 1px solid #334155;
+      padding: 8px 10px;
+      text-align: left;
+      font-size: 0.88rem;
+      vertical-align: top;
+    }
+
+    th {
+      background: #f1f5f9;
+      font-weight: 700;
+    }
+
+    .badge {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      display: inline-block;
+    }
+
+    .badge-ok {
+      background: var(--ok-bg);
+      color: var(--ok-text);
+      border: 1px solid var(--ok-border);
+    }
+
+    .badge-warn {
+      background: var(--warn-bg);
+      color: var(--warn-text);
+      border: 1px solid var(--warn-border);
+    }
+
+    .badge-danger {
+      background: var(--danger-bg);
+      color: var(--danger-text);
+      border: 1px solid var(--danger-border);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* =====================================================================
+       LEMBAR SURAT RESMI MADRASAH — KOP SESUAI PROFIL LEMBAGA
+       ===================================================================== */
+    .surat-frame-wrapper {
+      background: #e2e8f0;
+      padding: 20px 12px;
+      border-radius: 10px;
+    }
+
+    .rapor-sheet {
+      background: #ffffff;
+      color: #0f172a;
+      width: 100%;
+      max-width: 210mm;
+      min-height: 297mm;
+      margin: 0 auto;
+      padding: 16mm 20mm 16mm 20mm;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12);
+      border-top: 5px solid #115e59;
+      font-family: "Times New Roman", Times, Georgia, serif;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .rapor-header {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding-bottom: 10px;
+      margin-bottom: 18px;
+      border-bottom: 3.5px solid #0f172a;
+    }
+
+    .rapor-header::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -6px;
+      height: 1.2px;
+      background: #0f172a;
+    }
+
+    .rapor-logo {
+      width: 82px;
+      height: 82px;
+      object-fit: contain;
+      flex-shrink: 0;
+    }
+
+    .rapor-title-block {
+      flex: 1;
+      text-align: left;
+      font-family: Calibri, "Segoe UI", Arial, sans-serif;
+      color: #0f172a;
+    }
+
+    .rapor-title-block .yayasan-line {
+      font-size: 0.96rem;
+      font-weight: 400;
+      text-transform: uppercase;
+      letter-spacing: 0.2px;
+      margin: 0 0 1px 0;
+      line-height: 1.25;
+    }
+
+    .rapor-title-block .sk-line {
+      font-size: 1.02rem;
+      font-weight: 700;
+      margin: 0 0 1px 0;
+      line-height: 1.25;
+    }
+
+    .rapor-title-block .notaris-line {
+      font-size: 0.92rem;
+      font-weight: 400;
+      margin: 0 0 2px 0;
+      line-height: 1.25;
+    }
+
+    .rapor-title-block .school-name {
+      font-size: 1.28rem;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: #0f172a;
+      margin: 1px 0 2px 0;
+      line-height: 1.2;
+    }
+
+    .rapor-title-block .addr-line {
+      font-size: 0.88rem;
+      font-style: italic;
+      color: #0f172a;
+      margin: 0;
+      line-height: 1.25;
+    }
+
+    .surat-heading-box {
+      text-align: center;
+      margin: 8px 0 18px 0;
+    }
+
+    .surat-heading-box .judul-surat {
+      display: inline-block;
+      font-size: 1.06rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: #0f172a;
+      border-bottom: 1.8px solid #0f172a;
+      padding-bottom: 3px;
+      margin: 0;
+    }
+
+    .surat-heading-box .nomor-surat {
+      font-size: 0.92rem;
+      color: #1e293b;
+      margin: 6px 0 0 0;
+    }
+
+    .surat-lead {
+      font-size: 0.98rem;
+      line-height: 1.65;
+      text-align: justify;
+      margin: 0 0 10px 0;
+    }
+
+    .surat-sublead {
+      font-size: 0.98rem;
+      line-height: 1.65;
+      text-align: justify;
+      margin: 14px 0 8px 0;
+    }
+
+    .biodata-table {
+      width: 100%;
+      margin: 4px 0 8px 12px;
+      border-collapse: collapse;
+    }
+
+    .biodata-table td {
+      border: none !important;
+      padding: 4px 6px !important;
+      background: transparent !important;
+      font-family: "Times New Roman", Times, Georgia, serif;
+      font-size: 0.98rem;
+      line-height: 1.45;
+      color: #0f172a;
+      vertical-align: top;
+    }
+
+    .biodata-table td.col-label {
+      width: 215px;
+    }
+
+    .biodata-table td.col-colon {
+      width: 16px;
+      text-align: center;
+    }
+
+    .ttd-section {
+      margin-top: 28px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 36px;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    .ttd-col {
+      text-align: center;
+      font-size: 0.95rem;
+      line-height: 1.48;
+      color: #0f172a;
+    }
+
+    .ttd-gap {
+      height: 70px;
+    }
+
+    .ttd-nama-garis {
+      display: inline-block;
+      min-width: 190px;
+      font-weight: 800;
+      border-bottom: 1.4px solid #0f172a;
+      padding-bottom: 2px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #0f172a;
+      color: #fff;
+      padding: 12px 18px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      z-index: 999;
+      display: none;
+    }
+
+    @page {
+      size: A4 portrait;
+      margin: 12mm 14mm;
+    }
+
+    @media print {
+      header,
+      .no-print,
+      .toast {
+        display: none !important;
+      }
+      body {
+        background: #ffffff !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+      .container {
+        max-width: 100% !important;
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+      .card {
+        border: none !important;
+        box-shadow: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        background: transparent !important;
+      }
+      .surat-frame-wrapper {
+        background: transparent !important;
+        padding: 0 !important;
+        border-radius: 0 !important;
+      }
+      .rapor-sheet {
+        max-width: 100% !important;
+        width: 100% !important;
+        min-height: auto !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        border: none !important;
+        border-top: none !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+      }
+      th,
+      td {
+        border: 1px solid #000 !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-brand">
+      <div id="headerLogoWrap" class="header-logo-wrap">
+        <img
+          id="headerLogoImg"
+          class="header-logo-img"
+          src=""
+          alt="Logo Madrasah"
+          onerror="document.getElementById('headerLogoWrap').style.display='none'; document.getElementById('headerIcon').style.display='inline';"
+        />
+      </div>
+      <span id="headerIcon" style="font-size:1.25rem;">📄</span>
+      <h1>Mutasi Siswa — <span id="headerNamaSekolah">Memuat data...</span></h1>
+    </div>
+    <nav class="no-print">
+      <button type="button" onclick="navigatePage('beranda')">🏠 Beranda</button>
+      <button type="button" id="nav-input" class="active" onclick="switchTab('input')">1. Input / Edit Mutasi</button>
+      <button type="button" id="nav-rekap" onclick="switchTab('rekap')">2. Rekap & Cetak Surat</button>
+      <button type="button" id="nav-berkas" onclick="switchTab('berkas')">3. Ortu & Berkas Mutasi</button>
+      <button type="button" onclick="navigatePage('jurnal')">📒 Jurnal</button>
+    </nav>
+  </header>
+
+  <div class="container">
+    <!-- MENU 1: INPUT / EDIT MUTASI -->
+    <section id="tab-input" class="card">
+      <div class="toolbar">
+        <div>
+          <h2 id="formTitle" style="margin:0; font-size:1.05rem;">Catat Mutasi Siswa</h2>
+          <span id="badgeModeEdit" class="badge badge-warn hidden" style="margin-top:4px;">Mode Edit Catatan</span>
+        </div>
+        <div style="display:flex; gap:8px;">
+          <button type="button" class="btn btn-outline" onclick="resetForm()">Bersihkan Form</button>
+          <button type="button" class="btn btn-primary" onclick="saveMutasi()">💾 Simpan Mutasi</button>
+        </div>
+      </div>
+
+      <input type="hidden" id="inpIdMutasi">
+
+      <div class="form-grid">
+        <div class="field">
+          <label for="inpJenisMutasi">Jenis Surat Mutasi</label>
+          <select id="inpJenisMutasi" onchange="onJenisMutasiChange()">
+            <option value="Kesiapan_Masuk">Surat Kesiapan Menerima Mutasi Baru</option>
+            <option value="Mutasi_Masuk">Surat Mutasi Masuk Siswa</option>
+            <option value="Mutasi_Keluar">Surat Mutasi Keluar Siswa</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="inpNomorSurat">Nomor Surat</label>
+          <input type="text" id="inpNomorSurat" placeholder="Contoh: 421.2/015/MIS/2026">
+        </div>
+        <div class="field">
+          <label for="inpTanggalSurat">Tanggal Surat</label>
+          <input type="date" id="inpTanggalSurat">
+        </div>
+        <div class="field">
+          <label for="inpTanggalEfektif">Tanggal Efektif</label>
+          <input type="date" id="inpTanggalEfektif">
+        </div>
+      </div>
+
+      <div class="form-grid">
+        <div class="field">
+          <label for="inpTp">Tahun Pelajaran</label>
+          <select id="inpTp"></select>
+        </div>
+        <div class="field">
+          <label for="inpSemester">Semester</label>
+          <select id="inpSemester">
+            <option value="Ganjil">Ganjil</option>
+            <option value="Genap">Genap</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="inpKelasTerkait">Kelas / Rombel</label>
+          <select id="inpKelasTerkait"></select>
+        </div>
+        <div class="field">
+          <label for="inpPilihSiswaMaster">Ambil dari Master Data Siswa</label>
+          <select id="inpPilihSiswaMaster" onchange="onSelectSiswaMaster()">
+            <option value="">-- Pilih Siswa --</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-grid">
+        <div class="field">
+          <label for="inpNamaSiswa">Nama Lengkap Siswa</label>
+          <input type="text" id="inpNamaSiswa" placeholder="Nama lengkap siswa">
+        </div>
+        <div class="field">
+          <label for="inpNisn">NISN</label>
+          <input type="text" id="inpNisn" placeholder="NISN siswa">
+        </div>
+        <div class="field">
+          <label for="inpNamaAyah">Nama Ayah Kandung</label>
+          <input type="text" id="inpNamaAyah" placeholder="Otomatis dari master data">
+        </div>
+        <div class="field">
+          <label for="inpNamaIbu">Nama Ibu Kandung</label>
+          <input type="text" id="inpNamaIbu" placeholder="Otomatis dari master data">
+        </div>
+      </div>
+
+      <div class="form-grid-2">
+        <div class="field">
+          <label for="inpSekolahAsal">Sekolah / Madrasah Asal</label>
+          <input type="text" id="inpSekolahAsal" placeholder="Nama sekolah/madrasah asal">
+        </div>
+        <div class="field">
+          <label for="inpSekolahTujuan">Sekolah / Madrasah Tujuan</label>
+          <input type="text" id="inpSekolahTujuan" placeholder="Nama sekolah/madrasah tujuan">
+        </div>
+      </div>
+
+      <div class="form-grid-2">
+        <div class="field">
+          <label for="inpAlasanMutasi">Alasan Mutasi / Pindah</label>
+          <textarea id="inpAlasanMutasi" placeholder="Contoh: Mengikuti domisili orang tua..."></textarea>
+        </div>
+        <div class="field">
+          <label for="inpStatusBerkas">Kelengkapan Berkas / Catatan</label>
+          <textarea id="inpStatusBerkas" placeholder="Contoh: Surat pindah asal, rapor, KK, Akta Kelahiran..."></textarea>
+        </div>
+      </div>
+
+      <div class="form-grid-2">
+        <div class="field">
+          <label for="inpAlamat">Alamat Siswa (Otomatis dari Master Data)</label>
+          <input type="text" id="inpAlamat" placeholder="Alamat siswa">
+        </div>
+        <div class="field">
+          <label for="inpNamaWali">Nama Wali (Jika Ada)</label>
+          <input type="text" id="inpNamaWali" placeholder="Otomatis dari master data">
+        </div>
+      </div>
+
+      <input type="hidden" id="inpNik">
+      <input type="hidden" id="inpTempatLahir">
+      <input type="hidden" id="inpTanggalLahir">
+      <input type="hidden" id="inpJenisKelamin">
+      <input type="hidden" id="inpKepalaSekolah">
+
+      <div class="field" style="max-width:500px;">
+        <label style="display:flex; align-items:center; gap:8px; font-weight:600; cursor:pointer;">
+          <input type="checkbox" id="inpSinkronMaster" checked style="width:auto;">
+          Sinkronkan status & data ke master <code>Input_Data_Siswa</code>
+        </label>
+      </div>
+    </section>
+
+    <!-- MENU 2: REKAP & CETAK SURAT -->
+    <section id="tab-rekap" class="card hidden">
+      <div class="toolbar no-print">
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <select id="fltJenis" onchange="onFilterMutasiChange()">
+            <option value="">Semua Jenis Surat</option>
+            <option value="Kesiapan_Masuk">Surat Kesiapan Mutasi Baru</option>
+            <option value="Mutasi_Masuk">Surat Mutasi Masuk</option>
+            <option value="Mutasi_Keluar">Surat Mutasi Keluar</option>
+          </select>
+          <select id="fltKelas" onchange="renderRekapTable()">
+            <option value="">Semua Kelas</option>
+          </select>
+          <input type="month" id="fltBulan" onchange="renderRekapTable()">
+          <input type="text" id="fltCari" placeholder="Cari siswa / ortu..." oninput="renderRekapTable()">
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <select id="selSuratCetak" onchange="renderSuratPreview()" style="max-width:280px;">
+            <option value="">-- Pilih Surat Dicetak --</option>
+          </select>
+          <button type="button" class="btn btn-primary" onclick="window.print()">🖨️ Cetak Surat / Simpan PDF</button>
+        </div>
+      </div>
+
+      <div class="surat-frame-wrapper">
+        <div class="rapor-sheet">
+          <div>
+            <div id="printHeaderArea"></div>
+            <div id="suratBodyArea"></div>
+          </div>
+          <div id="printFooterArea"></div>
+        </div>
+      </div>
+
+      <div class="no-print" style="margin-top:24px;">
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:95px;">Tanggal</th>
+                <th style="width:140px;">Jenis Mutasi</th>
+                <th>Siswa & Kelas</th>
+                <th>Orang Tua Kandung / Wali</th>
+                <th>Asal / Tujuan</th>
+                <th>Alasan & Berkas</th>
+                <th class="no-print" style="width:155px;">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="rekapTableBody">
+              <tr><td colspan="7">Belum ada data mutasi siswa.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- MENU 3: ORTU & BERKAS MUTASI -->
+    <section id="tab-berkas" class="card hidden">
+      <div class="toolbar">
+        <div>
+          <h2 style="margin:0; font-size:1.05rem;">Data Orang Tua Kandung & Kelengkapan Berkas Mutasi</h2>
+          <span style="font-size:0.85rem; color:var(--muted);">Menampilkan Ayah Kandung, Ibu Kandung, Wali, alasan pindah, dan kelengkapan berkas.</span>
+        </div>
+        <select id="fltBerkasJenis" onchange="renderBerkasTable()">
+          <option value="">Semua Jenis</option>
+          <option value="Kesiapan_Masuk">Kesiapan Mutasi Baru</option>
+          <option value="Mutasi_Masuk">Mutasi Masuk</option>
+          <option value="Mutasi_Keluar">Mutasi Keluar</option>
+        </select>
+      </div>
+
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:100px;">Tgl Efektif</th>
+              <th style="width:135px;">Jenis</th>
+              <th>Nama Siswa & Kelas</th>
+              <th>Ayah / Ibu Kandung / Wali</th>
+              <th>Berkas & Alasan</th>
+            </tr>
+          </thead>
+          <tbody id="berkasTableBody">
+            <tr><td colspan="5">Belum ada catatan berkas mutasi.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    wajibLogin();
+    const ACTIVE_TENANT_ID = getTenantId();
+
+    const SCHOOL_INFO = {
+      nama: '',
+      yayasan: '',
+      skKemenhumham: '',
+      notaris: '',
+      nsm: '',
+      npsn: '',
+      alamat: '',
+      kota: 'Tuban',
+      kepsek: 'Nama Kepala Madrasah',
+      logoUrl: ''
+    };
+
+    let mutasiItems = [];
+    let siswaMasterList = [];
+    let kelasList = [];
+    let tpList = [];
+    let isSaving = false;
+
+    function resolveLogoUrlFromConfig(cfg) {
+      const c = cfg || {};
+      const rawUrl = String(c.logo_url || '').trim();
+      const fileId = String(c.logo_file_id || '').trim();
+      const driveThumbBase = 'https://drive.google.com/thumbnail?id=';
+
+      if (rawUrl) {
+        if (/^https:\/\/https:\/\//i.test(rawUrl) && fileId) {
+          return driveThumbBase + encodeURIComponent(fileId) + '&sz=w500';
+        }
+        if (/drive\.google\.com/i.test(rawUrl) && rawUrl.indexOf('/thumbnail') === -1) {
+          const match = rawUrl.match(/\/d\/([a-zA-Z0-9_-]+)/) || rawUrl.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+          if (match && match[1]) {
+            return driveThumbBase + encodeURIComponent(match[1]) + '&sz=w500';
+          }
+        }
+        if (/^https?:\/\//i.test(rawUrl)) {
+          return rawUrl;
+        }
+      }
+      if (fileId) {
+        return driveThumbBase + encodeURIComponent(fileId) + '&sz=w500';
+      }
+      return '';
+    }
+
+    function extractKabupatenFromAlamat(alamatStr) {
+      const text = String(alamatStr || '').trim();
+      if (!text) return 'Tuban';
+      const matchKab = text.match(/ (?:Kab\.?|Kabupaten)\s+([A-Za-zÀ-ÿ\s]+?)(?:,|\d|$)/i);
+      return (matchKab && matchKab[1]) ? matchKab[1].trim() : 'Tuban';
+    }
+
+    function navigatePage(pageKey) {
+      if (!pageKey || pageKey === 'beranda' || pageKey === 'index') {
+        window.location.href = 'index.php';
+      } else {
+        window.location.href = pageKey + '.html';
+      }
+    }
+
+    function esc(s) {
+      return String(s || '').replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    function showToast(msg, isError = false) {
+      const el = document.getElementById('toast');
+      if (!el) return;
+      el.textContent = String(msg || '');
+      el.style.background = isError ? '#991b1b' : '#0f172a';
+      el.style.display = 'block';
+      clearTimeout(window.toastTimer);
+      window.toastTimer = setTimeout(() => { el.style.display = 'none'; }, 3500);
+    }
+
+    function handleServerError(err) {
+      isSaving = false;
+      const msg = (err && err.message) ? err.message : 'Terjadi kesalahan pada server Apps Script.';
+      showToast(msg, true);
+      console.error(err);
+    }
+
+    function formatTanggalIndo(isoOrStr) {
+      const raw = String(isoOrStr || '').trim();
+      const m = raw.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      const months = [
+        'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+        'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
+      ];
+      if (m) {
+        const day = Number(m[3]);
+        const monIdx = Number(m[2]) - 1;
+        const yr = Number(m[1]);
+        if (monIdx >= 0 && monIdx < 12) return `${day} ${months[monIdx]} ${yr}`;
+      }
+      return raw || '-';
+    }
+
+    function getFormattedDateToday() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      return `${SCHOOL_INFO.kota}, ${formatTanggalIndo(`${y}-${m}-${d}`)}`;
+    }
+
+    function todayIso() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function switchTab(tabName) {
+      ['input', 'rekap', 'berkas'].forEach(t => {
+        const sec = document.getElementById('tab-' + t);
+        const nav = document.getElementById('nav-' + t);
+        if (sec) sec.classList.toggle('hidden', t !== tabName);
+        if (nav) nav.classList.toggle('active', t === tabName);
+      });
+      if (tabName === 'rekap') {
+        populateSuratCetakDropdown();
+        renderRekapTable();
+        renderSuratPreview();
+      }
+      if (tabName === 'berkas') renderBerkasTable();
+    }
+
+    function applyProfilObject(p) {
+      if (!p || typeof p !== 'object') return false;
+      let changed = false;
+
+      const nama = p.namaMadrasah || p.nama_madrasah || p.nama_sekolah || p.namaSekolah ||
+                   p.nama_lembaga || p.namaLembaga || p.nama || '';
+      const yayasan = p.yayasan || p.nama_yayasan || p.yayasan_lembaga || p.instansi || '';
+      const sk = p.skKemenhumham || p.sk_kemenkumham || p.sk_kemenhumham || p.sk_yayasan || '';
+      const notaris = p.notaris || p.akta_notaris || '';
+      const nsm = p.nsm || p.NSM || '';
+      const npsn = p.npsn || p.NPSN || '';
+      const kodePos = p.kodePos || p.kode_pos || p.kodepos || '';
+      const alamat = p.alamat || p.alamat_sekolah || p.alamatSekolah || p.alamat_madrasah || p.alamatMadrasah || '';
+      const kepsek = p.kepalaMadrasah || p.kepala_madrasah || p.kepala_sekolah || p.kepalaSekolah ||
+                     p.nama_kepala_madrasah || p.namaKepalaMadrasah || p.kamad || '';
+
+      if (nama && String(nama).trim().toUpperCase() !== 'MIS LOADING' && String(nama).trim().toUpperCase() !== 'MIS LOADING...') {
+        SCHOOL_INFO.nama = String(nama).trim();
+        changed = true;
+      }
+      if (yayasan) {
+        SCHOOL_INFO.yayasan = String(yayasan).trim();
+        changed = true;
+      }
+      if (sk) {
+        SCHOOL_INFO.skKemenhumham = String(sk).trim();
+        changed = true;
+      }
+      if (notaris) {
+        SCHOOL_INFO.notaris = String(notaris).trim();
+        changed = true;
+      }
+      if (nsm) {
+        SCHOOL_INFO.nsm = String(nsm).trim();
+        changed = true;
+      }
+      if (npsn) {
+        SCHOOL_INFO.npsn = String(npsn).trim();
+        changed = true;
+      }
+      if (alamat) {
+        let fullAlamat = String(alamat).trim();
+        if (kodePos && !fullAlamat.includes(String(kodePos).trim())) {
+          fullAlamat += ' ' + String(kodePos).trim();
+        }
+        SCHOOL_INFO.alamat = fullAlamat;
+        SCHOOL_INFO.kota = extractKabupatenFromAlamat(SCHOOL_INFO.alamat);
+        changed = true;
+      }
+      if (kepsek) {
+        SCHOOL_INFO.kepsek = String(kepsek).trim();
+        changed = true;
+      }
+
+      const resolvedLogo = resolveLogoUrlFromConfig(p);
+      if (resolvedLogo) {
+        SCHOOL_INFO.logoUrl = resolvedLogo;
+        changed = true;
+      }
+      return changed;
+    }
+
+    function hydrateFromExistingData(d, appState) {
+      const st = appState || {};
+      const data = d || {};
+
+      const candidates = [
+        st.config,
+        st.profilMadrasah,
+        st.profil,
+        st.profile,
+        st.madrasah,
+        st.sekolah,
+        st,
+        data.profilMadrasah,
+        data.profil,
+        data.profile,
+        data.config,
+        data.madrasah,
+        data.sekolah
+      ];
+
+      candidates.forEach(obj => {
+        if (obj && typeof obj === 'object') {
+          applyProfilObject(obj);
+        }
+      });
+
+      if (!SCHOOL_INFO.nama) {
+        const firstMutasi = (Array.isArray(data.items) && data.items[0]) || (Array.isArray(mutasiItems) && mutasiItems[0]) || null;
+        if (firstMutasi) {
+          const inferredSchool = firstMutasi.sekolahTujuan || firstMutasi.sekolahAsal || '';
+          if (inferredSchool) SCHOOL_INFO.nama = String(inferredSchool).trim();
+          if (!SCHOOL_INFO.kepsek && firstMutasi.kepalaSekolah) {
+            SCHOOL_INFO.kepsek = String(firstMutasi.kepalaSekolah).trim();
+          }
+        }
+      }
+
+      if (!SCHOOL_INFO.nama) {
+        const firstSiswa = (Array.isArray(data.siswaMaster) && data.siswaMaster[0]) || (Array.isArray(siswaMasterList) && siswaMasterList[0]) || null;
+        if (firstSiswa && (firstSiswa.nama_sekolah || firstSiswa.nama_madrasah || firstSiswa.asal_sekolah)) {
+          SCHOOL_INFO.nama = String(firstSiswa.nama_sekolah || firstSiswa.nama_madrasah || firstSiswa.asal_sekolah).trim();
+        }
+      }
+    }
+
+    function refreshSchoolUi() {
+      const displayNama = SCHOOL_INFO.nama || 'Data Madrasah';
+      const headerLogoWrap = document.getElementById('headerLogoWrap');
+      const headerLogoImg = document.getElementById('headerLogoImg');
+      const headerIcon = document.getElementById('headerIcon');
+      if (headerLogoWrap && headerLogoImg && headerIcon) {
+        if (SCHOOL_INFO.logoUrl) {
+          headerLogoImg.src = SCHOOL_INFO.logoUrl;
+          headerLogoWrap.style.display = 'flex';
+          headerIcon.style.display = 'none';
+        } else {
+          headerLogoImg.removeAttribute('src');
+          headerLogoWrap.style.display = 'none';
+          headerIcon.style.display = 'inline';
+        }
+      }
+
+      document.title = 'Mutasi Siswa - ' + displayNama;
+      const hdrNama = document.getElementById('headerNamaSekolah');
+      if (hdrNama) hdrNama.textContent = displayNama;
+
+      const kepInp = document.getElementById('inpKepalaSekolah');
+      if (kepInp && SCHOOL_INFO.kepsek) {
+        kepInp.value = SCHOOL_INFO.kepsek;
+      }
+
+      onJenisMutasiChange();
+      renderRekapTable();
+      renderSuratPreview();
+      renderBerkasTable();
+    }
+
+    function populateSelects(defaultTp, defaultSem) {
+      const tpSelect = document.getElementById('inpTp');
+      const listTp = tpList.length ? tpList : ['2025/2026', '2026/2027', '2027/2028'];
+      tpSelect.innerHTML = listTp.map(t => `<option value="${esc(t)}">${esc(t)}</option>`).join('');
+      if (defaultTp && listTp.includes(defaultTp)) tpSelect.value = defaultTp;
+
+      const semSelect = document.getElementById('inpSemester');
+      if (defaultSem) semSelect.value = defaultSem;
+
+      const kelasSelect = document.getElementById('inpKelasTerkait');
+      const prevKelas = kelasSelect.value;
+      kelasSelect.innerHTML = '<option value="">-- Pilih Kelas --</option>' +
+        kelasList.map(k => `<option value="${esc(k)}">${esc(k)}</option>`).join('');
+      if (prevKelas && kelasList.includes(prevKelas)) kelasSelect.value = prevKelas;
+
+      const siswaSel = document.getElementById('inpPilihSiswaMaster');
+      const prevSiswa = siswaSel.value;
+      siswaSel.innerHTML = '<option value="">-- Pilih Siswa --</option>' +
+        siswaMasterList.map((s, idx) => {
+          const ortuHint = s.nama_ayah_kandung || s.nama_ibu_kandung || s.nama_wali || '';
+          const label = `${s.nama_lengkap} (${s.tingkat_rombel || '-'})` + (ortuHint ? ` - ${ortuHint}` : '');
+          return `<option value="${idx}">${esc(label)}</option>`;
+        }).join('');
+      if (prevSiswa !== '' && siswaMasterList[Number(prevSiswa)]) {
+        siswaSel.value = prevSiswa;
+      }
+
+      document.getElementById('fltKelas').innerHTML = '<option value="">Semua Kelas</option>' +
+        kelasList.map(k => `<option value="${esc(k)}">${esc(k)}</option>`).join('');
+    }
+
+    function onSelectSiswaMaster() {
+      const sel = document.getElementById('inpPilihSiswaMaster');
+      const idx = Number(sel.value);
+      if (sel.value === '' || !siswaMasterList[idx]) return;
+
+      const s = siswaMasterList[idx];
+      document.getElementById('inpNamaSiswa').value = s.nama_lengkap || '';
+      document.getElementById('inpNisn').value = s.nisn || '';
+      document.getElementById('inpNik').value = s.nik || '';
+      document.getElementById('inpTempatLahir').value = s.tempat_lahir || '';
+      document.getElementById('inpTanggalLahir').value = s.tanggal_lahir || '';
+      document.getElementById('inpJenisKelamin').value = s.jenis_kelamin || '';
+      document.getElementById('inpAlamat').value = s.alamat || '';
+      document.getElementById('inpNamaAyah').value = s.nama_ayah_kandung || '';
+      document.getElementById('inpNamaIbu').value = s.nama_ibu_kandung || '';
+
+      const ayah = String(s.nama_ayah_kandung || '').trim().toLowerCase();
+      const ibu = String(s.nama_ibu_kandung || '').trim().toLowerCase();
+      const wali = String(s.nama_wali || '').trim();
+      document.getElementById('inpNamaWali').value =
+        (wali && wali.toLowerCase() !== ayah && wali.toLowerCase() !== ibu) ? wali : '';
+
+      if (s.tingkat_rombel) {
+        const kSel = document.getElementById('inpKelasTerkait');
+        const hasOpt = Array.from(kSel.options).some(o => o.value === s.tingkat_rombel);
+        if (hasOpt) kSel.value = s.tingkat_rombel;
+      }
+    }
+
+    function onJenisMutasiChange() {
+      const jenis = document.getElementById('inpJenisMutasi').value;
+      const asalInp = document.getElementById('inpSekolahAsal');
+      const tujuanInp = document.getElementById('inpSekolahTujuan');
+      const berkasInp = document.getElementById('inpStatusBerkas');
+
+      if (jenis === 'Kesiapan_Masuk') {
+        if (!tujuanInp.value.trim() && SCHOOL_INFO.nama) tujuanInp.value = SCHOOL_INFO.nama;
+        if (!berkasInp.value.trim()) berkasInp.value = 'Surat pindah asal, rapor, KK, Akta Kelahiran';
+      } else if (jenis === 'Mutasi_Masuk') {
+        if (!tujuanInp.value.trim() && SCHOOL_INFO.nama) tujuanInp.value = SCHOOL_INFO.nama;
+        if (!berkasInp.value.trim()) berkasInp.value = 'Berkas perpindahan lengkap';
+      } else if (jenis === 'Mutasi_Keluar') {
+        if (!asalInp.value.trim() && SCHOOL_INFO.nama) asalInp.value = SCHOOL_INFO.nama;
+        if (!berkasInp.value.trim()) berkasInp.value = 'Administrasi & inventaris tuntas';
+      }
+    }
+
+    function resetForm(defaultTp, defaultSem) {
+      document.getElementById('inpIdMutasi').value = '';
+      document.getElementById('inpNomorSurat').value = '';
+      document.getElementById('inpTanggalSurat').value = todayIso();
+      document.getElementById('inpTanggalEfektif').value = todayIso();
+      if (defaultTp) document.getElementById('inpTp').value = defaultTp;
+      if (defaultSem) document.getElementById('inpSemester').value = defaultSem;
+      document.getElementById('inpPilihSiswaMaster').value = '';
+      document.getElementById('inpNamaSiswa').value = '';
+      document.getElementById('inpNisn').value = '';
+      document.getElementById('inpNik').value = '';
+      document.getElementById('inpTempatLahir').value = '';
+      document.getElementById('inpTanggalLahir').value = '';
+      document.getElementById('inpJenisKelamin').value = '';
+      document.getElementById('inpAlamat').value = '';
+      document.getElementById('inpNamaAyah').value = '';
+      document.getElementById('inpNamaIbu').value = '';
+      document.getElementById('inpNamaWali').value = '';
+      document.getElementById('inpSekolahAsal').value = '';
+      document.getElementById('inpSekolahTujuan').value = '';
+      document.getElementById('inpAlasanMutasi').value = '';
+      document.getElementById('inpStatusBerkas').value = '';
+      document.getElementById('inpKepalaSekolah').value = SCHOOL_INFO.kepsek || '';
+      document.getElementById('inpSinkronMaster').checked = true;
+      document.getElementById('formTitle').textContent = 'Catat Mutasi Siswa';
+      document.getElementById('badgeModeEdit').classList.add('hidden');
+      onJenisMutasiChange();
+    }
+
+    function editMutasi(idMutasi) {
+      const item = mutasiItems.find(x => x.idMutasi === idMutasi);
+      if (!item) return showToast('Data mutasi tidak ditemukan.', true);
+
+      document.getElementById('inpIdMutasi').value = item.idMutasi;
+      document.getElementById('inpJenisMutasi').value = item.jenisMutasi || 'Mutasi_Masuk';
+      document.getElementById('inpNomorSurat').value = item.nomorSurat || '';
+      document.getElementById('inpTanggalSurat').value = item.tanggalSurat || todayIso();
+      document.getElementById('inpTanggalEfektif').value = item.tanggalEfektif || todayIso();
+      if (item.tahunPelajaran) document.getElementById('inpTp').value = item.tahunPelajaran;
+      if (item.semester) document.getElementById('inpSemester').value = item.semester;
+      if (item.kelasTerkait) document.getElementById('inpKelasTerkait').value = item.kelasTerkait;
+
+      document.getElementById('inpNamaSiswa').value = item.namaSiswa || '';
+      document.getElementById('inpNisn').value = item.nisn || '';
+      document.getElementById('inpNik').value = item.nik || '';
+      document.getElementById('inpTempatLahir').value = item.tempatLahir || '';
+      document.getElementById('inpTanggalLahir').value = item.tanggalLahir || '';
+      document.getElementById('inpJenisKelamin').value = item.jenisKelamin || '';
+      document.getElementById('inpAlamat').value = item.alamat || '';
+      document.getElementById('inpNamaAyah').value = item.namaAyahKandung || '';
+      document.getElementById('inpNamaIbu').value = item.namaIbuKandung || '';
+      document.getElementById('inpNamaWali').value = item.namaWali || '';
+      document.getElementById('inpSekolahAsal').value = item.sekolahAsal || '';
+      document.getElementById('inpSekolahTujuan').value = item.sekolahTujuan || '';
+      document.getElementById('inpAlasanMutasi').value = item.alasanMutasi || '';
+      document.getElementById('inpStatusBerkas').value = item.statusBerkas || '';
+      document.getElementById('inpKepalaSekolah').value = item.kepalaSekolah || SCHOOL_INFO.kepsek || '';
+
+      document.getElementById('formTitle').textContent = 'Edit Mutasi Siswa (' + item.idMutasi + ')';
+      document.getElementById('badgeModeEdit').classList.remove('hidden');
+      switchTab('input');
+    }
+
+    function saveMutasi() {
+      if (isSaving) return;
+
+      const payload = {
+        idMutasi: document.getElementById('inpIdMutasi').value.trim(),
+        jenisMutasi: document.getElementById('inpJenisMutasi').value,
+        nomorSurat: document.getElementById('inpNomorSurat').value.trim(),
+        tanggalSurat: document.getElementById('inpTanggalSurat').value,
+        tanggalEfektif: document.getElementById('inpTanggalEfektif').value,
+        tahunPelajaran: document.getElementById('inpTp').value,
+        semester: document.getElementById('inpSemester').value,
+        kelasTerkait: document.getElementById('inpKelasTerkait').value,
+        namaSiswa: document.getElementById('inpNamaSiswa').value.trim(),
+        nisn: document.getElementById('inpNisn').value.trim(),
+        nik: document.getElementById('inpNik').value.trim(),
+        tempatLahir: document.getElementById('inpTempatLahir').value.trim(),
+        tanggalLahir: document.getElementById('inpTanggalLahir').value.trim(),
+        jenisKelamin: document.getElementById('inpJenisKelamin').value.trim(),
+        alamat: document.getElementById('inpAlamat').value.trim(),
+        namaAyahKandung: document.getElementById('inpNamaAyah').value.trim(),
+        namaIbuKandung: document.getElementById('inpNamaIbu').value.trim(),
+        namaWali: document.getElementById('inpNamaWali').value.trim(),
+        sekolahAsal: document.getElementById('inpSekolahAsal').value.trim(),
+        sekolahTujuan: document.getElementById('inpSekolahTujuan').value.trim(),
+        alasanMutasi: document.getElementById('inpAlasanMutasi').value.trim(),
+        statusBerkas: document.getElementById('inpStatusBerkas').value.trim(),
+        kepalaSekolah: document.getElementById('inpKepalaSekolah').value.trim(),
+        sinkronMaster: document.getElementById('inpSinkronMaster').checked
+      };
+
+      if (!payload.namaSiswa) return showToast('Nama siswa wajib diisi.', true);
+
+      isSaving = true;
+      showToast('Menyimpan data mutasi...');
+
+      callBackend('saveMutasiSiswaRecord', [payload])
+        .then(res => {
+          isSaving = false;
+          showToast((res && res.message) || 'Data mutasi tersimpan.');
+          resetForm(payload.tahunPelajaran, payload.semester);
+          loadMutasiData(res && res.idMutasi);
+        })
+        .catch(handleServerError);
+    }
+
+    function deleteMutasi(idMutasi) {
+      if (!confirm('Hapus data mutasi ' + idMutasi + '?')) return;
+      showToast('Menghapus data mutasi...');
+      callBackend('deleteMutasiSiswaRecord', [idMutasi])
+        .then(res => {
+          showToast((res && res.message) || 'Data mutasi dihapus.');
+          loadMutasiData();
+        })
+        .catch(handleServerError);
+    }
+
+    function labelJenisMutasi(kode) {
+      if (kode === 'Kesiapan_Masuk') return 'Surat Kesiapan Mutasi Baru';
+      if (kode === 'Mutasi_Masuk') return 'Surat Mutasi Masuk';
+      if (kode === 'Mutasi_Keluar') return 'Surat Mutasi Keluar';
+      return kode || 'Mutasi Siswa';
+    }
+
+    function getUniqueOrtuList(item) {
+      const ortuUnik = [];
+      [item.namaAyahKandung, item.namaIbuKandung, item.namaWali].forEach(n => {
+        const bersih = String(n || '').trim();
+        if (bersih && !ortuUnik.some(x => x.toLowerCase() === bersih.toLowerCase())) {
+          ortuUnik.push(bersih);
+        }
+      });
+      return ortuUnik;
+    }
+
+    function cleanDuplicateKodePos(alamatStr) {
+      return String(alamatStr || '-')
+        .replace(/,\s*(\d{5})\s*,\s*\1\b/g, ', $1')
+        .trim();
+    }
+
+    function populateSuratCetakDropdown(selectedId) {
+      const sel = document.getElementById('selSuratCetak');
+      if (!sel) return;
+      const fJenis = document.getElementById('fltJenis') ? document.getElementById('fltJenis').value : '';
+      const list = mutasiItems.filter(it => !fJenis || it.jenisMutasi === fJenis);
+      const currentVal = selectedId || sel.value;
+
+      sel.innerHTML = '<option value="">-- Pilih Surat Dicetak --</option>' +
+        list.map(it => {
+          const label = `${it.namaSiswa} — ${labelJenisMutasi(it.jenisMutasi)}`;
+          return `<option value="${esc(it.idMutasi)}">${esc(label)}</option>`;
+        }).join('');
+
+      if (currentVal && list.some(it => it.idMutasi === currentVal)) {
+        sel.value = currentVal;
+      } else if (list.length > 0) {
+        sel.value = list[0].idMutasi;
+      }
+    }
+
+    function onFilterMutasiChange() {
+      populateSuratCetakDropdown();
+      renderRekapTable();
+      renderSuratPreview();
+    }
+
+    function renderSuratPreview() {
+      const headerArea = document.getElementById('printHeaderArea');
+      const bodyArea = document.getElementById('suratBodyArea');
+      const footerArea = document.getElementById('printFooterArea');
+
+      const selId = document.getElementById('selSuratCetak') ? document.getElementById('selSuratCetak').value : '';
+      const item = mutasiItems.find(x => x.idMutasi === selId) || mutasiItems[0] || null;
+      const kepsekNama = (item && item.kepalaSekolah) || SCHOOL_INFO.kepsek || 'Nama Kepala Madrasah';
+      const tglSuratStr = (item && item.tanggalSurat)
+        ? `${SCHOOL_INFO.kota}, ${formatTanggalIndo(item.tanggalSurat)}`
+        : getFormattedDateToday();
+
+      const logoHtml = SCHOOL_INFO.logoUrl
+        ? `<img src="${esc(SCHOOL_INFO.logoUrl)}" alt="Logo Madrasah" class="rapor-logo" onerror="this.style.display='none';">`
+        : '';
+
+      if (headerArea) {
+        const yayasanHtml = SCHOOL_INFO.yayasan
+          ? `<p class="yayasan-line">${esc(SCHOOL_INFO.yayasan)}</p>`
+          : '';
+
+        const skText = SCHOOL_INFO.skKemenhumham
+          ? (/^sk\s/i.test(SCHOOL_INFO.skKemenhumham) ? SCHOOL_INFO.skKemenhumham : `SK KEMENKUMHAM : ${SCHOOL_INFO.skKemenhumham}`)
+          : '';
+        const skHtml = skText ? `<p class="sk-line">${esc(skText)}</p>` : '';
+
+        const notarisText = SCHOOL_INFO.notaris
+          ? (/^notaris\s*:/i.test(SCHOOL_INFO.notaris) ? SCHOOL_INFO.notaris : `Notaris : ${SCHOOL_INFO.notaris}`)
+          : '';
+        const notarisHtml = notarisText ? `<p class="notaris-line">${esc(notarisText)}</p>` : '';
+
+        const alamatText = SCHOOL_INFO.alamat
+          ? (/^alamat\s*:/i.test(SCHOOL_INFO.alamat) ? SCHOOL_INFO.alamat : `Alamat: ${SCHOOL_INFO.alamat}`)
+          : '';
+
+        headerArea.innerHTML = `
+          <div class="rapor-header">
+            ${logoHtml}
+            <div class="rapor-title-block">
+              ${yayasanHtml}
+              ${skHtml}
+              ${notarisHtml}
+              <p class="school-name">${esc(SCHOOL_INFO.nama || 'Madrasah')}</p>
+              <p class="addr-line">${esc(alamatText)}</p>
+            </div>
+          </div>
+        `;
+      }
+
+      if (bodyArea) {
+        if (!item) {
+          bodyArea.innerHTML = `<p class="surat-lead" style="text-align:center; color:var(--muted); padding:28px 0;">Belum ada data mutasi tersimpan.</p>`;
+        } else {
+          const jenis = item.jenisMutasi || 'Mutasi_Masuk';
+          const ortuGabung = getUniqueOrtuList(item).join(' / ') || '-';
+          const alamatBersih = cleanDuplicateKodePos(item.alamat);
+          const ttlGabung = [item.tempatLahir, item.tanggalLahir].filter(Boolean).join(', ') || '-';
+          const tglEfektifIndo = formatTanggalIndo(item.tanggalEfektif || item.tanggalSurat);
+          const namaLembaga = SCHOOL_INFO.nama || 'Madrasah';
+
+          let judulSurat = 'SURAT KETERANGAN PINDAH / MUTASI SISWA';
+          let pembuka = '';
+          let rincianHtml = '';
+          let penutup = '';
+
+          if (jenis === 'Kesiapan_Masuk') {
+            judulSurat = 'SURAT KESIAPAN MENERIMA MUTASI SISWA';
+            pembuka = `Yang bertanda tangan di bawah ini, Kepala <b>${esc(namaLembaga)}</b>, menerangkan bahwa sehubungan dengan permohonan mutasi masuk peserta didik berikut:`;
+            rincianHtml = `
+              <table class="biodata-table">
+                <tr><td class="col-label">Nama Lengkap</td><td class="col-colon">:</td><td><b>${esc(item.namaSiswa)}</b></td></tr>
+                <tr><td class="col-label">NISN</td><td class="col-colon">:</td><td>${esc(item.nisn || '-')}</td></tr>
+                <tr><td class="col-label">Tempat, Tanggal Lahir</td><td class="col-colon">:</td><td>${esc(ttlGabung)}</td></tr>
+                <tr><td class="col-label">Jenis Kelamin</td><td class="col-colon">:</td><td>${esc(item.jenisKelamin || '-')}</td></tr>
+                <tr><td class="col-label">Kelas</td><td class="col-colon">:</td><td>${esc(item.kelasTerkait || '-')}</td></tr>
+                <tr><td class="col-label">Nama Orang Tua / Wali</td><td class="col-colon">:</td><td>${esc(ortuGabung)}</td></tr>
+                <tr><td class="col-label">Alamat Peserta Didik</td><td class="col-colon">:</td><td>${esc(alamatBersih)}</td></tr>
+              </table>
+              <p class="surat-sublead">Menyatakan <b>BERSEDIA / SIAP MENERIMA</b> perpindahan peserta didik tersebut ke <b>${esc(item.sekolahTujuan || namaLembaga)}</b> dengan rincian:</p>
+              <table class="biodata-table">
+                <tr><td class="col-label">Sekolah / Madrasah Asal</td><td class="col-colon">:</td><td>${esc(item.sekolahAsal || '-')}</td></tr>
+                <tr><td class="col-label">Sekolah / Madrasah Tujuan</td><td class="col-colon">:</td><td>${esc(item.sekolahTujuan || namaLembaga)}</td></tr>
+                <tr><td class="col-label">Kelengkapan Berkas</td><td class="col-colon">:</td><td>${esc(item.statusBerkas || 'Surat pindah asal, rapor, KK, Akta Kelahiran')}</td></tr>
+              </table>
+            `;
+            penutup = `Surat kesiapan menerima mutasi ini berlaku mulai tanggal <b>${esc(tglEfektifIndo)}</b> selama rombongan belajar tersedia dan berkas administrasi terpenuhi. Demikian surat kesiapan ini dibuat dengan sebenarnya untuk dapat dipergunakan sebagaimana mestinya.`;
+          } else if (jenis === 'Mutasi_Keluar') {
+            judulSurat = 'SURAT KETERANGAN PINDAH / MUTASI KELUAR';
+            pembuka = `Yang bertanda tangan di bawah ini, Kepala <b>${esc(namaLembaga)}</b>, menerangkan bahwa:`;
+            rincianHtml = `
+              <table class="biodata-table">
+                <tr><td class="col-label">Nama Lengkap</td><td class="col-colon">:</td><td><b>${esc(item.namaSiswa)}</b></td></tr>
+                <tr><td class="col-label">NISN</td><td class="col-colon">:</td><td>${esc(item.nisn || '-')}</td></tr>
+                <tr><td class="col-label">Tempat, Tanggal Lahir</td><td class="col-colon">:</td><td>${esc(ttlGabung)}</td></tr>
+                <tr><td class="col-label">Jenis Kelamin</td><td class="col-colon">:</td><td>${esc(item.jenisKelamin || '-')}</td></tr>
+                <tr><td class="col-label">Kelas</td><td class="col-colon">:</td><td>${esc(item.kelasTerkait || '-')}</td></tr>
+                <tr><td class="col-label">Nama Orang Tua / Wali</td><td class="col-colon">:</td><td>${esc(ortuGabung)}</td></tr>
+                <tr><td class="col-label">Alamat Peserta Didik</td><td class="col-colon">:</td><td>${esc(alamatBersih)}</td></tr>
+              </table>
+              <p class="surat-sublead">Peserta didik tersebut di atas telah mengajukan permohonan pindah/mutasi keluar terhitung mulai tanggal <b>${esc(tglEfektifIndo)}</b> ke madrasah/sekolah tujuan berikut:</p>
+              <table class="biodata-table">
+                <tr><td class="col-label">Nama Sekolah / Madrasah Tujuan</td><td class="col-colon">:</td><td>${esc(item.sekolahTujuan || '-')}</td></tr>
+                <tr><td class="col-label">Sekolah / Madrasah Asal</td><td class="col-colon">:</td><td>${esc(item.sekolahAsal || namaLembaga)}</td></tr>
+                <tr><td class="col-label">Alasan Pindah</td><td class="col-colon">:</td><td>${esc(item.alasanMutasi || 'Mengikuti orang tua pindah tugas / domisili')}</td></tr>
+              </table>
+            `;
+            penutup = `Selama bersekolah di <b>${esc(namaLembaga)}</b>, peserta didik yang bersangkutan berkelakuan baik, telah menyelesaikan kewajiban administrasi (${esc(item.statusBerkas || 'administrasi lengkap')}), dan tercatat mutasi keluar pada Tahun Pelajaran <b>${esc(item.tahunPelajaran || '-')}</b> (${esc(item.semester || '-')}). Demikian surat keterangan pindah ini dibuat dengan sebenarnya untuk dapat dipergunakan sebagaimana mestinya.`;
+          } else {
+            judulSurat = 'SURAT KETERANGAN MUTASI MASUK';
+            pembuka = `Yang bertanda tangan di bawah ini, Kepala <b>${esc(namaLembaga)}</b>, menerangkan bahwa:`;
+            rincianHtml = `
+              <table class="biodata-table">
+                <tr><td class="col-label">Nama Lengkap</td><td class="col-colon">:</td><td><b>${esc(item.namaSiswa)}</b></td></tr>
+                <tr><td class="col-label">NISN</td><td class="col-colon">:</td><td>${esc(item.nisn || '-')}</td></tr>
+                <tr><td class="col-label">Tempat, Tanggal Lahir</td><td class="col-colon">:</td><td>${esc(ttlGabung)}</td></tr>
+                <tr><td class="col-label">Jenis Kelamin</td><td class="col-colon">:</td><td>${esc(item.jenisKelamin || '-')}</td></tr>
+                <tr><td class="col-label">Kelas</td><td class="col-colon">:</td><td>${esc(item.kelasTerkait || '-')}</td></tr>
+                <tr><td class="col-label">Nama Orang Tua / Wali</td><td class="col-colon">:</td><td>${esc(ortuGabung)}</td></tr>
+                <tr><td class="col-label">Alamat Peserta Didik</td><td class="col-colon">:</td><td>${esc(alamatBersih)}</td></tr>
+              </table>
+              <p class="surat-sublead">Peserta didik tersebut di atas telah resmi diterima sebagai siswa mutasi masuk terhitung mulai tanggal <b>${esc(tglEfektifIndo)}</b> dengan rincian berikut:</p>
+              <table class="biodata-table">
+                <tr><td class="col-label">Sekolah / Madrasah Asal</td><td class="col-colon">:</td><td>${esc(item.sekolahAsal || '-')}</td></tr>
+                <tr><td class="col-label">Sekolah / Madrasah Tujuan</td><td class="col-colon">:</td><td>${esc(item.sekolahTujuan || namaLembaga)}</td></tr>
+                <tr><td class="col-label">Alasan / Keterangan Berkas</td><td class="col-colon">:</td><td>${esc(item.statusBerkas || item.alasanMutasi || 'Berkas lengkap')}</td></tr>
+              </table>
+            `;
+            penutup = `Peserta didik yang bersangkutan telah terdaftar pada Tahun Pelajaran <b>${esc(item.tahunPelajaran || '-')}</b> (${esc(item.semester || '-')}) di <b>${esc(namaLembaga)}</b>. Demikian surat keterangan ini dibuat dengan sebenarnya untuk dapat dipergunakan sebagaimana mestinya.`;
+          }
+
+          bodyArea.innerHTML = `
+            <div class="surat-heading-box">
+              <p class="judul-surat">${esc(judulSurat)}</p>
+              <p class="nomor-surat">Nomor : <b>${esc(item.nomorSurat || '.... / .... / .... / ....')}</b></p>
+            </div>
+            <p class="surat-lead">${pembuka}</p>
+            ${rincianHtml}
+            <p class="surat-sublead">${penutup}</p>
+          `;
+        }
+      }
+
+      if (footerArea) {
+        const ortuTTD = item
+          ? (item.namaAyahKandung || item.namaIbuKandung || item.namaWali || '( ___________________________ )')
+          : '( ___________________________ )';
+        const namaLembaga = SCHOOL_INFO.nama || 'Madrasah';
+        footerArea.innerHTML = `
+          <div class="ttd-section">
+            <div class="ttd-col">
+              <div>&nbsp;</div>
+              <div>Mengetahui,</div>
+              <div>Orang Tua / Wali Peserta Didik</div>
+              <div class="ttd-gap"></div>
+              <div class="ttd-nama-garis">${esc(ortuTTD)}</div>
+            </div>
+            <div class="ttd-col">
+              <div>${esc(tglSuratStr)}</div>
+              <div>Kepala ${esc(namaLembaga)},</div>
+              <div>&nbsp;</div>
+              <div class="ttd-gap"></div>
+              <div class="ttd-nama-garis">${esc(kepsekNama)}</div>
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    function renderRekapTable() {
+      const tbody = document.getElementById('rekapTableBody');
+      if (!tbody) return;
+
+      const fJenis = document.getElementById('fltJenis') ? document.getElementById('fltJenis').value : '';
+      const fKelas = document.getElementById('fltKelas') ? document.getElementById('fltKelas').value : '';
+      const fBulan = document.getElementById('fltBulan') ? document.getElementById('fltBulan').value : '';
+      const fCari = (document.getElementById('fltCari') ? document.getElementById('fltCari').value : '').toLowerCase().trim();
+
+      const filtered = mutasiItems.filter(item => {
+        if (fJenis && item.jenisMutasi !== fJenis) return false;
+        if (fKelas && item.kelasTerkait !== fKelas) return false;
+        if (fBulan && String(item.tanggalSurat || '').indexOf(fBulan) !== 0) return false;
+        if (fCari) {
+          const hay = `${item.namaSiswa} ${item.nisn} ${item.namaAyahKandung} ${item.namaIbuKandung} ${item.namaWali} ${item.sekolahAsal} ${item.sekolahTujuan}`.toLowerCase();
+          if (!hay.includes(fCari)) return false;
+        }
+        return true;
+      });
+
+      if (!filtered.length) {
+        tbody.innerHTML = '<tr><td colspan="7">Tidak ada data mutasi yang sesuai filter.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(item => {
+        const badgeCls = item.jenisMutasi === 'Mutasi_Keluar'
+          ? 'badge-danger'
+          : (item.jenisMutasi === 'Kesiapan_Masuk' ? 'badge-warn' : 'badge-ok');
+
+        const ayah = String(item.namaAyahKandung || '').trim();
+        const ibu = String(item.namaIbuKandung || '').trim();
+        const wali = String(item.namaWali || '').trim();
+
+        const ortuArr = [];
+        if (ayah) ortuArr.push('Ayah: ' + esc(ayah));
+        if (ibu) ortuArr.push('Ibu: ' + esc(ibu));
+        if (wali && wali.toLowerCase() !== ayah.toLowerCase() && wali.toLowerCase() !== ibu.toLowerCase()) {
+          ortuArr.push('Wali: ' + esc(wali));
+        }
+
+        return `
+          <tr>
+            <td><b>${esc(item.tanggalSurat || '-')}</b><br><span style="font-size:0.78rem; color:var(--muted);">${esc(item.nomorSurat || '-')}</span></td>
+            <td><span class="badge ${badgeCls}">${esc(labelJenisMutasi(item.jenisMutasi))}</span></td>
+            <td><b>${esc(item.namaSiswa)}</b><br><span style="font-size:0.8rem; color:var(--muted);">NISN: ${esc(item.nisn || '-')} · ${esc(item.kelasTerkait || '-')}</span></td>
+            <td style="font-size:0.82rem;">${ortuArr.length ? ortuArr.join('<br>') : '-'}</td>
+            <td style="font-size:0.82rem;">Asal: ${esc(item.sekolahAsal || '-')}<br>Tujuan: ${esc(item.sekolahTujuan || '-')}</td>
+            <td style="font-size:0.82rem;">${esc(item.alasanMutasi || '-')}${item.statusBerkas ? `<br><span style="color:var(--muted);">Berkas: ${esc(item.statusBerkas)}</span>` : ''}</td>
+            <td class="no-print">
+              <button type="button" class="btn btn-outline" style="padding:5px 8px; font-size:0.78rem;" onclick="pilihDanLihatSurat('${esc(item.idMutasi)}')">Lihat</button>
+              <button type="button" class="btn btn-outline" style="padding:5px 8px; font-size:0.78rem;" onclick="editMutasi('${esc(item.idMutasi)}')">Edit</button>
+              <button type="button" class="btn btn-danger" style="padding:5px 8px; font-size:0.78rem;" onclick="deleteMutasi('${esc(item.idMutasi)}')">Hapus</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function pilihDanLihatSurat(idMutasi) {
+      const sel = document.getElementById('selSuratCetak');
+      if (sel) sel.value = idMutasi;
+      renderSuratPreview();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderBerkasTable() {
+      const tbody = document.getElementById('berkasTableBody');
+      if (!tbody) return;
+      const fJenis = document.getElementById('fltBerkasJenis') ? document.getElementById('fltBerkasJenis').value : '';
+
+      const list = mutasiItems.filter(item => !fJenis || item.jenisMutasi === fJenis);
+      if (!list.length) {
+        tbody.innerHTML = '<tr><td colspan="5">Belum ada catatan berkas mutasi.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = list.map(item => {
+        const ayah = String(item.namaAyahKandung || '').trim();
+        const ibu = String(item.namaIbuKandung || '').trim();
+        const wali = String(item.namaWali || '').trim();
+        const showWali = wali && wali.toLowerCase() !== ayah.toLowerCase() && wali.toLowerCase() !== ibu.toLowerCase();
+
+        return `
+          <tr>
+            <td><b>${esc(item.tanggalEfektif || item.tanggalSurat || '-')}</b></td>
+            <td><b>${esc(labelJenisMutasi(item.jenisMutasi))}</b></td>
+            <td><b>${esc(item.namaSiswa)}</b><br><span style="font-size:0.82rem; color:var(--muted);">Kelas: ${esc(item.kelasTerkait || '-')} · NISN: ${esc(item.nisn || '-')}</span></td>
+            <td style="font-size:0.84rem;">
+              ${ayah ? `<div><b>Ayah:</b> ${esc(ayah)}</div>` : ''}
+              ${ibu ? `<div><b>Ibu:</b> ${esc(ibu)}</div>` : ''}
+              ${showWali ? `<div><b>Wali:</b> ${esc(wali)}</div>` : ''}
+              ${(!ayah && !ibu && !showWali) ? '-' : ''}
+            </td>
+            <td style="font-size:0.84rem;">
+              ${item.statusBerkas ? `<div><b>Berkas:</b> ${esc(item.statusBerkas)}</div>` : ''}
+              ${item.alasanMutasi ? `<div style="color:var(--muted); margin-top:3px;"><b>Alasan:</b> ${esc(item.alasanMutasi)}</div>` : ''}
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function loadMutasiData(highlightId) {
+      populateSelects('', '');
+
+      let latestAppState = null;
+      let latestMutasiData = null;
+
+      function syncAll() {
+        if (latestMutasiData) {
+          mutasiItems = latestMutasiData.items || [];
+          siswaMasterList = latestMutasiData.siswaMaster || [];
+          kelasList = latestMutasiData.kelasList || [];
+          tpList = latestMutasiData.tahunPelajaranList || [];
+        }
+        hydrateFromExistingData(latestMutasiData, latestAppState);
+        refreshSchoolUi();
+
+        const p = (latestMutasiData && (latestMutasiData.profil || latestMutasiData.profile || latestMutasiData.config)) ||
+                  (latestAppState && (latestAppState.profil || latestAppState.config)) || {};
+        populateSelects(p.tahunPelajaran || p.tahun_pelajaran, p.semester);
+        populateSuratCetakDropdown(highlightId);
+        renderRekapTable();
+        renderSuratPreview();
+        renderBerkasTable();
+      }
+
+      callBackend('getAppState', [])
+        .then(function (appState) {
+          latestAppState = appState || null;
+          syncAll();
+        })
+        .catch(function (err) {
+          console.warn('getAppState fallback:', err);
+        });
+
+      callBackend('getMutasiSiswaData', [])
+        .then(function (data) {
+          latestMutasiData = data || {};
+          syncAll();
+        })
+        .catch(function (err) {
+          const hdrNama = document.getElementById('headerNamaSekolah');
+          if (hdrNama && !SCHOOL_INFO.nama) hdrNama.textContent = 'Gagal Memuat Data';
+          handleServerError(err);
+        });
+    }
+
+    function initApp() {
+      document.getElementById('inpTanggalSurat').value = todayIso();
+      document.getElementById('inpTanggalEfektif').value = todayIso();
+      populateSelects('', '');
+      onJenisMutasiChange();
+      loadMutasiData();
+    }
+
+    window.addEventListener('message', function (event) {
+      const payload = event && event.data;
+      if (!payload || typeof payload !== 'object') return;
+      if (payload.type === 'MUTASI_DATA' || payload.items || payload.profil || payload.config) {
+        if (payload.items || payload.siswaMaster || payload.kelasList || payload.tahunPelajaranList) {
+          mutasiItems = payload.items || mutasiItems;
+          siswaMasterList = payload.siswaMaster || siswaMasterList;
+          kelasList = payload.kelasList || kelasList;
+          tpList = payload.tahunPelajaranList || tpList;
+        }
+        hydrateFromExistingData(payload, payload);
+        refreshSchoolUi();
+        const p = payload.profil || payload.profile || payload.config || {};
+        populateSelects(p.tahunPelajaran || p.tahun_pelajaran, p.semester);
+        populateSuratCetakDropdown();
+      }
+    });
+
+    window.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>

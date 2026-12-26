@@ -1,0 +1,2080 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Supervisi Guru &amp; KBM</title>
+  <script src="js/api.js"></script>
+  <style>
+    :root {
+      --primary: #0e7a5f;
+      --primary-dark: #095c47;
+      --primary-light: #f0fdfa;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --border-strong: #0f172a;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: "Segoe UI", Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+
+    nav.top-nav {
+      background: var(--primary);
+      color: #ffffff;
+      padding: 12px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    nav.top-nav h1 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .nav-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .nav-btn {
+      background: rgba(255, 255, 255, 0.16);
+      color: #ffffff;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 6px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      font-size: 13px;
+    }
+
+    .nav-btn:hover {
+      background: #ffffff;
+      color: var(--primary);
+    }
+
+    .app-container {
+      max-width: 1120px;
+      margin: 20px auto 32px;
+      padding: 0 16px;
+    }
+
+    .sup-sub-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      margin-bottom: 16px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
+    }
+
+    .sup-nav-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .sup-nav-btn {
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--text);
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .sup-nav-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px 18px;
+      margin-bottom: 16px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
+    }
+
+    .card-title {
+      margin: 0 0 12px 0;
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--primary-dark);
+      border-bottom: 1px solid #e2e8f0;
+      padding-bottom: 8px;
+    }
+
+    .form-grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .form-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .field input,
+    .field select,
+    .field textarea {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      font-size: 13px;
+      font-family: inherit;
+      color: var(--text);
+      background: #fff;
+    }
+
+    .field textarea {
+      min-height: 68px;
+      resize: vertical;
+    }
+
+    .instrumen-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+      margin-bottom: 12px;
+    }
+
+    .instrumen-table th,
+    .instrumen-table td {
+      border: 1px solid var(--border);
+      padding: 7px 9px;
+      vertical-align: middle;
+    }
+
+    .instrumen-table thead th {
+      background: #e2e8f0;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .bagian-header td {
+      background: var(--primary-light);
+      color: var(--primary-dark);
+      font-weight: 800;
+    }
+
+    .skor-deret {
+      display: inline-flex;
+      gap: 4px;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .skor-deret .skor-btn {
+      width: 28px;
+      height: 28px;
+      padding: 0;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: #ffffff;
+      color: var(--text);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      line-height: 1;
+    }
+
+    .skor-deret .skor-btn:hover {
+      border-color: var(--primary);
+      background: var(--primary-light);
+    }
+
+    .skor-deret .skor-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .catatan-butir-input {
+      width: 100%;
+      padding: 5px 8px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 12px;
+    }
+
+    .summary-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      margin-bottom: 14px;
+      text-align: center;
+    }
+
+    .summary-item .lbl {
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    .summary-item .val {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--primary-dark);
+      margin-top: 2px;
+    }
+
+    .btn {
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .btn-danger {
+      background: #dc2626;
+      border-color: #dc2626;
+      color: #fff;
+    }
+
+    .btn-sm {
+      padding: 5px 9px;
+      font-size: 12px;
+      border-radius: 6px;
+    }
+
+    .btn:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    .actions-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: flex-end;
+    }
+
+    .status-banner {
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 14px;
+      display: none;
+    }
+
+    .status-ok {
+      background: #ecfdf5;
+      border: 1px solid #10b981;
+      color: #065f46;
+      display: block;
+    }
+
+    .status-err {
+      background: #fef2f2;
+      border: 1px solid #ef4444;
+      color: #991b1b;
+      display: block;
+    }
+
+    .status-loading {
+      background: #eff6ff;
+      border: 1px solid #3b82f6;
+      color: #1e40af;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .status-loading::before {
+      content: "";
+      width: 14px;
+      height: 14px;
+      border: 2px solid #93c5fd;
+      border-top-color: #1d4ed8;
+      border-radius: 50%;
+      animation: supSpin 0.8s linear infinite;
+      flex-shrink: 0;
+    }
+
+    @keyframes supSpin {
+      to { transform: rotate(360deg); }
+    }
+
+    .sup-report-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 10px 14px;
+      margin-bottom: 16px;
+    }
+
+    .sup-toolbar-left,
+    .sup-toolbar-right {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .sup-report-toolbar label {
+      font-size: 12px;
+      font-weight: 600;
+      color: #475569;
+    }
+
+    .sup-report-toolbar select,
+    .sup-report-toolbar input[type="text"],
+    .sup-report-toolbar button {
+      padding: 6px 11px;
+      border-radius: 7px;
+      border: 1px solid #cbd5e1;
+      font-size: 13px;
+      background: #ffffff;
+      color: #0f172a;
+    }
+
+    .sup-report-toolbar input[type="text"] {
+      min-width: 230px;
+    }
+
+    .sup-report-toolbar button {
+      cursor: pointer;
+    }
+
+    .sup-btn-save-kop {
+      background: #0f766e !important;
+      border-color: #0f766e !important;
+      color: #ffffff !important;
+      font-weight: 600;
+    }
+
+    .sup-btn-print {
+      background: var(--primary) !important;
+      border-color: var(--primary) !important;
+      color: #ffffff !important;
+      font-weight: 600;
+    }
+
+    .sup-raport-sheet {
+      width: 210mm;
+      min-height: 297mm;
+      margin: 0 auto 20px auto;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 16mm 16mm 18mm 16mm;
+      color: #0f172a;
+      font-size: 12px;
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.08);
+    }
+
+    .sup-kop {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      border-bottom: 3px double #0f172a;
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+    }
+
+    .sup-kop-logo {
+      width: 60px;
+      height: 60px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      background: #f8fafc;
+      color: var(--primary-dark);
+      font-weight: 800;
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      line-height: 1.15;
+      flex-shrink: 0;
+      overflow: hidden;
+      padding: 3px;
+    }
+
+    .sup-kop-logo.has-logo {
+      border: none;
+      background: transparent;
+      padding: 0;
+    }
+
+    .sup-kop-logo img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
+    .sup-kop-center {
+      flex: 1;
+      text-align: center;
+    }
+
+    .sup-kop-instansi {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #475569;
+      text-transform: uppercase;
+    }
+
+    .sup-kop-nama {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--primary-dark);
+    }
+
+    .sup-kop-alamat {
+      font-size: 10px;
+      color: #475569;
+    }
+
+    .sup-kop-right {
+      font-size: 10.5px;
+      text-align: right;
+      color: #475569;
+    }
+
+    .sup-judul {
+      text-align: center;
+      margin-bottom: 12px;
+    }
+
+    .sup-judul h2 {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 800;
+      text-transform: uppercase;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    .sup-judul div {
+      font-size: 11.5px;
+      color: #475569;
+      margin-top: 2px;
+    }
+
+    .sup-identitas {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px 24px;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 8px 12px;
+      margin-bottom: 12px;
+      font-size: 11.5px;
+    }
+
+    .sup-id-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 2px 0;
+      border-bottom: 1px dotted #e2e8f0;
+    }
+
+    .sup-id-row:last-child {
+      border-bottom: none;
+    }
+
+    .sup-id-row span {
+      color: #475569;
+    }
+
+    .sup-ringkasan-boxes {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .sup-box {
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 7px 8px;
+      text-align: center;
+    }
+
+    .sup-box-main {
+      border: 2px solid var(--primary);
+      background: #f0fdfa;
+    }
+
+    .sup-box-lbl {
+      font-size: 10px;
+      font-weight: 700;
+      color: #475569;
+      text-transform: uppercase;
+    }
+
+    .sup-box-val {
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--primary-dark);
+      margin: 2px 0;
+    }
+
+    .sup-box-pred {
+      font-size: 13px;
+      padding-top: 2px;
+    }
+
+    .sup-box-sub {
+      font-size: 10px;
+      color: #475569;
+    }
+
+    .sup-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11px;
+      margin-bottom: 12px;
+    }
+
+    .sup-table th,
+    .sup-table td {
+      border: 1px solid #cbd5e1;
+      padding: 5px 7px;
+      vertical-align: top;
+    }
+
+    .sup-table thead th {
+      background: #e2e8f0;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .sup-bagian-tr td {
+      background: #f0fdfa;
+      color: var(--primary-dark);
+      font-weight: 800;
+    }
+
+    .sup-sub-tr td {
+      background: #f8fafc;
+      font-weight: 700;
+    }
+
+    .sup-tot-tr td {
+      background: #ecfeff;
+      font-weight: 800;
+      border-top: 2px solid #0f172a;
+      border-bottom: 2px solid #0f172a;
+    }
+
+    .sup-catatan-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .sup-catatan-box {
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 7px 9px;
+      background: #fafafa;
+      font-size: 11px;
+    }
+
+    .sup-catatan-title {
+      font-weight: 700;
+      color: var(--primary-dark);
+      border-bottom: 1px solid #e2e8f0;
+      padding-bottom: 3px;
+      margin-bottom: 4px;
+    }
+
+    .sup-ttd-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      text-align: center;
+      margin-top: 12px;
+      font-size: 11.5px;
+    }
+
+    .sup-ttd-two {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    .sup-ttd-jabatan {
+      margin-bottom: 44px;
+    }
+
+    .sup-ttd-nama {
+      font-weight: 800;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+
+    .sup-txt-c { text-align: center; }
+    .sup-txt-r { text-align: right; }
+
+    @media (max-width: 820px) {
+      .form-grid-4,
+      .form-grid-3,
+      .summary-bar,
+      .sup-ringkasan-boxes,
+      .sup-catatan-grid,
+      .sup-identitas {
+        grid-template-columns: 1fr;
+      }
+      .sup-report-toolbar input[type="text"] {
+        min-width: 100%;
+      }
+      .sup-raport-sheet {
+        width: 100%;
+        min-height: auto;
+        padding: 14px;
+      }
+    }
+
+    @media print {
+      body {
+        background: #ffffff;
+        padding: 0;
+        margin: 0;
+      }
+      .no-print,
+      nav.top-nav,
+      .sup-sub-bar,
+      .sup-report-toolbar {
+        display: none !important;
+      }
+      .app-container {
+        max-width: 100%;
+        margin: 0;
+        padding: 0;
+      }
+      .sup-raport-sheet {
+        width: 100%;
+        min-height: auto;
+        margin: 0;
+        padding: 8mm 10mm;
+        border: none !important;
+        box-shadow: none !important;
+        border-radius: 0 !important;
+      }
+      tr,
+      .sup-catatan-box,
+      .sup-ringkasan-boxes,
+      .sup-identitas {
+        page-break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body>
+  <nav class="top-nav no-print" aria-label="Navigasi Utama">
+    <h1><span id="menuJudulAplikasi">SUPERVISI GURU &amp; KBM</span><span id="menuMadrasahWrap" style="display:none;"> — <span id="menuMadrasahSub"></span></span></h1>
+    <div class="nav-actions">
+      <button type="button" class="nav-btn" onclick="navigatePage('')">Beranda</button>
+      <button type="button" class="nav-btn" onclick="navigatePage('absensi')">Absensi</button>
+      <button type="button" class="nav-btn" onclick="navigatePage('prestasi_pelanggaran')">Prestasi &amp; Pelanggaran</button>
+      <button type="button" class="nav-btn" onclick="navigatePage('raport')">Raport</button>
+      <button type="button" class="nav-btn" onclick="navigatePage('tabungan')">Tabungan</button>
+      <button type="button" class="nav-btn" onclick="navigatePage('kas_kelas')">Kas Kelas</button>
+    </div>
+  </nav>
+
+  <div class="app-container">
+    <div class="sup-sub-bar no-print">
+      <div class="sup-nav-links" aria-label="Mode Supervisi">
+        <button type="button" class="sup-nav-btn active" data-tab="input" onclick="switchSupervisiTab('input')">
+          1. Input &amp; Instrumen
+        </button>
+        <button type="button" class="sup-nav-btn" data-tab="riwayat" onclick="switchSupervisiTab('riwayat')">
+          2. Riwayat Supervisi
+        </button>
+        <button type="button" class="sup-nav-btn" data-tab="laporan" onclick="switchSupervisiTab('laporan')">
+          3. Laporan &amp; Cetak Raport
+        </button>
+      </div>
+    </div>
+
+    <div id="supStatusBanner" class="status-banner no-print" role="status" aria-live="polite"></div>
+
+    <!-- TAB 1: INPUT & INSTRUMEN SUPERVISI -->
+    <section id="tab-input" class="sup-tab-panel">
+      <div class="card">
+        <h2 class="card-title">Identitas Sesi Supervisi</h2>
+        <input type="hidden" id="inpIdSupervisi" value="" />
+
+        <div class="form-grid-4">
+          <div class="field">
+            <label for="inpTanggal">Tanggal Supervisi</label>
+            <input type="date" id="inpTanggal" />
+          </div>
+          <div class="field">
+            <label for="inpTahunPelajaran">Tahun Pelajaran</label>
+            <select id="inpTahunPelajaran">
+              <option value="2025/2026">2025/2026</option>
+              <option value="2026/2027" selected>2026/2027</option>
+              <option value="2027/2028">2027/2028</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="inpSemester">Semester</label>
+            <select id="inpSemester">
+              <option value="Ganjil" selected>Ganjil</option>
+              <option value="Genap">Genap</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="inpSupervisor">Supervisor / Penilai</label>
+            <input type="text" id="inpSupervisor" placeholder="Nama Kepala Madrasah / Supervisor" />
+          </div>
+        </div>
+
+        <div class="form-grid-3">
+          <div class="field">
+            <label for="inpNamaGuru">Nama Guru</label>
+            <select id="inpNamaGuru">
+              <option value="">-- Pilih Guru --</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="inpKelas">Kelas / Rombel</label>
+            <select id="inpKelas">
+              <option value="">-- Pilih Kelas --</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="inpMapel">Mata Pelajaran / Fokus KBM</label>
+            <input type="text" id="inpMapel" placeholder="Contoh: Fiqih / KBM" />
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">Instrumen Penilaian (Skala 1 – 4)</h2>
+        <table class="instrumen-table">
+          <thead>
+            <tr>
+              <th style="width:42px;">No</th>
+              <th style="width:76px;">Kode</th>
+              <th>Aspek / Indikator Penilaian</th>
+              <th style="width:136px;">Skor (1–4)</th>
+              <th style="width:210px;">Catatan Butir</th>
+            </tr>
+          </thead>
+          <tbody id="instrumenFormBody"></tbody>
+        </table>
+
+        <div class="summary-bar">
+          <div class="summary-item">
+            <div class="lbl">Total Skor</div>
+            <div class="val" id="liveTotalSkor">0 / 76</div>
+          </div>
+          <div class="summary-item">
+            <div class="lbl">Rata-Rata Skala 4</div>
+            <div class="val" id="liveRata4">0.00</div>
+          </div>
+          <div class="summary-item">
+            <div class="lbl">Nilai Akhir (0–100)</div>
+            <div class="val" id="liveNilai100">0.0</div>
+          </div>
+          <div class="summary-item">
+            <div class="lbl">Predikat</div>
+            <div class="val" id="livePredikat" style="font-size:15px;">-</div>
+          </div>
+        </div>
+
+        <div class="form-grid-3">
+          <div class="field">
+            <label for="inpKelebihan">Catatan Kelebihan / Praktik Baik</label>
+            <textarea id="inpKelebihan" placeholder="Tuliskan praktik baik yang menonjol..."></textarea>
+          </div>
+          <div class="field">
+            <label for="inpSaran">Saran Perbaikan</label>
+            <textarea id="inpSaran" placeholder="Tuliskan saran perbaikan..."></textarea>
+          </div>
+          <div class="field">
+            <label for="inpTindakLanjut">Rencana Tindak Lanjut</label>
+            <textarea id="inpTindakLanjut" placeholder="Tuliskan tindak lanjut pembinaan..."></textarea>
+          </div>
+        </div>
+
+        <div class="actions-row">
+          <button type="button" id="btnResetSupervisi" class="btn" onclick="resetSupervisiForm()">Bersihkan / Baru</button>
+          <button type="button" id="btnSimpanSupervisi" class="btn btn-primary" onclick="submitSupervisiForm()">Simpan Hasil Supervisi</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: RIWAYAT SUPERVISI -->
+    <section id="tab-riwayat" class="sup-tab-panel" style="display:none;">
+      <div class="card">
+        <h2 class="card-title">Riwayat Hasil Supervisi</h2>
+        <div style="overflow-x:auto;">
+          <table class="instrumen-table">
+            <thead>
+              <tr>
+                <th style="width:38px;">No</th>
+                <th>Tanggal</th>
+                <th>Nama Guru</th>
+                <th>Kelas / Mapel</th>
+                <th style="width:66px;">Skor</th>
+                <th style="width:68px;">Nilai</th>
+                <th>Predikat</th>
+                <th style="width:165px;">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="riwayatTableBody">
+              <tr><td colspan="8" class="sup-txt-c">Memuat data...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: LAPORAN & CETAK RAPORT -->
+    <section id="tab-laporan" class="sup-tab-panel" style="display:none;">
+      <div class="sup-report-toolbar no-print">
+        <div class="sup-toolbar-left">
+          <label for="supLapMode">Tampilan:</label>
+          <select id="supLapMode" onchange="toggleSupLapMode()">
+            <option value="raport">Raport Individu Guru</option>
+            <option value="rekap">Rekap Seluruh Guru</option>
+          </select>
+
+          <span id="supWrapPilihRecord">
+            <label for="supPilihRecord">Data Supervisi:</label>
+            <select id="supPilihRecord" onchange="loadSupRaportDetail()"></select>
+          </span>
+
+          <span id="supWrapEditKop">
+            <label for="supEditInstansiKop">Yayasan (Profil):</label>
+            <input type="text" id="supEditInstansiKop" placeholder="Otomatis dari Profil Madrasah..." oninput="previewInstansiKop()" />
+            <button type="button" id="btnSimpanKop" class="sup-btn-save-kop" onclick="simpanInstansiKop()">Simpan</button>
+          </span>
+        </div>
+
+        <div class="sup-toolbar-right">
+          <button type="button" class="sup-btn-refresh" onclick="refreshSupLaporan()">Muat Ulang</button>
+          <button type="button" class="sup-btn-print" onclick="window.print()">Cetak / Simpan PDF</button>
+        </div>
+      </div>
+
+      <!-- Lembar Raport Individu Guru (A4) -->
+      <div id="supViewRaport" class="sup-raport-sheet">
+        <div class="sup-kop">
+          <div class="sup-kop-logo" id="lapKopLogo">LOGO</div>
+          <div class="sup-kop-center">
+            <div class="sup-kop-instansi" id="lapKopInstansi">Yayasan Pendidikan Islam · Kementerian Agama</div>
+            <div class="sup-kop-nama" id="lapKopNama">-</div>
+            <div class="sup-kop-alamat" id="lapKopAlamat">-</div>
+          </div>
+          <div class="sup-kop-right">
+            <div><strong>Format:</strong> SUP-MI</div>
+            <div><strong>Skala:</strong> 1 – 4</div>
+          </div>
+        </div>
+
+        <div class="sup-judul">
+          <h2>Laporan Hasil Supervisi Guru &amp; KBM</h2>
+          <div id="lapPeriode">Tahun Pelajaran 2026/2027 · Semester Ganjil</div>
+        </div>
+
+        <div class="sup-identitas">
+          <div>
+            <div class="sup-id-row"><span>Nama Guru</span><strong id="lapNamaGuru">-</strong></div>
+            <div class="sup-id-row"><span>NIP / NUPTK</span><strong id="lapNuptk">-</strong></div>
+            <div class="sup-id-row"><span>Kelas / Mapel</span><strong id="lapKelasMapel">-</strong></div>
+          </div>
+          <div>
+            <div class="sup-id-row"><span>ID Supervisi</span><strong id="lapIdSup">-</strong></div>
+            <div class="sup-id-row"><span>Tanggal</span><strong id="lapTanggal">-</strong></div>
+            <div class="sup-id-row"><span>Supervisor</span><strong id="lapSupervisor">-</strong></div>
+          </div>
+        </div>
+
+        <div class="sup-ringkasan-boxes">
+          <div class="sup-box">
+            <div class="sup-box-lbl">Total Skor</div>
+            <div class="sup-box-val" id="lapTotalSkor">0 / 76</div>
+            <div class="sup-box-sub">19 Butir (Maks 4)</div>
+          </div>
+          <div class="sup-box">
+            <div class="sup-box-lbl">Rata-Rata Skala 4</div>
+            <div class="sup-box-val" id="lapRata4">0.00</div>
+            <div class="sup-box-sub">Skor Per Aspek</div>
+          </div>
+          <div class="sup-box sup-box-main">
+            <div class="sup-box-lbl">Nilai Akhir (0–100)</div>
+            <div class="sup-box-val" id="lapNilai100">0.0</div>
+            <div class="sup-box-sub">(Total ÷ 76) × 100</div>
+          </div>
+          <div class="sup-box">
+            <div class="sup-box-lbl">Predikat</div>
+            <div class="sup-box-val sup-box-pred" id="lapPredikat">-</div>
+            <div class="sup-box-sub">≥86 SB · 71–85 B · 56–70 C</div>
+          </div>
+        </div>
+
+        <table class="sup-table">
+          <thead>
+            <tr>
+              <th style="width:36px;">No</th>
+              <th style="width:68px;">Kode</th>
+              <th>Aspek / Indikator Penilaian</th>
+              <th style="width:48px;">Skor</th>
+              <th style="width:160px;">Catatan</th>
+            </tr>
+          </thead>
+          <tbody id="lapButirBody"></tbody>
+        </table>
+
+        <div class="sup-catatan-grid">
+          <div class="sup-catatan-box">
+            <div class="sup-catatan-title">Kelebihan / Praktik Baik</div>
+            <div id="lapKelebihan">-</div>
+          </div>
+          <div class="sup-catatan-box">
+            <div class="sup-catatan-title">Saran Perbaikan</div>
+            <div id="lapSaran">-</div>
+          </div>
+          <div class="sup-catatan-box">
+            <div class="sup-catatan-title">Tindak Lanjut</div>
+            <div id="lapTindakLanjut">-</div>
+          </div>
+        </div>
+
+        <div class="sup-ttd-grid">
+          <div>
+            <div class="sup-ttd-jabatan">Mengetahui,<br/>Kepala Madrasah</div>
+            <div class="sup-ttd-nama" id="lapTtdKamad">-</div>
+          </div>
+          <div>
+            <div class="sup-ttd-jabatan">Supervisor / Penilai,<br/>&nbsp;</div>
+            <div class="sup-ttd-nama" id="lapTtdSupervisor">-</div>
+          </div>
+          <div>
+            <div class="sup-ttd-jabatan">Guru yang Disupervisi,<br/>&nbsp;</div>
+            <div class="sup-ttd-nama" id="lapTtdGuru">-</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Lembar Rekap Seluruh Guru (A4) -->
+      <div id="supViewRekap" class="sup-raport-sheet" style="display:none;">
+        <div class="sup-kop">
+          <div class="sup-kop-logo" id="rekapKopLogo">LOGO</div>
+          <div class="sup-kop-center">
+            <div class="sup-kop-instansi" id="rekapKopInstansi">Yayasan Pendidikan Islam · Kementerian Agama</div>
+            <div class="sup-kop-nama" id="rekapKopNama">-</div>
+            <div class="sup-kop-alamat" id="rekapKopAlamat">-</div>
+          </div>
+          <div class="sup-kop-right">
+            <div><strong>Lampiran:</strong> REKAP-SUP</div>
+            <div><strong>Skala:</strong> 1 – 4</div>
+          </div>
+        </div>
+
+        <div class="sup-judul">
+          <h2>Rekapitulasi Hasil Supervisi Guru Madrasah</h2>
+          <div id="rekapPeriode">Tahun Pelajaran 2026/2027 · Semester Ganjil</div>
+        </div>
+
+        <table class="sup-table">
+          <thead>
+            <tr>
+              <th style="width:34px;">No</th>
+              <th>Nama Guru</th>
+              <th>Kelas / Mapel</th>
+              <th style="width:76px;">Tanggal</th>
+              <th style="width:48px;">Sub A</th>
+              <th style="width:48px;">Sub B</th>
+              <th style="width:48px;">Sub C</th>
+              <th style="width:54px;">Rata (4)</th>
+              <th style="width:58px;">Nilai</th>
+              <th style="width:115px;">Predikat</th>
+            </tr>
+          </thead>
+          <tbody id="lapRekapBody"></tbody>
+        </table>
+
+        <div class="sup-ttd-grid sup-ttd-two">
+          <div>
+            <div class="sup-ttd-jabatan">Penyusun / Supervisor,<br/>&nbsp;</div>
+            <div class="sup-ttd-nama" id="rekapTtdSup">-</div>
+          </div>
+          <div>
+            <div class="sup-ttd-jabatan">Mengetahui &amp; Mengesahkan,<br/>Kepala Madrasah</div>
+            <div class="sup-ttd-nama" id="rekapTtdKamad">-</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <script>
+    wajibLogin();
+    const ACTIVE_TENANT_ID = getTenantId();
+    const DEFAULT_INSTANSI_KOP = 'Yayasan Pendidikan Islam · Kementerian Agama';
+
+    const INSTRUMEN_DEFAULT = [
+      { no: 1, kode: 'ADM-01', bagian: 'A', bagianLabel: 'A. Administrasi & Perencanaan Pembelajaran (Kurikulum Merdeka)', indikator: 'Kalender pendidikan, analisis pekan efektif, Program Tahunan (Prota), dan Program Semester (Promes) sesuai fase & mapel.' },
+      { no: 2, kode: 'ADM-02', bagian: 'A', bagianLabel: 'A. Administrasi & Perencanaan Pembelajaran (Kurikulum Merdeka)', indikator: 'Perumusan Tujuan Pembelajaran (TP) dan Alur Tujuan Pembelajaran (ATP) selaras dengan Capaian Pembelajaran (CP) fase berjalan.' },
+      { no: 3, kode: 'ADM-03', bagian: 'A', bagianLabel: 'A. Administrasi & Perencanaan Pembelajaran (Kurikulum Merdeka)', indikator: 'Modul Ajar / RPP Merdeka memuat identitas, tujuan pembelajaran, langkah kegiatan (awal, inti, penutup), serta rencana asesmen.' },
+      { no: 4, kode: 'ADM-04', bagian: 'A', bagianLabel: 'A. Administrasi & Perencanaan Pembelajaran (Kurikulum Merdeka)', indikator: "Perencanaan mengakomodasi kebutuhan belajar peserta didik (diferensiasi proses/konten/produk) serta nilai keislaman & Rahmatan lil 'Alamin." },
+      { no: 5, kode: 'ADM-05', bagian: 'A', bagianLabel: 'A. Administrasi & Perencanaan Pembelajaran (Kurikulum Merdeka)', indikator: 'Ketersediaan dokumen/modul kegiatan kokurikuler / projek penguatan karakter sesuai peran guru.' },
+      { no: 6, kode: 'ADM-06', bagian: 'A', bagianLabel: 'A. Administrasi & Perencanaan Pembelajaran (Kurikulum Merdeka)', indikator: 'Buku teks/pegangan, LKPD, dan media/alat peraga (termasuk media digital/lingkungan) tersedia dan relevan dengan materi.' },
+      { no: 7, kode: 'ADM-07', bagian: 'A', bagianLabel: 'A. Administrasi & Perencanaan Pembelajaran (Kurikulum Merdeka)', indikator: 'Memiliki Kriteria Ketercapaian Tujuan Pembelajaran (KKTP) serta instrumen asesmen awal (diagnostik), formatif, dan sumatif.' },
+      { no: 8, kode: 'ADM-08', bagian: 'A', bagianLabel: 'A. Administrasi & Perencanaan Pembelajaran (Kurikulum Merdeka)', indikator: 'Memiliki jurnal mengajar, presensi peserta didik, daftar nilai, serta analisis hasil asesmen sebagai dasar remedial dan pengayaan.' },
+      { no: 9, kode: 'KLS-01', bagian: 'B', bagianLabel: 'B. Observasi Pelaksanaan Pembelajaran di Kelas', indikator: 'Membuka pembelajaran dengan salam, doa, mengecek kehadiran & kesiapan siswa, apersepsi, serta menyampaikan tujuan belajar.' },
+      { no: 10, kode: 'KLS-02', bagian: 'B', bagianLabel: 'B. Observasi Pelaksanaan Pembelajaran di Kelas', indikator: 'Menyampaikan materi secara runtut, akurat, dan mudah dipahami peserta didik tingkat MI serta mengaitkan nilai akhlak/konteks nyata.' },
+      { no: 11, kode: 'KLS-03', bagian: 'B', bagianLabel: 'B. Observasi Pelaksanaan Pembelajaran di Kelas', indikator: 'Mendorong keaktifan dan pembelajaran bermakna melalui tanya jawab, diskusi, praktik, atau eksplorasi yang ramah anak.' },
+      { no: 12, kode: 'KLS-04', bagian: 'B', bagianLabel: 'B. Observasi Pelaksanaan Pembelajaran di Kelas', indikator: 'Memanfaatkan media, alat peraga, atau sumber belajar sekitar secara efektif untuk memperjelas konsep.' },
+      { no: 13, kode: 'KLS-05', bagian: 'B', bagianLabel: 'B. Observasi Pelaksanaan Pembelajaran di Kelas', indikator: 'Melakukan asesmen formatif selama proses berlangsung dan memberikan umpan balik yang membangun serta memotivasi.' },
+      { no: 14, kode: 'KLS-06', bagian: 'B', bagianLabel: 'B. Observasi Pelaksanaan Pembelajaran di Kelas', indikator: 'Mengelola waktu dan ketertiban kelas dengan baik, membimbing penyimpulan bersama, serta menutup dengan refleksi dan doa.' },
+      { no: 15, kode: 'KBC-01', bagian: 'C', bagianLabel: 'C. Kurikulum Berbasis Cinta (KBC)', indikator: 'Menyapa peserta didik dengan hangat, ramah, dan memanggil dengan sebutan yang memuliakan serta membangun kedekatan emosional.' },
+      { no: 16, kode: 'KBC-02', bagian: 'C', bagianLabel: 'C. Kurikulum Berbasis Cinta (KBC)', indikator: 'Peka terhadap kondisi emosi, kesiapan, atau kesulitan belajar peserta didik serta meresponsnya dengan sabar dan suportif.' },
+      { no: 17, kode: 'KBC-03', bagian: 'C', bagianLabel: 'C. Kurikulum Berbasis Cinta (KBC)', indikator: 'Memperlakukan seluruh peserta didik secara adil dan inklusif tanpa diskriminasi, label negatif, atau perundungan.' },
+      { no: 18, kode: 'KBC-04', bagian: 'C', bagianLabel: 'C. Kurikulum Berbasis Cinta (KBC)', indikator: 'Menjadi teladan dalam tutur kata yang santun dan mengaitkan pembelajaran dengan cinta kepada Allah, sesama, dan lingkungan.' },
+      { no: 19, kode: 'KBC-05', bagian: 'C', bagianLabel: 'C. Kurikulum Berbasis Cinta (KBC)', indikator: 'Memberikan koreksi dan umpan balik yang menenangkan, menghargai usaha, serta menyemangati tanpa mempermalukan siswa.' }
+    ];
+
+    let supState = {
+      instrumen: INSTRUMEN_DEFAULT,
+      riwayat: [],
+      petaKelasGuru: {},
+      petaNipGuru: {},
+      pengaturanTerakhir: null,
+      isSaving: false,
+      isSavingKop: false
+    };
+
+    function navigatePage(pageKey) {
+      if (!pageKey || pageKey === 'beranda' || pageKey === 'index') {
+        window.location.href = 'index.php';
+      } else {
+        window.location.href = pageKey + '.html';
+      }
+    }
+
+    function showBanner(msg, modeOrError) {
+      const el = document.getElementById('supStatusBanner');
+      if (!el) return;
+      el.textContent = msg;
+      if (modeOrError === 'loading') {
+        el.className = 'status-banner no-print status-loading';
+      } else if (modeOrError === true || modeOrError === 'error') {
+        el.className = 'status-banner no-print status-err';
+      } else {
+        el.className = 'status-banner no-print status-ok';
+      }
+    }
+
+    function hideBanner() {
+      const el = document.getElementById('supStatusBanner');
+      if (!el) return;
+      el.textContent = '';
+      el.className = 'status-banner no-print';
+    }
+
+    function setSimpanLoading(isLoading, labelText) {
+      supState.isSaving = Boolean(isLoading);
+      const btn = document.getElementById('btnSimpanSupervisi');
+      const btnReset = document.getElementById('btnResetSupervisi');
+      if (btn) {
+        if (!btn.dataset.defaultText) {
+          btn.dataset.defaultText = btn.textContent.trim() || 'Simpan Hasil Supervisi';
+        }
+        btn.disabled = Boolean(isLoading);
+        btn.textContent = isLoading ? (labelText || 'Menyimpan...') : btn.dataset.defaultText;
+      }
+      if (btnReset) {
+        btnReset.disabled = Boolean(isLoading);
+      }
+    }
+
+    function hitungPredikatClient(nilai) {
+      const n = Number(nilai) || 0;
+      if (n >= 86) return 'Sangat Baik (A)';
+      if (n >= 71) return 'Baik (B)';
+      if (n >= 56) return 'Cukup (C)';
+      return 'Kurang / Perlu Pembinaan (D)';
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+
+    function ensureSelectValue(selectEl, val) {
+      if (!selectEl) return;
+      const cleanVal = String(val || '').trim();
+      if (!cleanVal) {
+        selectEl.value = '';
+        return;
+      }
+      const exists = Array.from(selectEl.options).some(opt => opt.value === cleanVal);
+      if (!exists) {
+        const opt = document.createElement('option');
+        opt.value = cleanVal;
+        opt.textContent = cleanVal;
+        selectEl.appendChild(opt);
+      }
+      selectEl.value = cleanVal;
+    }
+
+    function isiDropdownGuruDanKelas(data, isFromServer) {
+      const guruSel = document.getElementById('inpNamaGuru');
+      const kelasSel = document.getElementById('inpKelas');
+      if (!guruSel || !kelasSel) return;
+
+      const nilaiGuruSebelum = guruSel.value;
+      const nilaiKelasSebelum = kelasSel.value;
+
+      guruSel.disabled = false;
+      kelasSel.disabled = false;
+
+      guruSel.innerHTML = '<option value="">-- Pilih Guru --</option>';
+      const rawGuru = Array.isArray(data && data.guruList)
+        ? data.guruList
+        : (Array.isArray(data && data.guru) ? data.guru : []);
+
+      const petaKelasGuru = {};
+      const petaNipGuru = {};
+      let jumlahGuru = 0;
+
+      rawGuru.forEach(g => {
+        const nama = typeof g === 'string'
+          ? g.trim()
+          : String((g && (g.nama_guru || g.nama || g['Nama Guru'] || g.guru)) || '').trim();
+        if (!nama) return;
+
+        const klsGuru = typeof g === 'object' && g
+          ? String(g.kelas || g.rombel || g['Kelas'] || g['Rombel'] || '').trim()
+          : '';
+        if (klsGuru) petaKelasGuru[nama] = klsGuru;
+
+        const nipGuru = typeof g === 'object' && g
+          ? String(g.nip_karpeg || g.nuptk_npk_nrg || g.nip || g['NIP'] || '').trim()
+          : '';
+        if (nipGuru) petaNipGuru[nama] = nipGuru;
+
+        const opt = document.createElement('option');
+        opt.value = nama;
+        opt.textContent = nama;
+        guruSel.appendChild(opt);
+        jumlahGuru++;
+      });
+
+      supState.petaKelasGuru = petaKelasGuru;
+      supState.petaNipGuru = petaNipGuru;
+
+      kelasSel.innerHTML = '<option value="">-- Pilih Kelas --</option>';
+      const rawKelas = Array.isArray(data && data.kelasList) ? data.kelasList : [];
+      const kelasSet = new Set();
+
+      rawKelas.forEach(k => {
+        const clean = String(k || '').trim();
+        if (clean) kelasSet.add(clean);
+      });
+
+      Object.values(petaKelasGuru).forEach(k => {
+        const clean = String(k || '').trim();
+        if (clean) kelasSet.add(clean);
+      });
+
+      Array.from(kelasSet)
+        .sort((a, b) => a.localeCompare(b, 'id', { numeric: true, sensitivity: 'base' }))
+        .forEach(k => {
+          const opt = document.createElement('option');
+          opt.value = k;
+          opt.textContent = k;
+          kelasSel.appendChild(opt);
+        });
+
+      if (nilaiGuruSebelum) ensureSelectValue(guruSel, nilaiGuruSebelum);
+      if (nilaiKelasSebelum) ensureSelectValue(kelasSel, nilaiKelasSebelum);
+
+      guruSel.onchange = function() {
+        const kls = supState.petaKelasGuru[guruSel.value];
+        if (kls) ensureSelectValue(kelasSel, kls);
+      };
+
+      if (isFromServer && !supState.isSaving) {
+        if (jumlahGuru === 0 && !kelasSet.size) {
+          showBanner('Data guru (sheet Input_Data_Guru) dan rombel (sheet Input_Data_Siswa) kosong.', true);
+        } else if (jumlahGuru === 0) {
+          showBanner('Data guru dari sheet Input_Data_Guru masih kosong.', true);
+        } else if (!kelasSet.size) {
+          showBanner('Data rombel dari sheet Input_Data_Siswa masih kosong.', true);
+        } else {
+          hideBanner();
+        }
+      }
+    }
+
+    function setSkorDeretValue(wrapEl, nilai, triggerUpdate) {
+      if (!wrapEl) return;
+      const cleanVal = String(Number(nilai) || 3);
+      const hiddenInput = wrapEl.querySelector('.skor-select');
+      if (hiddenInput) {
+        hiddenInput.value = cleanVal;
+      }
+      wrapEl.querySelectorAll('.skor-btn').forEach(btn => {
+        const isSelected = btn.getAttribute('data-val') === cleanVal;
+        btn.classList.toggle('active', isSelected);
+        btn.setAttribute('aria-pressed', isSelected ? 'true' : 'false');
+      });
+      if (triggerUpdate !== false) {
+        updateLiveScore();
+      }
+    }
+
+    function renderInstrumenForm(skorMap, catatanMap) {
+      const sMap = skorMap || {};
+      const cMap = catatanMap || {};
+      const tbody = document.getElementById('instrumenFormBody');
+      tbody.innerHTML = '';
+
+      let lastBagian = '';
+      supState.instrumen.forEach(item => {
+        if (item.bagian !== lastBagian) {
+          lastBagian = item.bagian;
+          tbody.innerHTML += '<tr class="bagian-header"><td colspan="5">' + escapeHtml(item.bagianLabel) + '</td></tr>';
+        }
+        const rawSkor = Number(sMap[item.kode]);
+        const curSkor = (rawSkor >= 1 && rawSkor <= 4) ? Math.round(rawSkor) : 3;
+        const curCat = String(cMap[item.kode] || '');
+
+        const buttonsHtml = [1, 2, 3, 4].map(n => {
+          const activeClass = curSkor === n ? ' active' : '';
+          const pressed = curSkor === n ? 'true' : 'false';
+          return '<button type="button" class="skor-btn' + activeClass + '" data-val="' + n + '" aria-pressed="' + pressed + '">' + n + '</button>';
+        }).join('');
+
+        tbody.innerHTML +=
+          '<tr>' +
+            '<td class="sup-txt-c">' + escapeHtml(item.no) + '</td>' +
+            '<td class="sup-txt-c"><strong>' + escapeHtml(item.kode) + '</strong></td>' +
+            '<td>' + escapeHtml(item.indikator) + '</td>' +
+            '<td class="sup-txt-c">' +
+              '<div class="skor-deret" role="group" aria-label="Skor ' + escapeHtml(item.kode) + '">' +
+                buttonsHtml +
+                '<input type="hidden" class="skor-select" data-kode="' + escapeHtml(item.kode) + '" value="' + curSkor + '" />' +
+              '</div>' +
+            '</td>' +
+            '<td><input type="text" class="catatan-butir-input" data-kode="' + escapeHtml(item.kode) + '" value="' + escapeHtml(curCat) + '" placeholder="Catatan..." /></td>' +
+          '</tr>';
+      });
+
+      if (!tbody.dataset.skorDeretBound) {
+        tbody.dataset.skorDeretBound = '1';
+        tbody.addEventListener('click', function(ev) {
+          const btn = ev.target.closest('.skor-btn');
+          if (!btn) return;
+          const wrap = btn.closest('.skor-deret');
+          setSkorDeretValue(wrap, btn.getAttribute('data-val'), true);
+        });
+      }
+
+      updateLiveScore();
+    }
+
+    function updateLiveScore() {
+      const inputs = document.querySelectorAll('#instrumenFormBody .skor-select');
+      let total = 0;
+      let count = 0;
+      inputs.forEach(inp => {
+        total += Number(inp.value) || 0;
+        count++;
+      });
+      const maks = (count || supState.instrumen.length) * 4;
+      const rata4 = count > 0 ? (total / count).toFixed(2) : '0.00';
+      const nilai100 = maks > 0 ? ((total / maks) * 100).toFixed(1) : '0.0';
+      const pred = hitungPredikatClient(nilai100);
+
+      document.getElementById('liveTotalSkor').textContent = total + ' / ' + maks;
+      document.getElementById('liveRata4').textContent = rata4;
+      document.getElementById('liveNilai100').textContent = nilai100;
+      document.getElementById('livePredikat').textContent = pred;
+    }
+
+    function resetSupervisiForm() {
+      document.getElementById('inpIdSupervisi').value = '';
+      document.getElementById('inpNamaGuru').value = '';
+      document.getElementById('inpKelas').value = '';
+      document.getElementById('inpMapel').value = '';
+      document.getElementById('inpKelebihan').value = '';
+      document.getElementById('inpSaran').value = '';
+      document.getElementById('inpTindakLanjut').value = '';
+      renderInstrumenForm({}, {});
+      if (supState.pengaturanTerakhir) {
+        terapkanPengaturanDariGS(supState.pengaturanTerakhir);
+      }
+    }
+
+    function submitSupervisiForm() {
+      if (supState.isSaving) return;
+
+      const namaGuruVal = document.getElementById('inpNamaGuru').value.trim();
+      if (!namaGuruVal) {
+        showBanner('Silakan pilih Nama Guru terlebih dahulu sebelum menyimpan.', true);
+        document.getElementById('inpNamaGuru').focus();
+        return;
+      }
+
+      const skorMap = {};
+      document.querySelectorAll('#instrumenFormBody .skor-select').forEach(inp => {
+        skorMap[inp.getAttribute('data-kode')] = Number(inp.value) || 3;
+      });
+
+      const catatanButirMap = {};
+      document.querySelectorAll('.catatan-butir-input').forEach(inp => {
+        catatanButirMap[inp.getAttribute('data-kode')] = inp.value;
+      });
+
+      const kelasVal = document.getElementById('inpKelas').value;
+      const mapelVal = document.getElementById('inpMapel').value.trim();
+      const kelasMapel = [kelasVal, mapelVal].filter(Boolean).join(' · ');
+
+      const payload = {
+        idSupervisi: document.getElementById('inpIdSupervisi').value,
+        tanggal: document.getElementById('inpTanggal').value,
+        tahunPelajaran: document.getElementById('inpTahunPelajaran').value,
+        semester: document.getElementById('inpSemester').value,
+        namaGuru: namaGuruVal,
+        nipGuru: (supState.petaNipGuru && supState.petaNipGuru[namaGuruVal]) || '',
+        kelasMapel: kelasMapel,
+        supervisor: document.getElementById('inpSupervisor').value,
+        catatanKelebihan: document.getElementById('inpKelebihan').value,
+        catatanSaran: document.getElementById('inpSaran').value,
+        tindakLanjut: document.getElementById('inpTindakLanjut').value,
+        skorMap: skorMap,
+        catatanButirMap: catatanButirMap
+      };
+
+      setSimpanLoading(true, 'Menyimpan...');
+      showBanner('Sedang memproses penyimpanan hasil supervisi ke spreadsheet, mohon tunggu...', 'loading');
+
+      if (!ACTIVE_TENANT_ID) {
+        setSimpanLoading(false);
+        showBanner('Sesi lembaga tidak ditemukan. Silakan login ulang.', true);
+        return;
+      }
+
+      callBackend('saveSupervisiRecord', [payload])
+        .then(function(res) {
+          setSimpanLoading(false);
+          showBanner((res && res.message) || 'Penyimpanan selesai! Data supervisi berhasil disimpan.', false);
+          resetSupervisiForm();
+          loadInitialSupervisi(true);
+        })
+        .catch(function(err) {
+          setSimpanLoading(false);
+          showBanner('Gagal menyimpan: ' + (err && err.message ? err.message : err), true);
+        });
+    }
+
+    function renderRiwayatTable() {
+      const tbody = document.getElementById('riwayatTableBody');
+      tbody.innerHTML = '';
+      if (!supState.riwayat.length) {
+        tbody.innerHTML = '<tr><td colspan="8" class="sup-txt-c">Belum ada data supervisi tersimpan.</td></tr>';
+        return;
+      }
+
+      supState.riwayat.forEach((r, idx) => {
+        tbody.innerHTML +=
+          '<tr>' +
+            '<td class="sup-txt-c">' + (idx + 1) + '</td>' +
+            '<td class="sup-txt-c">' + escapeHtml(r.tanggal || '-') + '</td>' +
+            '<td><strong>' + escapeHtml(r.namaGuru) + '</strong></td>' +
+            '<td>' + escapeHtml(r.kelasMapel || '-') + '</td>' +
+            '<td class="sup-txt-c">' + escapeHtml(r.totalSkor || 0) + '/' + escapeHtml(r.skorMaks || 76) + '</td>' +
+            '<td class="sup-txt-c"><strong>' + Number(r.nilaiAkhir100 || 0).toFixed(1) + '</strong></td>' +
+            '<td class="sup-txt-c">' + escapeHtml(r.predikat || '-') + '</td>' +
+            '<td class="sup-txt-c">' +
+              '<button type="button" class="btn btn-sm" data-action="raport" data-id="' + escapeHtml(r.idSupervisi || '') + '">Raport</button> ' +
+              '<button type="button" class="btn btn-sm" data-action="edit" data-id="' + escapeHtml(r.idSupervisi || '') + '">Edit</button> ' +
+              '<button type="button" class="btn btn-danger btn-sm" data-action="hapus" data-id="' + escapeHtml(r.idSupervisi || '') + '">Hapus</button>' +
+            '</td>' +
+          '</tr>';
+      });
+    }
+
+    function editSupervisiDariId(idSup) {
+      const rec = supState.riwayat.find(x => x.idSupervisi === idSup);
+      if (!rec) return;
+      document.getElementById('inpIdSupervisi').value = rec.idSupervisi;
+      document.getElementById('inpTanggal').value = rec.tanggal || '';
+      if (rec.tahunPelajaran) ensureSelectValue(document.getElementById('inpTahunPelajaran'), rec.tahunPelajaran);
+      if (rec.semester) ensureSelectValue(document.getElementById('inpSemester'), rec.semester);
+      document.getElementById('inpSupervisor').value = rec.supervisor || '';
+      ensureSelectValue(document.getElementById('inpNamaGuru'), rec.namaGuru || '');
+
+      const parts = String(rec.kelasMapel || '').split('·').map(s => s.trim());
+      if (parts[0]) ensureSelectValue(document.getElementById('inpKelas'), parts[0]);
+      document.getElementById('inpMapel').value = parts.slice(1).join(' · ');
+
+      document.getElementById('inpKelebihan').value = rec.catatanKelebihan || '';
+      document.getElementById('inpSaran').value = rec.catatanSaran || '';
+      document.getElementById('inpTindakLanjut').value = rec.tindakLanjut || '';
+
+      const sMap = {};
+      const cMap = {};
+      if (rec.detail && typeof rec.detail === 'object') {
+        Object.keys(rec.detail).forEach(k => {
+          sMap[k] = rec.detail[k].skor;
+          cMap[k] = rec.detail[k].catatan;
+        });
+      }
+      renderInstrumenForm(sMap, cMap);
+      switchSupervisiTab('input');
+    }
+
+    function hapusSupervisiDariId(idSup) {
+      if (!ACTIVE_TENANT_ID) {
+        showBanner('Sesi lembaga tidak ditemukan. Silakan login ulang.', true);
+        return;
+      }
+      if (!confirm('Yakin ingin menghapus data supervisi ini?')) return;
+      showBanner('Sedang menghapus data supervisi...', 'loading');
+      callBackend('deleteSupervisiRecord', [idSup])
+        .then(function(res) {
+          showBanner((res && res.message) || 'Data dihapus.', false);
+          loadInitialSupervisi(true);
+        })
+        .catch(function(err) {
+          showBanner('Gagal menghapus: ' + (err && err.message ? err.message : err), true);
+        });
+    }
+
+    function bukaRaportDariId(idSup) {
+      switchSupervisiTab('laporan');
+      document.getElementById('supLapMode').value = 'raport';
+      toggleSupLapMode(idSup);
+    }
+
+    function switchSupervisiTab(tabName) {
+      document.querySelectorAll('.sup-nav-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.getAttribute('data-tab') === tabName);
+      });
+      const tabInput = document.getElementById('tab-input');
+      const tabRiwayat = document.getElementById('tab-riwayat');
+      const tabLaporan = document.getElementById('tab-laporan');
+
+      if (tabInput) tabInput.style.display = (tabName === 'input') ? 'block' : 'none';
+      if (tabRiwayat) tabRiwayat.style.display = (tabName === 'riwayat') ? 'block' : 'none';
+      if (tabLaporan) tabLaporan.style.display = (tabName === 'laporan') ? 'block' : 'none';
+
+      if (tabName === 'riwayat') {
+        renderRiwayatTable();
+      } else if (tabName === 'laporan') {
+        refreshSupLaporan();
+      }
+    }
+
+    function applyInstansiKopText(teks) {
+      const finalText = String(teks || '').trim() || DEFAULT_INSTANSI_KOP;
+      ['lapKopInstansi', 'rekapKopInstansi'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = finalText;
+      });
+    }
+
+    function previewInstansiKop() {
+      const inp = document.getElementById('supEditInstansiKop');
+      if (!inp) return;
+      applyInstansiKopText(inp.value);
+    }
+
+    function simpanInstansiKop() {
+      if (supState.isSavingKop) return;
+      const inp = document.getElementById('supEditInstansiKop');
+      const btn = document.getElementById('btnSimpanKop');
+      const nilaiKop = (inp ? inp.value : '').trim() || DEFAULT_INSTANSI_KOP;
+
+      if (inp) inp.value = nilaiKop;
+      applyInstansiKopText(nilaiKop);
+
+      if (!supState.pengaturanTerakhir || typeof supState.pengaturanTerakhir !== 'object') {
+        supState.pengaturanTerakhir = {};
+      }
+      supState.pengaturanTerakhir.yayasan = nilaiKop;
+      supState.pengaturanTerakhir.instansi_kop = nilaiKop;
+      if (supState.pengaturanTerakhir.profil && typeof supState.pengaturanTerakhir.profil === 'object') {
+        supState.pengaturanTerakhir.profil.yayasan = nilaiKop;
+        supState.pengaturanTerakhir.profil.instansiKop = nilaiKop;
+      }
+      if (supState.pengaturanTerakhir.pengaturan && typeof supState.pengaturanTerakhir.pengaturan === 'object') {
+        supState.pengaturanTerakhir.pengaturan.yayasan = nilaiKop;
+        supState.pengaturanTerakhir.pengaturan.instansi_kop = nilaiKop;
+      }
+
+      if (!ACTIVE_TENANT_ID) {
+        showBanner('Sesi lembaga tidak ditemukan. Silakan login ulang.', true);
+        return;
+      }
+
+      supState.isSavingKop = true;
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = 'Menyimpan...';
+      }
+      showBanner('Menyimpan nama yayasan ke pengaturan...', 'loading');
+
+      callBackend('saveConfig', [{ yayasan: nilaiKop, instansi_kop: nilaiKop }])
+        .then(function(res) {
+          supState.isSavingKop = false;
+          if (btn) {
+            btn.disabled = false;
+            btn.textContent = 'Simpan';
+          }
+          showBanner((res && res.message) || 'Nama yayasan berhasil disimpan.', false);
+        })
+        .catch(function(err) {
+          supState.isSavingKop = false;
+          if (btn) {
+            btn.disabled = false;
+            btn.textContent = 'Simpan';
+          }
+          showBanner('Gagal menyimpan nama yayasan: ' + (err && err.message ? err.message : err), true);
+        });
+    }
+
+    function toggleSupLapMode(targetId) {
+      const mode = document.getElementById('supLapMode').value;
+      const isRekap = mode === 'rekap';
+      document.getElementById('supViewRaport').style.display = isRekap ? 'none' : 'block';
+      document.getElementById('supViewRekap').style.display = isRekap ? 'block' : 'none';
+      document.getElementById('supWrapPilihRecord').style.display = isRekap ? 'none' : 'inline-flex';
+      if (isRekap) {
+        loadSupRekapTabel();
+      } else {
+        refreshSupLaporan(targetId);
+      }
+    }
+
+    function refreshSupLaporan(targetId) {
+      if (supState.pengaturanTerakhir) {
+        terapkanPengaturanDariGS(supState.pengaturanTerakhir);
+      }
+      if (!ACTIVE_TENANT_ID) return;
+      callBackend('getSupervisiData', [])
+        .then(function(data) {
+          supState.riwayat = (data && data.riwayat) ? data.riwayat : [];
+          if (data) {
+            supState.pengaturanTerakhir = data;
+            terapkanPengaturanDariGS(data);
+          }
+
+          const sel = document.getElementById('supPilihRecord');
+          const desiredVal = targetId || sel.value;
+          sel.innerHTML = '';
+
+          if (!supState.riwayat.length) {
+            sel.innerHTML = '<option value="">Belum ada data supervisi</option>';
+            return;
+          }
+
+          supState.riwayat.forEach(r => {
+            const opt = document.createElement('option');
+            opt.value = r.idSupervisi;
+            opt.textContent = r.namaGuru + ' — ' + (r.kelasMapel || '-') + ' (' + r.nilaiAkhir100 + ' · ' + r.tanggal + ')';
+            sel.appendChild(opt);
+          });
+
+          if (desiredVal && supState.riwayat.some(x => x.idSupervisi === desiredVal)) {
+            sel.value = desiredVal;
+          }
+
+          const mode = document.getElementById('supLapMode').value;
+          if (mode === 'rekap') loadSupRekapTabel();
+          else loadSupRaportDetail();
+        })
+        .catch(function(err) {
+          showBanner('Gagal memuat laporan: ' + (err && err.message ? err.message : err), true);
+        });
+    }
+
+    function loadSupRaportDetail() {
+      const idSup = document.getElementById('supPilihRecord').value;
+      if (!idSup || !ACTIVE_TENANT_ID) return;
+
+      callBackend('getSupervisiCetakDetail', [idSup])
+        .then(function(res) {
+          if (!res || !res.ok || !res.record) {
+            showBanner((res && res.message) || 'Data raport supervisi tidak ditemukan.', true);
+            return;
+          }
+          supState.pengaturanTerakhir = res;
+          terapkanPengaturanDariGS(res);
+          const p = res.profil || {};
+          const g = res.guru || {};
+          const r = res.record;
+          const rincian = Array.isArray(res.rincianButir) ? res.rincianButir : [];
+
+          const namaLembaga = ambilNilaiPertama([p, res.pengaturan], [
+            'namaLembaga', 'nama_lembaga', 'namaMadrasah', 'nama_madrasah', 'namaSekolah', 'nama_sekolah'
+          ]);
+          if (namaLembaga) {
+            document.getElementById('lapKopNama').textContent = namaLembaga;
+          }
+          if (p.alamat) {
+            document.getElementById('lapKopAlamat').textContent = p.alamat;
+          }
+          document.getElementById('lapPeriode').textContent =
+            'Tahun Pelajaran ' + (r.tahunPelajaran || p.tahunPelajaran || '-') + ' · Semester ' + (r.semester || p.semester || '-');
+
+          document.getElementById('lapNamaGuru').textContent = r.namaGuru || '-';
+          document.getElementById('lapNuptk').textContent = g.nuptk_npk_nrg || g.nip_karpeg || '-';
+          document.getElementById('lapKelasMapel').textContent = r.kelasMapel || '-';
+          document.getElementById('lapIdSup').textContent = r.idSupervisi || '-';
+          document.getElementById('lapTanggal').textContent = r.tanggal || '-';
+          document.getElementById('lapSupervisor').textContent = r.supervisor || '-';
+
+          document.getElementById('lapTotalSkor').textContent = (r.totalSkor || 0) + ' / ' + (r.skorMaks || 76);
+          document.getElementById('lapRata4').textContent = Number(r.rataSkala4 || 0).toFixed(2);
+          document.getElementById('lapNilai100').textContent = Number(r.nilaiAkhir100 || 0).toFixed(1);
+          document.getElementById('lapPredikat').textContent = r.predikat || '-';
+
+          document.getElementById('lapKelebihan').textContent = r.catatanKelebihan || '-';
+          document.getElementById('lapSaran').textContent = r.catatanSaran || '-';
+          document.getElementById('lapTindakLanjut').textContent = r.tindakLanjut || '-';
+
+          document.getElementById('lapTtdKamad').textContent = p.kepalaMadrasah || 'Kepala Madrasah';
+          document.getElementById('lapTtdSupervisor').textContent = r.supervisor || '-';
+          document.getElementById('lapTtdGuru').textContent = r.namaGuru || '-';
+
+          const subA = Number(r.subtotalA) || rincian.filter(b => b.bagian === 'A').reduce((acc, b) => acc + (Number(b.skor) || 0), 0);
+          const subB = Number(r.subtotalB) || rincian.filter(b => b.bagian === 'B').reduce((acc, b) => acc + (Number(b.skor) || 0), 0);
+          const subC = Number(r.subtotalC) || rincian.filter(b => b.bagian === 'C').reduce((acc, b) => acc + (Number(b.skor) || 0), 0);
+
+          const tbody = document.getElementById('lapButirBody');
+          tbody.innerHTML = '';
+
+          const bagianList = [
+            { kode: 'A', label: 'A. Administrasi & Perencanaan Pembelajaran (Kurikulum Merdeka)', sub: subA, maks: 32 },
+            { kode: 'B', label: 'B. Observasi Pelaksanaan Pembelajaran di Kelas', sub: subB, maks: 24 },
+            { kode: 'C', label: 'C. Kurikulum Berbasis Cinta (KBC)', sub: subC, maks: 20 }
+          ];
+
+          bagianList.forEach(bg => {
+            tbody.innerHTML += '<tr class="sup-bagian-tr"><td colspan="5">' + escapeHtml(bg.label) + '</td></tr>';
+            rincian.filter(b => b.bagian === bg.kode).forEach(b => {
+              tbody.innerHTML +=
+                '<tr>' +
+                  '<td class="sup-txt-c">' + escapeHtml(b.no) + '</td>' +
+                  '<td class="sup-txt-c"><strong>' + escapeHtml(b.kode) + '</strong></td>' +
+                  '<td>' + escapeHtml(b.indikator) + '</td>' +
+                  '<td class="sup-txt-c"><strong>' + escapeHtml(b.skor) + '</strong></td>' +
+                  '<td>' + escapeHtml(b.catatan || '-') + '</td>' +
+                '</tr>';
+            });
+            tbody.innerHTML +=
+              '<tr class="sup-sub-tr">' +
+                '<td colspan="3" class="sup-txt-r">Jumlah Skor Bagian ' + escapeHtml(bg.kode) + '</td>' +
+                '<td class="sup-txt-c">' + escapeHtml(bg.sub) + ' / ' + escapeHtml(bg.maks) + '</td>' +
+                '<td>Rata-rata: ' + (bg.sub / (bg.maks / 4)).toFixed(2) + '</td>' +
+              '</tr>';
+          });
+
+          tbody.innerHTML +=
+            '<tr class="sup-tot-tr">' +
+              '<td colspan="3" class="sup-txt-r">TOTAL KESELURUHAN (' + rincian.length + ' BUTIR)</td>' +
+              '<td class="sup-txt-c">' + escapeHtml(r.totalSkor || 0) + ' / ' + escapeHtml(r.skorMaks || 76) + '</td>' +
+              '<td>Nilai Akhir: ' + Number(r.nilaiAkhir100 || 0).toFixed(1) + ' (' + escapeHtml(r.predikat || '-') + ')</td>' +
+            '</tr>';
+        })
+        .catch(function(err) {
+          showBanner('Gagal memuat detail raport: ' + (err && err.message ? err.message : err), true);
+        });
+    }
+
+    function loadSupRekapTabel() {
+      if (!ACTIVE_TENANT_ID) return;
+      callBackend('getSupervisiLaporan', [{}])
+        .then(function(lap) {
+          if (!lap) return;
+          supState.pengaturanTerakhir = lap;
+          terapkanPengaturanDariGS(lap);
+          const p = lap.profil || {};
+          const ring = lap.ringkasan || {};
+          const items = lap.items || [];
+
+          const namaLembaga = ambilNilaiPertama([p, lap.pengaturan], [
+            'namaLembaga', 'nama_lembaga', 'namaMadrasah', 'nama_madrasah', 'namaSekolah', 'nama_sekolah'
+          ]);
+          if (namaLembaga) {
+            document.getElementById('rekapKopNama').textContent = namaLembaga;
+          }
+          if (p.alamat) {
+            document.getElementById('rekapKopAlamat').textContent = p.alamat;
+          }
+          document.getElementById('rekapPeriode').textContent =
+            'Tahun Pelajaran ' + (p.tahunPelajaran || '-') + ' · Semester ' + (p.semester || '-');
+          document.getElementById('rekapTtdKamad').textContent = p.kepalaMadrasah || 'Kepala Madrasah';
+          document.getElementById('rekapTtdSup').textContent = (items[0] && items[0].supervisor) || 'Supervisor';
+
+          const tbody = document.getElementById('lapRekapBody');
+          tbody.innerHTML = '';
+
+          if (!items.length) {
+            tbody.innerHTML = '<tr><td colspan="10" class="sup-txt-c">Belum ada data supervisi.</td></tr>';
+            return;
+          }
+
+          items.forEach((r, idx) => {
+            tbody.innerHTML +=
+              '<tr>' +
+                '<td class="sup-txt-c">' + (idx + 1) + '</td>' +
+                '<td><strong>' + escapeHtml(r.namaGuru) + '</strong></td>' +
+                '<td>' + escapeHtml(r.kelasMapel || '-') + '</td>' +
+                '<td class="sup-txt-c">' + escapeHtml(r.tanggal || '-') + '</td>' +
+                '<td class="sup-txt-c">' + escapeHtml(r.subtotalA || 0) + '</td>' +
+                '<td class="sup-txt-c">' + escapeHtml(r.subtotalB || 0) + '</td>' +
+                '<td class="sup-txt-c">' + escapeHtml(r.subtotalC || 0) + '</td>' +
+                '<td class="sup-txt-c">' + Number(r.rataSkala4 || 0).toFixed(2) + '</td>' +
+                '<td class="sup-txt-c"><strong>' + Number(r.nilaiAkhir100 || 0).toFixed(1) + '</strong></td>' +
+                '<td class="sup-txt-c">' + escapeHtml(r.predikat || '-') + '</td>' +
+              '</tr>';
+          });
+
+          tbody.innerHTML +=
+            '<tr class="sup-tot-tr">' +
+              '<td colspan="4" class="sup-txt-r">Rata-Rata (' + items.length + ' Sesi)</td>' +
+              '<td class="sup-txt-c">' + Number(ring.avgA || 0).toFixed(1) + '</td>' +
+              '<td class="sup-txt-c">' + Number(ring.avgB || 0).toFixed(1) + '</td>' +
+              '<td class="sup-txt-c">' + Number(ring.avgC || 0).toFixed(1) + '</td>' +
+              '<td class="sup-txt-c">' + Number(ring.avgSkala4 || 0).toFixed(2) + '</td>' +
+              '<td class="sup-txt-c">' + Number(ring.avgNilai100 || 0).toFixed(1) + '</td>' +
+              '<td class="sup-txt-c">-</td>' +
+            '</tr>';
+        })
+        .catch(function(err) {
+          showBanner('Gagal memuat rekap: ' + (err && err.message ? err.message : err), true);
+        });
+    }
+
+    function ambilNilaiPertama(objList, keys) {
+      for (let i = 0; i < objList.length; i++) {
+        const obj = objList[i];
+        if (!obj || typeof obj !== 'object') continue;
+        for (let j = 0; j < keys.length; j++) {
+          const k = keys[j];
+          if (obj[k] !== undefined && obj[k] !== null && String(obj[k]).trim() !== '') {
+            return String(obj[k]).trim();
+          }
+        }
+      }
+      return '';
+    }
+
+    function ekstrakIdDrive(raw) {
+      const s = String(raw || '').trim();
+      if (!s) return '';
+      if (/^[a-zA-Z0-9_-]{20,}$/.test(s)) return s;
+
+      const mFile = s.match(/\/file\/d\/([a-zA-Z0-9_-]+)/i);
+      if (mFile && mFile[1]) return mFile[1];
+
+      const mId = s.match(/[?&]id=([a-zA-Z0-9_-]+)/i);
+      if (mId && mId[1]) return mId[1];
+
+      const mD = s.match(/\/d\/([a-zA-Z0-9_-]+)/i);
+      if (mD && mD[1]) return mD[1];
+
+      return '';
+    }
+
+    function normalisasiUrlLogoClient(url, fileId) {
+      const driveId = ekstrakIdDrive(fileId) || ekstrakIdDrive(url);
+      if (driveId) {
+        return 'https://drive.google.com/thumbnail?id=' + encodeURIComponent(driveId) + '&sz=w600';
+      }
+      let clean = String(url || '').trim();
+      if (!clean) return '';
+
+      if (/^data:image\//i.test(clean)) {
+        return clean;
+      }
+
+      clean = clean.replace(/^(https?:\/\/)+/i, '');
+      clean = 'https://' + clean;
+      return clean;
+    }
+
+    function terapkanLogoKop(elIds, logoUrl, fallbackHtml) {
+      const cleanUrl = String(logoUrl || '').trim();
+      elIds.forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        if (!cleanUrl) {
+          el.classList.remove('has-logo');
+          el.innerHTML = fallbackHtml || 'LOGO';
+          return;
+        }
+        const img = document.createElement('img');
+        img.alt = 'Logo Lembaga';
+        img.referrerPolicy = 'no-referrer';
+        img.onload = function() {
+          el.classList.add('has-logo');
+        };
+        img.onerror = function() {
+          el.classList.remove('has-logo');
+          el.innerHTML = fallbackHtml || 'LOGO';
+        };
+        img.src = cleanUrl;
+        el.innerHTML = '';
+        el.appendChild(img);
+      });
+    }
+
+    function terapkanPengaturanDariGS(data) {
+      if (!data || typeof data !== 'object') return;
+      supState.pengaturanTerakhir = data;
+
+      const sumberProfil = [
+        data.profil,
+        data.madrasah,
+        data.lembaga
+      ];
+      const sumberLain = [
+        data.pengaturan,
+        data.settings,
+        data
+      ];
+
+      const namaLembaga = ambilNilaiPertama([...sumberProfil, ...sumberLain], [
+        'namaMadrasah', 'nama_madrasah',
+        'namaLembaga', 'nama_lembaga',
+        'namaSekolah', 'nama_sekolah',
+        'lembaga', 'madrasah', 'sekolah'
+      ]);
+
+      const yayasanProfil = ambilNilaiPertama(sumberProfil, [
+        'yayasan', 'namaYayasan', 'nama_yayasan', 'yayasan_lembaga', 'instansi'
+      ]);
+      const yayasanCadangan = ambilNilaiPertama(sumberLain, [
+        'yayasan', 'namaYayasan', 'nama_yayasan',
+        'instansi_kop', 'instansiKop',
+        'instansi', 'naungan', 'kementerian', 'subJudulKop', 'sub_judul_kop'
+      ]);
+      const instansiLembaga = yayasanProfil || yayasanCadangan || DEFAULT_INSTANSI_KOP;
+
+      const judulApp = ambilNilaiPertama([...sumberProfil, ...sumberLain], [
+        'judulAplikasi', 'judul_aplikasi',
+        'judulHalaman', 'judul_halaman',
+        'title', 'namaAplikasi', 'nama_aplikasi'
+      ]) || 'SUPERVISI GURU & KBM';
+
+      const alamatLembaga = ambilNilaiPertama([...sumberProfil, ...sumberLain], [
+        'alamat', 'alamatLembaga', 'alamat_lembaga',
+        'alamatMadrasah', 'alamat_madrasah',
+        'alamatSekolah', 'alamat_sekolah'
+      ]);
+
+      const tapel = ambilNilaiPertama([...sumberProfil, ...sumberLain], [
+        'tahunPelajaran', 'tahun_pelajaran', 'tapel'
+      ]);
+
+      const semester = ambilNilaiPertama([...sumberProfil, ...sumberLain], [
+        'semester'
+      ]);
+
+      const kepalaLembaga = ambilNilaiPertama([...sumberProfil, ...sumberLain], [
+        'kepalaMadrasah', 'kepala_madrasah',
+        'kepalaLembaga', 'kepala_lembaga',
+        'kepalaSekolah', 'kepala_sekolah'
+      ]);
+
+      const logoRaw = ambilNilaiPertama([...sumberProfil, ...sumberLain], [
+        'logo_url', 'logoUrl', 'urlLogo', 'logo', 'logo_madrasah', 'logo_sekolah', 'logo_lembaga', 'gambar_logo', 'foto_logo'
+      ]);
+      const logoFileId = ambilNilaiPertama([...sumberProfil, ...sumberLain], [
+        'logo_file_id', 'logoFileId', 'fileId', 'idLogo', 'id_logo'
+      ]);
+      const finalLogoUrl = normalisasiUrlLogoClient(logoRaw, logoFileId);
+      if (finalLogoUrl) {
+        terapkanLogoKop(['lapKopLogo', 'rekapKopLogo'], finalLogoUrl, 'LOGO');
+      }
+
+      if (namaLembaga) {
+        document.title = judulApp + ' - ' + namaLembaga;
+      } else {
+        document.title = judulApp;
+      }
+
+      const elJudulMenu = document.getElementById('menuJudulAplikasi');
+      if (elJudulMenu) elJudulMenu.textContent = judulApp.toUpperCase();
+
+      const elSubMenu = document.getElementById('menuMadrasahSub');
+      const elSubWrap = document.getElementById('menuMadrasahWrap');
+      if (elSubMenu && elSubWrap) {
+        if (namaLembaga) {
+          elSubMenu.textContent = namaLembaga;
+          elSubWrap.style.display = '';
+        } else {
+          elSubWrap.style.display = 'none';
+        }
+      }
+
+      const inpKop = document.getElementById('supEditInstansiKop');
+      if (inpKop && document.activeElement !== inpKop) {
+        inpKop.value = instansiLembaga;
+      }
+      applyInstansiKopText(inpKop && document.activeElement === inpKop ? inpKop.value : instansiLembaga);
+
+      if (namaLembaga) {
+        ['lapKopNama', 'rekapKopNama'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.textContent = namaLembaga;
+        });
+      }
+
+      if (alamatLembaga) {
+        ['lapKopAlamat', 'rekapKopAlamat'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.textContent = alamatLembaga;
+        });
+      }
+
+      if (tapel) {
+        ensureSelectValue(document.getElementById('inpTahunPelajaran'), tapel);
+      }
+
+      if (semester) {
+        ensureSelectValue(document.getElementById('inpSemester'), semester);
+      }
+
+      if (kepalaLembaga) {
+        const inpSup = document.getElementById('inpSupervisor');
+        if (inpSup && !inpSup.value) inpSup.value = kepalaLembaga;
+      }
+
+      if (tapel || semester) {
+        const teksPeriode = 'Tahun Pelajaran ' + (tapel || '-') + ' · Semester ' + (semester || '-');
+        ['lapPeriode', 'rekapPeriode'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.textContent = teksPeriode;
+        });
+      }
+    }
+
+    function bindRiwayatActions() {
+      const tbody = document.getElementById('riwayatTableBody');
+      if (!tbody || tbody.dataset.bound === '1') return;
+      tbody.dataset.bound = '1';
+      tbody.addEventListener('click', function(ev) {
+        const btn = ev.target.closest('button[data-action]');
+        if (!btn) return;
+        const act = btn.getAttribute('data-action');
+        const idSup = btn.getAttribute('data-id') || '';
+        if (act === 'raport') bukaRaportDariId(idSup);
+        else if (act === 'edit') editSupervisiDariId(idSup);
+        else if (act === 'hapus') hapusSupervisiDariId(idSup);
+      });
+    }
+
+    function loadInitialSupervisi(preserveBanner) {
+      bindRiwayatActions();
+      const tglInput = document.getElementById('inpTanggal');
+      if (tglInput && !tglInput.value) {
+        tglInput.value = new Date().toISOString().slice(0, 10);
+      }
+      renderInstrumenForm({}, {});
+      isiDropdownGuruDanKelas({ guruList: [], kelasList: [] }, false);
+
+      if (!ACTIVE_TENANT_ID) return;
+      callBackend('getSupervisiData', [])
+        .then(function(data) {
+          if (!data) {
+            if (!preserveBanner) showBanner('getSupervisiData() mengembalikan data kosong.', true);
+            return;
+          }
+          if (Array.isArray(data.instrumen) && data.instrumen.length) {
+            supState.instrumen = data.instrumen;
+            renderInstrumenForm({}, {});
+          }
+          supState.riwayat = Array.isArray(data.riwayat) ? data.riwayat : [];
+
+          terapkanPengaturanDariGS(data);
+          isiDropdownGuruDanKelas(data, !preserveBanner);
+          renderRiwayatTable();
+        })
+        .catch(function(err) {
+          showBanner('Gagal memuat data awal supervisi: ' + (err && err.message ? err.message : err), true);
+        });
+    }
+
+    loadInitialSupervisi(false);
+  </script>
+</body>
+</html>

@@ -1,0 +1,1325 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kartu Pelajar Siap Cetak</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="js/api.js"></script>
+  <style>
+    :root {
+      --bg: #eef2f6;
+      --surface: #ffffff;
+      --surface-soft: #f8fafc;
+      --ink: #0f172a;
+      --muted: #526071;
+      --line: #cbd5e1;
+      --emerald: #0e7a5f;
+      --emerald-dark: #085844;
+      --emerald-light: #e6f4ef;
+      --gold: #d97706;
+    }
+
+    * { box-sizing: border-box; font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .topbar {
+      background: linear-gradient(90deg, var(--emerald-dark) 0%, var(--emerald) 100%);
+      color: #ffffff;
+      padding: 14px 24px;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      box-shadow: 0 2px 10px rgba(8, 88, 68, 0.18);
+    }
+
+    .topbar-inner {
+      max-width: 1320px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .topbar-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: -0.015em;
+    }
+
+    .topbar-badge {
+      background: rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+    }
+
+    .topbar-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .btn {
+      height: 36px;
+      padding: 0 14px;
+      border-radius: 8px;
+      border: 1px solid var(--emerald);
+      background: var(--emerald);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+      transition: all 0.14s ease;
+    }
+    .btn:hover { background: var(--emerald-dark); border-color: var(--emerald-dark); }
+
+    .btn-light {
+      background: #ffffff;
+      color: var(--emerald-dark);
+      border-color: #ffffff;
+    }
+    .btn-light:hover { background: #f1f5f9; }
+
+    .btn-outline {
+      background: var(--surface);
+      color: var(--ink);
+      border-color: var(--line);
+    }
+    .btn-outline:hover { background: var(--surface-soft); }
+
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+      border-color: rgba(255, 255, 255, 0.26);
+    }
+    .btn-ghost:hover { background: rgba(255, 255, 255, 0.24); }
+
+    .btn-sm {
+      height: 30px;
+      padding: 0 10px;
+      font-size: 12px;
+      border-radius: 6px;
+    }
+
+    .btn-danger {
+      background: #fff1f2;
+      color: #be123c;
+      border-color: #fecdd3;
+    }
+    .btn-danger:hover { background: #ffe4e6; }
+
+    .layout {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 20px 24px 40px;
+      display: grid;
+      grid-template-columns: 420px 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 18px 20px;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.05);
+    }
+
+    .panel-title {
+      margin: 0 0 4px;
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--ink);
+    }
+
+    .panel-sub {
+      margin: 0 0 14px;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px 12px;
+      margin-bottom: 12px;
+    }
+
+    .form-full { grid-column: span 2; }
+
+    label {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #334155;
+    }
+
+    input[type="text"], input[type="date"], input[type="file"], select, textarea {
+      height: 36px;
+      padding: 0 10px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: #ffffff;
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 500;
+      width: 100%;
+    }
+
+    input[type="file"] { padding-top: 6px; font-size: 12px; }
+
+    textarea {
+      height: auto;
+      padding: 8px 10px;
+      resize: vertical;
+      min-height: 58px;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--emerald);
+      box-shadow: 0 0 0 3px rgba(14, 122, 95, 0.14);
+    }
+
+    .form-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+      padding-top: 12px;
+      border-top: 1px solid #e2e8f0;
+    }
+
+    .roster-box {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid #e2e8f0;
+    }
+
+    .roster-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .roster-head h3 {
+      margin: 0;
+      font-size: 13.5px;
+      font-weight: 800;
+    }
+
+    .student-list {
+      max-height: 240px;
+      overflow-y: auto;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--surface-soft);
+    }
+
+    .student-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      border-bottom: 1px solid #e2e8f0;
+      font-size: 12.5px;
+      background: #ffffff;
+    }
+    .student-item:last-child { border-bottom: none; }
+    .student-item.active { background: var(--emerald-light); }
+
+    .student-name { font-weight: 700; color: var(--ink); }
+    .student-meta { font-size: 11px; color: var(--muted); }
+
+    /* Preview & Print Sheet */
+    .preview-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    .sheet-stage {
+      background: #dfe6ee;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 18px;
+      overflow-x: auto;
+    }
+
+    /* A4 Sheet (210mm x 297mm) */
+    .print-sheet {
+      width: 210mm;
+      min-height: 297mm;
+      background: #ffffff;
+      margin: 0 auto;
+      padding: 10mm 12mm;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12);
+      display: grid;
+      grid-template-columns: repeat(2, 86mm);
+      gap: 6mm 8mm;
+      align-content: start;
+      justify-content: center;
+    }
+
+    .print-sheet.single-mode {
+      grid-template-columns: 86mm;
+      justify-content: center;
+    }
+
+    .card-pair {
+      display: flex;
+      flex-direction: column;
+      gap: 3mm;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    /* Standard ID-1 / CR80 Card Ratio: 85.6mm x 53.98mm */
+    .id-card {
+      width: 85.6mm;
+      height: 54mm;
+      border-radius: 3.2mm;
+      border: 0.35mm solid #94a3b8;
+      overflow: hidden;
+      position: relative;
+      background: #ffffff;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .id-card.theme-emerald {
+      --card-primary: #0e7a5f;
+      --card-dark: #074f3d;
+      --card-accent: #f59e0b;
+      --card-tint: #f2fbf8;
+    }
+
+    .id-card.theme-navy {
+      --card-primary: #1e3a8a;
+      --card-dark: #0f2156;
+      --card-accent: #eab308;
+      --card-tint: #f3f6ff;
+    }
+
+    .id-card.theme-maroon {
+      --card-primary: #881337;
+      --card-dark: #50071e;
+      --card-accent: #fbbf24;
+      --card-tint: #fff5f7;
+    }
+
+    .card-header {
+      background: linear-gradient(105deg, var(--card-dark) 0%, var(--card-primary) 100%);
+      color: #ffffff;
+      padding: 2mm 3mm;
+      display: flex;
+      align-items: center;
+      gap: 2.2mm;
+      border-bottom: 0.7mm solid var(--card-accent);
+    }
+
+    .card-logo {
+      width: 7.5mm;
+      height: 7.5mm;
+      border-radius: 1.4mm;
+      background: #ffffff;
+      padding: 0.5mm;
+      object-fit: contain;
+      flex-shrink: 0;
+    }
+
+    .card-logo-placeholder {
+      width: 7.5mm;
+      height: 7.5mm;
+      border-radius: 1.4mm;
+      background: rgba(255, 255, 255, 0.18);
+      display: grid;
+      place-items: center;
+      font-size: 3.8mm;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .card-school-wrap {
+      flex: 1;
+      min-width: 0;
+      line-height: 1.15;
+    }
+
+    .card-label-top {
+      font-size: 1.75mm;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #fde68a;
+    }
+
+    .card-school-name {
+      font-size: 2.85mm;
+      font-weight: 800;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .card-school-addr {
+      font-size: 1.75mm;
+      opacity: 0.9;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .card-body {
+      flex: 1;
+      padding: 2.2mm 3mm 1.5mm;
+      display: grid;
+      grid-template-columns: 15.5mm 1fr;
+      gap: 2.6mm;
+      align-items: center;
+      background:
+        radial-gradient(circle at 92% 85%, var(--card-tint) 0%, transparent 48%),
+        #ffffff;
+    }
+
+    .card-photo-box {
+      width: 15.5mm;
+      height: 20.5mm;
+      border-radius: 1.5mm;
+      border: 0.35mm solid #cbd5e1;
+      background: #f8fafc;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2mm;
+      color: #64748b;
+      text-align: center;
+    }
+
+    .card-photo-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .card-fields {
+      display: flex;
+      flex-direction: column;
+      gap: 0.9mm;
+      min-width: 0;
+    }
+
+    .card-student-name {
+      font-size: 3.2mm;
+      font-weight: 800;
+      color: var(--card-dark);
+      line-height: 1.15;
+      margin-bottom: 0.4mm;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .card-row {
+      display: grid;
+      grid-template-columns: 14.5mm 1.8mm 1fr;
+      font-size: 2.05mm;
+      line-height: 1.25;
+      color: #1e293b;
+    }
+
+    .card-row-key { font-weight: 600; color: #475569; }
+    .card-row-val { font-weight: 700; color: #0f172a; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    .card-footer {
+      padding: 1.3mm 3mm 2mm;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      font-size: 1.75mm;
+      color: #334155;
+    }
+
+    .card-valid {
+      background: var(--card-tint);
+      border: 0.25mm solid #cbd5e1;
+      border-radius: 1mm;
+      padding: 0.7mm 1.8mm;
+      font-weight: 700;
+      color: var(--card-dark);
+    }
+
+    .card-sig {
+      text-align: center;
+      line-height: 1.18;
+      min-width: 24mm;
+    }
+
+    .card-sig-name {
+      margin-top: 3.2mm;
+      font-weight: 800;
+      text-decoration: underline;
+      color: #0f172a;
+    }
+
+    /* Back Card */
+    .card-back {
+      background: #ffffff;
+    }
+
+    .card-back-bar {
+      background: var(--card-dark);
+      color: #ffffff;
+      padding: 1.8mm 3mm;
+      font-size: 2.3mm;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .card-back-body {
+      flex: 1;
+      padding: 2.2mm 3.2mm;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      font-size: 1.95mm;
+      line-height: 1.35;
+      color: #1e293b;
+    }
+
+    .card-back-rules {
+      margin: 0;
+      padding-left: 3.5mm;
+    }
+
+    .card-back-rules li { margin-bottom: 0.7mm; }
+
+    .card-back-bottom {
+      border-top: 0.25mm dashed #cbd5e1;
+      padding-top: 1.4mm;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 1.8mm;
+      color: #475569;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      background: var(--emerald-dark);
+      color: #ffffff;
+      padding: 11px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 10px 24px rgba(8, 88, 68, 0.25);
+      display: none;
+      z-index: 100;
+    }
+
+    @media (max-width: 1020px) {
+      .layout { grid-template-columns: 1fr; }
+    }
+
+    @media print {
+      @page { size: A4 portrait; margin: 0; }
+      body { background: #ffffff; }
+      .topbar, .editor-col, .preview-toolbar, .toast { display: none !important; }
+      .layout { display: block; padding: 0; margin: 0; max-width: 100%; }
+      .panel { border: none; box-shadow: none; padding: 0; border-radius: 0; }
+      .sheet-stage { background: #ffffff; border: none; padding: 0; overflow: visible; }
+      .print-sheet { box-shadow: none; width: 210mm; min-height: 297mm; padding: 10mm 12mm; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="topbar-title">
+        <span>🪪 Kartu Pelajar Siap Cetak</span>
+        <span class="topbar-badge">Ukuran ID-1 (85,6 × 54 mm) · A4</span>
+      </div>
+      <div class="topbar-actions">
+        <a id="btnBeranda" href="index.php" class="btn btn-ghost">🏠 Beranda</a>
+        <button type="button" class="btn btn-ghost" onclick="fetchFromSheets(true)">🔄 Muat dari Sheets</button>
+        <button type="button" class="btn btn-ghost" onclick="loadSampleStudents()">Isi Contoh Data</button>
+        <button type="button" class="btn btn-light" onclick="window.print()">🖨️ Cetak Kartu (A4)</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="layout">
+    <!-- KOLOM KIRI: FORM & DAFTAR SISWA -->
+    <section class="panel editor-col">
+      <h2 class="panel-title">Data Lembaga &amp; Siswa</h2>
+      <p class="panel-sub">Isi data sekolah dan siswa, lalu cetak langsung ke kertas A4 (bisa di-print ke PVC/ID card).</p>
+
+      <div class="form-grid">
+        <label class="form-full">Nama Sekolah / Madrasah
+          <input type="text" id="cfgSekolah" value="MIS MIFTAHUSSUDUR 01" oninput="syncAll()" />
+        </label>
+        <label>NSM / NPSN
+          <input type="text" id="cfgNsm" value="111235230057 / 60718268" oninput="syncAll()" />
+        </label>
+        <label>Tahun Pelajaran
+          <input type="text" id="cfgTp" value="2026/2027" oninput="syncAll()" />
+        </label>
+        <label class="form-full">Alamat Sekolah
+          <input type="text" id="cfgAlamat" value="Desa Dagangan, Kec. Parengan, Kab. Tuban" oninput="syncAll()" />
+        </label>
+        <label>Kota Tanda Tangan
+          <input type="text" id="cfgKota" value="Tuban" oninput="syncAll()" />
+        </label>
+        <label>Kepala Sekolah / Madrasah
+          <input type="text" id="cfgKepsek" value="Kepala Madrasah, S.Pd.I" oninput="syncAll()" />
+        </label>
+        <label>Logo Sekolah (Opsional)
+          <input type="file" id="cfgLogo" accept="image/*" onchange="handleImageUpload(this, 'logo')" />
+        </label>
+        <label>Warna Tema Kartu
+          <select id="cfgTema" onchange="syncAll()">
+            <option value="theme-emerald" selected>Hijau Zamrud</option>
+            <option value="theme-navy">Biru Tua</option>
+            <option value="theme-maroon">Merah Marun</option>
+          </select>
+        </label>
+        <label class="form-full">Ketentuan di Bagian Belakang Kartu
+          <textarea id="cfgKetentuan" oninput="syncAll()">1. Kartu ini berlaku selama yang bersangkutan terdaftar sebagai siswa aktif.
+2. Harap dikembalikan ke pihak sekolah apabila menemukan kartu yang hilang.
+3. Kartu wajib dibawa saat kegiatan akademik maupun ujian sekolah.</textarea>
+        </label>
+      </div>
+
+      <hr style="border:none; border-top:1px solid #e2e8f0; margin:14px 0;" />
+
+      <div class="form-grid">
+        <label>Filter Kelas (Input Data Siswa)
+          <select id="stFilterKelas" onchange="populateStudentDropdown()">
+            <option value="ALL">Semua Kelas</option>
+          </select>
+        </label>
+        <label>Pilih Siswa (dari Input Data Siswa)
+          <select id="stSelectSiswa" onchange="onSelectMasterSiswa()">
+            <option value="">-- Pilih Siswa --</option>
+          </select>
+        </label>
+        <label class="form-full">Nama Lengkap Siswa
+          <input type="text" id="stNama" placeholder="Pilih dari dropdown di atas atau ketik nama" oninput="previewCurrentInput()" />
+        </label>
+        <label>NIS / NISN
+          <input type="text" id="stNisn" placeholder="Contoh: 111235230057210001" oninput="previewCurrentInput()" />
+        </label>
+        <label>Kelas
+          <input type="text" id="stKelas" placeholder="Contoh: Kelas 4 - 4-A" oninput="previewCurrentInput()" />
+        </label>
+        <label>Tempat Lahir
+          <input type="text" id="stTmpLahir" placeholder="Contoh: Tuban" oninput="previewCurrentInput()" />
+        </label>
+        <label>Tanggal Lahir
+          <input type="date" id="stTglLahir" onchange="previewCurrentInput()" />
+        </label>
+        <label>Jenis Kelamin
+          <select id="stJk" onchange="previewCurrentInput()">
+            <option value="Laki-laki">Laki-laki</option>
+            <option value="Perempuan">Perempuan</option>
+          </select>
+        </label>
+        <label>Foto Siswa (Opsional)
+          <input type="file" id="stFoto" accept="image/*" onchange="handleImageUpload(this, 'foto')" />
+        </label>
+        <label class="form-full">Alamat Siswa
+          <input type="text" id="stAlamat" placeholder="Contoh: Ds. Dagangan RT 02 RW 01, Parengan" oninput="previewCurrentInput()" />
+        </label>
+      </div>
+
+      <div class="form-actions">
+        <button type="button" class="btn" onclick="addOrUpdateStudent()">+ Simpan ke Daftar Cetak</button>
+        <button type="button" class="btn btn-outline" onclick="clearStudentForm()">Bersihkan Form</button>
+      </div>
+
+      <div class="roster-box">
+        <div class="roster-head">
+          <h3>Daftar Kartu Siap Cetak (<span id="rosterCount">0</span>)</h3>
+          <button type="button" class="btn btn-sm btn-danger" onclick="clearAllStudents()">Hapus Semua</button>
+        </div>
+        <div id="syncStatusNote" style="font-size:11.5px; color:#526071; margin-bottom:8px;">Sumber data: lokal / pratinjau.</div>
+        <div id="studentList" class="student-list"></div>
+      </div>
+    </section>
+
+    <!-- KOLOM KANAN: PRATINJAU LEMBAR CETAK A4 -->
+    <section class="panel">
+      <div class="preview-toolbar">
+        <div>
+          <h2 class="panel-title">Pratinjau Lembar Cetak (A4)</h2>
+          <p class="panel-sub" style="margin:0;">Menampilkan kartu depan &amp; belakang siap cetak (2 pasangan kartu per halaman A4).</p>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+          <label style="flex-direction:row; align-items:center; gap:6px; font-size:12px;">
+            Kelas:
+            <select id="filterKelas" style="width:auto; height:34px;" onchange="renderSheet()">
+              <option value="ALL" selected>Semua Kelas</option>
+            </select>
+          </label>
+          <label style="flex-direction:row; align-items:center; gap:6px; font-size:12px;">
+            Sisi Kartu:
+            <select id="sideMode" style="width:auto; height:34px;" onchange="renderSheet()">
+              <option value="both" selected>Depan &amp; Belakang</option>
+              <option value="front">Depan Saja</option>
+              <option value="back">Belakang Saja</option>
+            </select>
+          </label>
+          <label style="flex-direction:row; align-items:center; gap:6px; font-size:12px;">
+            Tata Letak:
+            <select id="layoutMode" style="width:auto; height:34px;" onchange="renderSheet()">
+              <option value="grid" selected>2 Kolom (A4)</option>
+              <option value="single">1 Kolom (Fokus)</option>
+            </select>
+          </label>
+        </div>
+      </div>
+
+      <div class="sheet-stage">
+        <div id="printSheet" class="print-sheet"></div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    wajibLogin();
+    const ACTIVE_TENANT_ID = getTenantId();
+
+    const STORAGE_KEY = ACTIVE_TENANT_ID ? ('kartu_pelajar_siap_cetak_v1_' + ACTIVE_TENANT_ID) : 'kartu_pelajar_siap_cetak_v1';
+    let LOGO_DATA_URL = '';
+    let DRAFT_PHOTO_URL = '';
+    let MASTER_STUDENTS = [];
+    let STUDENTS = [];
+    let EDIT_INDEX = -1;
+
+    function getBerandaUrl() {
+      return 'index.php';
+    }
+
+    function initBerandaLink() {
+      const link = document.getElementById('btnBeranda');
+      if (link) {
+        link.href = 'index.php';
+      }
+    }
+
+    function goToBeranda(e) {
+      if (e) e.preventDefault();
+      window.location.href = 'index.php';
+      return false;
+    }
+
+    const BULAN_ID = {
+      '01': 'Januari', '02': 'Februari', '03': 'Maret', '04': 'April',
+      '05': 'Mei', '06': 'Juni', '07': 'Juli', '08': 'Agustus',
+      '09': 'September', '10': 'Oktober', '11': 'November', '12': 'Desember'
+    };
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      if (!el) return;
+      el.textContent = msg;
+      el.style.display = 'block';
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => { el.style.display = 'none'; }, 2800);
+    }
+
+    function esc(str) {
+      return String(str == null ? '' : str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function formatTglIndo(iso) {
+      if (!iso) return '-';
+      const parts = String(iso).split('-');
+      if (parts.length !== 3) return iso;
+      return `${Number(parts[2])} ${BULAN_ID[parts[1]] || parts[1]} ${parts[0]}`;
+    }
+
+    function handleImageUpload(input, target) {
+      const file = input && input.files && input.files[0];
+      if (!file) return;
+      if (file.size > 2 * 1024 * 1024) {
+        showToast('Ukuran gambar maksimal 2 MB.');
+        input.value = '';
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        const res = (e.target && e.target.result) || '';
+        if (target === 'logo') {
+          LOGO_DATA_URL = res;
+          saveState();
+          renderSheet();
+          showToast('Logo sekolah diperbarui.');
+        } else if (target === 'foto') {
+          DRAFT_PHOTO_URL = res;
+          renderSheet();
+          showToast('Foto siswa siap disimpan.');
+        }
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function getConfig() {
+      return {
+        sekolah: (document.getElementById('cfgSekolah').value || '').trim() || 'NAMA SEKOLAH / MADRASAH',
+        nsm: (document.getElementById('cfgNsm').value || '').trim() || '-',
+        tp: (document.getElementById('cfgTp').value || '').trim() || '2026/2027',
+        alamat: (document.getElementById('cfgAlamat').value || '').trim() || '-',
+        kota: (document.getElementById('cfgKota').value || '').trim() || 'Kota',
+        kepsek: (document.getElementById('cfgKepsek').value || '').trim() || 'Kepala Sekolah',
+        tema: document.getElementById('cfgTema').value || 'theme-emerald',
+        ketentuan: document.getElementById('cfgKetentuan').value || ''
+      };
+    }
+
+    function getDraftStudent() {
+      const nama = (document.getElementById('stNama').value || '').trim();
+      const nisn = (document.getElementById('stNisn').value || '').trim();
+      const kelas = (document.getElementById('stKelas').value || '').trim();
+      const tmpLahir = (document.getElementById('stTmpLahir').value || '').trim();
+      const tglLahir = document.getElementById('stTglLahir').value || '';
+      const jk = document.getElementById('stJk').value || 'Laki-laki';
+      const alamat = (document.getElementById('stAlamat').value || '').trim();
+
+      const hasAny = nama || nisn || kelas || tmpLahir || tglLahir || alamat || DRAFT_PHOTO_URL;
+      if (!hasAny) return null;
+
+      return {
+        nama: nama || 'Nama Lengkap Siswa',
+        nisn: nisn || '-',
+        kelas: kelas || '-',
+        tmpLahir: tmpLahir || '-',
+        tglLahir: tglLahir,
+        jk,
+        alamat: alamat || '-',
+        foto: DRAFT_PHOTO_URL
+      };
+    }
+
+    function addOrUpdateStudent() {
+      const nama = (document.getElementById('stNama').value || '').trim();
+      if (!nama) {
+        showToast('Nama lengkap siswa wajib diisi.');
+        return;
+      }
+
+      const student = {
+        nama,
+        nisn: (document.getElementById('stNisn').value || '').trim() || '-',
+        kelas: (document.getElementById('stKelas').value || '').trim() || '-',
+        tmpLahir: (document.getElementById('stTmpLahir').value || '').trim() || '-',
+        tglLahir: document.getElementById('stTglLahir').value || '',
+        jk: document.getElementById('stJk').value || 'Laki-laki',
+        alamat: (document.getElementById('stAlamat').value || '').trim() || '-',
+        foto: DRAFT_PHOTO_URL
+      };
+
+      if (EDIT_INDEX >= 0 && STUDENTS[EDIT_INDEX]) {
+        STUDENTS[EDIT_INDEX] = student;
+        showToast('Data kartu siswa diperbarui.');
+      } else {
+        STUDENTS.push(student);
+        showToast('Siswa ditambahkan ke daftar cetak.');
+      }
+
+      clearStudentForm();
+      saveState();
+      renderRoster();
+      renderSheet();
+    }
+
+    function editStudent(idx) {
+      const s = STUDENTS[idx];
+      if (!s) return;
+      EDIT_INDEX = idx;
+      document.getElementById('stNama').value = s.nama || '';
+      document.getElementById('stNisn').value = s.nisn === '-' ? '' : (s.nisn || '');
+      document.getElementById('stKelas').value = s.kelas === '-' ? '' : (s.kelas || '');
+      document.getElementById('stTmpLahir').value = s.tmpLahir === '-' ? '' : (s.tmpLahir || '');
+      document.getElementById('stTglLahir').value = s.tglLahir || '';
+      document.getElementById('stJk').value = s.jk || 'Laki-laki';
+      document.getElementById('stAlamat').value = s.alamat === '-' ? '' : (s.alamat || '');
+      DRAFT_PHOTO_URL = s.foto || '';
+      document.getElementById('stFoto').value = '';
+      renderRoster();
+      renderSheet();
+      showToast('Mode edit: ' + s.nama);
+    }
+
+    function deleteStudent(idx) {
+      if (!STUDENTS[idx]) return;
+      STUDENTS.splice(idx, 1);
+      if (EDIT_INDEX === idx) EDIT_INDEX = -1;
+      saveState();
+      renderRoster();
+      renderSheet();
+      showToast('Kartu siswa dihapus.');
+    }
+
+    function clearStudentForm() {
+      EDIT_INDEX = -1;
+      ['stNama', 'stNisn', 'stKelas', 'stTmpLahir', 'stTglLahir', 'stAlamat', 'stFoto'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = '';
+      });
+      document.getElementById('stJk').value = 'Laki-laki';
+      DRAFT_PHOTO_URL = '';
+      renderRoster();
+      renderSheet();
+    }
+
+    function clearAllStudents() {
+      if (!STUDENTS.length) return;
+      STUDENTS = [];
+      EDIT_INDEX = -1;
+      saveState();
+      renderRoster();
+      renderSheet();
+      showToast('Semua daftar kartu dikosongkan.');
+    }
+
+    function loadSampleStudents() {
+      STUDENTS = [
+        {
+          nama: 'AHMAD FAUZI',
+          nisn: '111235230057210001',
+          kelas: 'Kelas 4 - 4-A',
+          tmpLahir: 'Tuban',
+          tglLahir: '2016-05-14',
+          jk: 'Laki-laki',
+          alamat: 'Ds. Dagangan RT 02 RW 01, Parengan',
+          foto: ''
+        },
+        {
+          nama: 'SITI AMINAH',
+          nisn: '111235230057210002',
+          kelas: 'Kelas 4 - 4-A',
+          tmpLahir: 'Bojonegoro',
+          tglLahir: '2016-08-22',
+          jk: 'Perempuan',
+          alamat: 'Ds. Dagangan RT 04 RW 02, Parengan',
+          foto: ''
+        }
+      ];
+      if (!MASTER_STUDENTS.length) {
+        MASTER_STUDENTS = STUDENTS.map(s => Object.assign({}, s));
+      }
+      populateStudentDropdown();
+      saveState();
+      renderRoster();
+      renderSheet();
+      showToast('Contoh 2 kartu pelajar dimuat.');
+    }
+
+    function renderRoster() {
+      const listEl = document.getElementById('studentList');
+      const countEl = document.getElementById('rosterCount');
+      if (countEl) countEl.textContent = String(STUDENTS.length);
+      if (!listEl) return;
+
+      if (!STUDENTS.length) {
+        listEl.innerHTML = '<div style="padding:14px; text-align:center; color:#64748b; font-size:12px;">Belum ada siswa tersimpan. Ketik data di atas untuk melihat pratinjau langsung atau klik "+ Simpan ke Daftar Cetak".</div>';
+        return;
+      }
+
+      listEl.innerHTML = STUDENTS.map((s, idx) => `
+        <div class="student-item ${idx === EDIT_INDEX ? 'active' : ''}">
+          <div>
+            <div class="student-name">${idx + 1}. ${esc(s.nama)}</div>
+            <div class="student-meta">NISN: ${esc(s.nisn)} · ${esc(s.kelas)}</div>
+          </div>
+          <div style="display:flex; gap:5px;">
+            <button type="button" class="btn btn-sm btn-outline" onclick="editStudent(${idx})">Edit</button>
+            <button type="button" class="btn btn-sm btn-danger" onclick="deleteStudent(${idx})">Hapus</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function buildFrontCard(cfg, s) {
+      const ttl = (s.tmpLahir && s.tmpLahir !== '-')
+        ? `${s.tmpLahir}, ${formatTglIndo(s.tglLahir)}`
+        : formatTglIndo(s.tglLahir);
+
+      const logoHtml = LOGO_DATA_URL
+        ? `<img class="card-logo" src="${LOGO_DATA_URL}" alt="Logo" />`
+        : `<div class="card-logo-placeholder">${esc(cfg.sekolah.charAt(0) || 'S')}</div>`;
+
+      const photoHtml = s.foto
+        ? `<img src="${s.foto}" alt="Foto Siswa" />`
+        : `<span>Pas Foto<br/>3×4</span>`;
+
+      return `
+        <div class="id-card ${esc(cfg.tema)}">
+          <div class="card-header">
+            ${logoHtml}
+            <div class="card-school-wrap">
+              <div class="card-label-top">Kartu Tanda Pelajar</div>
+              <div class="card-school-name">${esc(cfg.sekolah)}</div>
+              <div class="card-school-addr">${esc(cfg.alamat)} · NSM/NPSN: ${esc(cfg.nsm)}</div>
+            </div>
+          </div>
+
+          <div class="card-body">
+            <div class="card-photo-box">${photoHtml}</div>
+            <div class="card-fields">
+              <div class="card-student-name">${esc(s.nama)}</div>
+              <div class="card-row"><span class="card-row-key">NIS / NISN</span><span>:</span><span class="card-row-val">${esc(s.nisn)}</span></div>
+              <div class="card-row"><span class="card-row-key">Kelas</span><span>:</span><span class="card-row-val">${esc(s.kelas)}</span></div>
+              <div class="card-row"><span class="card-row-key">TTL</span><span>:</span><span class="card-row-val">${esc(ttl)}</span></div>
+              <div class="card-row"><span class="card-row-key">L / P</span><span>:</span><span class="card-row-val">${esc(s.jk)}</span></div>
+              <div class="card-row"><span class="card-row-key">Alamat</span><span>:</span><span class="card-row-val">${esc(s.alamat)}</span></div>
+            </div>
+          </div>
+
+          <div class="card-footer">
+            <div class="card-valid">TP ${esc(cfg.tp)}</div>
+            <div class="card-sig">
+              <div>${esc(cfg.kota)}, Kepala Madrasah</div>
+              <div class="card-sig-name">${esc(cfg.kepsek)}</div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function buildBackCard(cfg, s) {
+      const lines = String(cfg.ketentuan || '')
+        .split(/\r?\n/)
+        .map(l => l.trim())
+        .filter(Boolean);
+
+      const rulesHtml = lines.length
+        ? `<ol class="card-back-rules">${lines.map(l => `<li>${esc(l.replace(/^\d+[\.)]\s*/, ''))}</li>`).join('')}</ol>`
+        : `<p style="margin:0;">Kartu ini berlaku sebagai identitas resmi siswa selama mengikuti kegiatan belajar mengajar.</p>`;
+
+      return `
+        <div class="id-card card-back ${esc(cfg.tema)}">
+          <div class="card-back-bar">
+            <span>TATA TERTIB &amp; KETENTUAN KARTU</span>
+            <span>${esc(cfg.tp)}</span>
+          </div>
+          <div class="card-back-body">
+            ${rulesHtml}
+            <div class="card-back-bottom">
+              <span>Pemegang: <b>${esc(s.nama)}</b> (${esc(s.nisn)})</span>
+              <span>${esc(cfg.sekolah)}</span>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function populateClassFilter() {
+      const sel = document.getElementById('filterKelas');
+      if (!sel) return;
+      const prev = sel.value || 'ALL';
+      const set = new Set();
+      STUDENTS.forEach(s => {
+        const k = String(s.kelas || '').trim();
+        if (k && k !== '-') set.add(k);
+      });
+      const sorted = Array.from(set).sort();
+      sel.innerHTML = '<option value="ALL">Semua Kelas</option>' +
+        sorted.map(k => `<option value="${esc(k)}">${esc(k)}</option>`).join('');
+      if (prev === 'ALL' || sorted.includes(prev)) {
+        sel.value = prev;
+      } else {
+        sel.value = 'ALL';
+      }
+    }
+
+    function renderSheet() {
+      const sheet = document.getElementById('printSheet');
+      if (!sheet) return;
+
+      populateClassFilter();
+      const cfg = getConfig();
+      const sideMode = document.getElementById('sideMode').value || 'both';
+      const layoutMode = document.getElementById('layoutMode').value || 'grid';
+      const selectedKelas = (document.getElementById('filterKelas') && document.getElementById('filterKelas').value) || 'ALL';
+      sheet.classList.toggle('single-mode', layoutMode === 'single');
+
+      const filteredStudents = selectedKelas === 'ALL'
+        ? STUDENTS
+        : STUDENTS.filter(s => String(s.kelas || '').trim() === selectedKelas);
+
+      const draft = getDraftStudent();
+      const cardsToRender = filteredStudents.length
+        ? filteredStudents
+        : (draft ? [draft] : (STUDENTS.length ? [] : [
+            {
+              nama: 'NAMA LENGKAP SISWA',
+              nisn: '111235230057210001',
+              kelas: 'Kelas 4 - 4-A',
+              tmpLahir: 'Tuban',
+              tglLahir: '2016-05-14',
+              jk: 'Laki-laki',
+              alamat: 'Ds. Dagangan, Kec. Parengan',
+              foto: ''
+            }
+          ]));
+
+      sheet.innerHTML = cardsToRender.map(s => {
+        const front = (sideMode === 'both' || sideMode === 'front') ? buildFrontCard(cfg, s) : '';
+        const back = (sideMode === 'both' || sideMode === 'back') ? buildBackCard(cfg, s) : '';
+        return `<div class="card-pair">${front}${back}</div>`;
+      }).join('');
+    }
+
+    function previewCurrentInput() {
+      renderSheet();
+    }
+
+    function saveState() {
+      try {
+        const payload = {
+          cfg: getConfig(),
+          logo: LOGO_DATA_URL,
+          students: STUDENTS
+        };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+      } catch (e) {}
+    }
+
+    function setSyncNote(text) {
+      const el = document.getElementById('syncStatusNote');
+      if (el) el.textContent = text;
+    }
+
+    function normalizeDateInput(val) {
+      const s = String(val || '').trim();
+      if (!s) return '';
+      if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+      const d = new Date(s);
+      if (!isNaN(d.getTime())) {
+        const yyyy = d.getFullYear();
+        const mm = String(d.getMonth() + 1).padStart(2, '0');
+        const dd = String(d.getDate()).padStart(2, '0');
+        return `${yyyy}-${mm}-${dd}`;
+      }
+      return '';
+    }
+
+    function populateStudentDropdown() {
+      const kelasSel = document.getElementById('stFilterKelas');
+      const siswaSel = document.getElementById('stSelectSiswa');
+      if (!siswaSel) return;
+
+      const selectedKelas = kelasSel ? (kelasSel.value || 'ALL') : 'ALL';
+      if (kelasSel) {
+        const kelasSet = new Set();
+        MASTER_STUDENTS.forEach(s => {
+          const k = String(s.kelas || '').trim();
+          if (k && k !== '-') kelasSet.add(k);
+        });
+        const sortedKelas = Array.from(kelasSet).sort();
+        kelasSel.innerHTML = '<option value="ALL">Semua Kelas</option>' +
+          sortedKelas.map(k => `<option value="${esc(k)}">${esc(k)}</option>`).join('');
+        if (selectedKelas === 'ALL' || sortedKelas.includes(selectedKelas)) {
+          kelasSel.value = selectedKelas;
+        } else {
+          kelasSel.value = 'ALL';
+        }
+      }
+
+      const activeFilter = kelasSel ? (kelasSel.value || 'ALL') : 'ALL';
+      const filtered = MASTER_STUDENTS
+        .map((s, idx) => ({ s, idx }))
+        .filter(({ s }) => activeFilter === 'ALL' || String(s.kelas || '').trim() === activeFilter);
+
+      siswaSel.innerHTML = `<option value="">-- Pilih Siswa (${filtered.length}) --</option>` +
+        filtered.map(({ s, idx }) => {
+          const label = `${s.nama}${s.kelas && s.kelas !== '-' ? ' (' + s.kelas + ')' : ''}`;
+          return `<option value="${idx}">${esc(label)}</option>`;
+        }).join('');
+    }
+
+    function onSelectMasterSiswa() {
+      const siswaSel = document.getElementById('stSelectSiswa');
+      if (!siswaSel) return;
+      const rawIdx = siswaSel.value;
+      if (rawIdx === '') return;
+
+      const s = MASTER_STUDENTS[Number(rawIdx)];
+      if (!s) return;
+
+      document.getElementById('stNama').value = s.nama || '';
+      document.getElementById('stNisn').value = (s.nisn && s.nisn !== '-') ? s.nisn : '';
+      document.getElementById('stKelas').value = (s.kelas && s.kelas !== '-') ? s.kelas : '';
+      document.getElementById('stTmpLahir').value = (s.tmpLahir && s.tmpLahir !== '-') ? s.tmpLahir : '';
+      document.getElementById('stTglLahir').value = s.tglLahir || '';
+
+      const jkVal = String(s.jk || '').toLowerCase();
+      if (jkVal.startsWith('p') || jkVal.includes('wanita') || jkVal.includes('perempuan')) {
+        document.getElementById('stJk').value = 'Perempuan';
+      } else {
+        document.getElementById('stJk').value = 'Laki-laki';
+      }
+
+      document.getElementById('stAlamat').value = (s.alamat && s.alamat !== '-') ? s.alamat : '';
+      DRAFT_PHOTO_URL = s.foto || '';
+      document.getElementById('stFoto').value = '';
+      previewCurrentInput();
+      showToast('Data siswa dimuat: ' + s.nama);
+    }
+
+    function applySheetsPayload(data, notifyUser) {
+      if (!data || typeof data !== 'object') return false;
+      const p = data.profil || {};
+      if (p.namaUnit) document.getElementById('cfgSekolah').value = String(p.namaUnit).trim();
+      if (p.nomorUnit) document.getElementById('cfgNsm').value = String(p.nomorUnit).trim();
+      if (p.tahunPelajaran) document.getElementById('cfgTp').value = String(p.tahunPelajaran).trim();
+      if (p.alamat) document.getElementById('cfgAlamat').value = String(p.alamat).trim();
+      if (p.kota) document.getElementById('cfgKota').value = String(p.kota).trim();
+      if (p.kepalaUnit) document.getElementById('cfgKepsek').value = String(p.kepalaUnit).trim();
+
+      const rawSiswa = Array.isArray(data.siswa) ? data.siswa : [];
+      const mapped = rawSiswa
+        .map(item => ({
+          nama: String((item && item.nama) || '').trim(),
+          nisn: String((item && item.nisn) || '').trim() || '-',
+          kelas: String((item && item.kelas) || '').trim() || '-',
+          tmpLahir: String((item && item.tempatLahir) || '').trim() || '-',
+          tglLahir: normalizeDateInput(item && item.tanggalLahir),
+          jk: String((item && item.jenisKelamin) || '').trim() || 'Laki-laki',
+          alamat: String((item && item.alamat) || '').trim() || '-',
+          foto: ''
+        }))
+        .filter(s => s.nama);
+
+      MASTER_STUDENTS = mapped;
+      populateStudentDropdown();
+      if (mapped.length > 0) {
+        STUDENTS = mapped.map(s => Object.assign({}, s));
+        setSyncNote(`Terhubung ke Google Sheets (${STUDENTS.length} siswa dari Input Data Siswa).`);
+      } else {
+        setSyncNote('Terhubung ke Google Sheets, tetapi daftar siswa di Input Data Siswa masih kosong.');
+      }
+
+      EDIT_INDEX = -1;
+      saveState();
+      renderRoster();
+      renderSheet();
+      if (notifyUser) {
+        showToast(`Memuat ${mapped.length} data siswa dari Google Sheets.`);
+      }
+      return true;
+    }
+
+    function fetchFromSheets(notifyUser) {
+      if (!ACTIVE_TENANT_ID) {
+        setSyncNote('Sesi lembaga tidak ditemukan. Silakan login ulang melalui halaman Beranda.');
+        if (notifyUser) showToast('Sesi lembaga tidak valid. Silakan login ulang.');
+        return false;
+      }
+
+      setSyncNote('Menarik data siswa & profil dari server...');
+      callBackend('getKartuPelajarData', [])
+        .then(function (data) {
+          applySheetsPayload(data, notifyUser);
+        })
+        .catch(function (err) {
+          const msg = (err && err.message) ? err.message : String(err || 'Gagal memuat');
+          setSyncNote('Gagal memuat dari server: ' + msg);
+          if (notifyUser) showToast('Gagal menarik data: ' + msg);
+        });
+      return true;
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) {
+          loadSampleStudents();
+          return;
+        }
+        const data = JSON.parse(raw);
+        if (data.cfg) {
+          if (data.cfg.sekolah) document.getElementById('cfgSekolah').value = data.cfg.sekolah;
+          if (data.cfg.nsm) document.getElementById('cfgNsm').value = data.cfg.nsm;
+          if (data.cfg.tp) document.getElementById('cfgTp').value = data.cfg.tp;
+          if (data.cfg.alamat) document.getElementById('cfgAlamat').value = data.cfg.alamat;
+          if (data.cfg.kota) document.getElementById('cfgKota').value = data.cfg.kota;
+          if (data.cfg.kepsek) document.getElementById('cfgKepsek').value = data.cfg.kepsek;
+          if (data.cfg.tema) document.getElementById('cfgTema').value = data.cfg.tema;
+          if (typeof data.cfg.ketentuan === 'string') document.getElementById('cfgKetentuan').value = data.cfg.ketentuan;
+        }
+        LOGO_DATA_URL = data.logo || '';
+        STUDENTS = Array.isArray(data.students) ? data.students : [];
+        if (!MASTER_STUDENTS.length && STUDENTS.length) {
+          MASTER_STUDENTS = STUDENTS.map(s => Object.assign({}, s));
+        }
+      } catch (e) {
+        loadSampleStudents();
+      }
+    }
+
+    function syncAll() {
+      saveState();
+      renderSheet();
+    }
+
+    window.addEventListener('DOMContentLoaded', function () {
+      initBerandaLink();
+      loadState();
+      populateStudentDropdown();
+      renderRoster();
+      renderSheet();
+      fetchFromSheets(false);
+    });
+  </script>
+</body>
+</html>

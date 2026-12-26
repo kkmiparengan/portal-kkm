@@ -1,0 +1,1997 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Administrasi Evaluasi Semester</title>
+  <script src="js/api.js"></script>
+  <style>
+    :root {
+      --primary: #14532d;
+      --primary-light: #166534;
+      --accent: #0f766e;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --muted: #475569;
+      --danger: #b91c1c;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 13px;
+    }
+
+    /* TOPBAR & NAVIGATION */
+    .topbar {
+      background: var(--primary);
+      color: #fff;
+      padding: 10px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .btn-beranda {
+      background: #ffffff;
+      color: var(--primary);
+      text-decoration: none;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      border: 1px solid #dcfce7;
+      transition: 0.15s;
+      cursor: pointer;
+    }
+
+    .btn-beranda:hover { background: #dcfce7; }
+
+    .topbar-title h1 {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+    }
+
+    .topbar-title small {
+      color: #bbf7d0;
+      font-size: 11.5px;
+    }
+
+    .topbar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .badge-status {
+      background: rgba(255, 255, 255, 0.16);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      color: #ecfdf5;
+    }
+
+    .nav-tabs {
+      background: #fff;
+      border-bottom: 1px solid var(--border);
+      padding: 8px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      position: sticky;
+      top: 54px;
+      z-index: 40;
+    }
+
+    .tab-btn {
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--text);
+      padding: 7px 11px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 600;
+      transition: 0.15s;
+    }
+
+    .tab-btn:hover { background: #e2e8f0; }
+
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    /* BUTTONS & INPUTS */
+    .btn {
+      border: none;
+      border-radius: 5px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-light); }
+    .btn-accent { background: var(--accent); color: #fff; }
+    .btn-outline { background: #fff; color: var(--text); border: 1px solid var(--border); }
+    .btn-outline:hover { background: #f1f5f9; }
+    .btn-danger { background: #fee2e2; color: var(--danger); border: 1px solid #fecaca; }
+    .btn-sm { padding: 4px 8px; font-size: 11px; }
+
+    input[type="text"],
+    input[type="number"],
+    input[type="date"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 5px 8px;
+      border: 1px solid #cbd5e1;
+      border-radius: 4px;
+      font-family: inherit;
+      font-size: 12px;
+      color: var(--text);
+      background: #fff;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: 2px solid #86efac;
+      border-color: var(--primary);
+    }
+
+    /* PAPER SHEET */
+    .workspace {
+      max-width: 1100px;
+      margin: 18px auto 50px;
+      padding: 0 14px;
+    }
+
+    .section-panel { display: none; }
+    .section-panel.active { display: block; }
+
+    .toolbar-panel {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 14px;
+      margin-bottom: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .paper-sheet {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 26px 32px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    }
+
+    /* KOP SURAT */
+    .kop-box {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      border-bottom: 3px double #000;
+      padding-bottom: 10px;
+      margin-bottom: 16px;
+    }
+
+    .kop-logo {
+      width: 68px;
+      height: 68px;
+      object-fit: contain;
+      flex-shrink: 0;
+    }
+
+    .kop-text { flex: 1; text-align: center; }
+
+    .kop-yayasan {
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    .kop-madrasah {
+      font-size: 17px;
+      font-weight: 800;
+      text-transform: uppercase;
+      margin: 2px 0;
+    }
+
+    .kop-meta { font-size: 11px; color: #1e293b; }
+
+    .doc-title { text-align: center; margin: 10px 0 16px; }
+    .doc-title h2 { margin: 0; font-size: 15px; text-transform: uppercase; text-decoration: underline; }
+    .doc-title p { margin: 4px 0 0; font-size: 12.5px; font-weight: 600; }
+
+    /* TABLES */
+    table.form-tbl {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 14px;
+      font-size: 12px;
+    }
+
+    table.form-tbl th, table.form-tbl td {
+      border: 1px solid #334155;
+      padding: 5px 7px;
+      vertical-align: middle;
+    }
+
+    table.form-tbl th {
+      background: #f1f5f9;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    table.meta-tbl {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 12px;
+      font-size: 12px;
+    }
+
+    table.meta-tbl td { padding: 3px 5px; vertical-align: middle; }
+
+    /* SIGNATURE BLOCK */
+    .ttd-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 30px;
+      margin-top: 24px;
+      page-break-inside: avoid;
+    }
+
+    .ttd-box { text-align: center; font-size: 12px; }
+    .ttd-space { height: 58px; }
+    .ttd-nama { font-weight: 700; text-decoration: underline; }
+
+    /* KARTU PESERTA GRID (8 KARTU PER HALAMAN F4) */
+    .kartu-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px 10px;
+    }
+
+    .kartu-item {
+      border: 1.5px solid #000;
+      border-radius: 6px;
+      padding: 6px 8px;
+      page-break-inside: avoid;
+      break-inside: avoid;
+      background: #fff;
+      font-family: "Times New Roman", Times, serif;
+      color: #000;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .kartu-head {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      border-bottom: 2px solid #000;
+      padding-bottom: 3px;
+      margin-bottom: 4px;
+    }
+
+    .kartu-head img { width: 28px; height: 28px; object-fit: contain; flex-shrink: 0; }
+    .kartu-head-text { flex: 1; text-align: center; line-height: 1.15; }
+    .kartu-head-yayasan { font-weight: 700; font-size: 8px; text-transform: uppercase; }
+    .kartu-head-madrasah { font-weight: 800; font-size: 10px; text-transform: uppercase; margin: 1px 0; }
+    .kartu-head-nsm { font-size: 7.5px; }
+
+    .kartu-sub-judul {
+      text-align: center;
+      font-weight: 700;
+      font-size: 8.5px;
+      text-transform: uppercase;
+      text-decoration: underline;
+      margin-bottom: 4px;
+    }
+
+    .kartu-main-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 6px;
+    }
+
+    .kartu-body-tbl { flex: 1; font-size: 8.5px; line-height: 1.2; border-collapse: collapse; }
+    .kartu-body-tbl td { padding: 1px 1px; vertical-align: top; }
+    .kartu-body-tbl td.lbl-col { width: 68px; font-weight: 700; }
+    .kartu-body-tbl td.sep-col { width: 8px; text-align: center; }
+
+    .foto-box {
+      width: 46px;
+      height: 60px;
+      border: 1px solid #000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 7.5px;
+      color: #000;
+      text-align: center;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .kartu-divider-dashed { border-top: 1px dashed #475569; margin: 4px 0 3px; }
+    .kartu-foot-ttd { display: grid; grid-template-columns: 1fr 1fr; text-align: center; font-size: 8px; line-height: 1.15; }
+    .kartu-foot-space { height: 20px; }
+
+    /* RUANG UJIAN */
+    .kelas-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 10px; }
+    .kelas-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      padding: 4px 9px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      cursor: pointer;
+    }
+
+    .ruang-cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+
+    @media (max-width: 780px) {
+      .ruang-cards, .kartu-grid { grid-template-columns: 1fr; }
+    }
+
+    .ruang-card {
+      border: 1px solid #94a3b8;
+      border-radius: 6px;
+      padding: 12px;
+      background: #fff;
+      page-break-inside: avoid;
+      min-width: 0;
+    }
+
+    .ruang-card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid #cbd5e1;
+    }
+
+    .ruang-card table.form-tbl { font-size: 11.5px; }
+    .ruang-card table.form-tbl th, .ruang-card table.form-tbl td { padding: 4px 5px; }
+
+    /* MATRIKS JADWAL & PENGAWAS */
+    .kode-pengawas-print { display: none; font-weight: 700; font-size: 11px; text-align: center; }
+
+    .legend-pengawas-box {
+      margin-top: 12px;
+      border: 1px solid #334155;
+      border-radius: 4px;
+      padding: 8px 10px;
+      background: #f8fafc;
+      font-size: 11px;
+      page-break-inside: avoid;
+    }
+
+    .legend-pengawas-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px 12px;
+      margin-top: 5px;
+    }
+
+    .mode-jadwal-tanpa-pengawas .kolom-pengawas-cell,
+    .mode-jadwal-tanpa-pengawas #legendPengawasContainer,
+    .mode-jadwal-tanpa-pengawas #ctrlRuangJadwal {
+      display: none !important;
+    }
+
+    .catatan-jadwal-box { margin-top: 10px; font-size: 12px; line-height: 1.5; }
+    .catatan-jadwal-box textarea {
+      width: 100%;
+      font-family: inherit;
+      font-size: 12px;
+      line-height: 1.45;
+      border: 1px dashed #94a3b8;
+      border-radius: 4px;
+      padding: 6px 8px;
+      margin-top: 4px;
+    }
+
+    /* PRINT STYLES (F4) */
+    @page { size: 215mm 330mm; margin: 12mm 12mm 12mm 25mm; }
+
+    @media print {
+      body { background: #fff; margin: 0; padding: 0; }
+      .topbar, .nav-tabs, .toolbar-panel, .screen-only-ctrl, .pengawas-select-screen { display: none !important; }
+      .kode-pengawas-print { display: block !important; }
+      .legend-pengawas-box { background: #fff !important; border: 1px solid #000 !important; }
+      .catatan-jadwal-box textarea { border: none !important; padding: 0 !important; resize: none !important; overflow: hidden !important; }
+      .workspace { max-width: 100%; width: 100%; margin: 0; padding: 0; }
+      .paper-sheet { border: none; box-shadow: none; padding: 0; width: 100%; }
+      .ruang-cards { grid-template-columns: repeat(2, 1fr) !important; gap: 12px !important; }
+      .kartu-grid { grid-template-columns: repeat(2, 1fr) !important; gap: 5px 8px !important; }
+      .kartu-item { height: 73mm; padding: 5px 8px !important; }
+      input[type="text"], input[type="number"], select, textarea {
+        border: none !important;
+        background: transparent !important;
+        padding: 1px 2px !important;
+        appearance: none;
+        -webkit-appearance: none;
+      }
+      input::placeholder, textarea::placeholder { color: transparent !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- TOPBAR -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <button type="button" id="btnBerandaLink" class="btn-beranda" onclick="kembaliKeBeranda()">🏠 Beranda</button>
+      <div class="topbar-title">
+        <h1>ADMINISTRASI EVALUASI SEMESTER</h1>
+        <small id="topbarSub">Memuat profil lembaga dari Google Sheet...</small>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <span id="modeBadge" class="badge-status">Menghubungkan ke Sheet...</span>
+      <button type="button" class="btn btn-outline btn-sm" id="btnToggleLock" onclick="toggleLockState()">🔓 Kunci Edit</button>
+      <button type="button" class="btn btn-accent btn-sm" onclick="simpanKeSheetManual()">💾 Simpan ke Sheet</button>
+      <button type="button" class="btn btn-primary btn-sm" onclick="window.print()">🖨️ Cetak Dokumen Aktif</button>
+    </div>
+  </header>
+
+  <!-- NAVIGATION TABS -->
+  <nav class="nav-tabs">
+    <button type="button" class="tab-btn active" data-tab="tab-pengaturan" onclick="switchTab('tab-pengaturan', this)">1. Pengaturan</button>
+    <button type="button" class="tab-btn" data-tab="tab-proker" onclick="switchTab('tab-proker', this)">2. Program Kerja</button>
+    <button type="button" class="tab-btn" data-tab="tab-panitia" onclick="switchTab('tab-panitia', this)">3. Susunan Panitia</button>
+    <button type="button" class="tab-btn" data-tab="tab-ruang" onclick="switchTab('tab-ruang', this)">4. Pembagian Ruang</button>
+    <button type="button" class="tab-btn" data-tab="tab-kartu" onclick="switchTab('tab-kartu', this)">5. Kartu Peserta</button>
+    <button type="button" class="tab-btn" data-tab="tab-jadwal" onclick="switchTab('tab-jadwal', this)">6. Jadwal & Pengawas</button>
+    <button type="button" class="tab-btn" data-tab="tab-hadir-guru" onclick="switchTab('tab-hadir-guru', this)">7. Daftar Hadir Pengawas & Panitia</button>
+    <button type="button" class="tab-btn" data-tab="tab-hadir-siswa" onclick="switchTab('tab-hadir-siswa', this)">8. Daftar Hadir Peserta</button>
+    <button type="button" class="tab-btn" data-tab="tab-bap" onclick="switchTab('tab-bap', this)">9. Berita Acara (BAP)</button>
+    <button type="button" class="tab-btn" data-tab="tab-laporan" onclick="switchTab('tab-laporan', this)">10. Laporan Akhir</button>
+  </nav>
+
+  <main class="workspace">
+
+    <!-- TAB 1: PENGATURAN -->
+    <section id="tab-pengaturan" class="section-panel active">
+      <div class="toolbar-panel">
+        <div><strong>Pengaturan Umum Kegiatan Evaluasi</strong> — Data profil lembaga otomatis sinkron dari sheet <code>Profil_Madrasah</code>.</div>
+        <button type="button" class="btn btn-outline btn-sm" onclick="muatSemuaDataDariSheet()">🔄 Muat Ulang Profil Sheet</button>
+      </div>
+
+      <div class="paper-sheet">
+        <div class="kop-box" id="kop-pengaturan"></div>
+        <div class="doc-title"><h2>IDENTITAS KEGIATAN EVALUASI SEMESTER</h2></div>
+
+        <table class="form-tbl">
+          <tbody>
+            <tr>
+              <th style="width:240px;text-align:left;">Nama Kegiatan Ujian</th>
+              <td><input type="text" data-field="nama_ujian" placeholder="Contoh: Asesmen Sumatif Akhir Semester (ASAS)" /></td>
+            </tr>
+            <tr>
+              <th style="text-align:left;">Singkatan Ujian</th>
+              <td><input type="text" data-field="singkatan_ujian" placeholder="Contoh: ASAS / SAT / PAS / PAT" /></td>
+            </tr>
+            <tr>
+              <th style="text-align:left;">Semester</th>
+              <td>
+                <select data-field="semester">
+                  <option value="Ganjil">Ganjil</option>
+                  <option value="Genap">Genap</option>
+                </select>
+              </td>
+            </tr>
+            <tr>
+              <th style="text-align:left;">Tahun Pelajaran</th>
+              <td><input type="text" data-field="tahun_pelajaran" placeholder="2026/2027" /></td>
+            </tr>
+            <tr>
+              <th style="text-align:left;">Nomor SK Panitia</th>
+              <td><input type="text" data-field="nomor_sk" placeholder="Nomor SK Kepanitiaan" /></td>
+            </tr>
+            <tr>
+              <th style="text-align:left;">Tanggal SK / Penetapan</th>
+              <td><input type="text" data-field="tanggal_sk" placeholder="Contoh: 10 Desember 2026" /></td>
+            </tr>
+            <tr>
+              <th style="text-align:left;">Tempat Penetapan Surat</th>
+              <td><input type="text" data-field="tempat_surat" placeholder="Otomatis dari Kecamatan/Kabupaten Profil Madrasah" /></td>
+            </tr>
+            <tr>
+              <th style="text-align:left;">Tanggal Pelaksanaan Ujian</th>
+              <td><input type="text" data-field="rentang_tanggal" placeholder="Contoh: 1 s.d. 6 Desember 2026" /></td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:6px;padding:12px;margin-top:14px;">
+          <strong>Ringkasan Data Lembaga dari Sheet <code>Profil_Madrasah</code> (Read-Only):</strong>
+          <table class="meta-tbl" style="margin-top:6px;">
+            <tr>
+              <td style="width:170px;">Nama Yayasan</td>
+              <td>: <strong id="infoProfilYayasan">-</strong></td>
+              <td style="width:150px;">NSM / NPSN</td>
+              <td>: <strong id="infoProfilNsm">-</strong></td>
+            </tr>
+            <tr>
+              <td>Nama Madrasah</td>
+              <td>: <strong id="infoProfilMadrasah">-</strong></td>
+              <td>Kepala Madrasah</td>
+              <td>: <strong id="infoProfilKepala">-</strong></td>
+            </tr>
+            <tr>
+              <td>Alamat Lembaga</td>
+              <td colspan="3">: <span id="infoProfilAlamat">-</span></td>
+            </tr>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: PROGRAM KERJA -->
+    <section id="tab-proker" class="section-panel">
+      <div class="toolbar-panel">
+        <div><strong>Program Kerja Panitia</strong> — Tanda tangan Ketua Panitia otomatis diambil dari Susunan Panitia.</div>
+        <div style="display:flex;gap:6px;">
+          <button type="button" class="btn btn-primary btn-sm" onclick="tambahBarisProker()">+ Tambah Tahapan</button>
+        </div>
+      </div>
+
+      <div class="paper-sheet">
+        <div class="kop-box" id="kop-proker"></div>
+        <div class="doc-title">
+          <h2>PROGRAM KERJA PANITIA <span class="lbl-nama-ujian"></span></h2>
+          <p>SEMESTER <span class="lbl-semester"></span> TAHUN PELAJARAN <span class="lbl-tp"></span></p>
+        </div>
+
+        <table class="form-tbl">
+          <thead>
+            <tr>
+              <th style="width:40px;">No</th>
+              <th>Tahapan / Uraian Kegiatan</th>
+              <th style="width:170px;">Waktu Pelaksanaan</th>
+              <th style="width:180px;">Penanggung Jawab</th>
+              <th style="width:160px;">Keterangan</th>
+              <th style="width:45px;" class="screen-only-ctrl">Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="tbodyProker"></tbody>
+        </table>
+
+        <div class="ttd-grid">
+          <div class="ttd-box">
+            <div>Mengetahui,</div>
+            <div>Kepala Madrasah</div>
+            <div class="ttd-space"></div>
+            <div class="ttd-nama lbl-kepala-madrasah"></div>
+            <div class="lbl-nip-kepala"></div>
+          </div>
+          <div class="ttd-box">
+            <div><span class="lbl-tempat-surat"></span>, <span class="lbl-tanggal-sk"></span></div>
+            <div>Ketua Panitia</div>
+            <div class="ttd-space"></div>
+            <div class="ttd-nama lbl-ketua-panitia"></div>
+            <div class="lbl-nip-ketua"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: SUSUNAN PANITIA -->
+    <section id="tab-panitia" class="section-panel">
+      <div class="toolbar-panel">
+        <div><strong>Susunan Panitia Ujian</strong> — Baris berjabatan <b>Ketua</b> otomatis menjadi Ketua Panitia di semua dokumen.</div>
+        <div style="display:flex;gap:6px;">
+          <button type="button" class="btn btn-primary btn-sm" onclick="tambahBarisPanitia()">+ Tambah Anggota Panitia</button>
+        </div>
+      </div>
+
+      <div class="paper-sheet">
+        <div class="kop-box" id="kop-panitia"></div>
+        <div class="doc-title">
+          <h2>SUSUNAN PANITIA <span class="lbl-nama-ujian"></span></h2>
+          <p>Nomor SK: <span class="lbl-nomor-sk"></span> | Tahun Pelajaran <span class="lbl-tp"></span></p>
+        </div>
+
+        <table class="form-tbl">
+          <thead>
+            <tr>
+              <th style="width:40px;">No</th>
+              <th style="width:180px;">Jabatan Kepanitiaan</th>
+              <th style="width:240px;">Nama Guru / Pegawai</th>
+              <th>Uraian Tugas</th>
+              <th style="width:45px;" class="screen-only-ctrl">Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="tbodyPanitia"></tbody>
+        </table>
+
+        <div class="ttd-grid">
+          <div></div>
+          <div class="ttd-box">
+            <div>Ditetapkan di: <span class="lbl-tempat-surat"></span></div>
+            <div>Pada tanggal: <span class="lbl-tanggal-sk"></span></div>
+            <div>Kepala Madrasah,</div>
+            <div class="ttd-space"></div>
+            <div class="ttd-nama lbl-kepala-madrasah"></div>
+            <div class="lbl-nip-kepala"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: PEMBAGIAN RUANG -->
+    <section id="tab-ruang" class="section-panel">
+      <div class="toolbar-panel">
+        <div><strong>Pengaturan & Pembagian Ruang Ujian</strong></div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;">
+          <button type="button" class="btn btn-primary btn-sm" onclick="prosesBagiRuangUjian()">⚡ Bagi Ruang Otomatis</button>
+          <button type="button" class="btn btn-outline btn-sm" onclick="tambahRuangUjian()">+ Tambah Ruang</button>
+          <button type="button" class="btn btn-accent btn-sm" onclick="terapkanRuangKeKartuPeserta()">🪪 Kirim ke Kartu Peserta</button>
+          <button type="button" class="btn btn-outline btn-sm" onclick="terapkanRuangKeDaftarHadir()">📋 Kirim ke Daftar Hadir</button>
+        </div>
+      </div>
+
+      <div class="paper-sheet">
+        <div class="screen-only-ctrl" style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:6px;padding:12px;margin-bottom:14px;">
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin-bottom:10px;">
+            <div>
+              <label style="font-weight:600;font-size:11px;">Mode Pembagian</label>
+              <select id="ruangModeSelect" onchange="onRuangConfigChange()">
+                <option value="kelas">Per Kelas Asal</option>
+                <option value="acak">Gabung / Acak per Ruang</option>
+              </select>
+            </div>
+            <div>
+              <label style="font-weight:600;font-size:11px;">Strategi Acak</label>
+              <select id="ruangAcakStrategiSelect" onchange="onRuangConfigChange()">
+                <option value="gabung_acak">Acak Semua Kelas</option>
+                <option value="per_kelas_acak">Urut Kelas, Acak Siswa</option>
+                <option value="sebar_lp">Sebar Laki-laki / Perempuan</option>
+              </select>
+            </div>
+            <div>
+              <label style="font-weight:600;font-size:11px;">Kapasitas Default / Ruang</label>
+              <input type="number" id="ruangKapasitasDefault" min="1" value="20" onchange="onRuangConfigChange()" />
+            </div>
+            <div>
+              <label style="font-weight:600;font-size:11px;">Prefix Nomor Peserta</label>
+              <input type="text" id="ruangPrefixNo" value="PST-" onchange="onRuangConfigChange()" />
+            </div>
+          </div>
+
+          <div>
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <strong style="font-size:11.5px;">Pilih Kelas Peserta Ujian:</strong>
+              <div>
+                <button type="button" class="btn btn-outline btn-sm" onclick="setSemuaKelasRuang(true)">Pilih Semua</button>
+                <button type="button" class="btn btn-outline btn-sm" onclick="setSemuaKelasRuang(false)">Kosongkan</button>
+              </div>
+            </div>
+            <div id="ruangKelasChecklist" class="kelas-chips"></div>
+            <div id="ruangRingkasanInfo" style="font-size:11.5px;color:var(--primary);font-weight:600;"></div>
+          </div>
+        </div>
+
+        <div class="kop-box" id="kop-ruang"></div>
+        <div class="doc-title">
+          <h2>DAFTAR PEMBAGIAN RUANG PESERTA <span class="lbl-nama-ujian"></span></h2>
+          <p>SEMESTER <span class="lbl-semester"></span> TAHUN PELAJARAN <span class="lbl-tp"></span></p>
+        </div>
+
+        <div id="ruangDaftarContainer"></div>
+      </div>
+    </section>
+
+    <!-- TAB 5: KARTU PESERTA -->
+    <section id="tab-kartu" class="section-panel">
+      <div class="toolbar-panel">
+        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
+          <strong>Pilih Ruang:</strong>
+          <select id="kartuRuangSelect" style="width:200px;" onchange="onPilihRuangKartu(this.value)">
+            <option value="__ALL__">-- Semua Ruang Terbagi --</option>
+          </select>
+          <strong>Versi Kartu:</strong>
+          <select id="kartuModeSelect" style="width:185px;" onchange="onChangeKartuMode(this.value)">
+            <option value="offline">📄 Offline (Reguler)</option>
+            <option value="online">💻 Online (User/Pass = NSM)</option>
+          </select>
+          <span id="kartuInfoCount" style="font-size:11.5px;color:var(--muted);"></span>
+        </div>
+        <div style="display:flex;gap:6px;">
+          <button type="button" class="btn btn-primary btn-sm" onclick="window.print()">🖨️ Cetak Kartu Peserta</button>
+        </div>
+      </div>
+
+      <div class="paper-sheet">
+        <div id="kartuPesertaGrid" class="kartu-grid"></div>
+      </div>
+    </section>
+
+    <!-- TAB 6: JADWAL & PENGAWAS -->
+    <section id="tab-jadwal" class="section-panel">
+      <div class="toolbar-panel">
+        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
+          <strong>Versi Tampilan / Cetak:</strong>
+          <button type="button" id="btnJadwalTanpaPengawas" class="btn btn-outline btn-sm" onclick="setModeJadwal('tanpa_pengawas')">📄 Versi 1: Tanpa Pengawas</button>
+          <button type="button" id="btnJadwalDenganPengawas" class="btn btn-primary btn-sm" onclick="setModeJadwal('dengan_pengawas')">👥 Versi 2: Dengan Pengawas (R1–R6)</button>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;">
+          <span id="ctrlRuangJadwal" style="display:inline-flex;gap:4px;align-items:center;">
+            <button type="button" class="btn btn-accent btn-sm" onclick="tambahRuangDiJadwal()">+ Tambah Ruang</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="kurangiRuangDiJadwal()">− Kurangi Ruang</button>
+          </span>
+          <button type="button" class="btn btn-primary btn-sm" onclick="tambahBarisJadwal()">+ Tambah Baris Jadwal</button>
+        </div>
+      </div>
+
+      <div class="paper-sheet" id="sheetJadwal">
+        <div class="kop-box" id="kop-jadwal"></div>
+        <div class="doc-title">
+          <h2>JADWAL <span class="lbl-nama-ujian"></span></h2>
+          <p><span class="lbl-nama-madrasah"></span></p>
+          <p>TAHUN PELAJARAN <span class="lbl-tp"></span></p>
+        </div>
+
+        <table class="form-tbl">
+          <thead id="theadJadwal"></thead>
+          <tbody id="tbodyJadwal"></tbody>
+        </table>
+
+        <div class="catatan-jadwal-box">
+          <strong>Keterangan :</strong>
+          <textarea data-field="catatan_jadwal" rows="3" placeholder="* Kelas 3, 4 dan 5&#10;** Kelas 4, 5 dan 6"></textarea>
+        </div>
+
+        <div id="legendPengawasContainer"></div>
+
+        <div class="ttd-grid">
+          <div></div>
+          <div class="ttd-box">
+            <div><span class="lbl-tempat-surat"></span>, <span class="lbl-tanggal-sk"></span></div>
+            <div>Kepala Madrasah,</div>
+            <div class="ttd-space"></div>
+            <div class="ttd-nama lbl-kepala-madrasah"></div>
+            <div class="lbl-nip-kepala"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 7: DAFTAR HADIR PENGAWAS & PANITIA -->
+    <section id="tab-hadir-guru" class="section-panel">
+      <div class="toolbar-panel">
+        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
+          <strong>Pilih Hari / Tanggal (Otomatis dari Jadwal):</strong>
+          <select id="selectTanggalPengawas" style="width:260px;" onchange="onPilihTanggalPengawas(this.value, false)"></select>
+          <button type="button" class="btn btn-outline btn-sm" onclick="tarikUlangPengawasDariJadwal()">🔄 Tarik Ulang dari Jadwal</button>
+          <button type="button" class="btn btn-primary btn-sm" onclick="tambahBarisHadirPengawas()">+ Baris Pengawas</button>
+          <button type="button" class="btn btn-accent btn-sm" onclick="tambahBarisHadirPanitia()">+ Baris Panitia</button>
+        </div>
+      </div>
+
+      <div class="paper-sheet">
+        <div class="kop-box" id="kop-hadir-guru"></div>
+        <div class="doc-title">
+          <h2>DAFTAR HADIR PENGAWAS & PANITIA <span class="lbl-nama-ujian"></span></h2>
+          <p>Hari / Tanggal: <span id="lblTanggalHadirGuru">-</span> | Tahun Pelajaran <span class="lbl-tp"></span></p>
+        </div>
+
+        <h4 style="margin:8px 0 6px;">A. Daftar Hadir Pengawas Ruang</h4>
+        <table class="form-tbl">
+          <thead>
+            <tr>
+              <th style="width:36px;">No</th>
+              <th style="width:220px;">Nama Pengawas</th>
+              <th>Tugas Ruang / Jam / Mapel</th>
+              <th style="width:120px;">Jam Hadir</th>
+              <th style="width:120px;">Tanda Tangan</th>
+              <th style="width:40px;" class="screen-only-ctrl">Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="tbodyHadirPengawas"></tbody>
+        </table>
+
+        <h4 style="margin:14px 0 6px;">B. Daftar Hadir Panitia</h4>
+        <table class="form-tbl">
+          <thead>
+            <tr>
+              <th style="width:36px;">No</th>
+              <th style="width:220px;">Nama Panitia</th>
+              <th>Jabatan</th>
+              <th style="width:120px;">Jam Hadir</th>
+              <th style="width:120px;">Tanda Tangan</th>
+              <th style="width:40px;" class="screen-only-ctrl">Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="tbodyHadirPanitia"></tbody>
+        </table>
+
+        <div class="ttd-grid">
+          <div class="ttd-box">
+            <div>Mengetahui,</div>
+            <div>Kepala Madrasah</div>
+            <div class="ttd-space"></div>
+            <div class="ttd-nama lbl-kepala-madrasah"></div>
+            <div class="lbl-nip-kepala"></div>
+          </div>
+          <div class="ttd-box">
+            <div><span class="lbl-tempat-surat"></span>, <span id="lblTanggalTtdHadirGuru">-</span></div>
+            <div>Ketua Panitia</div>
+            <div class="ttd-space"></div>
+            <div class="ttd-nama lbl-ketua-panitia"></div>
+            <div class="lbl-nip-ketua"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 8: DAFTAR HADIR PESERTA -->
+    <section id="tab-hadir-siswa" class="section-panel">
+      <div class="toolbar-panel">
+        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
+          <strong>Pilih Ruang:</strong>
+          <select id="hadirSiswaRuangSelect" style="width:220px;" onchange="renderDaftarHadirPeserta()"></select>
+          <strong>Mata Pelajaran:</strong>
+          <input type="text" id="hadirSiswaMapel" style="width:200px;" placeholder="Nama Mapel" oninput="state.fields.hadir_mapel=this.value;saveState();" />
+        </div>
+      </div>
+
+      <div class="paper-sheet">
+        <div class="kop-box" id="kop-hadir-siswa"></div>
+        <div class="doc-title">
+          <h2>DAFTAR HADIR PESERTA <span class="lbl-nama-ujian"></span></h2>
+          <p><span id="lblHadirSiswaSub">Ruang: - | Tahun Pelajaran -</span></p>
+        </div>
+
+        <table class="form-tbl">
+          <thead>
+            <tr>
+              <th style="width:36px;">No</th>
+              <th style="width:110px;">No. Peserta</th>
+              <th style="width:100px;">NIS / NISN</th>
+              <th>Nama Peserta</th>
+              <th style="width:90px;">Kelas</th>
+              <th style="width:120px;">Tanda Tangan</th>
+              <th style="width:90px;">Ket.</th>
+            </tr>
+          </thead>
+          <tbody id="tbodyHadirSiswa"></tbody>
+        </table>
+
+        <div class="ttd-grid">
+          <div class="ttd-box">
+            <div>Pengawas Ruang,</div>
+            <div class="ttd-space"></div>
+            <div class="ttd-nama">( ........................................ )</div>
+          </div>
+          <div class="ttd-box">
+            <div><span class="lbl-tempat-surat"></span>, <span class="lbl-tanggal-sk"></span></div>
+            <div>Ketua Panitia,</div>
+            <div class="ttd-space"></div>
+            <div class="ttd-nama lbl-ketua-panitia"></div>
+            <div class="lbl-nip-ketua"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 9: BERITA ACARA PELAKSANAAN (BAP) -->
+    <section id="tab-bap" class="section-panel">
+      <div class="toolbar-panel">
+        <div><strong>Berita Acara Pelaksanaan Ujian (BAP)</strong> — Isi data ruang, jumlah peserta, dan catatan kejadian selama ujian.</div>
+      </div>
+
+      <div class="paper-sheet">
+        <div class="kop-box" id="kop-bap"></div>
+        <div class="doc-title">
+          <h2>BERITA ACARA PELAKSANAAN <span class="lbl-nama-ujian"></span></h2>
+          <p>SEMESTER <span class="lbl-semester"></span> TAHUN PELAJARAN <span class="lbl-tp"></span></p>
+        </div>
+
+        <p style="line-height:1.6;text-align:justify;">
+          Pada hari ini <input type="text" data-field="bap_hari" style="width:100px;display:inline-block;" placeholder="Senin" />,
+          tanggal <input type="text" data-field="bap_tanggal" style="width:140px;display:inline-block;" placeholder="1 Desember 2026" />,
+          bertempat di <strong class="lbl-nama-madrasah"></strong> telah dilaksanakan
+          <strong class="lbl-nama-ujian"></strong> dengan rincian sebagai berikut:
+        </p>
+
+        <table class="form-tbl">
+          <tbody>
+            <tr>
+              <th style="width:240px;text-align:left;">Mata Pelajaran</th>
+              <td><input type="text" data-field="bap_mapel" placeholder="Contoh: Al-Qur'an Hadis" /></td>
+            </tr>
+            <tr>
+              <th style="text-align:left;">Waktu / Jam Ke-</th>
+              <td><input type="text" data-field="bap_waktu" placeholder="Contoh: 07.30 - 09.00 (Jam ke-1)" /></td>
+            </tr>
+            <tr>
+              <th style="text-align:left;">Ruang Ujian</th>
+              <td><input type="text" data-field="bap_ruang" placeholder="Contoh: Ruang 1" /></td>
+            </tr>
+            <tr>
+              <th style="text-align:left;">Jumlah Peserta Seharusnya</th>
+              <td><input type="number" data-field="bap_jml_seharusnya" placeholder="0" /></td>
+            </tr>
+            <tr>
+              <th style="text-align:left;">Jumlah Peserta Hadir</th>
+              <td><input type="number" data-field="bap_jml_hadir" placeholder="0" /></td>
+            </tr>
+            <tr>
+              <th style="text-align:left;">Jumlah Peserta Tidak Hadir</th>
+              <td><input type="number" data-field="bap_jml_absen" placeholder="0" /></td>
+            </tr>
+            <tr>
+              <th style="text-align:left;">No. Peserta Tidak Hadir</th>
+              <td><input type="text" data-field="bap_no_absen" placeholder="Contoh: PST-005, PST-012 (atau - jika nihil)" /></td>
+            </tr>
+            <tr>
+              <th style="text-align:left;">Catatan Kejadian Selama Ujian</th>
+              <td><textarea data-field="bap_catatan" rows="3" placeholder="Ujian berjalan tertib, aman, dan lancar tanpa kendala."></textarea></td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="ttd-grid">
+          <div class="ttd-box">
+            <div>Pengawas Ruang,</div>
+            <div class="ttd-space"></div>
+            <div class="ttd-nama">( ........................................ )</div>
+          </div>
+          <div class="ttd-box">
+            <div>Mengetahui,</div>
+            <div>Kepala Madrasah / Ketua Panitia</div>
+            <div class="ttd-space"></div>
+            <div class="ttd-nama lbl-kepala-madrasah"></div>
+            <div class="lbl-nip-kepala"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 10: LAPORAN AKHIR -->
+    <section id="tab-laporan" class="section-panel">
+      <div class="toolbar-panel">
+        <div><strong>Laporan Akhir Pelaksanaan Evaluasi</strong></div>
+      </div>
+
+      <div class="paper-sheet">
+        <div class="kop-box" id="kop-laporan"></div>
+        <div class="doc-title">
+          <h2>LAPORAN PELAKSANAAN <span class="lbl-nama-ujian"></span></h2>
+          <p>SEMESTER <span class="lbl-semester"></span> TAHUN PELAJARAN <span class="lbl-tp"></span></p>
+        </div>
+
+        <table class="form-tbl">
+          <tbody>
+            <tr>
+              <th style="width:220px;text-align:left;">1. Latar Belakang & Tujuan</th>
+              <td><textarea data-field="lap_latar" rows="3" placeholder="Ringkasan dasar pelaksanaan dan tujuan evaluasi semester..."></textarea></td>
+            </tr>
+            <tr>
+              <th style="text-align:left;">2. Waktu & Tempat Pelaksanaan</th>
+              <td><textarea data-field="lap_waktu" rows="2" placeholder="Hari, tanggal, dan tempat pelaksanaan..."></textarea></td>
+            </tr>
+            <tr>
+              <th style="text-align:left;">3. Rekapitulasi Peserta</th>
+              <td><textarea data-field="lap_peserta" rows="2" placeholder="Jumlah peserta terdaftar, hadir, dan susulan..."></textarea></td>
+            </tr>
+            <tr>
+              <th style="text-align:left;">4. Hambatan & Solusi</th>
+              <td><textarea data-field="lap_hambatan" rows="3" placeholder="Kendala yang dihadapi beserta tindak lanjutnya..."></textarea></td>
+            </tr>
+            <tr>
+              <th style="text-align:left;">5. Kesimpulan & Saran</th>
+              <td><textarea data-field="lap_saran" rows="3" placeholder="Kesimpulan umum dan saran perbaikan ke depan..."></textarea></td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="ttd-grid">
+          <div class="ttd-box">
+            <div>Mengetahui,</div>
+            <div>Kepala Madrasah</div>
+            <div class="ttd-space"></div>
+            <div class="ttd-nama lbl-kepala-madrasah"></div>
+            <div class="lbl-nip-kepala"></div>
+          </div>
+          <div class="ttd-box">
+            <div><span class="lbl-tempat-surat"></span>, <span class="lbl-tanggal-sk"></span></div>
+            <div>Ketua Panitia</div>
+            <div class="ttd-space"></div>
+            <div class="ttd-nama lbl-ketua-panitia"></div>
+            <div class="lbl-nip-ketua"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    // =========================================================================
+    // 1. KONEKSI MULTI-TENANT & HELPER SERVER (API PHP)
+    // =========================================================================
+    wajibLogin();
+    const ACTIVE_TENANT_ID = getTenantId();
+
+    function callSheet(funcName, args, onSuccess, onFailure) {
+      callBackend(funcName, args || [])
+        .then(res => { if (onSuccess) onSuccess(res); })
+        .catch(err => {
+          if (onFailure) onFailure(err);
+          else console.error(err);
+        });
+    }
+
+    // =========================================================================
+    // 2. STATE & MASTER DATA
+    // =========================================================================
+    let masterData = {
+      profil: {},
+      guruList: [],
+      siswaList: [],
+      kelasList: []
+    };
+
+    function createDefaultState() {
+      return {
+        locked: false,
+        kartuMode: "offline",
+        fields: {
+          nama_ujian: "Asesmen Sumatif Akhir Semester (ASAS)",
+          singkatan_ujian: "ASAS",
+          semester: "Ganjil",
+          tahun_pelajaran: "2026/2027",
+          nomor_sk: "",
+          tanggal_sk: "",
+          tempat_surat: "",
+          rentang_tanggal: "",
+          catatan_jadwal: "",
+          hadir_mapel: "",
+          bap_hari: "",
+          bap_tanggal: "",
+          bap_mapel: "",
+          bap_waktu: "",
+          bap_ruang: "",
+          bap_jml_seharusnya: "",
+          bap_jml_hadir: "",
+          bap_jml_absen: "",
+          bap_no_absen: "",
+          bap_catatan: "",
+          lap_latar: "",
+          lap_waktu: "",
+          lap_peserta: "",
+          lap_hambatan: "",
+          lap_saran: ""
+        },
+        proker: [
+          { kegiatan: "Rapat persiapan dan pembentukan panitia", waktu: "", pj: "Kepala Madrasah", ket: "" },
+          { kegiatan: "Penyusunan naskah soal dan kisi-kisi", waktu: "", pj: "Guru Mata Pelajaran", ket: "" },
+          { kegiatan: "Penggandaan soal dan penataan ruang ujian", waktu: "", pj: "Panitia", ket: "" },
+          { kegiatan: "Pelaksanaan ujian evaluasi semester", waktu: "", pj: "Pengawas & Panitia", ket: "" },
+          { kegiatan: "Koreksi, pengolahan nilai, dan pelaporan", waktu: "", pj: "Guru & Wali Kelas", ket: "" }
+        ],
+        panitia: [
+          { jabatan: "Penanggung Jawab", nama: "", tugas: "Bertanggung jawab atas seluruh kegiatan" },
+          { jabatan: "Ketua", nama: "", tugas: "Mengkoordinir seluruh pelaksanaan ujian" },
+          { jabatan: "Sekretaris", nama: "", tugas: "Mengelola administrasi dan persuratan" },
+          { jabatan: "Bendahara", nama: "", tugas: "Mengelola anggaran kegiatan ujian" }
+        ],
+        ruangConfig: {
+          mode: "kelas",
+          acakStrategi: "gabung_acak",
+          kapasitasDefault: 20,
+          prefixNo: "PST-",
+          selectedKelas: []
+        },
+        ruangList: [],
+        jadwalMode: "dengan_pengawas",
+        jadwalJumlahRuang: 4,
+        jadwalList: [
+          { hari_tgl: "Senin, 1 Desember 2026", jam: "07.30 - 09.00", mapel: "", pengawas: {} }
+        ],
+        hadirPengawasByDate: {},
+        hadirPanitia: []
+      };
+    }
+
+    let state = createDefaultState();
+    let saveTimer = null;
+
+    function esc(str) {
+      return String(str == null ? "" : str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function setBadge(txt) {
+      const el = document.getElementById("modeBadge");
+      if (el) el.textContent = txt;
+    }
+
+    // =========================================================================
+    // 3. INISIALISASI & KOMUNIKASI GOOGLE APPS SCRIPT
+    // =========================================================================
+    function muatSemuaDataDariSheet() {
+      setBadge("Memuat data Sheet...");
+      callSheet("getMasterEvaluasiData", [], res => {
+        if (res) {
+          masterData.profil = res.profil || res.lembaga || res.dataProfil || {};
+          masterData.guruList = Array.isArray(res.guruList) ? res.guruList
+            : (Array.isArray(res.guru) ? res.guru
+            : (Array.isArray(res.dataGuru) ? res.dataGuru : []));
+          masterData.siswaList = Array.isArray(res.siswaList) ? res.siswaList
+            : (Array.isArray(res.siswa) ? res.siswa
+            : (Array.isArray(res.dataSiswa) ? res.dataSiswa : []));
+          masterData.kelasList = Array.isArray(res.kelasList) ? res.kelasList
+            : (Array.isArray(res.kelas) ? res.kelas : []);
+
+          if (!masterData.kelasList.length && masterData.siswaList.length) {
+            const s = new Set();
+            masterData.siswaList.forEach(x => {
+              const k = x.kelas || x.Kelas || x.rombel || "";
+              if (k) s.add(String(k).trim());
+            });
+            masterData.kelasList = Array.from(s).sort();
+          }
+        }
+
+        callSheet("getEvaluasiSemesterState", [], saved => {
+          if (saved && typeof saved === "object") {
+            state = Object.assign(createDefaultState(), saved);
+            state.fields = Object.assign(createDefaultState().fields, saved.fields || {});
+            state.ruangConfig = Object.assign(createDefaultState().ruangConfig, saved.ruangConfig || {});
+          }
+          setBadge("Tersinkron ke Sheet");
+          renderSemua();
+        }, () => {
+          setBadge("Gagal muat state");
+          renderSemua();
+        });
+
+      }, err => {
+        setBadge("Error: " + (err && err.message ? err.message : "Gagal memuat"));
+        renderSemua();
+      });
+    }
+
+    function saveState() {
+      clearTimeout(saveTimer);
+      saveTimer = setTimeout(() => {
+        setBadge("Menyimpan...");
+        callSheet("saveEvaluasiSemesterState", [state],
+          () => setBadge("Tersimpan ke Sheet"),
+          () => setBadge("Gagal menyimpan")
+        );
+      }, 700);
+    }
+
+    function simpanKeSheetManual() {
+      setBadge("Menyimpan...");
+      callSheet("saveEvaluasiSemesterState", [state],
+        () => {
+          setBadge("Tersimpan ke Sheet");
+          alert("Data Evaluasi Semester berhasil disimpan ke Google Sheet.");
+        },
+        err => alert("Gagal menyimpan: " + (err && err.message ? err.message : err))
+      );
+    }
+
+    function kembaliKeBeranda() {
+      window.location.href = "index.php";
+    }
+
+    // =========================================================================
+    // 4. NAVIGASI TAB & LOCK
+    // =========================================================================
+    function switchTab(tabId, btnEl) {
+      document.querySelectorAll(".section-panel").forEach(p => p.classList.remove("active"));
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      const target = document.getElementById(tabId);
+      if (target) target.classList.add("active");
+      if (btnEl) btnEl.classList.add("active");
+    }
+
+    function toggleLockState() {
+      state.locked = !state.locked;
+      applyLockUI();
+      saveState();
+    }
+
+    function applyLockUI() {
+      const btn = document.getElementById("btnToggleLock");
+      if (btn) btn.textContent = state.locked ? "🔒 Buka Edit" : "🔓 Kunci Edit";
+      document.querySelectorAll("main input, main select, main textarea").forEach(el => {
+        if (
+          el.id === "kartuRuangSelect" ||
+          el.id === "kartuModeSelect" ||
+          el.id === "selectTanggalPengawas" ||
+          el.id === "hadirSiswaRuangSelect"
+        ) return;
+        el.disabled = !!state.locked;
+      });
+    }
+
+    // =========================================================================
+    // 5. KOP SURAT & LABEL GLOBAL
+    // =========================================================================
+    function getKopData_() {
+      const p = masterData.profil || {};
+      const f = state.fields || {};
+      return {
+        yayasan: p.nama_yayasan || p.yayasan || "",
+        madrasah: p.nama_madrasah || p.nama_sekolah || "",
+        nsm: p.nsm || "",
+        npsn: p.npsn || "",
+        alamat: p.alamat_lengkap || p.alamat_sekolah || p.alamat || "",
+        logo: p.logo_url || p.logo || "",
+        kepala: p.kepala_madrasah || p.nama_kepala || p.kepala_sekolah || p.kepala || "",
+        nipKepala: p.nip_kepala || p.nip_kepala_madrasah || "",
+        tempat: f.tempat_surat || p.kecamatan || p.kabupaten_kota || p.kabupaten || ""
+      };
+    }
+
+    function renderKop() {
+      const k = getKopData_();
+      const logoHtml = k.logo ? `<img class="kop-logo" src="${esc(k.logo)}" alt="Logo" />` : "";
+      const metaParts = [];
+      if (k.nsm) metaParts.push(`NSM: ${esc(k.nsm)}`);
+      if (k.npsn) metaParts.push(`NPSN: ${esc(k.npsn)}`);
+      const kopHtml = `
+        ${logoHtml}
+        <div class="kop-text">
+          ${k.yayasan ? `<div class="kop-yayasan">${esc(k.yayasan)}</div>` : ""}
+          <div class="kop-madrasah">${esc(k.madrasah || "NAMA MADRASAH")}</div>
+          ${metaParts.length ? `<div class="kop-meta">${metaParts.join(" | ")}</div>` : ""}
+          ${k.alamat ? `<div class="kop-meta">${esc(k.alamat)}</div>` : ""}
+        </div>
+      `;
+      document.querySelectorAll(".kop-box").forEach(el => { el.innerHTML = kopHtml; });
+
+      const sub = document.getElementById("topbarSub");
+      if (sub) sub.textContent = k.madrasah ? `${k.madrasah} (${k.nsm || "-"})` : "Profil belum dimuat";
+
+      const setTxt = (id, v) => { const e = document.getElementById(id); if (e) e.textContent = v || "-"; };
+      setTxt("infoProfilYayasan", k.yayasan);
+      setTxt("infoProfilMadrasah", k.madrasah);
+      setTxt("infoProfilNsm", [k.nsm, k.npsn].filter(Boolean).join(" / "));
+      setTxt("infoProfilKepala", k.kepala);
+      setTxt("infoProfilAlamat", k.alamat);
+    }
+
+    function getKetuaPanitia_() {
+      const list = Array.isArray(state.panitia) ? state.panitia : [];
+      const found = list.find(x => String(x.jabatan || "").toLowerCase().includes("ketua"));
+      return found ? (found.nama || "") : "";
+    }
+
+    function getNipByNama_(nama) {
+      if (!nama) return "";
+      const g = masterData.guruList.find(x => (x.nama || x.Nama || x.nama_guru || "") === nama);
+      return g ? (g.nip || g.NIP || "") : "";
+    }
+
+    function syncLabels() {
+      const k = getKopData_();
+      const f = state.fields || {};
+      const ketua = getKetuaPanitia_();
+      const nipKetua = getNipByNama_(ketua);
+
+      const map = {
+        "lbl-nama-ujian": f.nama_ujian || "",
+        "lbl-semester": (f.semester || "").toUpperCase(),
+        "lbl-tp": f.tahun_pelajaran || "",
+        "lbl-nomor-sk": f.nomor_sk || "-",
+        "lbl-tanggal-sk": f.tanggal_sk || "-",
+        "lbl-tempat-surat": k.tempat || "..........",
+        "lbl-nama-madrasah": k.madrasah || "",
+        "lbl-kepala-madrasah": k.kepala || "( .................... )",
+        "lbl-nip-kepala": k.nipKepala ? `NIP. ${k.nipKepala}` : "",
+        "lbl-ketua-panitia": ketua || "( .................... )",
+        "lbl-nip-ketua": nipKetua ? `NIP. ${nipKetua}` : ""
+      };
+
+      Object.keys(map).forEach(cls => {
+        document.querySelectorAll("." + cls).forEach(el => { el.textContent = map[cls]; });
+      });
+    }
+
+    function bindFields() {
+      document.querySelectorAll("[data-field]").forEach(el => {
+        const key = el.getAttribute("data-field");
+        if (state.fields[key] !== undefined) el.value = state.fields[key];
+        el.oninput = () => {
+          state.fields[key] = el.value;
+          syncLabels();
+          renderKop();
+          saveState();
+        };
+      });
+    }
+
+    // =========================================================================
+    // 6. PROGRAM KERJA & PANITIA
+    // =========================================================================
+    function renderProker() {
+      const tb = document.getElementById("tbodyProker");
+      if (!tb) return;
+      tb.innerHTML = (state.proker || []).map((r, i) => `
+        <tr>
+          <td style="text-align:center;">${i + 1}</td>
+          <td><input type="text" value="${esc(r.kegiatan)}" oninput="state.proker[${i}].kegiatan=this.value;saveState();" /></td>
+          <td><input type="text" value="${esc(r.waktu)}" oninput="state.proker[${i}].waktu=this.value;saveState();" /></td>
+          <td><input type="text" value="${esc(r.pj)}" oninput="state.proker[${i}].pj=this.value;saveState();" /></td>
+          <td><input type="text" value="${esc(r.ket)}" oninput="state.proker[${i}].ket=this.value;saveState();" /></td>
+          <td class="screen-only-ctrl" style="text-align:center;">
+            <button type="button" class="btn btn-danger btn-sm" onclick="state.proker.splice(${i},1);renderProker();saveState();">×</button>
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    function tambahBarisProker() {
+      state.proker.push({ kegiatan: "", waktu: "", pj: "", ket: "" });
+      renderProker();
+      saveState();
+    }
+
+    function getGuruOptionsHtml_(selected) {
+      const names = masterData.guruList.map(g => g.nama || g.Nama || g.nama_guru || "").filter(Boolean);
+      let opts = `<option value="">-- Pilih Guru --</option>`;
+      names.forEach(n => {
+        opts += `<option value="${esc(n)}" ${n === selected ? "selected" : ""}>${esc(n)}</option>`;
+      });
+      if (selected && !names.includes(selected)) {
+        opts += `<option value="${esc(selected)}" selected>${esc(selected)}</option>`;
+      }
+      return opts;
+    }
+
+    function renderPanitia() {
+      const tb = document.getElementById("tbodyPanitia");
+      if (!tb) return;
+      tb.innerHTML = (state.panitia || []).map((r, i) => `
+        <tr>
+          <td style="text-align:center;">${i + 1}</td>
+          <td><input type="text" value="${esc(r.jabatan)}" oninput="state.panitia[${i}].jabatan=this.value;syncLabels();renderHadirGuruTables(state.hadirPengawasByDate[document.getElementById('selectTanggalPengawas')?.value]||[]);saveState();" /></td>
+          <td>
+            <select onchange="state.panitia[${i}].nama=this.value;syncLabels();renderHadirGuruTables(state.hadirPengawasByDate[document.getElementById('selectTanggalPengawas')?.value]||[]);saveState();">
+              ${getGuruOptionsHtml_(r.nama)}
+            </select>
+          </td>
+          <td><input type="text" value="${esc(r.tugas)}" oninput="state.panitia[${i}].tugas=this.value;saveState();" /></td>
+          <td class="screen-only-ctrl" style="text-align:center;">
+            <button type="button" class="btn btn-danger btn-sm" onclick="state.panitia.splice(${i},1);renderPanitia();syncLabels();renderHadirGuruTables(state.hadirPengawasByDate[document.getElementById('selectTanggalPengawas')?.value]||[]);saveState();">×</button>
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    function tambahBarisPanitia() {
+      state.panitia.push({ jabatan: "Anggota", nama: "", tugas: "" });
+      renderPanitia();
+      saveState();
+    }
+
+    // =========================================================================
+    // 7. PEMBAGIAN RUANG, KARTU PESERTA (OFFLINE & ONLINE), & DAFTAR HADIR
+    // =========================================================================
+    function getSiswaNama_(s) { return s.nama || s.Nama || s.nama_siswa || ""; }
+    function getSiswaKelas_(s) { return String(s.kelas || s.Kelas || s.rombel || "").trim(); }
+    function getSiswaNis_(s) { return s.nis || s.NIS || s.nisn || s.NISN || ""; }
+    function getSiswaJk_(s) { return String(s.jk || s.JK || s.jenis_kelamin || "").trim().toUpperCase(); }
+
+    function renderRuangConfig() {
+      const cfg = state.ruangConfig || {};
+      const elMode = document.getElementById("ruangModeSelect");
+      const elStrat = document.getElementById("ruangAcakStrategiSelect");
+      const elKap = document.getElementById("ruangKapasitasDefault");
+      const elPref = document.getElementById("ruangPrefixNo");
+      if (elMode) elMode.value = cfg.mode || "kelas";
+      if (elStrat) elStrat.value = cfg.acakStrategi || "gabung_acak";
+      if (elKap) elKap.value = cfg.kapasitasDefault || 20;
+      if (elPref) elPref.value = cfg.prefixNo || "PST-";
+
+      const chips = document.getElementById("ruangKelasChecklist");
+      if (chips) {
+        const selected = new Set(cfg.selectedKelas || []);
+        chips.innerHTML = masterData.kelasList.map(k => `
+          <label class="kelas-chip">
+            <input type="checkbox" value="${esc(k)}" ${selected.has(k) ? "checked" : ""} onchange="toggleKelasRuang('${esc(k)}', this.checked)" />
+            ${esc(k)}
+          </label>
+        `).join("") || `<span style="font-size:11.5px;color:#64748b;">Belum ada data kelas dari sheet Siswa.</span>`;
+      }
+
+      const totalPeserta = (state.ruangList || []).reduce((acc, r) => acc + (r.peserta || []).length, 0);
+      const info = document.getElementById("ruangRingkasanInfo");
+      if (info) info.textContent = `Terbagi: ${(state.ruangList || []).length} ruang | Total peserta: ${totalPeserta} siswa.`;
+    }
+
+    function onRuangConfigChange() {
+      state.ruangConfig.mode = document.getElementById("ruangModeSelect").value;
+      state.ruangConfig.acakStrategi = document.getElementById("ruangAcakStrategiSelect").value;
+      state.ruangConfig.kapasitasDefault = parseInt(document.getElementById("ruangKapasitasDefault").value, 10) || 20;
+      state.ruangConfig.prefixNo = document.getElementById("ruangPrefixNo").value;
+      saveState();
+    }
+
+    function toggleKelasRuang(kelas, checked) {
+      const s = new Set(state.ruangConfig.selectedKelas || []);
+      if (checked) s.add(kelas); else s.delete(kelas);
+      state.ruangConfig.selectedKelas = Array.from(s);
+      saveState();
+    }
+
+    function setSemuaKelasRuang(flag) {
+      state.ruangConfig.selectedKelas = flag ? [...masterData.kelasList] : [];
+      renderRuangConfig();
+      saveState();
+    }
+
+    function shuffle_(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function prosesBagiRuangUjian() {
+      const cfg = state.ruangConfig;
+      const selKelas = (cfg.selectedKelas && cfg.selectedKelas.length) ? new Set(cfg.selectedKelas) : new Set(masterData.kelasList);
+      let pool = masterData.siswaList.filter(s => selKelas.has(getSiswaKelas_(s)));
+      if (!pool.length) {
+        alert("Tidak ada siswa pada kelas yang dipilih.");
+        return;
+      }
+
+      const prefix = cfg.prefixNo || "PST-";
+      const rooms = [];
+      let noUrut = 1;
+
+      if (cfg.mode === "kelas") {
+        // Kelompokkan siswa berdasarkan kelas asalnya (1 kelas = 1 ruang)
+        const byKelas = {};
+        pool.forEach(s => {
+          const k = getSiswaKelas_(s) || "Tanpa Kelas";
+          if (!byKelas[k]) byKelas[k] = [];
+          byKelas[k].push(s);
+        });
+
+        const sortedKelas = Object.keys(byKelas).sort((a, b) =>
+          a.localeCompare(b, "id", { numeric: true, sensitivity: "base" })
+        );
+
+        sortedKelas.forEach((namaKelas, idx) => {
+          const siswaKelas = byKelas[namaKelas].sort((a, b) =>
+            getSiswaNama_(a).localeCompare(getSiswaNama_(b))
+          );
+          const peserta = siswaKelas.map(s => ({
+            no_peserta: prefix + String(noUrut++).padStart(3, "0"),
+            nis: getSiswaNis_(s),
+            nama: getSiswaNama_(s),
+            kelas: getSiswaKelas_(s)
+          }));
+          rooms.push({
+            nama: `Ruang ${idx + 1} (${namaKelas})`,
+            peserta: peserta
+          });
+        });
+      } else {
+        // Mode Gabung / Acak per Ruang (dibagi berdasarkan kapasitas)
+        if (cfg.acakStrategi === "gabung_acak") pool = shuffle_(pool);
+        else if (cfg.acakStrategi === "per_kelas_acak") {
+          pool.sort((a, b) => getSiswaKelas_(a).localeCompare(getSiswaKelas_(b)));
+        } else if (cfg.acakStrategi === "sebar_lp") {
+          const L = shuffle_(pool.filter(s => getSiswaJk_(s).startsWith("L")));
+          const P = shuffle_(pool.filter(s => !getSiswaJk_(s).startsWith("L")));
+          const mixed = [];
+          const max = Math.max(L.length, P.length);
+          for (let i = 0; i < max; i++) {
+            if (L[i]) mixed.push(L[i]);
+            if (P[i]) mixed.push(P[i]);
+          }
+          pool = mixed;
+        }
+
+        const kap = Math.max(1, parseInt(cfg.kapasitasDefault, 10) || 20);
+        for (let i = 0; i < pool.length; i += kap) {
+          const chunk = pool.slice(i, i + kap).map(s => ({
+            no_peserta: prefix + String(noUrut++).padStart(3, "0"),
+            nis: getSiswaNis_(s),
+            nama: getSiswaNama_(s),
+            kelas: getSiswaKelas_(s)
+          }));
+          rooms.push({
+            nama: "Ruang " + (rooms.length + 1),
+            peserta: chunk
+          });
+        }
+      }
+
+      state.ruangList = rooms;
+      renderRuangConfig();
+      renderRuangDaftar();
+      renderRuangSelects();
+      renderKartuPeserta();
+      renderDaftarHadirPeserta();
+      saveState();
+    }
+
+    function tambahRuangUjian() {
+      state.ruangList.push({ nama: "Ruang " + (state.ruangList.length + 1), peserta: [] });
+      renderRuangConfig();
+      renderRuangDaftar();
+      renderRuangSelects();
+      saveState();
+    }
+
+    function terapkanRuangKeKartuPeserta() {
+      renderRuangSelects();
+      renderKartuPeserta();
+      const btn = document.querySelector('.tab-btn[data-tab="tab-kartu"]');
+      if (btn) btn.click();
+    }
+
+    function terapkanRuangKeDaftarHadir() {
+      renderRuangSelects();
+      renderDaftarHadirPeserta();
+      const btn = document.querySelector('.tab-btn[data-tab="tab-hadir-siswa"]');
+      if (btn) btn.click();
+    }
+
+    function renderRuangDaftar() {
+      const box = document.getElementById("ruangDaftarContainer");
+      if (!box) return;
+      if (!state.ruangList || !state.ruangList.length) {
+        box.innerHTML = `<p style="text-align:center;color:#64748b;">Belum ada pembagian ruang. Klik <b>Bagi Ruang Otomatis</b> di atas.</p>`;
+        return;
+      }
+      box.innerHTML = `<div class="ruang-cards">` + state.ruangList.map((r, ri) => `
+        <div class="ruang-card">
+          <div class="ruang-card-head">
+            <input type="text" style="font-weight:700;width:180px;" value="${esc(r.nama)}" oninput="state.ruangList[${ri}].nama=this.value;renderRuangSelects();saveState();" />
+            <span style="font-size:11px;color:#475569;">${(r.peserta || []).length} peserta</span>
+          </div>
+          <table class="form-tbl" style="margin-bottom:0;">
+            <thead><tr><th style="width:30px;">No</th><th style="width:85px;">No. Peserta</th><th>Nama</th><th style="width:65px;">Kelas</th></tr></thead>
+            <tbody>
+              ${(r.peserta || []).map((p, pi) => `
+                <tr>
+                  <td style="text-align:center;">${pi + 1}</td>
+                  <td>${esc(p.no_peserta)}</td>
+                  <td>${esc(p.nama)}</td>
+                  <td style="text-align:center;">${esc(p.kelas)}</td>
+                </tr>
+              `).join("")}
+            </tbody>
+          </table>
+        </div>
+      `).join("") + `</div>`;
+    }
+
+    function renderRuangSelects() {
+      const kartuSel = document.getElementById("kartuRuangSelect");
+      const hadirSel = document.getElementById("hadirSiswaRuangSelect");
+      const opts = (state.ruangList || []).map((r, i) => `<option value="${i}">${esc(r.nama)} (${(r.peserta || []).length} siswa)</option>`).join("");
+      if (kartuSel) {
+        const prev = kartuSel.value;
+        kartuSel.innerHTML = `<option value="__ALL__">-- Semua Ruang Terbagi --</option>` + opts;
+        if (prev) kartuSel.value = prev;
+      }
+      if (hadirSel) {
+        const prev = hadirSel.value;
+        hadirSel.innerHTML = opts || `<option value="">-- Belum ada ruang --</option>`;
+        if (prev) hadirSel.value = prev;
+      }
+    }
+
+    function onPilihRuangKartu() { renderKartuPeserta(); }
+
+    function onChangeKartuMode(mode) {
+      state.kartuMode = mode;
+      renderKartuPeserta();
+      saveState();
+    }
+
+    function renderKartuPeserta() {
+      const grid = document.getElementById("kartuPesertaGrid");
+      const sel = document.getElementById("kartuRuangSelect");
+      const modeSel = document.getElementById("kartuModeSelect");
+      const countEl = document.getElementById("kartuInfoCount");
+      if (!grid) return;
+
+      const mode = state.kartuMode || "offline";
+      if (modeSel) modeSel.value = mode;
+
+      const k = getKopData_();
+      const f = state.fields || {};
+      const val = sel ? sel.value : "__ALL__";
+      let items = [];
+      (state.ruangList || []).forEach((r, idx) => {
+        if (val === "__ALL__" || String(idx) === String(val)) {
+          (r.peserta || []).forEach(p => items.push({ ruang: r.nama, ...p }));
+        }
+      });
+
+      if (countEl) countEl.textContent = `${items.length} kartu`;
+      if (!items.length) {
+        grid.innerHTML = `<p style="color:#64748b;">Belum ada peserta untuk dicetak. Silakan bagi ruang terlebih dahulu.</p>`;
+        return;
+      }
+
+      const isOnline = mode === "online";
+      const nsmVal = k.nsm || "-";
+
+      grid.innerHTML = items.map(p => `
+        <div class="kartu-item">
+          <div>
+            <div class="kartu-head">
+              ${k.logo ? `<img src="${esc(k.logo)}" alt="Logo" />` : ""}
+              <div class="kartu-head-text">
+                ${k.yayasan ? `<div class="kartu-head-yayasan">${esc(k.yayasan)}</div>` : ""}
+                <div class="kartu-head-madrasah">${esc(k.madrasah)}</div>
+                <div class="kartu-head-nsm">NSM: ${esc(nsmVal)} | NPSN: ${esc(k.npsn || "-")}</div>
+              </div>
+            </div>
+            <div class="kartu-sub-judul">KARTU PESERTA ${esc(f.singkatan_ujian || f.nama_ujian || "UJIAN")} ${esc(f.tahun_pelajaran || "")} ${isOnline ? "(ONLINE)" : ""}</div>
+            <div class="kartu-main-row">
+              <table class="kartu-body-tbl">
+                <tr><td class="lbl-col">No. Peserta</td><td class="sep-col">:</td><td><strong>${esc(p.no_peserta)}</strong></td></tr>
+                <tr><td class="lbl-col">Nama</td><td class="sep-col">:</td><td>${esc(p.nama)}</td></tr>
+                <tr><td class="lbl-col">NIS / NISN</td><td class="sep-col">:</td><td>${esc(p.nis || "-")}</td></tr>
+                <tr><td class="lbl-col">Kelas / Ruang</td><td class="sep-col">:</td><td>${esc(p.kelas)} / <strong>${esc(p.ruang)}</strong></td></tr>
+                ${isOnline ? `
+                <tr><td class="lbl-col">Username</td><td class="sep-col">:</td><td><strong style="font-family:monospace;">${esc(nsmVal)}</strong></td></tr>
+                <tr><td class="lbl-col">Password</td><td class="sep-col">:</td><td><strong style="font-family:monospace;">${esc(nsmVal)}</strong></td></tr>
+                ` : ""}
+              </table>
+              <div class="foto-box">Pas Foto<br>2x3</div>
+            </div>
+          </div>
+          <div>
+            <div class="kartu-divider-dashed"></div>
+            <div class="kartu-foot-ttd">
+              <div>
+                <div>&nbsp;</div>
+                <div>Peserta Ujian,</div>
+                <div class="kartu-foot-space"></div>
+                <div style="font-weight:700;text-decoration:underline;">${esc(p.nama)}</div>
+              </div>
+              <div>
+                <div>${esc(k.tempat || "...")}, ${esc(f.tanggal_sk || "...")}</div>
+                <div>Kepala Madrasah,</div>
+                <div class="kartu-foot-space"></div>
+                <div style="font-weight:700;text-decoration:underline;">${esc(k.kepala || "................")}</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function renderDaftarHadirPeserta() {
+      const tb = document.getElementById("tbodyHadirSiswa");
+      const sel = document.getElementById("hadirSiswaRuangSelect");
+      const sub = document.getElementById("lblHadirSiswaSub");
+      const mapelInput = document.getElementById("hadirSiswaMapel");
+      if (!tb) return;
+
+      if (mapelInput && state.fields.hadir_mapel !== undefined) mapelInput.value = state.fields.hadir_mapel;
+      const idx = sel ? parseInt(sel.value, 10) : 0;
+      const ruang = (state.ruangList && state.ruangList[idx]) ? state.ruangList[idx] : null;
+      if (sub) sub.textContent = `Ruang: ${ruang ? ruang.nama : "-"} | Mapel: ${state.fields.hadir_mapel || "-"} | TP ${state.fields.tahun_pelajaran || "-"}`;
+
+      if (!ruang || !(ruang.peserta || []).length) {
+        tb.innerHTML = `<tr><td colspan="7" style="text-align:center;color:#64748b;">Belum ada peserta di ruang ini.</td></tr>`;
+        return;
+      }
+
+      tb.innerHTML = ruang.peserta.map((p, i) => `
+        <tr>
+          <td style="text-align:center;">${i + 1}</td>
+          <td style="text-align:center;">${esc(p.no_peserta)}</td>
+          <td style="text-align:center;">${esc(p.nis || "-")}</td>
+          <td>${esc(p.nama)}</td>
+          <td style="text-align:center;">${esc(p.kelas)}</td>
+          <td style="padding:10px 6px;font-size:11px;color:#64748b;">${i + 1}. ..........</td>
+          <td></td>
+        </tr>
+      `).join("");
+    }
+
+    // =========================================================================
+    // 8. JADWAL & PENGAWAS + DAFTAR HADIR GURU
+    // =========================================================================
+    function setModeJadwal(mode) {
+      state.jadwalMode = mode;
+      const sheet = document.getElementById("sheetJadwal");
+      const b1 = document.getElementById("btnJadwalTanpaPengawas");
+      const b2 = document.getElementById("btnJadwalDenganPengawas");
+      if (sheet) {
+        sheet.classList.toggle("mode-jadwal-tanpa-pengawas", mode === "tanpa_pengawas");
+      }
+      if (b1 && b2) {
+        b1.className = mode === "tanpa_pengawas" ? "btn btn-primary btn-sm" : "btn btn-outline btn-sm";
+        b2.className = mode === "dengan_pengawas" ? "btn btn-primary btn-sm" : "btn btn-outline btn-sm";
+      }
+      saveState();
+    }
+
+    function tambahRuangDiJadwal() {
+      state.jadwalJumlahRuang = Math.min(12, (state.jadwalJumlahRuang || 4) + 1);
+      renderJadwal();
+      saveState();
+    }
+
+    function kurangiRuangDiJadwal() {
+      state.jadwalJumlahRuang = Math.max(1, (state.jadwalJumlahRuang || 4) - 1);
+      renderJadwal();
+      saveState();
+    }
+
+    function tambahBarisJadwal() {
+      state.jadwalList.push({ hari_tgl: "", jam: "", mapel: "", pengawas: {} });
+      renderJadwal();
+      renderSelectTanggalPengawas();
+      saveState();
+    }
+
+    function renderJadwal() {
+      const th = document.getElementById("theadJadwal");
+      const tb = document.getElementById("tbodyJadwal");
+      const leg = document.getElementById("legendPengawasContainer");
+      if (!th || !tb) return;
+
+      const jmlR = state.jadwalJumlahRuang || 4;
+      let headRuang = "";
+      for (let r = 1; r <= jmlR; r++) headRuang += `<th class="kolom-pengawas-cell" style="width:90px;">R${r}</th>`;
+      th.innerHTML = `
+        <tr>
+          <th style="width:155px;">Hari / Tanggal</th>
+          <th style="width:110px;">Waktu</th>
+          <th>Mata Pelajaran</th>
+          ${headRuang}
+          <th style="width:40px;" class="screen-only-ctrl">Aksi</th>
+        </tr>
+      `;
+
+      const usedNames = new Map();
+      let codeCounter = 1;
+      const getCode = (name) => {
+        if (!name) return "";
+        if (!usedNames.has(name)) usedNames.set(name, "P" + (codeCounter++));
+        return usedNames.get(name);
+      };
+
+      tb.innerHTML = (state.jadwalList || []).map((row, i) => {
+        row.pengawas = row.pengawas || {};
+        let ruangCells = "";
+        for (let r = 1; r <= jmlR; r++) {
+          const val = row.pengawas["R" + r] || "";
+          const kode = getCode(val);
+          ruangCells += `
+            <td class="kolom-pengawas-cell">
+              <select class="pengawas-select-screen" onchange="state.jadwalList[${i}].pengawas['R${r}']=this.value;renderJadwal();saveState();">
+                ${getGuruOptionsHtml_(val)}
+              </select>
+              <div class="kode-pengawas-print">${esc(kode)}</div>
+            </td>
+          `;
+        }
+        return `
+          <tr>
+            <td><input type="text" value="${esc(row.hari_tgl)}" oninput="state.jadwalList[${i}].hari_tgl=this.value;renderSelectTanggalPengawas();saveState();" /></td>
+            <td><input type="text" value="${esc(row.jam)}" oninput="state.jadwalList[${i}].jam=this.value;saveState();" /></td>
+            <td><input type="text" value="${esc(row.mapel)}" oninput="state.jadwalList[${i}].mapel=this.value;saveState();" /></td>
+            ${ruangCells}
+            <td class="screen-only-ctrl" style="text-align:center;">
+              <button type="button" class="btn btn-danger btn-sm" onclick="state.jadwalList.splice(${i},1);renderJadwal();renderSelectTanggalPengawas();saveState();">×</button>
+            </td>
+          </tr>
+        `;
+      }).join("");
+
+      if (leg) {
+        if (usedNames.size === 0) {
+          leg.innerHTML = "";
+        } else {
+          let items = "";
+          usedNames.forEach((kode, nama) => {
+            items += `<div><strong>${esc(kode)}</strong> : ${esc(nama)}</div>`;
+          });
+          leg.innerHTML = `
+            <div class="legend-pengawas-box">
+              <strong>Keterangan Kode Pengawas:</strong>
+              <div class="legend-pengawas-grid">${items}</div>
+            </div>
+          `;
+        }
+      }
+      setModeJadwal(state.jadwalMode || "dengan_pengawas");
+    }
+
+    function renderSelectTanggalPengawas() {
+      const sel = document.getElementById("selectTanggalPengawas");
+      if (!sel) return;
+      const dates = Array.from(new Set((state.jadwalList || []).map(x => String(x.hari_tgl || "").trim()).filter(Boolean)));
+      const prev = sel.value;
+      sel.innerHTML = dates.map(d => `<option value="${esc(d)}">${esc(d)}</option>`).join("") || `<option value="">-- Belum ada tanggal di jadwal --</option>`;
+      if (prev && dates.includes(prev)) sel.value = prev;
+      onPilihTanggalPengawas(sel.value, false);
+    }
+
+    function onPilihTanggalPengawas(tgl, forceRebuild) {
+      document.getElementById("lblTanggalHadirGuru").textContent = tgl || "-";
+      document.getElementById("lblTanggalTtdHadirGuru").textContent = tgl || "-";
+      if (!tgl) {
+        renderHadirGuruTables([]);
+        return;
+      }
+      state.hadirPengawasByDate = state.hadirPengawasByDate || {};
+      if (forceRebuild || !Array.isArray(state.hadirPengawasByDate[tgl])) {
+        const list = [];
+        (state.jadwalList || []).filter(j => String(j.hari_tgl || "").trim() === tgl).forEach(j => {
+          const pMap = j.pengawas || {};
+          Object.keys(pMap).forEach(rKey => {
+            if (pMap[rKey]) {
+              list.push({ nama: pMap[rKey], tugas: `${rKey} | ${j.jam || "-"} | ${j.mapel || "-"}`, jam_hadir: "" });
+            }
+          });
+        });
+        state.hadirPengawasByDate[tgl] = list;
+      }
+      renderHadirGuruTables(state.hadirPengawasByDate[tgl]);
+    }
+
+    function tarikUlangPengawasDariJadwal() {
+      const sel = document.getElementById("selectTanggalPengawas");
+      if (sel && sel.value) {
+        onPilihTanggalPengawas(sel.value, true);
+        saveState();
+      }
+    }
+
+    function renderHadirGuruTables(pengawasList) {
+      const tbP = document.getElementById("tbodyHadirPengawas");
+      const tbPan = document.getElementById("tbodyHadirPanitia");
+      const sel = document.getElementById("selectTanggalPengawas");
+      const tgl = sel ? sel.value : "";
+
+      if (tbP) {
+        tbP.innerHTML = (pengawasList || []).map((r, i) => `
+          <tr>
+            <td style="text-align:center;">${i + 1}</td>
+            <td><input type="text" value="${esc(r.nama)}" oninput="state.hadirPengawasByDate['${esc(tgl)}'][${i}].nama=this.value;saveState();" /></td>
+            <td><input type="text" value="${esc(r.tugas)}" oninput="state.hadirPengawasByDate['${esc(tgl)}'][${i}].tugas=this.value;saveState();" /></td>
+            <td><input type="text" value="${esc(r.jam_hadir)}" oninput="state.hadirPengawasByDate['${esc(tgl)}'][${i}].jam_hadir=this.value;saveState();" /></td>
+            <td style="font-size:11px;color:#64748b;">${i + 1}. ..........</td>
+            <td class="screen-only-ctrl" style="text-align:center;">
+              <button type="button" class="btn btn-danger btn-sm" onclick="state.hadirPengawasByDate['${esc(tgl)}'].splice(${i},1);onPilihTanggalPengawas('${esc(tgl)}',false);saveState();">×</button>
+            </td>
+          </tr>
+        `).join("") || `<tr><td colspan="6" style="text-align:center;color:#64748b;">Belum ada data pengawas untuk tanggal ini.</td></tr>`;
+      }
+
+      // Selalu sinkronkan Daftar Hadir Panitia dari Susunan Panitia (tetap simpan jam_hadir yang sudah diisi)
+      const existingJam = {};
+      (state.hadirPanitia || []).forEach(x => {
+        const key = (x.jabatan || "") + "|" + (x.nama || "");
+        if (x.jam_hadir) existingJam[key] = x.jam_hadir;
+      });
+      state.hadirPanitia = (state.panitia || []).map(p => {
+        const key = (p.jabatan || "") + "|" + (p.nama || "");
+        return {
+          nama: p.nama || "",
+          jabatan: p.jabatan || "",
+          jam_hadir: existingJam[key] || ""
+        };
+      });
+      if (tbPan) {
+        tbPan.innerHTML = state.hadirPanitia.map((r, i) => `
+          <tr>
+            <td style="text-align:center;">${i + 1}</td>
+            <td><input type="text" value="${esc(r.nama)}" oninput="state.hadirPanitia[${i}].nama=this.value;saveState();" /></td>
+            <td><input type="text" value="${esc(r.jabatan)}" oninput="state.hadirPanitia[${i}].jabatan=this.value;saveState();" /></td>
+            <td><input type="text" value="${esc(r.jam_hadir)}" oninput="state.hadirPanitia[${i}].jam_hadir=this.value;saveState();" /></td>
+            <td style="font-size:11px;color:#64748b;">${i + 1}. ..........</td>
+            <td class="screen-only-ctrl" style="text-align:center;">
+              <button type="button" class="btn btn-danger btn-sm" onclick="state.hadirPanitia.splice(${i},1);renderHadirGuruTables(state.hadirPengawasByDate['${esc(tgl)}']||[]);saveState();">×</button>
+            </td>
+          </tr>
+        `).join("");
+      }
+    }
+
+    function tambahBarisHadirPengawas() {
+      const sel = document.getElementById("selectTanggalPengawas");
+      const tgl = sel ? sel.value : "";
+      if (!tgl) return;
+      state.hadirPengawasByDate[tgl] = state.hadirPengawasByDate[tgl] || [];
+      state.hadirPengawasByDate[tgl].push({ nama: "", tugas: "", jam_hadir: "" });
+      onPilihTanggalPengawas(tgl, false);
+      saveState();
+    }
+
+    function tambahBarisHadirPanitia() {
+      state.hadirPanitia.push({ nama: "", jabatan: "", jam_hadir: "" });
+      const sel = document.getElementById("selectTanggalPengawas");
+      renderHadirGuruTables(state.hadirPengawasByDate[sel ? sel.value : ""] || []);
+      saveState();
+    }
+
+    // =========================================================================
+    // 9. RENDER UTAMA
+    // =========================================================================
+    function renderSemua() {
+      bindFields();
+      renderKop();
+      syncLabels();
+      renderProker();
+      renderPanitia();
+      renderRuangConfig();
+      renderRuangDaftar();
+      renderRuangSelects();
+      renderKartuPeserta();
+      renderJadwal();
+      renderSelectTanggalPengawas();
+      renderDaftarHadirPeserta();
+      applyLockUI();
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      muatSemuaDataDariSheet();
+    });
+  </script>
+</body>
+</html>

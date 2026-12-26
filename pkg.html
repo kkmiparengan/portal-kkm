@@ -1,0 +1,1783 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Penilaian Kinerja Guru (PKG)</title>
+  <script src="js/api.js"></script>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Times New Roman", Times, Georgia, serif;
+      background: #eef2f6;
+      color: #000000;
+    }
+    .no-print, .topbar, .container:not(.print-active) {
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    /* Topbar & Form Input */
+    .topbar {
+      background: #065f46;
+      color: #ffffff;
+      padding: 12px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+    .topbar-title { font-size: 16px; font-weight: 700; }
+    .topbar-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .btn {
+      border: none;
+      border-radius: 6px;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-light { background: #ffffff; color: #065f46; }
+    .btn-accent { background: #10b981; color: #ffffff; }
+    .btn-outline { background: transparent; color: #ffffff; border: 1px solid rgba(255,255,255,0.65); }
+    .btn-outline:hover { background: rgba(255,255,255,0.15); }
+    .btn-secondary { background: #e2e8f0; color: #1e293b; }
+    .btn-sm { padding: 5px 10px; font-size: 12px; }
+
+    .container {
+      max-width: 1140px;
+      margin: 20px auto;
+      padding: 0 16px 40px;
+    }
+    .panel {
+      background: #ffffff;
+      border-radius: 10px;
+      padding: 18px 20px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+      margin-bottom: 18px;
+    }
+    .panel-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      border-bottom: 1px solid #e2e8f0;
+      padding-bottom: 8px;
+      margin-bottom: 12px;
+    }
+    .panel-head h2 { margin: 0; font-size: 16px; color: #065f46; }
+    .quick-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+    }
+    .field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 4px;
+      color: #334155;
+    }
+    .field input, .field select, .field textarea {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      font-size: 13px;
+      font-family: inherit;
+    }
+    table.form-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    table.form-table th, table.form-table td {
+      border: 1px solid #cbd5e1;
+      padding: 8px;
+      text-align: left;
+    }
+    table.form-table th { background: #f8fafc; font-weight: 700; }
+
+    .skor-group { display: flex; gap: 6px; justify-content: center; }
+    .skor-btn {
+      min-width: 34px;
+      height: 32px;
+      border: 1px solid #94a3b8;
+      background: #ffffff;
+      color: #0f172a;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .skor-btn.active {
+      background: #065f46;
+      border-color: #065f46;
+      color: #ffffff;
+    }
+    .ringkasan-box {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      background: #ecfdf5;
+      border: 1px solid #a7f3d0;
+      padding: 12px 14px;
+      border-radius: 8px;
+      margin-top: 12px;
+      font-size: 13px;
+    }
+    .status-msg { margin-top: 10px; font-size: 13px; font-weight: 600; color: #065f46; }
+
+    /* Pratinjau & Cetak Dokumen PKG */
+    .print-wrapper { display: none; }
+    .print-wrapper.active { display: block; }
+
+    .sheet {
+      background: #ffffff;
+      margin: 0 auto 20px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.14);
+      position: relative;
+      page-break-after: always;
+      break-after: page;
+    }
+    .sheet:last-child {
+      page-break-after: auto;
+      break-after: auto;
+    }
+    .sheet-portrait {
+      width: 210mm;
+      min-height: 297mm;
+      padding: 14mm 18mm;
+    }
+    .sheet-landscape {
+      width: 297mm;
+      min-height: 210mm;
+      padding: 14mm 18mm;
+    }
+
+    /* Halaman 1: Sampul */
+    .sheet-cover {
+      width: 210mm;
+      height: 297mm;
+      min-height: 297mm;
+      max-height: 297mm;
+      padding: 12mm 14mm;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .cover-outer {
+      border: 3px solid #000000;
+      outline: 2px solid #000000;
+      outline-offset: 4px;
+      width: 100%;
+      flex: 1 1 auto;
+      height: 100%;
+      padding: 14mm 14mm 12mm;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      text-align: center;
+    }
+    .cover-main-title {
+      font-size: 20px;
+      font-weight: 700;
+      line-height: 1.3;
+      letter-spacing: 0.4px;
+    }
+    .cover-logo {
+      width: 112px;
+      height: auto;
+      margin: 12px auto;
+      display: block;
+    }
+    .cover-meta {
+      width: 82%;
+      margin: 8px auto;
+      font-size: 13.5px;
+      line-height: 1.55;
+      text-align: left;
+    }
+    .cover-meta td {
+      padding: 3px 4px;
+      vertical-align: top;
+    }
+    .cover-bottom {
+      margin-top: auto;
+      padding-top: 12mm;
+      font-size: 14px;
+      font-weight: 700;
+      line-height: 1.5;
+    }
+
+    /* Judul & Identitas */
+    .page-heading {
+      font-size: 14.5px;
+      font-weight: 700;
+      text-align: center;
+      text-transform: uppercase;
+      margin: 0 0 10px;
+      line-height: 1.35;
+    }
+    .ident-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      line-height: 1.38;
+    }
+    .ident-table td {
+      padding: 2px 4px;
+      vertical-align: top;
+    }
+    .ident-label { width: 220px; }
+    .ident-colon { width: 12px; text-align: center; }
+
+    /* Halaman 2: Bingkai Biru Identitas Diri */
+    .blue-box {
+      border: 2.5px solid #0070c0;
+      margin-bottom: 12px;
+    }
+    .blue-box-header {
+      background: #c8c2dc;
+      border-bottom: 2.5px solid #0070c0;
+      padding: 5px 8px;
+      font-size: 12.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+    .blue-box-body {
+      padding: 6px 9px;
+    }
+
+    /* Tabel Rekap & Angka Kredit */
+    .pkg-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11.2px;
+    }
+    .pkg-table th, .pkg-table td {
+      border: 1px solid #000000;
+      padding: 3.5px 6px;
+      vertical-align: middle;
+    }
+    .pkg-th-blue {
+      background: #b8dce8;
+      font-weight: 700;
+      text-align: center;
+    }
+    .pkg-bidang-row td {
+      background: #c8c2dc;
+      font-weight: 700;
+    }
+    .pkg-total-row td {
+      background: #d9d9d9;
+      font-weight: 700;
+    }
+    .pkg-th-gray {
+      background: #d9d9d9;
+      font-weight: 700;
+      text-align: center;
+    }
+    .pkg-ak-box {
+      background: #f6cfb4;
+      font-weight: 700;
+      text-align: center;
+      font-size: 13px;
+    }
+    .mini-ak-table {
+      width: 78%;
+      border-collapse: collapse;
+      font-size: 10.5px;
+      margin-bottom: 6px;
+    }
+    .mini-ak-table th, .mini-ak-table td {
+      border: 1px solid #000000;
+      padding: 3px 5px;
+      text-align: center;
+    }
+    .mini-ak-val { background: #f6cfb4; font-weight: 700; }
+    .rumus-box {
+      border: 1px solid #000000;
+      padding: 4px 8px;
+      font-size: 10px;
+      display: inline-block;
+      margin-top: 4px;
+    }
+
+    /* Kotak Persetujuan Halaman 5 */
+    .approval-box {
+      border: 1.5px solid #000000;
+      padding: 14px 18px;
+      margin-top: 14px;
+      font-size: 12px;
+      line-height: 1.45;
+    }
+    .approval-title {
+      text-align: center;
+      font-weight: 700;
+      margin-bottom: 2px;
+    }
+    .approval-sub {
+      text-align: center;
+      font-size: 11px;
+      margin-bottom: 12px;
+    }
+    .underlined-name {
+      font-weight: 700;
+      text-decoration: underline;
+      display: inline-block;
+      margin-top: 2px;
+    }
+    .sig-dots {
+      margin-top: 44px;
+      font-size: 11.5px;
+    }
+
+    /* Blok Tanda Tangan (Digeser ke kanan & nama sejajar rata bawah) */
+    .ttd-3 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1.15fr;
+      gap: 14px;
+      margin-top: 14px;
+      padding-left: 14mm;
+      font-size: 11.5px;
+      line-height: 1.35;
+      align-items: stretch;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+    .ttd-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 28px;
+      margin-top: 16px;
+      padding-left: 14mm;
+      font-size: 11.5px;
+      line-height: 1.35;
+      align-items: stretch;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+    .ttd-3 > div,
+    .ttd-2 > div {
+      display: flex;
+      flex-direction: column;
+    }
+    .ttd-name-bottom {
+      margin-top: auto;
+      padding-top: 36px;
+    }
+    .ttd-approval {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 28px;
+      margin-top: 8px;
+      padding-left: 12mm;
+      font-size: 12px;
+      line-height: 1.4;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 8mm 10mm;
+      }
+      body { background: #ffffff; }
+      .topbar, .no-print { display: none !important; }
+      .container { max-width: none; margin: 0; padding: 0; }
+      .print-wrapper, .print-wrapper.active { display: block !important; }
+      .sheet, .sheet-portrait, .sheet-landscape {
+        width: 100% !important;
+        min-height: auto !important;
+        margin: 0 !important;
+        padding: 6mm 8mm !important;
+        box-shadow: none !important;
+        page-break-after: always;
+        break-after: page;
+      }
+      .sheet:last-child {
+        page-break-after: auto;
+        break-after: auto;
+      }
+      .sheet.sheet-cover {
+        width: 100% !important;
+        height: 278mm !important;
+        min-height: 278mm !important;
+        max-height: 278mm !important;
+        padding: 2mm 4mm !important;
+        display: flex !important;
+        flex-direction: column !important;
+        overflow: hidden !important;
+      }
+      .sheet.sheet-cover .cover-outer {
+        flex: 1 1 auto !important;
+        width: 100% !important;
+        height: 100% !important;
+        min-height: 100% !important;
+        padding: 12mm 12mm 10mm !important;
+        display: flex !important;
+        flex-direction: column !important;
+        justify-content: space-between !important;
+      }
+      .sheet.sheet-cover .cover-bottom {
+        margin-top: auto !important;
+        padding-top: 8mm !important;
+      }
+      .cover-logo, .pkg-th-blue, .pkg-bidang-row td, .pkg-total-row td, .pkg-th-gray, .pkg-ak-box, .mini-ak-val, .blue-box-header {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="topbar-title">PENILAIAN KINERJA GURU (PKG)</div>
+    <div class="topbar-actions">
+      <button type="button" class="btn btn-outline btn-sm" onclick="navigatePage('beranda')">🏠 Beranda</button>
+      <button type="button" class="btn btn-outline btn-sm" onclick="switchView('form')">Form Input</button>
+      <button type="button" class="btn btn-outline btn-sm" onclick="switchView('riwayat')">Riwayat</button>
+      <button type="button" class="btn btn-light btn-sm" onclick="switchView('cetak')">Pratinjau Cetak</button>
+      <button type="button" class="btn btn-accent btn-sm" onclick="window.print()">Cetak / PDF</button>
+    </div>
+  </div>
+
+  <div class="container">
+    <!-- VIEW 1: FORM INPUT -->
+    <div id="view-form" class="no-print">
+      <div class="panel">
+        <div class="panel-head">
+          <h2>1. Identitas Penilaian, Penugasan & Periode</h2>
+        </div>
+        <div class="grid-3">
+          <div class="field">
+            <label>Pilih Guru yang Dinilai</label>
+            <select id="selGuru" onchange="onGuruChange()"></select>
+          </div>
+          <div class="field">
+            <label>Nama Penilai</label>
+            <input type="text" id="inpPenilai" placeholder="Nama Penilai" />
+          </div>
+          <div class="field">
+            <label>Jenis Periode</label>
+            <select id="inpJenisPeriode">
+              <option value="Formatif">Formatif</option>
+              <option value="Sumatif" selected>Sumatif</option>
+              <option value="Kemajuan">Kemajuan</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label>Jenis Guru</label>
+            <select id="selJenisGuru" onchange="toggleCustomInput('selJenisGuru', 'inpJenisGuruCustom')">
+              <option value="">-- Pilih Jenis Guru --</option>
+              <option value="Guru Mata Pelajaran">Guru Mata Pelajaran</option>
+              <option value="Guru Bimbingan dan Konseling">Guru Bimbingan dan Konseling</option>
+              <option value="Guru Kelas">Guru Kelas</option>
+              <option value="__CUSTOM__">Lainnya (Isi Manual)...</option>
+            </select>
+            <input type="text" id="inpJenisGuruCustom" placeholder="Tulis jenis guru manual" style="display:none;margin-top:6px;" />
+          </div>
+
+          <div class="field">
+            <label>Mata Pelajaran (Mapel)</label>
+            <select id="selMapel" onchange="toggleCustomInput('selMapel', 'inpMapelCustom')">
+              <option value="">-- Pilih Mata Pelajaran --</option>
+              <option value="Qur'an Hadis">Qur'an Hadis</option>
+              <option value="Akidah Akhlak">Akidah Akhlak</option>
+              <option value="Fikih">Fikih</option>
+              <option value="SKI">SKI</option>
+              <option value="PPKn">PPKn</option>
+              <option value="Bahasa Indonesia">Bahasa Indonesia</option>
+              <option value="Bahasa & Sastra Indonesia">Bahasa & Sastra Indonesia</option>
+              <option value="Bahasa Arab">Bahasa Arab</option>
+              <option value="Bahasa Inggris">Bahasa Inggris</option>
+              <option value="Matematika">Matematika</option>
+              <option value="IPA">IPA</option>
+              <option value="Fisika">Fisika</option>
+              <option value="Biologi">Biologi</option>
+              <option value="Kimia">Kimia</option>
+              <option value="IPS">IPS</option>
+              <option value="Sejarah">Sejarah</option>
+              <option value="Geografi">Geografi</option>
+              <option value="Ekonomi">Ekonomi</option>
+              <option value="Sosiologi">Sosiologi</option>
+              <option value="Antropologi">Antropologi</option>
+              <option value="__CUSTOM__">Lainnya (Isi Manual)...</option>
+            </select>
+            <input type="text" id="inpMapelCustom" placeholder="Tulis mapel manual" style="display:none;margin-top:6px;" />
+          </div>
+
+          <div class="field">
+            <label>Tugas Tambahan</label>
+            <select id="selTugasTambahan" onchange="toggleCustomInput('selTugasTambahan', 'inpTugasTambahanCustom')">
+              <option value="-">Tidak Ada (-)</option>
+              <option value="Kepala Madrasah">Kepala Madrasah</option>
+              <option value="Waka Kurikulum">Waka Kurikulum</option>
+              <option value="Waka Kesiswaan">Waka Kesiswaan</option>
+              <option value="Waka Humas">Waka Humas</option>
+              <option value="Waka Sarpras">Waka Sarpras</option>
+              <option value="Kepala Perpustakaan">Kepala Perpustakaan</option>
+              <option value="Kepala Lab. Biologi">Kepala Lab. Biologi</option>
+              <option value="Kepala Lab. Fisika">Kepala Lab. Fisika</option>
+              <option value="Kepala Lab. Kimia">Kepala Lab. Kimia</option>
+              <option value="Kepala Lab. Bahasa">Kepala Lab. Bahasa</option>
+              <option value="Kepala Lab. IPS">Kepala Lab. IPS</option>
+              <option value="Kepala Lab. IPA">Kepala Lab. IPA</option>
+              <option value="Kepala Lab. Agama">Kepala Lab. Agama</option>
+              <option value="Kepala Lab. TIK">Kepala Lab. TIK</option>
+              <option value="Wali Kelas" selected>Wali Kelas</option>
+              <option value="Pembina Ekstrakurikuler">Pembina Ekstrakurikuler</option>
+              <option value="Guru Piket">Guru Piket</option>
+              <option value="__CUSTOM__">Lainnya (Isi Manual)...</option>
+            </select>
+            <input type="text" id="inpTugasTambahanCustom" placeholder="Tulis tugas tambahan manual" style="display:none;margin-top:6px;" />
+          </div>
+
+          <div class="field">
+            <label>TMT Tugas Tambahan</label>
+            <input type="date" id="inpTmtTugasTambahan" value="2024-07-15" />
+          </div>
+
+          <div class="field">
+            <label>Jam Mengajar / Minggu (JTM)</label>
+            <input type="number" id="inpJamMengajar" min="0" value="24" oninput="hitungRingkasanLive()" />
+          </div>
+
+          <div class="field">
+            <label>Jam Total Tatap Muka (JWM)</label>
+            <input type="number" id="inpJamTotal" min="0" value="30" oninput="hitungRingkasanLive()" />
+          </div>
+
+          <div class="field">
+            <label>Periode Mulai</label>
+            <input type="date" id="inpPeriodeMulai" value="2024-01-01" oninput="hitungRingkasanLive()" />
+          </div>
+
+          <div class="field">
+            <label>Periode Selesai</label>
+            <input type="date" id="inpPeriodeSelesai" value="2024-12-31" oninput="hitungRingkasanLive()" />
+          </div>
+
+          <div class="field">
+            <label>Tahun Periode</label>
+            <input type="text" id="inpTahunPeriode" value="2024" />
+          </div>
+
+          <div class="field">
+            <label>Tanggal Penilaian</label>
+            <input type="date" id="inpTanggalPenilaian" value="2024-10-07" />
+          </div>
+
+          <div class="field">
+            <label>Tanggal Laporan / Persetujuan</label>
+            <input type="date" id="inpTanggalLaporan" value="2024-10-17" oninput="hitungRingkasanLive()" />
+          </div>
+
+          <div class="field">
+            <label>Tidak Hadir Tanpa Keterangan (hari)</label>
+            <input type="number" id="inpAbsenHari" min="0" value="0" oninput="hitungRingkasanLive()" />
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2>2. Penilaian 14 Kompetensi Guru (Klik Angka 1–4)</h2>
+          <div class="quick-actions">
+            <button type="button" class="btn btn-secondary btn-sm" onclick="setSemuaSkor(2)">Set Semua 2</button>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="setSemuaSkor(3)">Set Semua 3</button>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="setSemuaSkor(4)">Set Semua 4</button>
+          </div>
+        </div>
+        <table class="form-table">
+          <thead>
+            <tr>
+              <th style="width:45px;">No</th>
+              <th style="width:155px;">Bidang</th>
+              <th>Kompetensi</th>
+              <th style="width:170px;text-align:center;">Pilihan Nilai</th>
+            </tr>
+          </thead>
+          <tbody id="tbodyKompetensi"></tbody>
+        </table>
+        <div class="ringkasan-box" id="ringkasanLive"></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2>3. Prioritas PKB Guru</h2>
+        </div>
+        <table class="form-table" style="margin-bottom:10px;">
+          <thead>
+            <tr>
+              <th style="width:40px;">No</th>
+              <th>Kompetensi / Indikator</th>
+              <th>Unsur PKB</th>
+              <th>Jenis PKB</th>
+              <th>Kegiatan PKB</th>
+              <th style="width:65px;">Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="tbodyPkb"></tbody>
+        </table>
+        <div class="quick-actions">
+          <button type="button" class="btn btn-secondary btn-sm" onclick="tambahBarisPkb()">+ Tambah Prioritas PKB</button>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="ambilPrioritasPkbDariSheet(true)">
+            Ambil dari Sheet Prioritas_PKB (Nilai ≤ 50)
+          </button>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="ambilPrioritasPkbDariSheet(false)">
+            Ambil Semua Urutan Rank
+          </button>
+        </div>
+
+        <div style="margin-top:16px; display:flex; gap:10px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-accent" onclick="simpanPkg()">Simpan & Buka Pratinjau Cetak</button>
+          <button type="button" class="btn btn-secondary" onclick="resetFormBaru()">Reset Form Baru</button>
+        </div>
+        <div class="status-msg" id="statusMsg"></div>
+      </div>
+    </div>
+
+    <!-- VIEW 2: RIWAYAT -->
+    <div id="view-riwayat" class="panel no-print" style="display:none;">
+      <div class="panel-head">
+        <h2>Riwayat Penilaian Kinerja Guru (PKG)</h2>
+      </div>
+      <table class="form-table">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Nama Guru</th>
+            <th>Periode</th>
+            <th>Skor</th>
+            <th>Nilai 100</th>
+            <th>Sebutan</th>
+            <th>Aksi</th>
+          </tr>
+        </thead>
+        <tbody id="tbodyRiwayat"></tbody>
+      </table>
+    </div>
+
+    <!-- VIEW 3: PRATINJAU CETAK -->
+    <div id="view-cetak" class="print-wrapper">
+      <div id="cetakContent"></div>
+    </div>
+  </div>
+
+  <script>
+    wajibLogin();
+    const ACTIVE_TENANT_ID = getTenantId();
+    let LOGO_KEMENAG_DATA_URL = '';
+    let APP_STATE = {
+      profil: {},
+      guruList: [],
+      kompetensiList: [],
+      riwayat: []
+    };
+    let CURRENT_ID_PKG = '';
+    let PKB_ITEMS = [];
+
+    const UNSUR_PKB_OPTIONS = [
+      '1. Pengembangan Diri',
+      '2. Publikasi Ilmiah',
+      '3. Karya Inovatif'
+    ];
+
+    function navigatePage(pageKey) {
+      if (!pageKey || pageKey === 'beranda' || pageKey === 'index') {
+        window.location.href = 'index.php';
+      } else {
+        window.location.href = pageKey + '.html';
+      }
+    }
+
+    function muatLogoKemenagPasti() {
+      callBackend('getLogoKemenagDataUrl', [])
+        .then(function(dataUrl) {
+          if (dataUrl) {
+            LOGO_KEMENAG_DATA_URL = dataUrl;
+            const cetakEl = document.getElementById('view-cetak');
+            if (cetakEl && cetakEl.classList.contains('active')) {
+              renderCetakDokumen();
+            }
+          }
+        })
+        .catch(function() {});
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      muatLogoKemenagPasti();
+      callBackend('getPkgGuruData', [])
+        .then(res => {
+          if (!res || !res.ok) return;
+          APP_STATE = res;
+          populateGuruDropdown();
+          renderKompetensiForm({
+            k1:4, k2:3, k3:3, k4:3, k5:4, k6:4, k7:2,
+            k8:4, k9:2, k10:3, k11:3, k12:3, k13:3, k14:4
+          });
+          setDefaultPkb();
+          if (APP_STATE.riwayat && APP_STATE.riwayat.length > 0) {
+            muatRecordKeForm(APP_STATE.riwayat[0], true);
+          } else {
+            applyGuruDefaultsToForm(document.getElementById('selGuru').value);
+            hitungRingkasanLive();
+            renderCetakDokumen();
+          }
+          renderRiwayatTable();
+        })
+        .catch(err => {
+          document.getElementById('statusMsg').textContent = 'Gagal memuat data: ' + (err && err.message ? err.message : err);
+        });
+    });
+
+    function switchView(mode) {
+      document.getElementById('view-form').style.display = mode === 'form' ? 'block' : 'none';
+      document.getElementById('view-riwayat').style.display = mode === 'riwayat' ? 'block' : 'none';
+      const cetakEl = document.getElementById('view-cetak');
+      if (mode === 'cetak') {
+        renderCetakDokumen();
+        cetakEl.classList.add('active');
+      } else {
+        cetakEl.classList.remove('active');
+      }
+    }
+
+    function getSelectedGuruMaster_(namaGuru) {
+      const target = String(namaGuru || (document.getElementById('selGuru') && document.getElementById('selGuru').value) || '').trim().toLowerCase();
+      return (APP_STATE.guruList || []).find(
+        g => String(g.nama_guru || '').trim().toLowerCase() === target
+      ) || {};
+    }
+
+    function populateGuruDropdown() {
+      const sel = document.getElementById('selGuru');
+      sel.innerHTML = '';
+      (APP_STATE.guruList || []).forEach(g => {
+        const opt = document.createElement('option');
+        opt.value = g.nama_guru;
+        opt.textContent = g.nama_guru;
+        sel.appendChild(opt);
+      });
+      const prof = APP_STATE.profil || {};
+      const inpPenilai = document.getElementById('inpPenilai');
+      if (!inpPenilai.value) {
+        inpPenilai.value = prof.kepala_sekolah || prof.kepala_madrasah || '';
+      }
+    }
+
+    function toggleCustomInput(selectId, customInputId) {
+      const sel = document.getElementById(selectId);
+      const inp = document.getElementById(customInputId);
+      if (!sel || !inp) return;
+      const isCustom = sel.value === '__CUSTOM__';
+      inp.style.display = isCustom ? 'block' : 'none';
+      if (isCustom) inp.focus();
+    }
+
+    function setSelectOrCustom(selectId, customInputId, value, fallbackValue) {
+      const sel = document.getElementById(selectId);
+      const inp = document.getElementById(customInputId);
+      if (!sel || !inp) return;
+
+      const rawVal = value !== undefined && value !== null && String(value).trim() !== ''
+        ? String(value).trim()
+        : (fallbackValue !== undefined ? String(fallbackValue).trim() : '');
+
+      if (!rawVal) {
+        sel.value = '';
+        inp.value = '';
+        inp.style.display = 'none';
+        return;
+      }
+
+      const matchedOption = Array.from(sel.options).find(
+        opt => opt.value !== '__CUSTOM__' && opt.value.toLowerCase() === rawVal.toLowerCase()
+      );
+
+      if (matchedOption) {
+        sel.value = matchedOption.value;
+        inp.value = '';
+        inp.style.display = 'none';
+      } else {
+        sel.value = '__CUSTOM__';
+        inp.value = rawVal;
+        inp.style.display = 'block';
+      }
+    }
+
+    function getSelectOrCustomValue(selectId, customInputId, fallbackValue) {
+      const sel = document.getElementById(selectId);
+      const inp = document.getElementById(customInputId);
+      if (!sel) return fallbackValue || '';
+      if (sel.value === '__CUSTOM__') {
+        const customVal = inp ? String(inp.value || '').trim() : '';
+        return customVal || (fallbackValue || '');
+      }
+      return String(sel.value || '').trim();
+    }
+
+    function parseFlexibleDate_(dateStr) {
+      if (!dateStr) return null;
+      const s = String(dateStr).trim();
+      if (!s || /^\d+$/.test(s)) return null;
+
+      const bulanMap = {
+        januari:0, februari:1, maret:2, april:3, mei:4, juni:5,
+        juli:6, agustus:7, september:8, oktober:9, november:10, desember:11
+      };
+
+      const isoMatch = s.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})$/);
+      if (isoMatch) {
+        const dObj = new Date(Number(isoMatch[1]), Number(isoMatch[2]) - 1, Number(isoMatch[3]));
+        return isNaN(dObj.getTime()) ? null : dObj;
+      }
+
+      const slashMatch = s.match(/^(\d{1,2})[/-](\d{1,2})[/-](\d{4})$/);
+      if (slashMatch) {
+        const p1 = Number(slashMatch[1]);
+        const p2 = Number(slashMatch[2]);
+        const y = Number(slashMatch[3]);
+        let day = p1;
+        let month = p2 - 1;
+        if (p1 <= 12 && p2 > 12) {
+          month = p1 - 1;
+          day = p2;
+        }
+        const dObj = new Date(y, month, day);
+        return isNaN(dObj.getTime()) ? null : dObj;
+      }
+
+      const indoMatch = s.match(/^(\d{1,2})\s+([A-Za-z]+)\s+(\d{4})$/);
+      if (indoMatch) {
+        const mIdx = bulanMap[indoMatch[2].toLowerCase()];
+        if (mIdx !== undefined) {
+          const dObj = new Date(Number(indoMatch[3]), mIdx, Number(indoMatch[1]));
+          return isNaN(dObj.getTime()) ? null : dObj;
+        }
+      }
+
+      const dObj = new Date(s);
+      return isNaN(dObj.getTime()) ? null : dObj;
+    }
+
+    function normalizeDateInputValue(dateStr) {
+      const dObj = parseFlexibleDate_(dateStr);
+      if (!dObj) return '';
+      const y = dObj.getFullYear();
+      const mo = String(dObj.getMonth() + 1).padStart(2, '0');
+      const da = String(dObj.getDate()).padStart(2, '0');
+      return `${y}-${mo}-${da}`;
+    }
+
+    function resolveTmtMengajarInfo(namaGuru) {
+      const prof = APP_STATE.profil || {};
+      const guru = getSelectedGuruMaster_(namaGuru);
+      const slugGuru = String(namaGuru || '').toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
+
+      const candidates = [
+        { val: guru.tmt_sebagai_guru, label: 'Data Guru (TMT sebagai guru)' },
+        { val: slugGuru ? prof['tmt_guru_' + slugGuru] : '', label: 'Pengaturan (tmt_guru_' + slugGuru + ')' },
+        { val: prof.tmt_guru_mulai_mengajar, label: 'Pengaturan (tmt_guru_mulai_mengajar)' },
+        { val: prof.tmt_mulai_mengajar, label: 'Pengaturan (tmt_mulai_mengajar)' },
+        { val: prof.tmt_guru, label: 'Pengaturan (tmt_guru)' }
+      ];
+
+      for (const c of candidates) {
+        const iso = normalizeDateInputValue(c.val);
+        if (iso) {
+          return { isoDate: iso, rawText: String(c.val || '').trim(), sourceLabel: c.label };
+        }
+      }
+      return { isoDate: '', rawText: '', sourceLabel: 'Belum diatur di Data Guru' };
+    }
+
+    function applyGuruDefaultsToForm(namaGuru) {
+      const prof = APP_STATE.profil || {};
+      const guru = getSelectedGuruMaster_(namaGuru);
+
+      setSelectOrCustom('selJenisGuru', 'inpJenisGuruCustom', guru.jenis_guru, prof.jenis_guru || 'Guru Kelas');
+      setSelectOrCustom('selMapel', 'inpMapelCustom', guru.mata_pelajaran || guru.mapel, prof.mapel_guru || 'Tematik');
+      setSelectOrCustom('selTugasTambahan', 'inpTugasTambahanCustom', guru.tugas_tambahan, prof.tugas_tambahan || 'Wali Kelas');
+
+      const tmtTugas = normalizeDateInputValue(guru.tmt_tugas_tambahan || prof.tmt_tugas_tambahan || '2024-07-15');
+      if (tmtTugas) document.getElementById('inpTmtTugasTambahan').value = tmtTugas;
+
+      const jtm = guru.jam_mengajar || prof.jam_mengajar_per_minggu || prof.jtm || 24;
+      const jwm = guru.jam_total || prof.jam_total_tatap_muka || prof.jwm || 30;
+      document.getElementById('inpJamMengajar').value = Number(jtm) || 24;
+      document.getElementById('inpJamTotal').value = Number(jwm) || 30;
+    }
+
+    function onGuruChange() {
+      const namaGuru = document.getElementById('selGuru').value;
+      applyGuruDefaultsToForm(namaGuru);
+      hitungRingkasanLive();
+    }
+
+    function renderKompetensiForm(skorMap) {
+      const tbody = document.getElementById('tbodyKompetensi');
+      tbody.innerHTML = '';
+      (APP_STATE.kompetensiList || []).forEach(item => {
+        const val = skorMap && skorMap[item.kode] !== undefined ? Number(skorMap[item.kode]) : 3;
+        const cleanVal = [1, 2, 3, 4].includes(val) ? val : 3;
+        const tr = document.createElement('tr');
+        const btnsHtml = [1, 2, 3, 4].map(n => `
+          <button
+            type="button"
+            class="skor-btn ${cleanVal === n ? 'active' : ''}"
+            data-val="${n}"
+            onclick="pilihSkor(this, ${n})"
+          >${n}</button>
+        `).join('');
+
+        tr.innerHTML = `
+          <td>${item.no}</td>
+          <td>${esc(item.bidang)}</td>
+          <td>${esc(item.nama)}</td>
+          <td>
+            <div class="skor-group skor-input" data-kode="${item.kode}" data-value="${cleanVal}">
+              ${btnsHtml}
+            </div>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+      hitungRingkasanLive();
+    }
+
+    function pilihSkor(btnEl, angka) {
+      const group = btnEl.closest('.skor-group');
+      if (!group) return;
+      group.dataset.value = String(angka);
+      group.querySelectorAll('.skor-btn').forEach(b => {
+        b.classList.toggle('active', Number(b.dataset.val) === Number(angka));
+      });
+      hitungRingkasanLive();
+    }
+
+    function setSemuaSkor(angka) {
+      const map = {};
+      (APP_STATE.kompetensiList || []).forEach(item => {
+        map[item.kode] = angka;
+      });
+      renderKompetensiForm(map);
+    }
+
+    function setDefaultPkb() {
+      PKB_ITEMS = [
+        {
+          kompetensi: "Guru mengintegrasikan materi pembelajaran dengan konsep-konsep yang terdapat di dalam Al Qur'an dan Hadits.",
+          unsur: '1. Pengembangan Diri',
+          jenis: '1.4 Kegiatan kolektif guru (MGMP/MGBK/KKG)',
+          kegiatan: "1.4 Kegiatan kolektif guru (MGMP/MGBK/KKG) tentang guru mengintegrasikan materi pembelajaran dengan konsep-konsep yang terdapat di dalam al qur'an dan hadits."
+        },
+        {
+          kompetensi: 'Guru dapat memanfaatkan TIK dalam berkomunikasi dan pelaksanaan PKB.',
+          unsur: '2. Publikasi Ilmiah',
+          jenis: '2.1 Presentasi pada forum ilmiah',
+          kegiatan: '2.1 Presentasi pada forum ilmiah tentang guru dapat memanfaatkan tik dalam berkomunikasi dan pelaksanaan pkb.'
+        },
+        {
+          kompetensi: 'Guru melaksanakan penilaian dengan berbagai teknik dan jenis penilaian, selain penilaian formal yang dilaksanakan sekolah, dan mengumumkan hasil serta implikasinya kepada peserta didik, tentang tingkat pemahaman terhadap materi pembelajaran yang telah dan akan dipelajari.',
+          unsur: '3. Karya Inovatif',
+          jenis: '3.2 Penemuan/penciptaan atau pengembangan karya seni',
+          kegiatan: '3.2 Penemuan/penciptaan atau pengembangan karya seni tentang guru melaksanakan penilaian dengan berbagai teknik dan jenis penilaian.'
+        },
+        {
+          kompetensi: 'Guru dapat mengaplikasikan pengalaman PKB dalam perencanaan, pelaksanaan, penilaian pembelajaran dan tindak lanjutnya.',
+          unsur: '1. Pengembangan Diri',
+          jenis: '1.3 Pembahas atau peserta pada seminar, koloqium, atau diskusi pannel',
+          kegiatan: '1.3 Pembahas atau peserta pada seminar, koloqium, atau diskusi pannel tentang guru dapat mengaplikasikan pengalaman pkb dalam perencanaan, pelaksanaan, penilaian pembelajaran dan tindak lanjutnya.'
+        },
+        {
+          kompetensi: 'Guru menganalisis hasil penilaian untuk mengidentifikasi topik/kompetensi dasar yang sulit sehingga diketahui kekuatan dan kelemahan masing-masing peserta didik untuk keperluan remedial dan pengayaan.',
+          unsur: '1. Pengembangan Diri',
+          jenis: '1.2 Kegiatan lokakarya atau kegiatan kelompok guru',
+          kegiatan: '1.2 Kegiatan lokakarya atau kegiatan kelompok guru tentang guru menganalisis hasil penilaian untuk mengidentifikasi topik/kompetensi dasar yang sulit sehingga diketahui kekuatan dan kelemahan masing-masing peserta didik untuk keperluan remedial dan pengayaan.'
+        }
+      ];
+      renderPkbTable();
+    }
+
+    function renderPkbTable() {
+      const tbody = document.getElementById('tbodyPkb');
+      tbody.innerHTML = '';
+      PKB_ITEMS.forEach((p, idx) => {
+        const currentUnsur = UNSUR_PKB_OPTIONS.includes(p.unsur)
+          ? p.unsur
+          : '1. Pengembangan Diri';
+        p.unsur = currentUnsur;
+
+        const optionsHtml = UNSUR_PKB_OPTIONS.map(opt =>
+          `<option value="${escAttr(opt)}" ${opt === currentUnsur ? 'selected' : ''}>${esc(opt)}</option>`
+        ).join('');
+
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${idx + 1}</td>
+          <td><textarea rows="2" onchange="PKB_ITEMS[${idx}].kompetensi=this.value">${esc(p.kompetensi)}</textarea></td>
+          <td>
+            <select onchange="PKB_ITEMS[${idx}].unsur=this.value">
+              ${optionsHtml}
+            </select>
+          </td>
+          <td><input type="text" value="${escAttr(p.jenis)}" onchange="PKB_ITEMS[${idx}].jenis=this.value" /></td>
+          <td><textarea rows="2" onchange="PKB_ITEMS[${idx}].kegiatan=this.value">${esc(p.kegiatan)}</textarea></td>
+          <td><button type="button" class="btn btn-secondary btn-sm" onclick="hapusPkb(${idx})">Hapus</button></td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function tambahBarisPkb() {
+      PKB_ITEMS.push({
+        kompetensi: '',
+        unsur: '1. Pengembangan Diri',
+        jenis: '',
+        kegiatan: ''
+      });
+      renderPkbTable();
+    }
+
+    function hapusPkb(idx) {
+      PKB_ITEMS.splice(idx, 1);
+      renderPkbTable();
+    }
+
+    function ambilPrioritasPkbDariSheet(hanyaNilaiRendah) {
+      const statusEl = document.getElementById('statusMsg');
+      if (statusEl) statusEl.textContent = 'Mengambil data dari sheet Prioritas_PKB...';
+
+      callBackend('getPrioritasPkbDariSheet', [Boolean(hanyaNilaiRendah)])
+        .then(function(listPkb) {
+          if (!Array.isArray(listPkb) || !listPkb.length) {
+            alert('Data Prioritas PKB tidak ditemukan pada sheet Prioritas_PKB.');
+            if (statusEl) statusEl.textContent = '';
+            return;
+          }
+
+          PKB_ITEMS = listPkb.map(item => ({
+            kompetensi: item.kompetensi || '',
+            unsur: item.unsur || '',
+            jenis: item.jenis || '',
+            kegiatan: item.kegiatan || ''
+          }));
+
+          renderPkbTable();
+
+          const cetakEl = document.getElementById('view-cetak');
+          if (cetakEl && cetakEl.classList.contains('active')) {
+            renderCetakDokumen();
+          }
+
+          if (statusEl) {
+            statusEl.textContent = `Berhasil memuat ${PKB_ITEMS.length} baris dari sheet Prioritas_PKB.`;
+          }
+        })
+        .catch(function(err) {
+          alert('Gagal mengambil data dari sheet Prioritas_PKB: ' + (err && err.message ? err.message : err));
+          if (statusEl) statusEl.textContent = '';
+        });
+    }
+
+    function getSkorMapFromForm() {
+      const map = {};
+      document.querySelectorAll('.skor-group.skor-input').forEach(el => {
+        map[el.dataset.kode] = Number(el.dataset.value) || 3;
+      });
+      return map;
+    }
+
+    function hitungRingkasanLive() {
+      const map = getSkorMapFromForm();
+      const total = Object.values(map).reduce((a, b) => a + Number(b || 0), 0);
+      const maks = (APP_STATE.kompetensiList.length || 14) * 4;
+      const absen = Math.max(0, Number(document.getElementById('inpAbsenHari').value) || 0);
+      const persenHadir = Math.max(0, 100 - ((absen / 46) * 100));
+      const nilai100 = ((total / maks) * 100) * (persenHadir / 100);
+      const npk = nilai100 <= 0 ? 0 : nilai100 <= 50 ? 25 : nilai100 <= 60 ? 50 : nilai100 <= 75 ? 75 : 100;
+      const sebutan = nilai100 > 90 ? 'Amat Baik' : nilai100 > 75 ? 'Baik' : nilai100 > 50 ? 'Cukup' : 'Kurang';
+      const ak = (((50 - 3 - 5) * 1 * (npk / 100)) / 4).toFixed(2);
+
+      const namaGuru = document.getElementById('selGuru') ? document.getElementById('selGuru').value : '';
+      const guruMaster = getSelectedGuruMaster_(namaGuru);
+      const tmtInp = resolveTmtMengajarInfo(namaGuru).isoDate || guruMaster.tmt_sebagai_guru || '';
+      const acuanInp = (document.getElementById('inpPeriodeSelesai') && document.getElementById('inpPeriodeSelesai').value)
+        || (document.getElementById('inpTanggalLaporan') && document.getElementById('inpTanggalLaporan').value)
+        || '';
+      const mkText = hitungMasaKerja(tmtInp, acuanInp);
+
+      document.getElementById('ringkasanLive').innerHTML = `
+        <div><strong>Masa Kerja:</strong> ${esc(mkText)}</div>
+        <div><strong>Total Skor:</strong> ${total} / ${maks}</div>
+        <div><strong>Nilai Skala 100:</strong> ${Math.round(nilai100)} (${nilai100.toFixed(2)})</div>
+        <div><strong>NPK:</strong> ${npk}%</div>
+        <div><strong>Sebutan:</strong> ${sebutan}</div>
+        <div><strong>Angka Kredit Pembelajaran:</strong> ${ak}</div>
+      `;
+    }
+
+    function resetFormBaru() {
+      CURRENT_ID_PKG = '';
+      applyGuruDefaultsToForm(document.getElementById('selGuru').value);
+      renderKompetensiForm({
+        k1:3, k2:3, k3:3, k4:3, k5:3, k6:3, k7:3,
+        k8:3, k9:3, k10:3, k11:3, k12:3, k13:3, k14:3
+      });
+      PKB_ITEMS = [];
+      renderPkbTable();
+      document.getElementById('statusMsg').textContent = 'Form dikosongkan untuk entri baru.';
+    }
+
+    function simpanPkg() {
+      const namaGuru = document.getElementById('selGuru').value;
+      const guruMaster = getSelectedGuruMaster_(namaGuru);
+      const payload = {
+        idPkg: CURRENT_ID_PKG,
+        namaGuru: namaGuru,
+        penilai: document.getElementById('inpPenilai').value,
+        jenisPeriode: document.getElementById('inpJenisPeriode').value,
+        pangkatGolongan: guruMaster.pangkat_jabatan_golongan || '',
+        jenisGuru: getSelectOrCustomValue('selJenisGuru', 'inpJenisGuruCustom', ''),
+        mataPelajaran: getSelectOrCustomValue('selMapel', 'inpMapelCustom', ''),
+        tugasTambahan: getSelectOrCustomValue('selTugasTambahan', 'inpTugasTambahanCustom', '-'),
+        tmtMengajar: resolveTmtMengajarInfo(namaGuru).isoDate || guruMaster.tmt_sebagai_guru || '',
+        tmtTugasTambahan: document.getElementById('inpTmtTugasTambahan').value,
+        jamMengajar: Number(document.getElementById('inpJamMengajar').value) || 24,
+        jamTotal: Number(document.getElementById('inpJamTotal').value) || 30,
+        periodeMulai: document.getElementById('inpPeriodeMulai').value,
+        periodeSelesai: document.getElementById('inpPeriodeSelesai').value,
+        tahunPeriode: document.getElementById('inpTahunPeriode').value,
+        tanggalPenilaian: document.getElementById('inpTanggalPenilaian').value,
+        tanggalLaporan: document.getElementById('inpTanggalLaporan').value,
+        ketidakhadiranHari: Number(document.getElementById('inpAbsenHari').value) || 0,
+        skorMap: getSkorMapFromForm(),
+        prioritasPkb: PKB_ITEMS
+      };
+
+      document.getElementById('statusMsg').textContent = 'Menyimpan data...';
+      callBackend('savePkgGuruRecord', [payload])
+        .then(res => {
+          if (!res || !res.ok) {
+            document.getElementById('statusMsg').textContent = 'Gagal menyimpan.';
+            return;
+          }
+          CURRENT_ID_PKG = res.idPkg;
+          APP_STATE = res.data;
+          renderRiwayatTable();
+          document.getElementById('statusMsg').textContent = res.message;
+          switchView('cetak');
+        })
+        .catch(err => {
+          document.getElementById('statusMsg').textContent = 'Error: ' + (err && err.message ? err.message : err);
+        });
+    }
+
+    function renderRiwayatTable() {
+      const tbody = document.getElementById('tbodyRiwayat');
+      tbody.innerHTML = '';
+      (APP_STATE.riwayat || []).forEach(r => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${esc(r.idPkg)}</td>
+          <td>${esc(r.namaGuru)}</td>
+          <td>${esc(r.periodeMulai)} s.d. ${esc(r.periodeSelesai)} (${esc(r.tahunPeriode)})</td>
+          <td>${r.totalSkor} / ${r.skorMaks}</td>
+          <td>${r.nilaiSkala100}</td>
+          <td>${esc(r.sebutan)}</td>
+          <td>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="bukaRiwayatCetak('${escAttr(r.idPkg)}')">Cetak</button>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="editRiwayat('${escAttr(r.idPkg)}')">Edit</button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function bukaRiwayatCetak(idPkg) {
+      const rec = (APP_STATE.riwayat || []).find(r => r.idPkg === idPkg);
+      if (!rec) return;
+      muatRecordKeForm(rec, false);
+      switchView('cetak');
+    }
+
+    function editRiwayat(idPkg) {
+      const rec = (APP_STATE.riwayat || []).find(r => r.idPkg === idPkg);
+      if (!rec) return;
+      muatRecordKeForm(rec, false);
+      switchView('form');
+    }
+
+    function muatRecordKeForm(rec, previewOnly) {
+      if (!previewOnly) CURRENT_ID_PKG = rec.idPkg || '';
+      if (rec.namaGuru) document.getElementById('selGuru').value = rec.namaGuru;
+      if (rec.penilai) document.getElementById('inpPenilai').value = rec.penilai;
+      if (rec.jenisPeriode) document.getElementById('inpJenisPeriode').value = rec.jenisPeriode;
+      if (rec.periodeMulai) document.getElementById('inpPeriodeMulai').value = rec.periodeMulai;
+      if (rec.periodeSelesai) document.getElementById('inpPeriodeSelesai').value = rec.periodeSelesai;
+      if (rec.tahunPeriode) document.getElementById('inpTahunPeriode').value = rec.tahunPeriode;
+      if (rec.tanggalPenilaian) document.getElementById('inpTanggalPenilaian').value = rec.tanggalPenilaian;
+      if (rec.tanggalLaporan) document.getElementById('inpTanggalLaporan').value = rec.tanggalLaporan;
+      document.getElementById('inpAbsenHari').value = rec.ketidakhadiranHari || 0;
+
+      const det = rec.detail || {};
+      const guru = getSelectedGuruMaster_(rec.namaGuru);
+      const prof = APP_STATE.profil || {};
+
+      setSelectOrCustom('selJenisGuru', 'inpJenisGuruCustom', det.jenisGuru || guru.jenis_guru, 'Guru Kelas');
+      setSelectOrCustom('selMapel', 'inpMapelCustom', det.mataPelajaran || guru.pendidikan_terakhir_spesialisasi, 'Tematik');
+      setSelectOrCustom('selTugasTambahan', 'inpTugasTambahanCustom', det.tugasTambahan || guru.tugas_tambahan, 'Wali Kelas');
+
+      const savedTmtTugas = normalizeDateInputValue(det.tmtTugasTambahan);
+      document.getElementById('inpTmtTugasTambahan').value = savedTmtTugas || normalizeDateInputValue(prof.tmt_tugas_tambahan || '2024-07-15');
+      document.getElementById('inpJamMengajar').value = Number(det.jamMengajar || prof.jam_mengajar_per_minggu || 24) || 24;
+      document.getElementById('inpJamTotal').value = Number(det.jamTotal || prof.jam_total_tatap_muka || 30) || 30;
+
+      renderKompetensiForm(det);
+      PKB_ITEMS = Array.isArray(rec.prioritasPkb) && rec.prioritasPkb.length ? rec.prioritasPkb : [];
+      renderPkbTable();
+      renderCetakDokumen(rec);
+    }
+
+    function formatTanggalIndo(tglStr) {
+      if (!tglStr) return '-';
+      const s = String(tglStr).trim();
+      if (!s || /^\d+$/.test(s)) return '-';
+      const bulan = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+      const dObj = parseFlexibleDate_(s);
+      if (dObj) {
+        return `${dObj.getDate()} ${bulan[dObj.getMonth()]} ${dObj.getFullYear()}`;
+      }
+      return s;
+    }
+
+    function hitungMasaKerja(tmtStr, acuanStr) {
+      const tmtDate = parseFlexibleDate_(tmtStr);
+      if (!tmtDate) return '-';
+
+      let refDate = new Date();
+      if (acuanStr) {
+        const parsedRef = parseFlexibleDate_(acuanStr);
+        if (parsedRef) refDate = parsedRef;
+      }
+      let months = (refDate.getFullYear() - tmtDate.getFullYear()) * 12 + (refDate.getMonth() - tmtDate.getMonth());
+      if (refDate.getDate() < tmtDate.getDate()) months--;
+      months = Math.max(0, months);
+      return `${Math.floor(months / 12)} Tahun ${months % 12} Bulan`;
+    }
+
+    function renderCetakDokumen(activeRec) {
+      const prof = APP_STATE.profil || {};
+      const namaGuru = document.getElementById('selGuru').value || '-';
+      const guru = getSelectedGuruMaster_(namaGuru);
+      const map = activeRec && activeRec.detail ? activeRec.detail : getSkorMapFromForm();
+      const logoSrc = LOGO_KEMENAG_DATA_URL || prof.logo_url || '';
+
+      function getProfilField_(keys, fallback) {
+        for (const k of keys) {
+          const v = prof[k];
+          if (v !== undefined && v !== null && String(v).trim() !== '') {
+            return String(v).trim();
+          }
+        }
+        return fallback !== undefined ? fallback : '-';
+      }
+
+      const telpFax = getProfilField_([
+        'telepon_desa', 'no_telp_desa', 'telp_desa', 'nomor_telepon_desa', 'no_hp_desa',
+        'telepon_dusun', 'no_telp_dusun', 'telp_dusun', 'nomor_telepon_dusun', 'no_hp_dusun',
+        'telepon_wa', 'telp_fax', 'telp__fax', 'no_telp_fax', 'no_telp', 'telepon', 'no_hp', 'hp', 'no_fax', 'fax'
+      ], '-');
+
+      const desaKelurahan = getProfilField_([
+        'dusun_desa', 'desa_kelurahan', 'desa__kelurahan', 'desa',
+        'kelurahan', 'nama_desa', 'nama_kelurahan', 'alamat_desa'
+      ], '-');
+
+      const jenisPeriode = document.getElementById('inpJenisPeriode').value || 'Sumatif';
+      const rawMulai = document.getElementById('inpPeriodeMulai').value;
+      const rawSelesai = document.getElementById('inpPeriodeSelesai').value;
+      const rawNilai = document.getElementById('inpTanggalPenilaian').value;
+      const rawLapor = document.getElementById('inpTanggalLaporan').value;
+
+      const tglMulai = formatTanggalIndo(rawMulai);
+      const tglSelesai = formatTanggalIndo(rawSelesai);
+      const tahunPeriode = document.getElementById('inpTahunPeriode').value || '2024';
+      const tglNilai = formatTanggalIndo(rawNilai);
+      const tglLapor = formatTanggalIndo(rawLapor);
+
+      const penilai = document.getElementById('inpPenilai').value || (prof.kepala_sekolah || prof.kepala_madrasah || '-');
+      const kamad = prof.kepala_sekolah || prof.kepala_madrasah || penilai;
+      const namaMadrasah = prof.nama_sekolah || prof.nama_madrasah || 'MIS SUNAN BONANG';
+      const alamatMadrasah = prof.alamat_sekolah || 'JL. RAYA PONCO';
+      const kabKota = prof.kabupaten_kota || 'Tuban';
+      const kabUpper = kabKota.toUpperCase();
+
+      const pangkatGol = guru.pangkat_jabatan_golongan || '-';
+      const jenisGuru = getSelectOrCustomValue('selJenisGuru', 'inpJenisGuruCustom', 'Guru Kelas');
+      const mapelGuru = getSelectOrCustomValue('selMapel', 'inpMapelCustom', guru.pendidikan_terakhir_spesialisasi || 'Tematik');
+      const tugasTambahan = getSelectOrCustomValue('selTugasTambahan', 'inpTugasTambahanCustom', 'Wali Kelas');
+      const rawTmtMengajar = guru.tmt_sebagai_guru || resolveTmtMengajarInfo(namaGuru).isoDate;
+      const rawTmtTugas = document.getElementById('inpTmtTugasTambahan').value || '2024-07-15';
+      const jamMengajar = Number(document.getElementById('inpJamMengajar').value) || 24;
+      const jamTotal = Number(document.getElementById('inpJamTotal').value) || 30;
+      const masaKerja = hitungMasaKerja(rawTmtMengajar, rawSelesai || rawLapor);
+
+      const totalSkor = (APP_STATE.kompetensiList || []).reduce((sum, item) => sum + (Number(map[item.kode]) || 0), 0);
+      const skorMaks = ((APP_STATE.kompetensiList || []).length || 14) * 4;
+      const absen = Math.max(0, Number(document.getElementById('inpAbsenHari').value) || 0);
+      const persenHadir = Math.max(0, 100 - ((absen / 46) * 100));
+      const nilaiTepat = ((totalSkor / skorMaks) * 100) * (persenHadir / 100);
+      const nilaiBulat = Math.round(nilaiTepat);
+      const npk = nilaiTepat <= 0 ? 0 : nilaiTepat <= 50 ? 25 : nilaiTepat <= 60 ? 50 : nilaiTepat <= 75 ? 75 : 100;
+      const sebutan = nilaiTepat > 90 ? 'Amat Baik' : nilaiTepat > 75 ? 'Baik' : nilaiTepat > 50 ? 'Cukup' : 'Kurang';
+      const ak = (((50 - 3 - 5) * 1 * (npk / 100)) / 4).toFixed(2);
+
+      let kompBodyHtml = '';
+      let bidangTerakhir = '';
+      (APP_STATE.kompetensiList || []).forEach(item => {
+        if (item.bidang !== bidangTerakhir) {
+          bidangTerakhir = item.bidang;
+          kompBodyHtml += `
+            <tr class="pkg-bidang-row">
+              <td colspan="3">${esc(item.bidang)}</td>
+            </tr>
+          `;
+        }
+        kompBodyHtml += `
+          <tr>
+            <td style="text-align:center;width:44px;">${item.no}</td>
+            <td>${esc(item.nama)}</td>
+            <td style="text-align:center;width:68px;">${Number(map[item.kode]) || 0}</td>
+          </tr>
+        `;
+      });
+
+      const pkbRowsHtml = (PKB_ITEMS.length ? PKB_ITEMS : [{ kompetensi: '-', unsur: '-', jenis: '-', kegiatan: '-' }]).map((p, idx) => `
+        <tr>
+          <td style="text-align:center;width:40px;">${idx + 1}</td>
+          <td style="width:28%;">${esc(p.kompetensi)}</td>
+          <td style="width:17%;">${esc(p.unsur)}</td>
+          <td style="width:21%;">${esc(p.jenis)}</td>
+          <td>${esc(p.kegiatan)}</td>
+        </tr>
+      `).join('');
+
+      document.getElementById('cetakContent').innerHTML = `
+        <!-- HALAMAN 1: SAMPUL -->
+        <div class="sheet sheet-portrait sheet-cover">
+          <div class="cover-outer">
+            <div>
+              <div class="cover-main-title">PENILAIAN KINERJA GURU<br/>( PKG )</div>
+              ${logoSrc
+                ? `<img src="${escAttr(logoSrc)}" class="cover-logo" alt="Logo Kementerian Agama" />`
+                : `<div style="margin:24px auto;width:96px;height:96px;border:2px solid #065f46;border-radius:12px;display:flex;align-items:center;justify-content:center;font-weight:700;color:#065f46;font-size:12px;">IKHLAS<br/>BERAMAL</div>`
+              }
+            </div>
+
+            <table class="cover-meta">
+              <tr>
+                <td style="width:185px;font-weight:700;">NAMA</td>
+                <td style="width:14px;">:</td>
+                <td style="font-weight:700;">${esc(namaGuru)}</td>
+              </tr>
+              <tr>
+                <td style="font-weight:700;">MATA PELAJARAN</td>
+                <td>:</td>
+                <td>${esc(mapelGuru)}</td>
+              </tr>
+              <tr>
+                <td style="font-weight:700;">TUGAS TAMBAHAN</td>
+                <td>:</td>
+                <td>
+                  <div>1. ${esc(tugasTambahan && tugasTambahan !== '-' ? tugasTambahan : '-')}</div>
+                  <div>2. -</div>
+                  <div>3. -</div>
+                </td>
+              </tr>
+            </table>
+
+            <div class="cover-bottom">
+              <div>${esc(namaMadrasah.toUpperCase())}</div>
+              <div>KABUPATEN ${esc(kabUpper)}</div>
+              <div style="margin-top:8px;">Periode Penilaian : ${esc(tglMulai)} &nbsp;s.d.&nbsp; ${esc(tglSelesai)}</div>
+              <div style="margin-top:28px;">Kantor Kementerian Agama<br/>Kabupaten ${esc(kabKota)}</div>
+              <div style="margin-top:8px;">TAHUN ${esc(tahunPeriode)}</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- HALAMAN 2: IDENTITAS DIRI -->
+        <div class="sheet sheet-portrait">
+          <div class="page-heading">IDENTITAS DIRI</div>
+
+          <div class="blue-box">
+            <div class="blue-box-header">IDENTITAS GURU YANG DINILAI</div>
+            <div class="blue-box-body">
+              <table class="ident-table">
+                <tr><td class="ident-label">a. Nama Guru</td><td class="ident-colon">:</td><td><strong>${esc(namaGuru)}</strong></td></tr>
+                <tr><td>&nbsp;&nbsp;&nbsp;NIP/No.Seri Karpeg</td><td>:</td><td>${esc(guru.nip_karpeg || '/')}</td></tr>
+                <tr><td>&nbsp;&nbsp;&nbsp;Tempat/Tanggal Lahir</td><td>:</td><td>${esc(guru.tempat_lahir || kabKota)}, ${esc(formatTanggalIndo(guru.tanggal_lahir))}</td></tr>
+                <tr><td>&nbsp;&nbsp;&nbsp;Pangkat/Jabatan/Golongan</td><td>:</td><td>${esc(pangkatGol || '-')}</td></tr>
+                <tr><td>&nbsp;&nbsp;&nbsp;TMT Golongan</td><td>:</td><td>${esc(formatTanggalIndo(guru.tmt_golongan) || '-')}</td></tr>
+                <tr><td>&nbsp;&nbsp;&nbsp;TMT sebagai guru</td><td>:</td><td>${esc(formatTanggalIndo(rawTmtMengajar))}</td></tr>
+                <tr><td>&nbsp;&nbsp;&nbsp;NUPTK/NRG</td><td>:</td><td>${esc(guru.nuptk_npk_nrg || '-')}</td></tr>
+                <tr><td>&nbsp;&nbsp;&nbsp;Masa Kerja</td><td>:</td><td>${esc(masaKerja)}</td></tr>
+                <tr><td>&nbsp;&nbsp;&nbsp;Jenis Kelamin</td><td>:</td><td>${esc(guru.jenis_kelamin || '-')}</td></tr>
+                <tr><td>&nbsp;&nbsp;&nbsp;Jenis Guru</td><td>:</td><td>${esc(jenisGuru || '-')}</td></tr>
+                <tr><td>&nbsp;&nbsp;&nbsp;Pendidikan Terakhir/Spesialisasi</td><td>:</td><td>${esc(guru.pendidikan_terakhir_spesialisasi || '-')}</td></tr>
+                <tr><td>&nbsp;&nbsp;&nbsp;Mata Pelajaran yang diampu (Satmingkal)</td><td>:</td><td>${esc(mapelGuru)}</td></tr>
+                <tr><td>&nbsp;&nbsp;&nbsp;Jumlah Jam Mengajar per Minggu</td><td>:</td><td>${jamMengajar} Jam Tatap Muka</td></tr>
+                <tr><td>&nbsp;&nbsp;&nbsp;Tugas Tambahan sebagai</td><td>:</td><td>${esc(tugasTambahan || '-')}</td></tr>
+                <tr><td>&nbsp;&nbsp;&nbsp;Jumlah Jam Total</td><td>:</td><td>${jamTotal} Jam Tatap Muka</td></tr>
+                <tr><td>&nbsp;&nbsp;&nbsp;TMT Tugas Tambahan</td><td>:</td><td>${esc(formatTanggalIndo(rawTmtTugas))}</td></tr>
+                <tr><td>b. Nama Instansi/Madrasah</td><td>:</td><td>${esc(namaMadrasah)}</td></tr>
+                <tr><td>&nbsp;&nbsp;&nbsp;Telp / Fax</td><td>:</td><td>${esc(telpFax)}</td></tr>
+                <tr><td>&nbsp;&nbsp;&nbsp;Desa</td><td>:</td><td>${esc(desaKelurahan)}</td></tr>
+                <tr><td>&nbsp;&nbsp;&nbsp;Kecamatan</td><td>:</td><td>${esc(prof.kecamatan || '-')}</td></tr>
+                <tr><td>&nbsp;&nbsp;&nbsp;Kabupaten</td><td>:</td><td>${esc(kabKota)}</td></tr>
+                <tr><td>&nbsp;&nbsp;&nbsp;Provinsi</td><td>:</td><td>${esc(prof.provinsi || 'Jawa Timur')}</td></tr>
+              </table>
+            </div>
+          </div>
+
+          <div class="blue-box">
+            <div class="blue-box-header">IDENTITAS PENILAI</div>
+            <div class="blue-box-body">
+              <table class="ident-table">
+                <tr><td class="ident-label">Nama Penilai</td><td class="ident-colon">:</td><td><strong>${esc(penilai)}</strong></td></tr>
+                <tr><td>NIP Penilai</td><td>:</td><td>${esc(prof.nip_kepala_sekolah || '-')}</td></tr>
+                <tr><td>Pangkat/Jabatan/Golongan</td><td>:</td><td>${esc(prof.pangkat_kepala_sekolah || 'Penata Muda, III/a')}</td></tr>
+                <tr><td>Periode Penilaian</td><td>:</td><td>${esc(tglMulai)} &nbsp;s.d.&nbsp; ${esc(tglSelesai)}</td></tr>
+                <tr><td>Tanggal Penilaian Guru</td><td>:</td><td>${esc(tglNilai)}</td></tr>
+              </table>
+            </div>
+          </div>
+
+          <div class="ttd-2">
+            <div>
+              <div>Penilai,</div>
+              <div class="ttd-name-bottom"><strong>${esc(penilai)}</strong></div>
+            </div>
+            <div>
+              <div>${esc(kabKota)}, ${esc(tglLapor)}</div>
+              <div>Guru yang dinilai,</div>
+              <div class="ttd-name-bottom"><strong>${esc(namaGuru)}</strong></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- HALAMAN 3: REKAP HASIL PKG -->
+        <div class="sheet sheet-portrait">
+          <div class="page-heading">REKAP HASIL PENILAIAN KINERJA GURU KELAS/MATA PELAJARAN</div>
+
+          <table class="ident-table" style="margin-bottom:8px;">
+            <tr><td class="ident-label">a. Nama</td><td class="ident-colon">:</td><td><strong>${esc(namaGuru)}</strong></td></tr>
+            <tr><td>&nbsp;&nbsp;&nbsp;NIP</td><td>:</td><td>${esc(guru.nip_karpeg || '')}</td></tr>
+            <tr><td>&nbsp;&nbsp;&nbsp;Tempat/Tanggal Lahir</td><td>:</td><td>${esc(guru.tempat_lahir || kabUpper)}, ${esc(formatTanggalIndo(guru.tanggal_lahir))}</td></tr>
+            <tr><td>&nbsp;&nbsp;&nbsp;Pangkat/Jabatan/Golongan</td><td>:</td><td>${esc(pangkatGol || '-')}</td></tr>
+            <tr><td>&nbsp;&nbsp;&nbsp;TMT sebagai guru</td><td>:</td><td>${esc(formatTanggalIndo(rawTmtMengajar))}</td></tr>
+            <tr><td>&nbsp;&nbsp;&nbsp;Masa Kerja</td><td>:</td><td>${esc(masaKerja)}</td></tr>
+            <tr><td>&nbsp;&nbsp;&nbsp;Jenis Kelamin</td><td>:</td><td>${esc(guru.jenis_kelamin || '-')}</td></tr>
+            <tr><td>&nbsp;&nbsp;&nbsp;Pendidikan Terakhir/Spesialisasi</td><td>:</td><td>${esc(guru.pendidikan_terakhir_spesialisasi || '-')}</td></tr>
+            <tr><td>&nbsp;&nbsp;&nbsp;Program Keahlian yang diampu</td><td>:</td><td>${esc(mapelGuru)}</td></tr>
+            <tr><td>b. Nama Instansi/Sekolah</td><td>:</td><td>${esc(namaMadrasah)}</td></tr>
+            <tr><td>&nbsp;&nbsp;&nbsp;Telp/Fax</td><td>:</td><td>${esc(telpFax)}</td></tr>
+            <tr><td>&nbsp;&nbsp;&nbsp;Kelurahan</td><td>:</td><td>${esc(desaKelurahan.toUpperCase())}</td></tr>
+            <tr><td>&nbsp;&nbsp;&nbsp;Kecamatan</td><td>:</td><td>${esc((prof.kecamatan || '-').toUpperCase())}</td></tr>
+            <tr><td>&nbsp;&nbsp;&nbsp;Kabupaten/Kota</td><td>:</td><td>${esc(kabUpper)}</td></tr>
+            <tr><td>&nbsp;&nbsp;&nbsp;Provinsi</td><td>:</td><td>${esc(prof.provinsi || 'Jawa Timur')}</td></tr>
+          </table>
+
+          <table class="pkg-table" style="margin-bottom:8px;">
+            <tr>
+              <th rowspan="3" style="width:45%;">Periode Penilaian</th>
+              <td style="width:22%;">Formatif</td>
+              <td style="width:9%;text-align:center;">${jenisPeriode === 'Formatif' ? 'V' : ''}</td>
+              <th rowspan="3" style="width:24%;">Tahun</th>
+            </tr>
+            <tr>
+              <td>Sumatif</td>
+              <td style="text-align:center;">${jenisPeriode === 'Sumatif' ? 'V' : ''}</td>
+            </tr>
+            <tr>
+              <td>Kemajuan</td>
+              <td style="text-align:center;">${jenisPeriode === 'Kemajuan' ? 'V' : ''}</td>
+            </tr>
+            <tr>
+              <td style="text-align:center;font-weight:700;">${esc(tglMulai)} &nbsp;s.d.&nbsp; ${esc(tglSelesai)}</td>
+              <td colspan="2"></td>
+              <td style="text-align:center;font-weight:700;">${esc(tahunPeriode)}</td>
+            </tr>
+          </table>
+
+          <table class="pkg-table">
+            <thead>
+              <tr>
+                <th class="pkg-th-blue">NO</th>
+                <th class="pkg-th-blue">KOMPETENSI</th>
+                <th class="pkg-th-blue">NILAI</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${kompBodyHtml}
+              <tr class="pkg-total-row">
+                <td colspan="2">Jumlah (Hasil Penilaian Kinerja Guru)</td>
+                <td style="text-align:center;">${totalSkor}</td>
+              </tr>
+              <tr class="pkg-total-row">
+                <td colspan="2">Konversi nilai PKG ke dalam skala 0 - 100<br/><span style="font-weight:400;">Nilai PKG (100) = (Nilai PKG / nilai maksimum PKG x 100)</span></td>
+                <td style="text-align:center;">${nilaiBulat}</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="ttd-3">
+            <div>
+              <div>Guru yang Dinilai</div>
+              <div class="ttd-name-bottom"><strong>${esc(namaGuru)}</strong></div>
+            </div>
+            <div>
+              <div>Penilai</div>
+              <div class="ttd-name-bottom"><strong>${esc(penilai)}</strong></div>
+            </div>
+            <div>
+              <div>${esc(kabUpper)}, ${esc(tglLapor)}</div>
+              <div>Kepala Madrasah,</div>
+              <div class="ttd-name-bottom"><strong>${esc(kamad)}</strong></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- HALAMAN 4: PEROLEHAN ANGKA KREDIT -->
+        <div class="sheet sheet-portrait">
+          <div class="page-heading">PEROLEHAN ANGKA KREDIT PENILAIAN KINERJA GURU</div>
+
+          <table class="ident-table" style="margin-bottom:10px;">
+            <tr><td class="ident-label">a. Nama</td><td class="ident-colon">:</td><td><strong>${esc(namaGuru)}</strong></td></tr>
+            <tr><td>&nbsp;&nbsp;&nbsp;NIP</td><td>:</td><td>${esc(guru.nip_karpeg || '')}</td></tr>
+            <tr><td>&nbsp;&nbsp;&nbsp;Tempat/Tanggal Lahir</td><td>:</td><td>${esc(guru.tempat_lahir || kabUpper)}, ${esc(formatTanggalIndo(guru.tanggal_lahir))}</td></tr>
+            <tr><td>&nbsp;&nbsp;&nbsp;Pangkat/Jabatan/Golongan</td><td>:</td><td>${esc(pangkatGol || '-')}</td></tr>
+            <tr><td>&nbsp;&nbsp;&nbsp;TMT sebagai guru</td><td>:</td><td>${esc(formatTanggalIndo(rawTmtMengajar))}</td></tr>
+            <tr><td>&nbsp;&nbsp;&nbsp;Masa Kerja</td><td>:</td><td>${esc(masaKerja)}</td></tr>
+            <tr><td>&nbsp;&nbsp;&nbsp;Jenis Kelamin</td><td>:</td><td>${esc(guru.jenis_kelamin || '-')}</td></tr>
+            <tr><td>&nbsp;&nbsp;&nbsp;Pendidikan Terakhir/Spesialisasi</td><td>:</td><td>${esc(guru.pendidikan_terakhir_spesialisasi || '-')}</td></tr>
+            <tr><td>&nbsp;&nbsp;&nbsp;Program Keahlian yang diampu</td><td>:</td><td>${esc(mapelGuru)}</td></tr>
+            <tr><td>b. Nama Instansi/Sekolah</td><td>:</td><td>${esc(namaMadrasah)}</td></tr>
+            <tr><td>&nbsp;&nbsp;&nbsp;Telp/Fax</td><td>:</td><td>${esc(telpFax)}</td></tr>
+            <tr><td>&nbsp;&nbsp;&nbsp;Kelurahan</td><td>:</td><td>${esc(desaKelurahan.toUpperCase())}</td></tr>
+            <tr><td>&nbsp;&nbsp;&nbsp;Kecamatan</td><td>:</td><td>${esc((prof.kecamatan || '-').toUpperCase())}</td></tr>
+            <tr><td>&nbsp;&nbsp;&nbsp;Kabupaten/Kota</td><td>:</td><td>${esc(kabUpper)}</td></tr>
+            <tr><td>&nbsp;&nbsp;&nbsp;Provinsi</td><td>:</td><td>${esc(prof.provinsi || 'Jawa Timur')}</td></tr>
+          </table>
+
+          <table class="pkg-table">
+            <thead>
+              <tr>
+                <th class="pkg-th-gray" style="width:40px;">No</th>
+                <th class="pkg-th-gray">Penilaian</th>
+                <th class="pkg-th-gray" style="width:88px;">Hasil Penilaian Skala 100</th>
+                <th class="pkg-th-gray" style="width:72px;">Proporsi</th>
+                <th class="pkg-th-gray" style="width:72px;">Nilai</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td style="text-align:center;">1</td>
+                <td>Atasan (Kepala Sekolah/Pengawas/Guru Senior)</td>
+                <td style="text-align:center;">${nilaiBulat}</td>
+                <td style="text-align:center;">100%</td>
+                <td style="text-align:center;">${nilaiTepat.toFixed(2)}</td>
+              </tr>
+              <tr>
+                <td colspan="2"><strong>Nilai PK Guru = Jumlah Nilai</strong></td>
+                <td colspan="3" style="text-align:center;">${nilaiBulat}</td>
+              </tr>
+              <tr>
+                <td colspan="2"><strong>Tidak Hadir Tanpa Keterangan = (<em>a hari</em>)</strong></td>
+                <td colspan="3" style="text-align:center;">${absen > 0 ? absen + ' hari' : ''}</td>
+              </tr>
+              <tr>
+                <td colspan="2"><strong>Persentase Nilai PKG dari Kehadiran = <em>100% - (a/46) x 100%</em></strong></td>
+                <td colspan="3" style="text-align:center;">${persenHadir.toFixed(0)}</td>
+              </tr>
+              <tr>
+                <td colspan="2"><strong>Nilai Akhir PKG = <em>Nilai PKG x Persentase Nilai PKG dari Kehadiran</em></strong></td>
+                <td colspan="3" style="text-align:center;">${nilaiBulat}</td>
+              </tr>
+              <tr>
+                <td colspan="2"><strong>Sebutan</strong></td>
+                <td style="text-align:center;"><strong>Nilai Persentase Kinerja (NPK)</strong></td>
+                <td style="text-align:center;">${esc(sebutan)}</td>
+                <td style="text-align:center;">${npk}%</td>
+              </tr>
+              <tr>
+                <td colspan="3" style="padding:8px;">
+                  <table class="mini-ak-table">
+                    <tr>
+                      <th>AKK Minimal Golongan</th>
+                      <th>AKPKB Minimal</th>
+                      <th>AKP Minimal</th>
+                    </tr>
+                    <tr>
+                      <td class="mini-ak-val">50</td>
+                      <td class="mini-ak-val">3</td>
+                      <td class="mini-ak-val">5</td>
+                    </tr>
+                    <tr>
+                      <td><strong>III/a</strong></td>
+                      <td>Ke</td>
+                      <td><strong>III/b</strong></td>
+                    </tr>
+                  </table>
+                  <div style="font-size:11px;">Perolehan angka kredit (untuk pembelajaran) yang dihitung berdasarkan rumus.</div>
+                  <div class="rumus-box">Angka Kredit satu tahun = <u>(AKK - AKPKB - AKP) x (JM/JWM) x NPK</u><br/><span style="padding-left:115px;">4</span></div>
+                </td>
+                <td colspan="2" class="pkg-ak-box">${ak}</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="ttd-3">
+            <div>
+              <div>Guru yang Dinilai</div>
+              <div class="ttd-name-bottom">
+                <div><strong>${esc(namaGuru)}</strong></div>
+                <div>NIP. ${esc(guru.nip_karpeg || '')}</div>
+              </div>
+            </div>
+            <div>
+              <div>Penilai</div>
+              <div class="ttd-name-bottom">
+                <div><strong>${esc(penilai)}</strong></div>
+                <div>NIP. ${esc(prof.nip_kepala_sekolah || '-')}</div>
+              </div>
+            </div>
+            <div>
+              <div>${esc(kabUpper)}, ${esc(tglLapor)}</div>
+              <div>Kepala Madrasah,</div>
+              <div class="ttd-name-bottom">
+                <div><strong>${esc(kamad)}</strong></div>
+                <div>NIP. ${esc(prof.nip_kepala_sekolah || '-')}</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- HALAMAN 5: LAPORAN DAN EVALUASI / PERSETUJUAN -->
+        <div class="sheet sheet-portrait">
+          <div class="page-heading">LAPORAN DAN EVALUASI<br/>PENILAIAN KINERJA GURU KELAS / MATA PELAJARAN</div>
+
+          <table class="ident-table" style="margin-bottom:14px;">
+            <tr><td class="ident-label">Nama Guru</td><td class="ident-colon">:</td><td><strong>${esc(namaGuru)}</strong></td></tr>
+            <tr><td>N I P / No. Seri Karpeg</td><td>:</td><td>${esc(guru.nip_karpeg || '/')}</td></tr>
+            <tr><td>Pangkat/Jab./Gol.</td><td>:</td><td>${esc(pangkatGol || '-')}</td></tr>
+            <tr><td>TMT Guru</td><td>:</td><td>${esc(formatTanggalIndo(rawTmtMengajar))}</td></tr>
+            <tr><td>NUPTK / NRG</td><td>:</td><td>${esc(guru.nuptk_npk_nrg || '-')}</td></tr>
+            <tr style="height:8px;"><td colspan="3"></td></tr>
+            <tr><td>Nama Sekolah</td><td>:</td><td>${esc(namaMadrasah)}</td></tr>
+            <tr><td>Alamat Sekolah</td><td>:</td><td>${esc(alamatMadrasah)}</td></tr>
+            <tr><td>Tanggal Mulai bekerja</td><td>:</td><td>${esc(formatTanggalIndo(rawTmtMengajar))}</td></tr>
+            <tr><td>Periode Penilaian</td><td>:</td><td>${esc(tglMulai)} &nbsp;s.d.&nbsp; ${esc(tglSelesai)}</td></tr>
+          </table>
+
+          <div class="approval-box">
+            <div class="approval-title">PERSETUJUAN</div>
+            <div class="approval-sub">(Persetujuan ini ditandatangani oleh penilai dan guru yang dinilai)</div>
+            <p style="margin:0 0 14px;">
+              Penilai dan guru yang dinilai menyatakan telah membaca dan memahami semua aspek yang ditulis / dilaporkan dalam format ini dan menyatakan setuju.
+            </p>
+            <div class="ttd-approval">
+              <div>
+                <div>Nama Guru</div>
+                <div class="underlined-name">${esc(namaGuru)}</div>
+                <div>NIP. ${esc(guru.nip_karpeg || '')}</div>
+                <div style="margin-top:12px;">Tanda tangan:</div>
+                <div class="sig-dots">...................................</div>
+              </div>
+              <div>
+                <div>Nama Penilai</div>
+                <div class="underlined-name">${esc(penilai)}</div>
+                <div>NIP. ${esc(prof.nip_kepala_sekolah || '-')}</div>
+                <div style="margin-top:12px;">Tanda tangan:</div>
+                <div class="sig-dots">...................................</div>
+              </div>
+            </div>
+            <div style="text-align:center;margin-top:18px;">
+              <span style="text-decoration:underline;">Tanggal : ${esc(tglLapor)}</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- HALAMAN 6: PRIORITAS PKB GURU MATA PELAJARAN (LANDSCAPE) -->
+        <div class="sheet sheet-landscape">
+          <div class="page-heading">PRIORITAS PKB GURU MATA PELAJARAN</div>
+
+          <table class="ident-table" style="margin-bottom:10px;width:60%;">
+            <tr><td style="width:155px;">Nama Guru</td><td class="ident-colon">:</td><td>${esc(namaGuru)}</td></tr>
+            <tr><td>N I P</td><td>:</td><td>${esc(guru.nip_karpeg || '')}</td></tr>
+            <tr><td>Pangkat/Golongan</td><td>:</td><td>${esc(pangkatGol || '-')}</td></tr>
+            <tr><td>Pendidikan Terakhir</td><td>:</td><td>${esc(guru.pendidikan_terakhir_spesialisasi || '-')}</td></tr>
+            <tr><td>Unit Kerja</td><td>:</td><td>${esc(namaMadrasah)}</td></tr>
+            <tr><td>Tanggal Penilaian</td><td>:</td><td>${esc(tglNilai)}</td></tr>
+          </table>
+
+          <table class="pkg-table">
+            <thead>
+              <tr>
+                <th class="pkg-th-gray">No</th>
+                <th class="pkg-th-gray">Kompetensi<br/>(Indikator Kompetensi)</th>
+                <th class="pkg-th-gray">Unsur PKB</th>
+                <th class="pkg-th-gray">Jenis PKB</th>
+                <th class="pkg-th-gray">Kegiatan PKB</th>
+              </tr>
+            </thead>
+            <tbody>${pkbRowsHtml}</tbody>
+          </table>
+
+          <div class="ttd-2" style="margin-top:24px;">
+            <div>
+              <div>Kepala Madrasah,</div>
+              <div class="ttd-name-bottom">
+                <div><strong>${esc(kamad)}</strong></div>
+                <div>NIP. ${esc(prof.nip_kepala_sekolah || '-')}</div>
+              </div>
+            </div>
+            <div>
+              <div>${esc(kabUpper)}, ${esc(tglNilai)}</div>
+              <div>Guru Yang Dinilai,</div>
+              <div class="ttd-name-bottom">
+                <div><strong>${esc(namaGuru)}</strong></div>
+                <div>NIP. ${esc(guru.nip_karpeg || '')}</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function esc(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function escAttr(str) {
+      return esc(str).replace(/'/g, '&#39;');
+    }
+  </script>
+</body>
+</html>

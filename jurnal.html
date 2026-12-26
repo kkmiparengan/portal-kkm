@@ -1,0 +1,1138 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Jurnal Mengajar & Agenda Kelas</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="js/api.js"></script>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --ink: #0f172a;
+      --muted: #64748b;
+      --line: #e2e8f0;
+      --primary: #0d7a5f;
+      --primary-dark: #064e3b;
+      --primary-soft: #ecfdf5;
+      --radius: 16px;
+      --shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+      --ok-bg: #dcfce7;
+      --ok-border: #16a34a;
+      --ok-text: #14532d;
+      --warn-bg: #fef9c3;
+      --warn-border: #eab308;
+      --warn-text: #713f12;
+      --danger-bg: #fee2e2;
+      --danger-border: #ef4444;
+      --danger-text: #7f1d1d;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      min-height: 100vh;
+      overflow-x: hidden;
+      padding-bottom: 92px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ===== HEADER APP-STYLE ===== */
+    .app-header {
+      background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 65%, #109675 100%);
+      color: #fff;
+      padding: 14px 14px 16px;
+      border-bottom-left-radius: 22px;
+      border-bottom-right-radius: 22px;
+      box-shadow: 0 8px 22px rgba(6, 78, 59, 0.18);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+
+    .header-inner { max-width: 1180px; margin: 0 auto; }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+
+    .btn-back {
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: rgba(255, 255, 255, 0.16);
+      color: #fff;
+      font-size: 16px;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .btn-back:active { transform: scale(0.92); }
+
+    .header-logo-wrap {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: #fff;
+      padding: 3px;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .header-logo-img { width: 100%; height: 100%; object-fit: contain; display: block; }
+
+    .brand-text { min-width: 0; }
+    .brand-text h1 {
+      margin: 0;
+      font-size: 15.5px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .brand-text p {
+      margin: 1px 0 0;
+      font-size: 11px;
+      color: rgba(255, 255, 255, 0.85);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .nav-pills {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding-bottom: 2px;
+    }
+    .nav-pills::-webkit-scrollbar { display: none; }
+
+    .nav-pill {
+      flex: 0 0 auto;
+      height: 34px;
+      padding: 0 13px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      background: rgba(255, 255, 255, 0.14);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .nav-pill.active {
+      background: #fff;
+      color: var(--primary-dark);
+      border-color: #fff;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+    }
+
+    /* ===== MAIN ===== */
+    .main {
+      max-width: 1180px;
+      margin: 14px auto 0;
+      padding: 0 14px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow);
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .form-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 0 11px;
+      height: 40px;
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      background: #f8fafc;
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 600;
+      outline: none;
+    }
+
+    textarea {
+      height: auto;
+      min-height: 76px;
+      padding: 9px 11px;
+      resize: vertical;
+      line-height: 1.4;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--primary);
+      background: #fff;
+    }
+
+    .btn {
+      height: 38px;
+      padding: 0 14px;
+      border: none;
+      border-radius: 11px;
+      cursor: pointer;
+      font-weight: 800;
+      font-size: 12.5px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .btn:active { transform: scale(0.96); }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-outline { background: #f1f5f9; color: var(--ink); border: 1px solid var(--line); }
+    .btn-danger { background: #fef2f2; color: #991b1b; border: 1px solid #fca5a5; }
+
+    .badge {
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      display: inline-block;
+    }
+    .badge-ok { background: var(--ok-bg); color: var(--ok-text); border: 1px solid var(--ok-border); }
+    .badge-warn { background: var(--warn-bg); color: var(--warn-text); border: 1px solid var(--warn-border); }
+    .badge-danger { background: var(--danger-bg); color: var(--danger-text); border: 1px solid var(--danger-border); }
+    .hidden { display: none !important; }
+
+    .wali-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--primary-soft);
+      border: 1px solid #a7f3d0;
+      color: var(--primary-dark);
+      border-radius: 12px;
+      padding: 9px 12px;
+      margin-bottom: 10px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+    }
+
+    th, td {
+      padding: 8px 10px;
+      border-bottom: 1px solid #f1f5f9;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      background: #f8fafc;
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+
+    tbody tr:last-child td { border-bottom: none; }
+
+    /* ===== STICKY BOTTOM SAVE BAR ===== */
+    .bottom-bar {
+      position: fixed;
+      left: 0; right: 0; bottom: 0;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(10px);
+      border-top: 1px solid var(--line);
+      padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
+      z-index: 50;
+      box-shadow: 0 -6px 20px rgba(15, 23, 42, 0.06);
+    }
+    .bottom-bar-inner { max-width: 1180px; margin: 0 auto; display: flex; gap: 8px; align-items: center; }
+
+    /* ===== LAYOUT CETAK HEMAT TINTA ===== */
+    .rapor-sheet {
+      background: #fff;
+      color: #0f172a;
+      max-width: 1080px;
+      margin: 0 auto;
+    }
+
+    .rapor-header {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      border-bottom: 3px double #0f172a;
+      padding-bottom: 8px;
+      margin-bottom: 10px;
+    }
+
+    .rapor-logo {
+      width: 64px;
+      height: 64px;
+      object-fit: contain;
+      flex-shrink: 0;
+    }
+
+    .rapor-title-block { flex: 1; text-align: center; }
+    .rapor-title-block .doc-title { font-size: 13px; font-weight: 800; letter-spacing: 0.5px; margin: 0; }
+    .rapor-title-block .school-name { font-size: 17px; font-weight: 800; margin: 2px 0; }
+    .rapor-title-block .meta-line { font-size: 10.5px; font-weight: 700; margin: 2px 0; }
+    .rapor-title-block .addr-line { font-size: 10px; color: #475569; margin: 2px 0 0; }
+
+    .ttd-row {
+      margin-top: 20px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-end;
+      gap: 72px;
+      page-break-inside: avoid;
+    }
+    .ttd-box {
+      width: 240px;
+      text-align: center;
+      font-size: 11.5px;
+      line-height: 1.45;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+    }
+    .ttd-top { min-height: 36px; }
+    .ttd-space { height: 50px; }
+    .ttd-name { font-weight: 800; text-decoration: underline; }
+
+    .toast {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      z-index: 999;
+      display: none;
+      white-space: nowrap;
+      max-width: 92vw;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    @media (max-width: 720px) {
+      .rapor-header { flex-direction: column; text-align: center; gap: 6px; }
+      .ttd-row { flex-direction: column; align-items: center; gap: 24px; }
+    }
+
+    @page {
+      size: A4 landscape;
+      margin: 10mm;
+    }
+
+    @media print {
+      .app-header, .bottom-bar, .no-print, .toast { display: none !important; }
+      body { background: #fff !important; padding: 0 !important; margin: 0 !important; }
+      .main { max-width: 100% !important; margin: 0 !important; padding: 0 !important; }
+      .card { border: none !important; box-shadow: none !important; padding: 0 !important; margin: 0 !important; }
+      .table-wrap { border: none; overflow: visible; }
+      table th, table td {
+        border: 1px solid #475569 !important;
+        background: #fff !important;
+        color: #0f172a !important;
+        padding: 4px 6px !important;
+        font-size: 9.8px !important;
+      }
+      table th { border-bottom: 2px solid #0f172a !important; }
+      .badge {
+        background: transparent !important;
+        border: none !important;
+        color: #0f172a !important;
+        padding: 0 !important;
+      }
+      .rapor-header { flex-direction: row !important; text-align: center !important; }
+      .ttd-row { flex-direction: row !important; justify-content: center !important; align-items: flex-end !important; gap: 72px !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="app-header no-print">
+    <div class="header-inner">
+      <div class="header-top">
+        <div class="brand">
+          <button type="button" class="btn-back" onclick="navigatePage('beranda')" aria-label="Beranda">←</button>
+          <div id="headerLogoWrap" class="header-logo-wrap">
+            <img id="headerLogoImg" class="header-logo-img" src="" alt="Logo Madrasah"
+              onerror="document.getElementById('headerLogoWrap').style.display='none';" />
+          </div>
+          <div class="brand-text">
+            <h1>Jurnal Mengajar</h1>
+            <p id="headerNamaSekolah">MIS Loading...</p>
+          </div>
+        </div>
+        <button type="button" class="btn-back" onclick="refreshSkAndReload()" aria-label="Segarkan & Sinkron SK">🔄</button>
+      </div>
+
+      <nav class="nav-pills" aria-label="Menu Jurnal">
+        <button type="button" id="nav-input" class="nav-pill active" onclick="switchTab('input')">✏️ Input Jurnal</button>
+        <button type="button" id="nav-rekap" class="nav-pill" onclick="switchTab('rekap')">🖨️ Rekap & Cetak</button>
+        <button type="button" id="nav-kendala" class="nav-pill" onclick="switchTab('kendala')">⚠️ Kendala & PR</button>
+        <button type="button" id="nav-absensi" class="nav-pill" onclick="navigatePage('absensi')">📋 Absensi</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="main">
+    <!-- MENU 1: INPUT / EDIT JURNAL -->
+    <section id="tab-input" class="card">
+      <div class="toolbar">
+        <div>
+          <h2 id="formTitle" style="margin:0; font-size:15px; font-weight:800;">Catat Agenda Kelas Harian</h2>
+          <span id="badgeModeEdit" class="badge badge-warn hidden" style="margin-top:4px;">Mode Edit Catatan</span>
+        </div>
+      </div>
+
+      <input type="hidden" id="inpIdJurnal" />
+
+      <div class="form-grid">
+        <div class="field">
+          <label for="inpTanggal">Tanggal Mengajar</label>
+          <input type="date" id="inpTanggal" />
+        </div>
+        <div class="field">
+          <label for="inpTp">Tahun Pelajaran</label>
+          <select id="inpTp" onchange="syncWaliKelasFromSk()"></select>
+        </div>
+        <div class="field">
+          <label for="inpSemester">Semester</label>
+          <select id="inpSemester" onchange="syncWaliKelasFromSk()">
+            <option value="Ganjil">Ganjil</option>
+            <option value="Genap">Genap</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="inpKelas">Kelas / Rombel</label>
+          <select id="inpKelas" onchange="updateInputWaliInfo()"></select>
+        </div>
+      </div>
+
+      <div id="inputWaliKelasInfo" class="wali-bar">
+        <span>Wali Kelas (SK Pembagian Tugas): <span id="lblWaliKelasInput">-</span></span>
+        <span id="lblNomorSkInput" style="font-size:11px; opacity:0.85;"></span>
+      </div>
+
+      <div class="form-grid">
+        <div class="field">
+          <label for="inpGuru">Nama Guru</label>
+          <select id="inpGuru" onchange="onGuruSelectChange()"></select>
+          <input type="text" id="inpGuruManual" placeholder="Atau ketik nama guru jika belum ada" style="margin-top:6px;" />
+        </div>
+        <div class="field">
+          <label for="inpMapel">Mata Pelajaran</label>
+          <input type="text" id="inpMapel" placeholder="Contoh: Matematika / Qur'an Hadits" />
+        </div>
+        <div class="field">
+          <label for="inpJamKe">Jam Ke- / Alokasi</label>
+          <input type="text" id="inpJamKe" placeholder="Contoh: Jam ke-1 s.d. 2" />
+        </div>
+        <div class="field">
+          <label for="inpKehadiran">Catatan Kehadiran Siswa</label>
+          <input type="text" id="inpKehadiran" placeholder="Contoh: Hadir semua / 1 izin" />
+        </div>
+      </div>
+
+      <div class="form-grid-2">
+        <div class="field">
+          <label for="inpMateri">Materi Pokok / Topik Pembelajaran</label>
+          <textarea id="inpMateri" placeholder="Tuliskan materi atau KD/TP yang dibahas hari ini..."></textarea>
+        </div>
+        <div class="field">
+          <label for="inpKegiatan">Ringkasan Kegiatan KBM</label>
+          <textarea id="inpKegiatan" placeholder="Contoh: Penjelasan konsep, diskusi kelompok, latihan soal..."></textarea>
+        </div>
+      </div>
+
+      <div class="form-grid-2">
+        <div class="field">
+          <label for="inpKendala">Kendala KBM / Hambatan di Kelas</label>
+          <textarea id="inpKendala" placeholder="Kosongkan jika pembelajaran berjalan lancar..."></textarea>
+        </div>
+        <div class="field">
+          <label for="inpTugasPr">Tugas / PR & Tindak Lanjut</label>
+          <textarea id="inpTugasPr" placeholder="Contoh: Kerjakan LKS halaman 24 no. 1–10..."></textarea>
+        </div>
+      </div>
+
+      <div class="field" style="max-width:480px;">
+        <label for="inpTindakLanjut">Rencana Tindak Lanjut Guru</label>
+        <input type="text" id="inpTindakLanjut" placeholder="Contoh: Remedial kelompok kecil / pengayaan" />
+      </div>
+    </section>
+
+    <!-- MENU 2: REKAP & CETAK -->
+    <section id="tab-rekap" class="card hidden">
+      <div class="toolbar no-print">
+        <div style="display:flex; gap:8px; flex-wrap:wrap; flex:1;">
+          <select id="fltKelas" style="width:auto; min-width:130px;" onchange="renderRekapTable()">
+            <option value="">Semua Kelas</option>
+          </select>
+          <select id="fltGuru" style="width:auto; min-width:140px;" onchange="renderRekapTable()">
+            <option value="">Semua Guru</option>
+          </select>
+          <input type="month" id="fltBulan" style="width:auto;" onchange="renderRekapTable()" />
+          <input type="search" id="fltCari" style="flex:1 1 160px;" placeholder="🔍 Cari materi / mapel..." oninput="renderRekapTable()" />
+        </div>
+        <button type="button" class="btn btn-primary" onclick="window.print()">🖨️ Cetak PDF</button>
+      </div>
+
+      <div class="rapor-sheet">
+        <div id="infoWaliKelasBar" class="wali-bar no-print">
+          <span>Wali Kelas (SK): <span id="lblWaliKelasRekap">Pilih filter kelas untuk melihat wali kelas</span></span>
+          <span id="lblNomorSkRekap" style="font-size:11px; opacity:0.85;"></span>
+        </div>
+        <div id="printHeaderArea"></div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:92px;">Tanggal</th>
+                <th style="width:95px;">Kelas</th>
+                <th style="width:72px;">Jam</th>
+                <th>Mapel & Guru</th>
+                <th>Materi & Kegiatan KBM</th>
+                <th>Kendala KBM</th>
+                <th>Tugas / PR</th>
+                <th class="no-print" style="width:120px;">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="rekapTableBody">
+              <tr><td colspan="8" style="text-align:center;color:var(--muted);">Belum ada catatan jurnal mengajar.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div id="printFooterArea"></div>
+      </div>
+    </section>
+
+    <!-- MENU 3: KENDALA & TUGAS/PR -->
+    <section id="tab-kendala" class="card hidden">
+      <div class="toolbar">
+        <div>
+          <h2 style="margin:0; font-size:15px; font-weight:800;">Pantauan Kendala KBM & Tugas / PR Aktif</h2>
+          <span style="font-size:12px; color:var(--muted);">Catatan yang memiliki kendala KBM atau tugas/PR.</span>
+        </div>
+        <select id="fltKendalaKelas" style="width:auto; min-width:140px;" onchange="renderKendalaDanPr()">
+          <option value="">Semua Kelas</option>
+        </select>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:92px;">Tanggal</th>
+              <th style="width:95px;">Kelas</th>
+              <th>Mapel & Guru</th>
+              <th>Kendala KBM</th>
+              <th>Tugas / PR & Tindak Lanjut</th>
+            </tr>
+          </thead>
+          <tbody id="kendalaTableBody">
+            <tr><td colspan="5" style="text-align:center;color:var(--muted);">Belum ada kendala atau tugas/PR tercatat.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <!-- Sticky Save Bar (khusus tab Input) -->
+  <div id="inputBottomBar" class="bottom-bar no-print">
+    <div class="bottom-bar-inner">
+      <button type="button" class="btn btn-outline" onclick="resetForm()">Bersihkan</button>
+      <button type="button" class="btn btn-primary" style="flex:1; height:42px; font-size:13.5px;" onclick="saveJurnal()">💾 Simpan Jurnal</button>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    wajibLogin();
+    const ACTIVE_TENANT_ID = getTenantId();
+
+    const SCHOOL_INFO = {
+      nama: 'MIS LOADING',
+      nsm: '',
+      npsn: '',
+      alamat: '',
+      kota: 'Bojonegoro',
+      kepsek: 'Nama Kepala Madrasah',
+      tahunPelajaran: '2026/2027',
+      semester: 'Ganjil',
+      logoUrl: ''
+    };
+
+    let journalItems = [];
+    let kelasList = [];
+    let guruList = [];
+    let tpList = [];
+    let waliKelasMap = {};
+    let isSaving = false;
+
+    function normalizeKelasKey(kelas) {
+      return String(kelas || '')
+        .trim()
+        .toUpperCase()
+        .replace(/^KELAS\s+/i, '')
+        .replace(/\s*-\s*/g, '-')
+        .replace(/\s+/g, ' ');
+    }
+
+    function getSkWaliCachePrefix(tp, sem) {
+      return `SK_WALI_${ACTIVE_TENANT_ID || 'default'}_${tp || ''}_${sem || ''}`;
+    }
+
+    function clearSkWaliCache() {
+      try {
+        const prefix = `SK_WALI_${ACTIVE_TENANT_ID || 'default'}_`;
+        Object.keys(localStorage).forEach(k => {
+          if (k.startsWith(prefix)) localStorage.removeItem(k);
+        });
+      } catch (e) {}
+    }
+
+    function saveSkWaliCache(tp, sem, map) {
+      try {
+        localStorage.setItem(getSkWaliCachePrefix(tp, sem), JSON.stringify(map || {}));
+      } catch (e) {}
+    }
+
+    function getWaliEntry(kelas, tp, sem) {
+      const key = normalizeKelasKey(kelas);
+      if (!key) return null;
+
+      if (waliKelasMap && waliKelasMap[key]) {
+        const val = waliKelasMap[key];
+        return (typeof val === 'object') ? val : { kelas: kelas, nama: String(val || ''), nip: '', nomorSk: '' };
+      }
+
+      try {
+        const cached = JSON.parse(localStorage.getItem(getSkWaliCachePrefix(tp, sem)) || '{}');
+        if (cached && cached[key]) {
+          const val = cached[key];
+          return (typeof val === 'object') ? val : { kelas: kelas, nama: String(val || ''), nip: '', nomorSk: '' };
+        }
+      } catch (e) {}
+
+      return null;
+    }
+
+    function resolveLogoUrlFromConfig(cfg) {
+      const c = cfg || {};
+      const rawUrl = String(c.logo_url || '').trim();
+      const fileId = String(c.logo_file_id || '').trim();
+      const driveThumbBase = 'https://drive.google.com/thumbnail?id=';
+      if (rawUrl) {
+        if (/^https:\/\/https:\/\//i.test(rawUrl) && fileId) {
+          return driveThumbBase + encodeURIComponent(fileId) + '&sz=w500';
+        }
+        if (/drive\.google\.com/i.test(rawUrl) && rawUrl.indexOf('/thumbnail') === -1) {
+          const match = rawUrl.match(/\/d\/([a-zA-Z0-9_-]+)/) || rawUrl.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+          if (match && match[1]) return driveThumbBase + encodeURIComponent(match[1]) + '&sz=w500';
+        }
+        if (/^https?:\/\//i.test(rawUrl)) return rawUrl;
+      }
+      return fileId ? (driveThumbBase + encodeURIComponent(fileId) + '&sz=w500') : '';
+    }
+
+    function extractKabupatenFromAlamat(alamatStr) {
+      const text = String(alamatStr || '').trim();
+      if (!text) return 'Bojonegoro';
+      const matchKab = text.match(/\b(?:Kab\.?|Kabupaten)\s+([A-Za-zÀ-ÿ\s]+?)(?:,|$)/i);
+      return (matchKab && matchKab[1]) ? matchKab[1].trim() : 'Bojonegoro';
+    }
+
+    function navigatePage(pageKey) {
+      if (!pageKey || pageKey === 'beranda' || pageKey === 'index') {
+        window.location.href = 'index.php';
+      } else {
+        window.location.href = pageKey + '.html';
+      }
+    }
+
+    function esc(s) {
+      return String(s || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+
+    function showToast(msg, isError = false) {
+      const el = document.getElementById('toast');
+      if (!el) return;
+      el.textContent = String(msg || '');
+      el.style.background = isError ? '#991b1b' : '#0f172a';
+      el.style.display = 'block';
+      clearTimeout(window.toastTimer);
+      window.toastTimer = setTimeout(() => { el.style.display = 'none'; }, 3500);
+    }
+
+    function handleServerError(err) {
+      isSaving = false;
+      showToast((err && err.message) ? err.message : 'Terjadi kesalahan server.', true);
+    }
+
+    function getFormattedDateToday() {
+      const months = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+      const now = new Date();
+      return `${SCHOOL_INFO.kota}, ${now.getDate()} ${months[now.getMonth()]} ${now.getFullYear()}`;
+    }
+
+    function todayIso() {
+      const now = new Date();
+      return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+    }
+
+    function switchTab(tabName) {
+      ['input', 'rekap', 'kendala'].forEach(t => {
+        document.getElementById('tab-' + t)?.classList.toggle('hidden', t !== tabName);
+        document.getElementById('nav-' + t)?.classList.toggle('active', t === tabName);
+      });
+      document.getElementById('inputBottomBar').style.display = (tabName === 'input') ? 'block' : 'none';
+      if (tabName === 'rekap') renderRekapTable();
+      if (tabName === 'kendala') renderKendalaDanPr();
+    }
+
+    function applySchoolConfig(appState) {
+      const cfg = (appState && appState.config) || {};
+      if (cfg.nama_sekolah) SCHOOL_INFO.nama = cfg.nama_sekolah;
+      if (cfg.nsm) SCHOOL_INFO.nsm = cfg.nsm;
+      if (cfg.npsn) SCHOOL_INFO.npsn = cfg.npsn;
+      if (cfg.alamat_sekolah) {
+        SCHOOL_INFO.alamat = cfg.alamat_sekolah;
+        SCHOOL_INFO.kota = extractKabupatenFromAlamat(cfg.alamat_sekolah);
+      }
+      if (cfg.kepala_sekolah) SCHOOL_INFO.kepsek = cfg.kepala_sekolah;
+      if (cfg.tahun_pelajaran) SCHOOL_INFO.tahunPelajaran = cfg.tahun_pelajaran;
+      if (cfg.semester) SCHOOL_INFO.semester = cfg.semester;
+      SCHOOL_INFO.logoUrl = resolveLogoUrlFromConfig(cfg);
+
+      if (SCHOOL_INFO.logoUrl) {
+        document.getElementById('headerLogoImg').src = SCHOOL_INFO.logoUrl;
+        document.getElementById('headerLogoWrap').style.display = 'flex';
+      }
+      document.title = 'Jurnal Mengajar & Agenda Kelas - ' + SCHOOL_INFO.nama;
+      document.getElementById('headerNamaSekolah').textContent = SCHOOL_INFO.nama;
+      renderRekapTable();
+    }
+
+    function updateInputWaliInfo() {
+      const kelas = document.getElementById('inpKelas').value;
+      const tp = document.getElementById('inpTp').value || SCHOOL_INFO.tahunPelajaran;
+      const sem = document.getElementById('inpSemester').value || SCHOOL_INFO.semester;
+      const lblNama = document.getElementById('lblWaliKelasInput');
+      const lblSk = document.getElementById('lblNomorSkInput');
+
+      if (!kelas) {
+        lblNama.textContent = '-';
+        lblSk.textContent = '';
+        return;
+      }
+      const entry = getWaliEntry(kelas, tp, sem);
+      if (entry && entry.nama) {
+        lblNama.textContent = entry.nama + (entry.nip ? ` (NIP: ${entry.nip})` : '');
+        lblSk.textContent = entry.nomorSk ? `SK: ${entry.nomorSk}` : '';
+      } else {
+        lblNama.textContent = 'Belum terdaftar di SK Pembagian Tugas';
+        lblSk.textContent = '';
+      }
+    }
+
+    function syncWaliKelasFromSk() {
+      const tp = document.getElementById('inpTp').value || SCHOOL_INFO.tahunPelajaran;
+      const sem = document.getElementById('inpSemester').value || SCHOOL_INFO.semester;
+      callBackend('getWaliKelasFromSk', [ACTIVE_TENANT_ID, { tahunAjaran: tp, semester: sem }])
+        .then(map => {
+          if (map && Object.keys(map).length > 0) {
+            waliKelasMap = map;
+            saveSkWaliCache(tp, sem, waliKelasMap);
+          }
+          updateInputWaliInfo();
+          renderRekapTable();
+        })
+        .catch(() => {
+          updateInputWaliInfo();
+          renderRekapTable();
+        });
+    }
+
+    function populateSelects(defaultTp, defaultSem) {
+      const tpSelect = document.getElementById('inpTp');
+      const listTp = tpList.length ? tpList : ['2025/2026', '2026/2027', '2027/2028'];
+      tpSelect.innerHTML = listTp.map(t => `<option value="${esc(t)}">${esc(t)}</option>`).join('');
+      if (defaultTp && listTp.includes(defaultTp)) tpSelect.value = defaultTp;
+
+      if (defaultSem) document.getElementById('inpSemester').value = defaultSem;
+
+      const kelasSelect = document.getElementById('inpKelas');
+      const prevKelas = kelasSelect.value;
+      kelasSelect.innerHTML = '<option value="">-- Pilih Kelas --</option>' + kelasList.map(k => `<option value="${esc(k)}">${esc(k)}</option>`).join('');
+      if (prevKelas && kelasList.includes(prevKelas)) kelasSelect.value = prevKelas;
+
+      const guruSelect = document.getElementById('inpGuru');
+      const prevGuru = guruSelect.value;
+      const guruNames = guruList.map(g => g.nama_guru).filter(Boolean);
+      guruSelect.innerHTML = '<option value="">-- Pilih Guru --</option>' +
+        guruNames.map(n => `<option value="${esc(n)}">${esc(n)}</option>`).join('') +
+        '<option value="__MANUAL__">Lainnya (Ketik Manual)</option>';
+      if (prevGuru && guruNames.includes(prevGuru)) guruSelect.value = prevGuru;
+
+      const optsKelas = '<option value="">Semua Kelas</option>' + kelasList.map(k => `<option value="${esc(k)}">${esc(k)}</option>`).join('');
+      document.getElementById('fltKelas').innerHTML = optsKelas;
+      document.getElementById('fltKendalaKelas').innerHTML = optsKelas;
+
+      const filterGuruNames = [...new Set([...guruNames, ...journalItems.map(i => i.namaGuru).filter(Boolean)])].sort();
+      document.getElementById('fltGuru').innerHTML = '<option value="">Semua Guru</option>' +
+        filterGuruNames.map(n => `<option value="${esc(n)}">${esc(n)}</option>`).join('');
+
+      updateInputWaliInfo();
+    }
+
+    function onGuruSelectChange() {
+      if (document.getElementById('inpGuru').value === '__MANUAL__') {
+        document.getElementById('inpGuruManual').focus();
+      }
+    }
+
+    function resetForm(defaultTp, defaultSem) {
+      document.getElementById('inpIdJurnal').value = '';
+      document.getElementById('inpTanggal').value = todayIso();
+      if (defaultTp) document.getElementById('inpTp').value = defaultTp;
+      if (defaultSem) document.getElementById('inpSemester').value = defaultSem;
+      ['inpMapel','inpJamKe','inpKehadiran','inpMateri','inpKegiatan','inpKendala','inpTugasPr','inpTindakLanjut','inpGuruManual'].forEach(id => {
+        document.getElementById(id).value = '';
+      });
+      document.getElementById('formTitle').textContent = 'Catat Agenda Kelas Harian';
+      document.getElementById('badgeModeEdit').classList.add('hidden');
+      updateInputWaliInfo();
+    }
+
+    function editJurnal(idJurnal) {
+      const item = journalItems.find(x => x.idJurnal === idJurnal);
+      if (!item) return showToast('Catatan jurnal tidak ditemukan.', true);
+
+      document.getElementById('inpIdJurnal').value = item.idJurnal;
+      document.getElementById('inpTanggal').value = item.tanggal || todayIso();
+      if (item.tahunPelajaran) document.getElementById('inpTp').value = item.tahunPelajaran;
+      if (item.semester) document.getElementById('inpSemester').value = item.semester;
+      if (item.kelas) document.getElementById('inpKelas').value = item.kelas;
+
+      const guruSelect = document.getElementById('inpGuru');
+      const hasOption = Array.from(guruSelect.options).some(o => o.value === item.namaGuru);
+      if (hasOption) {
+        guruSelect.value = item.namaGuru;
+        document.getElementById('inpGuruManual').value = '';
+      } else {
+        guruSelect.value = '__MANUAL__';
+        document.getElementById('inpGuruManual').value = item.namaGuru;
+      }
+
+      document.getElementById('inpMapel').value = item.mataPelajaran || '';
+      document.getElementById('inpJamKe').value = item.jamKe || '';
+      document.getElementById('inpKehadiran').value = item.catatanKehadiran || '';
+      document.getElementById('inpMateri').value = item.materiPokok || '';
+      document.getElementById('inpKegiatan').value = item.kegiatanKbm || '';
+      document.getElementById('inpKendala').value = item.kendalaKbm || '';
+      document.getElementById('inpTugasPr').value = item.tugasPr || '';
+      document.getElementById('inpTindakLanjut').value = item.tindakLanjut || '';
+
+      document.getElementById('formTitle').textContent = 'Edit Agenda Kelas (' + item.idJurnal + ')';
+      document.getElementById('badgeModeEdit').classList.remove('hidden');
+      updateInputWaliInfo();
+      switchTab('input');
+    }
+
+    function saveJurnal() {
+      if (isSaving) return;
+      if (!ACTIVE_TENANT_ID) return showToast('Sesi lembaga tidak valid. Silakan login ulang.', true);
+      const selGuru = document.getElementById('inpGuru').value;
+      const manualGuru = document.getElementById('inpGuruManual').value.trim();
+      const namaGuru = (selGuru === '__MANUAL__' || !selGuru) ? manualGuru : selGuru;
+
+      const payload = {
+        idJurnal: document.getElementById('inpIdJurnal').value.trim(),
+        tanggal: document.getElementById('inpTanggal').value,
+        tahunPelajaran: document.getElementById('inpTp').value,
+        semester: document.getElementById('inpSemester').value,
+        kelas: document.getElementById('inpKelas').value,
+        namaGuru: namaGuru,
+        mataPelajaran: document.getElementById('inpMapel').value.trim(),
+        jamKe: document.getElementById('inpJamKe').value.trim(),
+        catatanKehadiran: document.getElementById('inpKehadiran').value.trim(),
+        materiPokok: document.getElementById('inpMateri').value.trim(),
+        kegiatanKbm: document.getElementById('inpKegiatan').value.trim(),
+        kendalaKbm: document.getElementById('inpKendala').value.trim(),
+        tugasPr: document.getElementById('inpTugasPr').value.trim(),
+        tindakLanjut: document.getElementById('inpTindakLanjut').value.trim()
+      };
+
+      if (!payload.kelas) return showToast('Pilih kelas terlebih dahulu.', true);
+      if (!payload.namaGuru) return showToast('Pilih atau isi nama guru terlebih dahulu.', true);
+      if (!payload.materiPokok) return showToast('Materi pokok wajib diisi.', true);
+
+      isSaving = true;
+      showToast('Menyimpan jurnal mengajar...');
+
+      callBackend('saveJurnalMengajarRecord', [payload])
+        .then(res => {
+          isSaving = false;
+          showToast((res && res.message) || 'Jurnal tersimpan.');
+          resetForm(payload.tahunPelajaran, payload.semester);
+          loadJurnalData();
+        })
+        .catch(handleServerError);
+    }
+
+    function deleteJurnal(idJurnal) {
+      if (!ACTIVE_TENANT_ID) return showToast('Sesi lembaga tidak valid. Silakan login ulang.', true);
+      if (!confirm('Hapus catatan jurnal ' + idJurnal + '?')) return;
+      showToast('Menghapus catatan jurnal...');
+      callBackend('deleteJurnalMengajarRecord', [idJurnal])
+        .then(res => {
+          showToast((res && res.message) || 'Catatan dihapus.');
+          loadJurnalData();
+        })
+        .catch(handleServerError);
+    }
+
+    function renderRekapTable() {
+      const headerArea = document.getElementById('printHeaderArea');
+      const footerArea = document.getElementById('printFooterArea');
+      const tbody = document.getElementById('rekapTableBody');
+
+      const fKelas = document.getElementById('fltKelas').value;
+      const fGuru = document.getElementById('fltGuru').value;
+      const fBulan = document.getElementById('fltBulan').value;
+      const fCari = (document.getElementById('fltCari').value || '').toLowerCase().trim();
+
+      const filtered = journalItems.filter(item => {
+        if (fKelas && item.kelas !== fKelas) return false;
+        if (fGuru && item.namaGuru !== fGuru) return false;
+        if (fBulan && String(item.tanggal || '').indexOf(fBulan) !== 0) return false;
+        if (fCari) {
+          const hay = `${item.materiPokok} ${item.kegiatanKbm} ${item.mataPelajaran} ${item.kendalaKbm} ${item.tugasPr}`.toLowerCase();
+          if (!hay.includes(fCari)) return false;
+        }
+        return true;
+      });
+
+      const sampleItem = filtered[0] || journalItems[0] || {};
+      const tpRef = sampleItem.tahunPelajaran || SCHOOL_INFO.tahunPelajaran;
+      const semRef = sampleItem.semester || SCHOOL_INFO.semester;
+      const waliEntry = fKelas ? getWaliEntry(fKelas, tpRef, semRef) : null;
+      const waliNama = (waliEntry && waliEntry.nama) ? waliEntry.nama : '';
+
+      const lblWali = document.getElementById('lblWaliKelasRekap');
+      const lblSk = document.getElementById('lblNomorSkRekap');
+      if (lblWali) {
+        lblWali.textContent = fKelas
+          ? (waliNama || 'Belum terdaftar di SK Pembagian Tugas')
+          : 'Pilih filter kelas untuk melihat wali kelas';
+      }
+      if (lblSk) {
+        lblSk.textContent = (waliEntry && waliEntry.nomorSk) ? `SK: ${waliEntry.nomorSk}` : '';
+      }
+
+      const logoHtml = SCHOOL_INFO.logoUrl
+        ? `<img src="${esc(SCHOOL_INFO.logoUrl)}" alt="Logo" class="rapor-logo" onerror="this.style.display='none';">`
+        : '';
+
+      if (headerArea) {
+        headerArea.innerHTML = `
+          <div class="rapor-header">
+            ${logoHtml}
+            <div class="rapor-title-block">
+              <p class="doc-title">JURNAL MENGAJAR & AGENDA KELAS HARIAN</p>
+              <p class="school-name">${esc(SCHOOL_INFO.nama)}</p>
+              <p class="meta-line">NSM : ${esc(SCHOOL_INFO.nsm)} &nbsp;&nbsp; NPSN : ${esc(SCHOOL_INFO.npsn)}</p>
+              <p class="addr-line">${esc(SCHOOL_INFO.alamat)}</p>
+            </div>
+          </div>`;
+      }
+
+      if (footerArea) {
+        const kelasBersih = String(fKelas || '').replace(/^kelas\s+/i, '').trim();
+        const kananJabatan = fKelas
+          ? `Wali Kelas ${esc(kelasBersih)}`
+          : 'Koordinator Kurikulum / Guru,';
+        const kananNama = fKelas
+          ? (waliNama || fGuru || 'Belum terdaftar di SK')
+          : (fGuru || 'Guru Mata Pelajaran');
+
+        footerArea.innerHTML = `
+          <div class="ttd-row">
+            <div class="ttd-box">
+              <div class="ttd-top">Mengetahui,<br>Kepala Madrasah</div>
+              <div class="ttd-space"></div>
+              <div class="ttd-name">${esc(SCHOOL_INFO.kepsek)}</div>
+            </div>
+            <div class="ttd-box">
+              <div class="ttd-top">${esc(getFormattedDateToday())}<br>${kananJabatan}</div>
+              <div class="ttd-space"></div>
+              <div class="ttd-name">${esc(kananNama)}</div>
+            </div>
+          </div>`;
+      }
+
+      if (!filtered.length) {
+        tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;color:var(--muted);">Tidak ada catatan jurnal yang sesuai filter.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(item => `
+        <tr>
+          <td><b>${esc(item.tanggal)}</b><br><span style="font-size:11px;color:var(--muted);">${esc(item.semester)}</span></td>
+          <td><b>${esc(item.kelas)}</b>${item.catatanKehadiran ? `<br><span style="font-size:11px;color:var(--muted);">${esc(item.catatanKehadiran)}</span>` : ''}</td>
+          <td>${esc(item.jamKe || '-')}</td>
+          <td><b>${esc(item.mataPelajaran || '-')}</b><br><span style="font-size:11.5px;">${esc(item.namaGuru)}</span></td>
+          <td><b>${esc(item.materiPokok)}</b>${item.kegiatanKbm ? `<br><span style="font-size:11.5px;color:#334155;">${esc(item.kegiatanKbm)}</span>` : ''}</td>
+          <td>${item.kendalaKbm ? `<span class="badge badge-warn">${esc(item.kendalaKbm)}</span>` : '<span class="badge badge-ok">Lancar</span>'}</td>
+          <td>${esc(item.tugasPr || '-')}${item.tindakLanjut ? `<br><span style="font-size:11px;color:var(--muted);">TL: ${esc(item.tindakLanjut)}</span>` : ''}</td>
+          <td class="no-print" style="white-space:nowrap;">
+            <button type="button" class="btn btn-outline" style="height:30px;padding:0 9px;font-size:11px;" onclick="editJurnal('${esc(item.idJurnal)}')">Edit</button>
+            <button type="button" class="btn btn-danger" style="height:30px;padding:0 9px;font-size:11px;" onclick="deleteJurnal('${esc(item.idJurnal)}')">Hapus</button>
+          </td>
+        </tr>`).join('');
+    }
+
+    function renderKendalaDanPr() {
+      const tbody = document.getElementById('kendalaTableBody');
+      const fKelas = document.getElementById('fltKendalaKelas').value;
+
+      const list = journalItems.filter(item => {
+        if (fKelas && item.kelas !== fKelas) return false;
+        return Boolean(item.kendalaKbm || item.tugasPr || item.tindakLanjut);
+      });
+
+      if (!list.length) {
+        tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:var(--muted);">Belum ada kendala KBM atau tugas/PR tercatat.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = list.map(item => `
+        <tr>
+          <td><b>${esc(item.tanggal)}</b></td>
+          <td><b>${esc(item.kelas)}</b></td>
+          <td><b>${esc(item.mataPelajaran || '-')}</b><br><span style="font-size:11.5px;">${esc(item.namaGuru)}</span></td>
+          <td>${item.kendalaKbm ? `<span class="badge badge-danger">${esc(item.kendalaKbm)}</span>` : '<span style="color:var(--muted);">-</span>'}</td>
+          <td>${item.tugasPr ? `<div><b>PR/Tugas:</b> ${esc(item.tugasPr)}</div>` : ''}${item.tindakLanjut ? `<div style="font-size:11.5px;color:var(--muted);margin-top:3px;"><b>Tindak Lanjut:</b> ${esc(item.tindakLanjut)}</div>` : ''}</td>
+        </tr>`).join('');
+    }
+
+    function refreshSkAndReload() {
+      clearSkWaliCache();
+      loadJurnalData();
+    }
+
+    function loadJurnalData() {
+      if (!ACTIVE_TENANT_ID) {
+        showToast('Sesi lembaga tidak ditemukan. Silakan login ulang melalui halaman Beranda.', true);
+        return;
+      }
+
+      callBackend('getAppState', [])
+        .then(applySchoolConfig)
+        .catch(handleServerError);
+
+      callBackend('getJurnalMengajarData', [])
+        .then(data => {
+          const d = data || {};
+          journalItems = d.items || [];
+          kelasList = d.kelasList || [];
+          guruList = d.guruList || [];
+          tpList = d.tahunPelajaranList || [];
+          waliKelasMap = d.waliKelasMap || {};
+
+          if (d.profil) {
+            if (d.profil.namaMadrasah) SCHOOL_INFO.nama = d.profil.namaMadrasah;
+            if (d.profil.nsm) SCHOOL_INFO.nsm = d.profil.nsm;
+            if (d.profil.npsn) SCHOOL_INFO.npsn = d.profil.npsn;
+            if (d.profil.alamat) {
+              SCHOOL_INFO.alamat = d.profil.alamat;
+              SCHOOL_INFO.kota = extractKabupatenFromAlamat(d.profil.alamat);
+            }
+            if (d.profil.kepalaMadrasah) SCHOOL_INFO.kepsek = d.profil.kepalaMadrasah;
+            if (d.profil.tahunPelajaran) SCHOOL_INFO.tahunPelajaran = d.profil.tahunPelajaran;
+            if (d.profil.semester) SCHOOL_INFO.semester = d.profil.semester;
+          }
+
+          saveSkWaliCache(SCHOOL_INFO.tahunPelajaran, SCHOOL_INFO.semester, waliKelasMap);
+          populateSelects(SCHOOL_INFO.tahunPelajaran, SCHOOL_INFO.semester);
+          renderRekapTable();
+          renderKendalaDanPr();
+        })
+        .catch(handleServerError);
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('inpTanggal').value = todayIso();
+      loadJurnalData();
+    });
+  </script>
+</body>
+</html>

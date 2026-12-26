@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kas Kelas</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="js/api.js"></script>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --ink: #0f172a;
+      --muted: #64748b;
+      --line: #e2e8f0;
+      --primary: #0d7a5f;
+      --primary-dark: #064e3b;
+      --primary-soft: #ecfdf5;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --warn: #b45309;
+      --warn-soft: #fffbeb;
+      --radius: 16px;
+      --shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; font-family: 'Plus Jakarta Sans', -apple-system, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--ink); min-height: 100vh; padding-bottom: 44px; }
+
+    .app-header {
+      background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+      color: #fff;
+      padding: 14px;
+      border-bottom-left-radius: 20px;
+      border-bottom-right-radius: 20px;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      box-shadow: 0 6px 20px rgba(6, 78, 59, 0.16);
+    }
+    .header-inner { max-width: 1080px; margin: 0 auto; }
+    .header-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .icon-btn {
+      width: 36px; height: 36px; border-radius: 10px;
+      border: 1px solid rgba(255,255,255,0.28); background: rgba(255,255,255,0.16);
+      color: #fff; font-size: 15px; cursor: pointer; flex-shrink: 0;
+    }
+    .brand h1 { margin: 0; font-size: 15.5px; font-weight: 800; }
+    .brand p { margin: 1px 0 0; font-size: 11px; opacity: 0.88; }
+
+    .kas-tabs {
+      display: inline-flex; gap: 4px; padding: 3px; border-radius: 12px;
+      background: rgba(0,0,0,0.16); border: 1px solid rgba(255,255,255,0.18);
+    }
+    .kas-tab {
+      height: 33px; padding: 0 14px; border-radius: 9px; border: none;
+      background: transparent; color: #fff; font-size: 12.5px; font-weight: 800; cursor: pointer;
+    }
+    .kas-tab.active { background: #fff; color: var(--primary-dark); }
+
+    .main { max-width: 1080px; margin: 14px auto 0; padding: 0 14px; }
+    .summary-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 12px; }
+    .stat-box {
+      background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--primary);
+      border-radius: 14px; padding: 12px 14px; box-shadow: var(--shadow);
+    }
+    .stat-box.masuk { border-left-color: #16a34a; }
+    .stat-box.keluar { border-left-color: #dc2626; }
+    .stat-label { font-size: 11px; color: var(--muted); font-weight: 700; }
+    .stat-value { font-size: 17px; font-weight: 800; margin-top: 3px; font-variant-numeric: tabular-nums; }
+
+    .card {
+      background: var(--surface); border: 1px solid var(--line);
+      border-radius: var(--radius); padding: 16px; margin-bottom: 12px; box-shadow: var(--shadow);
+    }
+    .card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+    .card-title { margin: 0; font-size: 14.5px; font-weight: 800; }
+    .mode-pill {
+      font-size: 11px; font-weight: 800; padding: 3px 10px; border-radius: 999px;
+      background: var(--warn-soft); color: var(--warn); border: 1px solid #fcd34d;
+    }
+
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 10px; margin-bottom: 12px; }
+    label { display: block; font-size: 11.5px; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
+    input, select {
+      width: 100%; height: 40px; padding: 0 11px; border: 1px solid var(--line);
+      border-radius: 10px; background: #f8fafc; color: var(--ink); font-size: 13px; font-weight: 600;
+    }
+    input:focus, select:focus { outline: none; border-color: var(--primary); background: #fff; }
+
+    .actions-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .btn {
+      height: 38px; padding: 0 15px; border: none; border-radius: 10px;
+      font-weight: 800; font-size: 12.5px; cursor: pointer;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-outline { background: #f1f5f9; color: var(--ink); border: 1px solid var(--line); }
+    .btn-sm { height: 29px; padding: 0 9px; font-size: 11.5px; border-radius: 8px; }
+    .btn-edit { background: var(--warn-soft); color: var(--warn); border: 1px solid #fcd34d; }
+    .btn-del { background: var(--danger-soft); color: var(--danger); border: 1px solid #fca5a5; }
+
+    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .filters-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+    .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    th, td { padding: 9px 10px; border-bottom: 1px solid #f1f5f9; text-align: left; }
+    th { background: #f8fafc; font-size: 11px; color: var(--muted); text-transform: uppercase; white-space: nowrap; }
+    .right { text-align: right; font-variant-numeric: tabular-nums; }
+    .nowrap { white-space: nowrap; }
+    .action-cell { display: flex; gap: 5px; justify-content: flex-end; }
+
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 800; }
+    .badge-masuk { background: #dcfce7; color: #14532d; }
+    .badge-keluar { background: #fee2e2; color: #991b1b; }
+
+    .msg { margin-top: 10px; padding: 9px 12px; border-radius: 10px; font-size: 12px; font-weight: 700; }
+    .msg.error { background: var(--danger-soft); color: var(--danger); }
+    .msg.ok { background: var(--primary-soft); color: var(--primary-dark); }
+    .hidden { display: none !important; }
+
+    #loader {
+      position: fixed; inset: 0; background: rgba(255,255,255,0.9);
+      display: flex; align-items: center; justify-content: center; font-weight: 800; color: var(--primary-dark); z-index: 60;
+    }
+    #toast {
+      position: fixed; top: 14px; left: 50%; transform: translateX(-50%);
+      background: #0f172a; color: #fff; padding: 9px 16px; border-radius: 999px;
+      font-size: 12px; font-weight: 700; display: none; z-index: 70;
+    }
+
+    @media (max-width: 720px) {
+      .summary-grid { grid-template-columns: 1fr 1fr; }
+      .summary-grid .stat-box:first-child { grid-column: 1 / -1; }
+      .filters-row > * { flex: 1 1 135px; }
+    }
+    @media print {
+      .app-header, .no-print, #loader, #toast, .summary-grid { display: none !important; }
+      .card { border: none; box-shadow: none; padding: 0; }
+      th.col-aksi, td.col-aksi { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div id="loader">Memuat kas kelas...</div>
+  <div id="toast"></div>
+
+  <header class="app-header no-print">
+    <div class="header-inner">
+      <div class="header-top">
+        <div class="brand">
+          <button type="button" class="icon-btn" onclick="navigatePage('')">←</button>
+          <div>
+            <h1>Kas Kelas</h1>
+            <p id="lembagaHeader">Madrasah</p>
+          </div>
+        </div>
+        <button type="button" class="icon-btn" onclick="muatData()">🔄</button>
+      </div>
+      <nav class="kas-tabs">
+        <button type="button" id="nav-input" class="kas-tab active" onclick="switchTab('input')">➕ Input Kas</button>
+        <button type="button" id="nav-riwayat" class="kas-tab" onclick="switchTab('riwayat')">🧾 Riwayat</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="main">
+    <div class="summary-grid no-print">
+      <div class="stat-box">
+        <div class="stat-label" id="labelSaldo">Saldo Kas</div>
+        <div class="stat-value" id="saldoKas">Rp 0</div>
+      </div>
+      <div class="stat-box masuk">
+        <div class="stat-label">Pemasukan</div>
+        <div class="stat-value" id="totalMasuk">Rp 0</div>
+      </div>
+      <div class="stat-box keluar">
+        <div class="stat-label">Pengeluaran</div>
+        <div class="stat-value" id="totalKeluar">Rp 0</div>
+      </div>
+    </div>
+
+    <section id="tab-input" class="card no-print">
+      <div class="card-head">
+        <h3 class="card-title" id="formTitle">Input Kas Kelas</h3>
+        <span id="editBadge" class="mode-pill hidden">Mode Edit</span>
+      </div>
+      <input type="hidden" id="k-id" />
+      <input type="hidden" id="k-row" />
+
+      <div class="form-grid">
+        <div><label for="k-tanggal">Tanggal</label><input type="date" id="k-tanggal" /></div>
+        <div><label for="k-kelas">Kelas</label><select id="k-kelas"></select></div>
+        <div>
+          <label for="k-jenis">Jenis</label>
+          <select id="k-jenis">
+            <option value="Pemasukan">Pemasukan</option>
+            <option value="Pengeluaran">Pengeluaran</option>
+          </select>
+        </div>
+        <div>
+          <label for="k-kategori">Kategori</label>
+          <select id="k-kategori">
+            <option value="Iuran Kas">Iuran Kas</option>
+            <option value="Operasional Kelas">Operasional Kelas</option>
+            <option value="Kebersihan">Kebersihan</option>
+            <option value="ATK / Fotokopi">ATK / Fotokopi</option>
+            <option value="Sosial / Jenguk">Sosial / Jenguk</option>
+            <option value="Lainnya">Lainnya</option>
+          </select>
+        </div>
+        <div><label for="k-nominal">Nominal (Rp)</label><input type="number" id="k-nominal" min="100" step="100" placeholder="50000" /></div>
+        <div><label for="k-pj">Penanggung Jawab</label><input type="text" id="k-pj" list="list-pj" placeholder="Nama wali kelas / PJ" /><datalist id="list-pj"></datalist></div>
+      </div>
+
+      <div class="form-grid">
+        <div><label for="k-ket">Keterangan</label><input type="text" id="k-ket" placeholder="Contoh: Iuran mingguan / beli sapu" /></div>
+      </div>
+
+      <div class="actions-row">
+        <button type="button" id="btnSimpan" class="btn btn-primary" onclick="simpanKas()">💾 Simpan</button>
+        <button type="button" id="btnBatal" class="btn btn-outline hidden" onclick="batalEdit()">Batal</button>
+      </div>
+      <div id="formMsg" class="msg hidden"></div>
+    </section>
+
+    <section id="tab-riwayat" class="card hidden">
+      <div class="toolbar no-print">
+        <h3 class="card-title">Riwayat Kas Kelas</h3>
+        <div class="filters-row">
+          <select id="filter-kelas" onchange="render()"><option value="">Semua Kelas</option></select>
+          <select id="filter-jenis" onchange="render()">
+            <option value="">Semua Jenis</option>
+            <option value="Pemasukan">Pemasukan</option>
+            <option value="Pengeluaran">Pengeluaran</option>
+          </select>
+          <input type="search" id="filter-cari" oninput="render()" placeholder="Cari..." />
+          <button type="button" class="btn btn-outline" onclick="window.print()">🖨️ Cetak</button>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>No</th>
+              <th>Tanggal</th>
+              <th>Kelas</th>
+              <th>Jenis</th>
+              <th>Kategori</th>
+              <th class="right">Nominal</th>
+              <th>PJ</th>
+              <th>Keterangan</th>
+              <th class="right" id="thSaldo">Saldo Kelas</th>
+              <th class="right col-aksi">Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-kas"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    wajibLogin();
+    const TENANT_ID = getTenantId();
+    var STATE = { kelasList: [], transaksi: [], profil: {}, pengurusList: [] };
+
+    function switchTab(t) {
+      ['input', 'riwayat'].forEach(k => {
+        document.getElementById('tab-' + k).classList.toggle('hidden', k !== t);
+        document.getElementById('nav-' + k).classList.toggle('active', k === t);
+      });
+    }
+    function navigatePage(p) { window.location.href = (!p || p === 'index') ? 'index.php' : (p + '.html'); }
+    function rp(n) { return 'Rp ' + (Number(n) || 0).toLocaleString('id-ID'); }
+    function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+    function toast(m) {
+      const el = document.getElementById('toast');
+      el.textContent = m; el.style.display = 'block';
+      clearTimeout(window._tt); window._tt = setTimeout(() => el.style.display = 'none', 2800);
+    }
+    function setMsg(m, type) {
+      const el = document.getElementById('formMsg');
+      if (!m) { el.className = 'msg hidden'; el.textContent = ''; return; }
+      el.className = 'msg ' + (type === 'error' ? 'error' : 'ok');
+      el.textContent = m;
+    }
+    function loading(v) { document.getElementById('loader').style.display = v ? 'flex' : 'none'; }
+
+    function muatData() {
+      loading(true);
+      const tgl = document.getElementById('k-tanggal');
+      if (!tgl.value) tgl.value = new Date().toISOString().slice(0, 10);
+      if (!TENANT_ID) { loading(false); return toast('Sesi tidak valid.'); }
+
+      callBackend('getKasKelasData', [])
+        .then(d => {
+          STATE = d || STATE;
+          document.getElementById('lembagaHeader').textContent = (STATE.profil && STATE.profil.namaUnit) || 'Madrasah';
+          isiDropdown();
+          render();
+          loading(false);
+        })
+        .catch(e => { loading(false); setMsg(e.message || e, 'error'); });
+    }
+
+    function isiDropdown() {
+      const setK = new Set((STATE.kelasList && STATE.kelasList.length) ? STATE.kelasList : ['Kelas 1 - 1-A', 'Kelas 2 - 2-A']);
+      (STATE.transaksi || []).forEach(t => { if (t.kelas) setK.add(t.kelas); });
+      const listK = Array.from(setK);
+
+      const selIn = document.getElementById('k-kelas');
+      const selFl = document.getElementById('filter-kelas');
+      const prevIn = selIn.value, prevFl = selFl.value;
+
+      selIn.innerHTML = listK.map(k => `<option value="${esc(k)}">${esc(k)}</option>`).join('');
+      selFl.innerHTML = '<option value="">Semua Kelas</option>' + listK.map(k => `<option value="${esc(k)}">${esc(k)}</option>`).join('');
+      if (prevIn && listK.includes(prevIn)) selIn.value = prevIn;
+      if (prevFl && listK.includes(prevFl)) selFl.value = prevFl;
+
+      const setP = new Set(STATE.pengurusList || []);
+      (STATE.transaksi || []).forEach(t => { if (t.penanggungJawab) setP.add(t.penanggungJawab); });
+      document.getElementById('list-pj').innerHTML = Array.from(setP).map(p => `<option value="${esc(p)}"></option>`).join('');
+    }
+
+    function render() {
+      const fk = document.getElementById('filter-kelas').value;
+      const fj = document.getElementById('filter-jenis').value;
+      const fc = (document.getElementById('filter-cari').value || '').trim().toLowerCase();
+
+      const all = (STATE.transaksi || []).map((t, i) => Object.assign({}, t, { _i: i }));
+      const filtered = all.filter(r => {
+        if (fk && r.kelas !== fk) return false;
+        if (fj && r.jenis !== fj) return false;
+        if (fc) {
+          const hay = [r.tanggal, r.kelas, r.kategori, r.penanggungJawab, r.keterangan].join(' ').toLowerCase();
+          if (!hay.includes(fc)) return false;
+        }
+        return true;
+      });
+
+      let masuk = 0, keluar = 0;
+      filtered.forEach(r => {
+        const nom = Math.abs(Number(r.nominal) || 0);
+        if (String(r.jenis).toLowerCase().includes('keluar')) keluar += nom;
+        else masuk += nom;
+      });
+
+      const isFiltered = Boolean(fk || fj || fc);
+      document.getElementById('labelSaldo').textContent = isFiltered ? 'Saldo (Filter)' : 'Saldo Kas';
+      document.getElementById('saldoKas').textContent = rp(masuk - keluar);
+      document.getElementById('totalMasuk').textContent = rp(masuk);
+      document.getElementById('totalKeluar').textContent = rp(keluar);
+
+      const showRunningSaldo = Boolean(fk && !fj && !fc);
+      document.getElementById('thSaldo').textContent = showRunningSaldo ? 'Saldo Kelas' : 'Selisih';
+
+      let running = 0;
+      const withSaldo = filtered.map(r => {
+        const nom = Math.abs(Number(r.nominal) || 0);
+        running += String(r.jenis).toLowerCase().includes('keluar') ? -nom : nom;
+        return Object.assign({}, r, { saldoTampil: showRunningSaldo ? r.saldoKelas : running });
+      });
+
+      const tbody = document.getElementById('tbody-kas');
+      if (!withSaldo.length) {
+        tbody.innerHTML = '<tr><td colspan="10" style="text-align:center;color:#64748b;padding:16px;">Belum ada transaksi.</td></tr>';
+        return;
+      }
+
+      const ordered = withSaldo.reverse();
+      tbody.innerHTML = ordered.map((r, idx) => {
+        const isOut = String(r.jenis).toLowerCase().includes('keluar');
+        return `<tr>
+          <td class="nowrap">${idx + 1}</td>
+          <td class="nowrap">${esc(r.tanggal)}</td>
+          <td class="nowrap"><strong>${esc(r.kelas)}</strong></td>
+          <td class="nowrap"><span class="badge ${isOut ? 'badge-keluar' : 'badge-masuk'}">${esc(r.jenis)}</span></td>
+          <td class="nowrap">${esc(r.kategori || 'Umum')}</td>
+          <td class="right nowrap">${rp(r.nominal)}</td>
+          <td>${esc(r.penanggungJawab || '-')}</td>
+          <td>${esc(r.keterangan || '-')}</td>
+          <td class="right nowrap"><strong>${rp(r.saldoTampil)}</strong></td>
+          <td class="right col-aksi nowrap">
+            <div class="action-cell">
+              <button type="button" class="btn btn-edit btn-sm" onclick="mulaiEdit(${r._i})">Edit</button>
+              <button type="button" class="btn btn-del btn-sm" onclick="hapus(${r._i})">Hapus</button>
+            </div>
+          </td>
+        </tr>`;
+      }).join('');
+    }
+
+    function mulaiEdit(i) {
+      const r = (STATE.transaksi || [])[i];
+      if (!r) return;
+      document.getElementById('k-id').value = r.idKas || '';
+      document.getElementById('k-row').value = r.rowIndex || (i + 2);
+      document.getElementById('k-tanggal').value = r.tanggal || '';
+      document.getElementById('k-kelas').value = r.kelas || '';
+      document.getElementById('k-jenis').value = r.jenis || 'Pemasukan';
+      document.getElementById('k-kategori').value = r.kategori || 'Iuran Kas';
+      document.getElementById('k-nominal').value = Number(r.nominal) || '';
+      document.getElementById('k-pj').value = r.penanggungJawab || '';
+      document.getElementById('k-ket').value = r.keterangan || '';
+
+      document.getElementById('formTitle').textContent = 'Edit Transaksi Kas';
+      document.getElementById('editBadge').classList.remove('hidden');
+      document.getElementById('btnSimpan').textContent = '✏️ Perbarui';
+      document.getElementById('btnBatal').classList.remove('hidden');
+      setMsg('', '');
+      switchTab('input');
+    }
+
+    function batalEdit() {
+      ['k-id', 'k-row', 'k-nominal', 'k-ket'].forEach(id => document.getElementById(id).value = '');
+      document.getElementById('formTitle').textContent = 'Input Kas Kelas';
+      document.getElementById('editBadge').classList.add('hidden');
+      document.getElementById('btnSimpan').textContent = '💾 Simpan';
+      document.getElementById('btnBatal').classList.add('hidden');
+      setMsg('', '');
+    }
+
+    function simpanKas() {
+      setMsg('', '');
+      const idKas = document.getElementById('k-id').value.trim();
+      const rowIndex = Number(document.getElementById('k-row').value) || 0;
+      const payload = {
+        idKas: idKas || undefined,
+        rowIndex: rowIndex || undefined,
+        tanggal: document.getElementById('k-tanggal').value,
+        kelas: document.getElementById('k-kelas').value,
+        jenis: document.getElementById('k-jenis').value,
+        kategori: document.getElementById('k-kategori').value,
+        nominal: Number(document.getElementById('k-nominal').value) || 0,
+        penanggungJawab: document.getElementById('k-pj').value.trim(),
+        keterangan: document.getElementById('k-ket').value.trim()
+      };
+      if (!payload.tanggal || !payload.kelas || payload.nominal <= 0) {
+        return setMsg('Tanggal, kelas, dan nominal wajib diisi.', 'error');
+      }
+
+      const fn = (idKas || rowIndex) ? 'updateKasKelasTransaksi' : 'saveKasKelasTransaksi';
+      loading(true);
+      callBackend(fn, [payload])
+        .then(res => { batalEdit(); toast(res.message || 'Tersimpan.'); muatData(); })
+        .catch(e => { loading(false); setMsg(e.message || e, 'error'); });
+    }
+
+    function hapus(i) {
+      const r = (STATE.transaksi || [])[i];
+      if (!r) return;
+      if (!confirm(`Hapus transaksi ${r.kelas} · ${r.jenis} ${rp(r.nominal)}?`)) return;
+      loading(true);
+      callBackend('deleteKasKelasTransaksi', [r.idKas || r.rowIndex || (i + 2)])
+        .then(res => { toast(res.message || 'Dihapus.'); muatData(); })
+        .catch(e => { loading(false); toast(e.message || e); });
+    }
+
+    window.addEventListener('DOMContentLoaded', muatData);
+  </script>
+</body>
+</html>

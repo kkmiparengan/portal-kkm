@@ -1,0 +1,1371 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Arisan Siswa & Guru - MIS Loading...</title>
+  <script src="js/api.js"></script>
+  <style>
+    :root {
+      --primary: #0f766e;
+      --primary-dark: #115e59;
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #cbd5e1;
+      --hafal-bg: #dcfce7;
+      --hafal-border: #16a34a;
+      --hafal-text: #14532d;
+      --belum-bg: #fef9c3;
+      --belum-border: #eab308;
+      --belum-text: #713f12;
+      --accent: #e8590c;
+      --accent-dark: #c2410c;
+      --teal-tint: #f0fdfa;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    header {
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: #fff;
+      padding: 14px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .header-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .header-logo-wrap {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      background: #fff;
+      padding: 3px;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .header-logo-img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 1.15rem;
+    }
+
+    nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    nav button {
+      background: rgba(255, 255, 255, 0.15);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      padding: 8px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: 0.2s;
+    }
+
+    nav button.active,
+    nav button:hover {
+      background: #fff;
+      color: var(--primary-dark);
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 20px auto;
+      padding: 0 16px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 20px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .stat-box {
+      background: var(--teal-tint);
+      border: 1px solid #99f6e4;
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+
+    .stat-box small {
+      display: block;
+      font-size: 0.8rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .stat-box strong {
+      font-size: 1.35rem;
+      color: var(--primary-dark);
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    input,
+    select,
+    textarea {
+      padding: 8px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.92rem;
+      font-family: inherit;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 96px;
+      resize: vertical;
+    }
+
+    .btn {
+      padding: 8px 14px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-dark);
+    }
+
+    .btn-accent {
+      background: var(--accent);
+      color: #fff;
+      padding: 12px 24px;
+      font-size: 1rem;
+    }
+
+    .btn-accent:hover:not(:disabled) {
+      background: var(--accent-dark);
+    }
+
+    .btn-outline {
+      background: #fff;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-outline:hover:not(:disabled) {
+      background: #f1f5f9;
+    }
+
+    .btn-danger {
+      background: #fff;
+      color: #991b1b;
+      border: 1px solid #fca5a5;
+    }
+
+    .btn-danger:hover:not(:disabled) {
+      background: #fef2f2;
+    }
+
+    .draw-stage {
+      text-align: center;
+      padding: 32px 18px;
+      border-radius: 12px;
+      background: var(--teal-tint);
+      border: 2px dashed #5eead4;
+      min-height: 220px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .draw-label {
+      font-size: 0.85rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--primary-dark);
+    }
+
+    .draw-name {
+      font-size: clamp(1.6rem, 4vw, 2.5rem);
+      font-weight: 800;
+      margin: 8px 0 4px;
+      color: var(--text);
+      word-break: break-word;
+    }
+
+    .draw-name.won {
+      color: var(--accent);
+    }
+
+    .draw-group {
+      font-size: 0.92rem;
+      color: var(--muted);
+    }
+
+    .shuffle-anim {
+      animation: flick 0.12s linear infinite alternate;
+    }
+
+    @keyframes flick {
+      from { opacity: 1; }
+      to { opacity: 0.5; }
+    }
+
+    .winner-pop {
+      animation: pop 0.45s ease-out;
+    }
+
+    @keyframes pop {
+      0% { transform: scale(0.88); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .progress {
+      height: 10px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 12px;
+    }
+
+    .progress > div {
+      height: 100%;
+      background: var(--primary);
+      width: 0;
+      transition: width 0.35s ease;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+    }
+
+    th,
+    td {
+      border: 1px solid #334155;
+      padding: 8px 10px;
+      text-align: left;
+      font-size: 0.88rem;
+    }
+
+    th {
+      background: #f1f5f9;
+      font-weight: 700;
+    }
+
+    tr.latest td {
+      background: #fff7ed;
+      font-weight: 600;
+    }
+
+    .badge {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      display: inline-block;
+    }
+
+    .badge-ok {
+      background: var(--hafal-bg);
+      color: var(--hafal-text);
+      border: 1px solid var(--hafal-border);
+    }
+
+    .badge-no {
+      background: var(--belum-bg);
+      color: var(--belum-text);
+      border: 1px solid var(--belum-border);
+    }
+
+    .badge-guru {
+      background: #ffedd5;
+      color: #9a3412;
+      border: 1px solid #fb923c;
+    }
+
+    .badge-siswa {
+      background: #dbeafe;
+      color: #1e40af;
+      border: 1px solid #60a5fa;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .form-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 14px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 700;
+      margin-bottom: 5px;
+      color: var(--text);
+    }
+
+    .field input {
+      width: 100%;
+    }
+
+    .rapor-sheet {
+      background: #fff;
+      color: #0f172a;
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    .rapor-header {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      border-bottom: 3px double #0f172a;
+      padding-bottom: 12px;
+      margin-bottom: 16px;
+    }
+
+    .rapor-logo {
+      width: 78px;
+      height: 78px;
+      object-fit: contain;
+      flex-shrink: 0;
+    }
+
+    .rapor-title-block {
+      flex: 1;
+      text-align: center;
+    }
+
+    .rapor-title-block .doc-title {
+      font-size: 1.05rem;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      margin: 0;
+    }
+
+    .rapor-title-block .school-name {
+      font-size: 1.25rem;
+      font-weight: 900;
+      margin: 2px 0;
+    }
+
+    .rapor-title-block .meta-line {
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin: 2px 0;
+    }
+
+    .rapor-title-block .addr-line {
+      font-size: 0.82rem;
+      color: #334155;
+      margin: 2px 0 0;
+    }
+
+    .ttd-row {
+      margin-top: 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 24px;
+      page-break-inside: avoid;
+    }
+
+    .ttd-box {
+      width: 280px;
+      text-align: center;
+      font-size: 0.9rem;
+      line-height: 1.45;
+    }
+
+    .ttd-space {
+      height: 64px;
+    }
+
+    .ttd-name {
+      font-weight: 800;
+      text-decoration: underline;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #0f172a;
+      color: #fff;
+      padding: 12px 18px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      z-index: 999;
+      display: none;
+    }
+
+    @media print {
+      header,
+      .no-print,
+      .toast {
+        display: none !important;
+      }
+      body {
+        background: #fff;
+        margin: 0;
+      }
+      .container {
+        max-width: 100%;
+        margin: 0;
+        padding: 0;
+      }
+      .card {
+        border: none;
+        box-shadow: none;
+        padding: 0;
+        margin: 0;
+      }
+      th,
+      td {
+        border: 1px solid #000 !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-brand">
+      <div id="headerLogoWrap" class="header-logo-wrap">
+        <img
+          id="headerLogoImg"
+          class="header-logo-img"
+          src=""
+          alt="Logo Madrasah"
+          onerror="document.getElementById('headerLogoWrap').style.display='none'; document.getElementById('headerIcon').style.display='inline';"
+        />
+      </div>
+      <span id="headerIcon" style="font-size:1.25rem;">🎲</span>
+      <h1><span id="headerJudulArisan">Arisan Siswa & Guru</span> — <span id="headerNamaSekolah">MIS Loading...</span></h1>
+    </div>
+    <nav class="no-print">
+      <button type="button" onclick="navigatePage('beranda')">🏠 Beranda</button>
+      <button type="button" id="nav-kocok" class="active" onclick="switchTab('kocok')">1. Kocok Undian</button>
+      <button type="button" id="nav-peserta" onclick="switchTab('peserta')">2. Peserta</button>
+      <button type="button" id="nav-riwayat" onclick="switchTab('riwayat')">3. Riwayat & Cetak</button>
+      <button type="button" id="nav-pengaturan" onclick="switchTab('pengaturan')">4. Pengaturan</button>
+      <button type="button" onclick="navigatePage('absensi')">📋 Absensi</button>
+    </nav>
+  </header>
+
+  <div class="container">
+    <div class="stats-grid no-print">
+      <div class="stat-box">
+        <small>Total Peserta</small>
+        <strong id="stPeserta">0</strong>
+      </div>
+      <div class="stat-box">
+        <small>Sudah Dapat</small>
+        <strong id="stSudah">0</strong>
+      </div>
+      <div class="stat-box">
+        <small>Belum Dapat</small>
+        <strong id="stBelum">0</strong>
+      </div>
+      <div class="stat-box">
+        <small>Total Setoran</small>
+        <strong id="stTotal">Rp 0</strong>
+      </div>
+    </div>
+
+    <!-- MENU 1: KOCOK UNDIAN -->
+    <section id="tab-kocok" class="card">
+      <div class="toolbar">
+        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+          <label for="selectPool"><b>Kelompok Undian:</b></label>
+          <select id="selectPool" onchange="onPoolChange()">
+            <option value="semua">Semua Peserta</option>
+            <option value="siswa">Siswa Saja</option>
+            <option value="guru">Guru Saja</option>
+          </select>
+          <span id="badgePoolInfo" class="badge badge-ok">0 Kandidat Tersedia</span>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-outline" onclick="tarikDariSheet()">🔄 Tarik Data Siswa & Guru</button>
+          <button type="button" class="btn btn-danger" id="btnMulaiUlang" onclick="mulaiUlangArisan()">♻️ Mulai Ulang</button>
+        </div>
+      </div>
+
+      <div class="draw-stage" id="stage">
+        <div class="draw-label" id="stageLabel">Siap dikocok</div>
+        <div class="draw-name" id="stageName">Belum ada peserta</div>
+        <div class="draw-group" id="stageGroup">Tarik data siswa & guru atau tambahkan peserta pada menu Peserta</div>
+      </div>
+
+      <div class="progress no-print"><div id="progressBar"></div></div>
+      <div id="progressText" class="no-print" style="text-align:center; margin-top:6px; font-size:0.85rem; color:var(--muted);"></div>
+
+      <div class="no-print" style="text-align:center; margin-top:18px;">
+        <button type="button" class="btn btn-accent" id="btnKocok" onclick="kocok()">🎲 Kocok Sekarang</button>
+      </div>
+    </section>
+
+    <!-- MENU 2: PESERTA -->
+    <section id="tab-peserta" class="card hidden">
+      <div class="toolbar">
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <input type="text" id="searchPeserta" placeholder="Cari nama atau kelas..." oninput="renderDaftarPeserta()">
+          <select id="filterKelompokPeserta" onchange="renderDaftarPeserta()">
+            <option value="">Semua Kelompok</option>
+            <option value="siswa">Siswa</option>
+            <option value="guru">Guru</option>
+          </select>
+        </div>
+        <button type="button" class="btn btn-primary" onclick="tarikDariSheet()">🔄 Tarik dari Data Siswa & Guru</button>
+      </div>
+
+      <div class="card" style="background:var(--teal-tint); border-color:#99f6e4; margin-bottom:16px;">
+        <h3 style="margin-top:0; font-size:1rem;">Tambah Peserta Manual</h3>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
+          <select id="selectGrupBaru">
+            <option value="siswa">Kelompok: Siswa</option>
+            <option value="guru">Kelompok: Guru</option>
+          </select>
+          <input type="text" id="inpSatu" placeholder="Nama lengkap satu orang..." onkeydown="if(event.key==='Enter') tambahSatu()">
+          <button type="button" class="btn btn-primary" onclick="tambahSatu()">+ Tambah</button>
+        </div>
+        <label for="inpTempel" style="display:block; font-size:0.84rem; font-weight:700; margin-bottom:4px;">
+          Atau tempel daftar nama (satu nama per baris):
+        </label>
+        <textarea id="inpTempel" placeholder="Nama satu&#10;Nama dua"></textarea>
+        <div style="margin-top:8px;">
+          <button type="button" class="btn btn-outline" onclick="tambahDariTempel()">Tambahkan Daftar</button>
+        </div>
+      </div>
+
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:45px;">No</th>
+              <th>Nama Peserta</th>
+              <th style="width:100px;">Kelompok</th>
+              <th>Kelas / Keterangan</th>
+              <th style="width:130px;">Status</th>
+              <th style="width:90px;">Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="pesertaTableBody">
+            <tr><td colspan="6">Memuat peserta...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- MENU 3: RIWAYAT & CETAK -->
+    <section id="tab-riwayat" class="card hidden">
+      <div class="toolbar no-print">
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-outline" id="btnCsv" onclick="unduhCsv()">⬇️ Unduh CSV</button>
+          <button type="button" class="btn btn-primary" onclick="window.print()">🖨️ Cetak Rekap / Simpan PDF</button>
+        </div>
+      </div>
+
+      <div class="rapor-sheet">
+        <div id="printHeaderArea"></div>
+        <table>
+          <thead>
+            <tr>
+              <th style="width:75px; text-align:center;">Putaran</th>
+              <th>Nama Pemenang</th>
+              <th style="width:100px;">Kelompok</th>
+              <th>Kelas</th>
+              <th style="width:130px;">Setoran</th>
+              <th style="width:170px;">Waktu</th>
+            </tr>
+          </thead>
+          <tbody id="riwayatTableBody">
+            <tr><td colspan="6">Belum ada putaran yang dikocok.</td></tr>
+          </tbody>
+        </table>
+        <div id="printFooterArea"></div>
+      </div>
+    </section>
+
+    <!-- MENU 4: PENGATURAN -->
+    <section id="tab-pengaturan" class="card hidden">
+      <h3 style="margin-top:0;">Pengaturan Arisan</h3>
+      <div class="form-grid-2">
+        <div class="field">
+          <label for="inpNama">Nama Arisan</label>
+          <input type="text" id="inpNama" maxlength="60" placeholder="Contoh: Arisan Bulanan 2026/2027" oninput="onPengaturanChange()">
+        </div>
+        <div class="field">
+          <label for="inpNominal">Setoran per Putaran (Rp)</label>
+          <input type="number" id="inpNominal" min="0" step="1000" placeholder="50000" oninput="onPengaturanChange()">
+        </div>
+      </div>
+      <div style="margin-top:14px;">
+        <button type="button" class="btn btn-primary" onclick="simpanPengaturanSegera()">💾 Simpan Pengaturan ke Sheet</button>
+      </div>
+    </section>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    wajibLogin();
+    const ACTIVE_TENANT_ID = getTenantId();
+
+    const STORE_KEY = ACTIVE_TENANT_ID ? ('arisan-sekolah-v2-' + ACTIVE_TENANT_ID) : 'arisan-sekolah-v2';
+
+    const SCHOOL_INFO = {
+      nama: 'MIS LOADING',
+      nsm: '',
+      npsn: '',
+      alamat: '',
+      kota: 'Tuban',
+      kepsek: 'Nama Kepala Madrasah',
+      logoUrl: ''
+    };
+
+    let state = {
+      nama: '',
+      nominal: 0,
+      peserta: [],
+      riwayat: [],
+      tersembunyi: []
+    };
+
+    let pool = 'semua';
+    let sedangKocok = false;
+    let timerSimpanSheet = null;
+    let syncTertunda = false;
+    let sedangSinkron = false;
+
+    function resolveLogoUrlFromConfig(cfg) {
+      const c = cfg || {};
+      const rawUrl = String(c.logo_url || '').trim();
+      const fileId = String(c.logo_file_id || '').trim();
+      const driveThumbBase = 'https://drive.google.com/thumbnail?id=';
+
+      if (rawUrl) {
+        if (/^https:\/\/https:\/\//i.test(rawUrl) && fileId) {
+          return driveThumbBase + encodeURIComponent(fileId) + '&sz=w500';
+        }
+        if (/drive\.google\.com/i.test(rawUrl) && rawUrl.indexOf('/thumbnail') === -1) {
+          const match = rawUrl.match(/\/d\/([a-zA-Z0-9_-]+)/) || rawUrl.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+          if (match && match[1]) {
+            return driveThumbBase + encodeURIComponent(match[1]) + '&sz=w500';
+          }
+        }
+        if (/^https?:\/\//i.test(rawUrl)) {
+          return rawUrl;
+        }
+      }
+
+      if (fileId) {
+        return driveThumbBase + encodeURIComponent(fileId) + '&sz=w500';
+      }
+
+      return '';
+    }
+
+    function extractKabupatenFromAlamat(alamatStr) {
+      const text = String(alamatStr || '').trim();
+      if (!text) return 'Tuban';
+      const matchKab = text.match(/\b(?:Kab\.?|Kabupaten)\s+([A-Za-zÀ-ÿ\s]+?)(?:,|$)/i);
+      if (matchKab && matchKab[1]) {
+        return matchKab[1].trim();
+      }
+      return 'Tuban';
+    }
+
+    function navigatePage(pageKey) {
+      if (!pageKey || pageKey === 'beranda' || pageKey === 'index') {
+        window.location.href = 'index.php';
+      } else {
+        window.location.href = pageKey + '.html';
+      }
+    }
+
+    function esc(s) {
+      return String(s || '').replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    function rupiah(n) {
+      return 'Rp ' + (Number(n) || 0).toLocaleString('id-ID');
+    }
+
+    function kunciNama(n) {
+      return String(n || '').toLowerCase().replace(/\s+/g, ' ').trim();
+    }
+
+    function idPeserta(grup, nama) {
+      return grup + '|' + kunciNama(nama);
+    }
+
+    function labelGrup(g) {
+      return g === 'guru' ? 'Guru' : 'Siswa';
+    }
+
+    function showToast(msg, isError = false) {
+      const el = document.getElementById('toast');
+      if (!el) return;
+      el.textContent = String(msg || '');
+      el.style.background = isError ? '#991b1b' : '#0f172a';
+      el.style.display = 'block';
+      clearTimeout(window.toastTimer);
+      window.toastTimer = setTimeout(() => { el.style.display = 'none'; }, 3500);
+    }
+
+    function handleServerError(err) {
+      const msg = (err && err.message) ? err.message : 'Terjadi kesalahan pada server Apps Script.';
+      showToast(msg, true);
+      console.error(err);
+    }
+
+    function getFormattedDateToday() {
+      const months = [
+        'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+        'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
+      ];
+      const now = new Date();
+      return `${SCHOOL_INFO.kota}, ${now.getDate()} ${months[now.getMonth()]} ${now.getFullYear()}`;
+    }
+
+    function adaAppsScript() {
+      return typeof callBackend === 'function' && Boolean(ACTIVE_TENANT_ID);
+    }
+
+    function simpanLokal() {
+      try {
+        localStorage.setItem(STORE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    function muatLokal() {
+      try {
+        const raw = localStorage.getItem(STORE_KEY);
+        if (raw) {
+          state = Object.assign({
+            nama: '',
+            nominal: 0,
+            peserta: [],
+            riwayat: [],
+            tersembunyi: []
+          }, JSON.parse(raw) || {});
+        }
+      } catch (e) {}
+    }
+
+    function kirimKeSheet(segera) {
+      if (!adaAppsScript() || !ACTIVE_TENANT_ID) return;
+      syncTertunda = true;
+      clearTimeout(timerSimpanSheet);
+
+      const jalankan = () => {
+        if (sedangSinkron || !syncTertunda) return;
+        sedangSinkron = true;
+        syncTertunda = false;
+
+        const snapshot = {
+          nama: state.nama || '',
+          nominal: Math.max(0, Number(state.nominal) || 0),
+          peserta: state.peserta || [],
+          riwayat: state.riwayat || [],
+          tersembunyi: state.tersembunyi || []
+        };
+
+        callBackend('saveArisanBundle', [snapshot])
+          .then(function () {
+            sedangSinkron = false;
+            if (syncTertunda) kirimKeSheet(true);
+          })
+          .catch(function (err) {
+            sedangSinkron = false;
+            handleServerError(err);
+          });
+      };
+
+      if (segera) jalankan();
+      else timerSimpanSheet = setTimeout(jalankan, 400);
+    }
+
+    function simpan(opts) {
+      const o = opts || {};
+      simpanLokal();
+      if (o.keSheet !== false) kirimKeSheet(Boolean(o.segera));
+    }
+
+    function switchTab(tabName) {
+      ['kocok', 'peserta', 'riwayat', 'pengaturan'].forEach(t => {
+        const sec = document.getElementById('tab-' + t);
+        const nav = document.getElementById('nav-' + t);
+        if (sec) sec.classList.toggle('hidden', t !== tabName);
+        if (nav) nav.classList.toggle('active', t === tabName);
+      });
+      if (tabName === 'riwayat') renderRiwayatPrint();
+      if (tabName === 'peserta') renderDaftarPeserta();
+      if (tabName === 'kocok') render();
+    }
+
+    function applySchoolConfig(appState) {
+      const cfg = (appState && appState.config) || {};
+      if (cfg.nama_sekolah) SCHOOL_INFO.nama = cfg.nama_sekolah;
+      if (cfg.nsm) SCHOOL_INFO.nsm = cfg.nsm;
+      if (cfg.npsn) SCHOOL_INFO.npsn = cfg.npsn;
+      if (cfg.alamat_sekolah) {
+        SCHOOL_INFO.alamat = cfg.alamat_sekolah;
+        SCHOOL_INFO.kota = extractKabupatenFromAlamat(cfg.alamat_sekolah);
+      }
+      if (cfg.kepala_sekolah) SCHOOL_INFO.kepsek = cfg.kepala_sekolah;
+
+      SCHOOL_INFO.logoUrl = resolveLogoUrlFromConfig(cfg);
+
+      const headerLogoWrap = document.getElementById('headerLogoWrap');
+      const headerLogoImg = document.getElementById('headerLogoImg');
+      const headerIcon = document.getElementById('headerIcon');
+      if (headerLogoWrap && headerLogoImg && headerIcon) {
+        if (SCHOOL_INFO.logoUrl) {
+          headerLogoImg.src = SCHOOL_INFO.logoUrl;
+          headerLogoWrap.style.display = 'flex';
+          headerIcon.style.display = 'none';
+        } else {
+          headerLogoImg.removeAttribute('src');
+          headerLogoWrap.style.display = 'none';
+          headerIcon.style.display = 'inline';
+        }
+      }
+
+      const judulArisan = state.nama || 'Arisan Siswa & Guru';
+      document.title = judulArisan + ' - ' + SCHOOL_INFO.nama;
+      document.getElementById('headerNamaSekolah').textContent = SCHOOL_INFO.nama;
+      renderRiwayatPrint();
+    }
+
+    function terapkanFormDariState() {
+      document.getElementById('inpNama').value = state.nama || '';
+      document.getElementById('inpNominal').value = state.nominal || '';
+    }
+
+    function sinkronSheet(data) {
+      const daftar = [].concat((data && data.siswa) || [], (data && data.guru) || []);
+      const adaDiSheet = {};
+      let baru = 0;
+
+      daftar.forEach(d => {
+        const nama = String(d.nama || '').trim();
+        if (!nama) return;
+        const id = idPeserta(d.grup, nama);
+        adaDiSheet[id] = true;
+        if (state.tersembunyi.indexOf(id) !== -1) return;
+
+        const sudah = state.peserta.find(p => p.id === id);
+        if (sudah) {
+          sudah.nama = nama;
+          sudah.kelas = d.kelas || '';
+        } else {
+          state.peserta.push({
+            id: id,
+            nama: nama,
+            grup: d.grup,
+            kelas: d.kelas || '',
+            sumber: 'sheet',
+            sudahDapat: false
+          });
+          baru++;
+        }
+      });
+
+      const sebelum = state.peserta.length;
+      state.peserta = state.peserta.filter(p => p.sumber !== 'sheet' || adaDiSheet[p.id]);
+      return { baru: baru, dihapus: sebelum - state.peserta.length, total: daftar.length };
+    }
+
+    function poolAktif() {
+      return state.peserta.filter(p => pool === 'semua' || p.grup === pool);
+    }
+
+    function kandidat() {
+      return poolAktif().filter(p => !p.sudahDapat);
+    }
+
+    function angkaAcak(maks) {
+      if (window.crypto && crypto.getRandomValues) {
+        const arr = new Uint32Array(1);
+        crypto.getRandomValues(arr);
+        return arr[0] % maks;
+      }
+      return Math.floor(Math.random() * maks);
+    }
+
+    function onPoolChange() {
+      pool = document.getElementById('selectPool').value;
+      renderPanggung();
+      renderTombol();
+    }
+
+    function render() {
+      const total = state.peserta.length;
+      const sudah = state.peserta.filter(p => p.sudahDapat).length;
+      const judulArisan = state.nama || 'Arisan Siswa & Guru';
+
+      document.getElementById('headerJudulArisan').textContent = judulArisan;
+      document.title = judulArisan + ' - ' + SCHOOL_INFO.nama;
+      document.getElementById('stPeserta').textContent = total;
+      document.getElementById('stSudah').textContent = sudah;
+      document.getElementById('stBelum').textContent = total - sudah;
+      document.getElementById('stTotal').textContent = rupiah((Number(state.nominal) || 0) * total);
+
+      const persen = total ? Math.round((sudah / total) * 100) : 0;
+      document.getElementById('progressBar').style.width = persen + '%';
+      document.getElementById('progressText').textContent = total
+        ? `Sudah ${sudah} dari ${total} peserta mendapat giliran (${persen}%)`
+        : '';
+
+      renderPanggung();
+      renderDaftarPeserta();
+      renderRiwayatPrint();
+      renderTombol();
+    }
+
+    function renderPanggung() {
+      const stage = document.getElementById('stage');
+      const label = document.getElementById('stageLabel');
+      const nama = document.getElementById('stageName');
+      const grup = document.getElementById('stageGroup');
+      const kand = kandidat();
+      const terakhir = state.riwayat[0];
+
+      stage.classList.remove('winner-pop');
+
+      if (state.peserta.length === 0) {
+        label.textContent = 'Siap dikocok';
+        nama.textContent = 'Belum ada peserta';
+        nama.className = 'draw-name';
+        grup.textContent = 'Tarik data siswa & guru atau tambahkan peserta pada menu Peserta';
+        return;
+      }
+
+      if (kand.length === 0) {
+        label.textContent = 'Arisan selesai';
+        nama.textContent = 'Semua sudah dapat';
+        nama.className = 'draw-name won';
+        grup.textContent = 'Tekan "Mulai Ulang" untuk memulai putaran baru';
+        return;
+      }
+
+      if (terakhir && !sedangKocok) {
+        label.textContent = 'Pemenang putaran ' + terakhir.putaran;
+        nama.textContent = terakhir.nama;
+        nama.className = 'draw-name won';
+        grup.textContent = labelGrup(terakhir.grup) + (terakhir.kelas ? ' · ' + terakhir.kelas : '') + ' · sisa ' + kand.length + ' kandidat';
+        stage.classList.add('winner-pop');
+        return;
+      }
+
+      label.textContent = 'Putaran ' + (state.riwayat.length + 1) + (pool === 'semua' ? '' : ' · ' + labelGrup(pool));
+      nama.textContent = 'Siap dikocok';
+      nama.className = 'draw-name';
+      grup.textContent = kand.length + ' peserta siap diundi';
+    }
+
+    function renderTombol() {
+      const kand = kandidat();
+      document.getElementById('badgePoolInfo').textContent = kand.length + ' Kandidat Tersedia';
+      document.getElementById('btnKocok').disabled = sedangKocok || kand.length === 0;
+      document.getElementById('btnKocok').textContent = sedangKocok
+        ? 'Mengocok...'
+        : (state.riwayat.length ? '🎲 Kocok Putaran Berikutnya' : '🎲 Kocok Sekarang');
+      document.getElementById('btnCsv').disabled = state.riwayat.length === 0;
+    }
+
+    function renderDaftarPeserta() {
+      const tbody = document.getElementById('pesertaTableBody');
+      const q = (document.getElementById('searchPeserta').value || '').toLowerCase().trim();
+      const gFilter = document.getElementById('filterKelompokPeserta').value;
+
+      const filtered = state.peserta
+        .filter(p => {
+          const matchQ = !q ||
+            String(p.nama || '').toLowerCase().includes(q) ||
+            String(p.kelas || '').toLowerCase().includes(q);
+          const matchG = !gFilter || p.grup === gFilter;
+          return matchQ && matchG;
+        })
+        .sort((a, b) => {
+          if (a.sudahDapat !== b.sudahDapat) return a.sudahDapat ? 1 : -1;
+          return String(a.nama || '').localeCompare(String(b.nama || ''), 'id');
+        });
+
+      if (!filtered.length) {
+        tbody.innerHTML = '<tr><td colspan="6">Belum ada peserta yang sesuai.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = filtered.map((p, idx) => `
+        <tr>
+          <td>${idx + 1}</td>
+          <td><b>${esc(p.nama)}</b></td>
+          <td><span class="badge ${p.grup === 'guru' ? 'badge-guru' : 'badge-siswa'}">${labelGrup(p.grup)}</span></td>
+          <td>${esc(p.kelas || (p.sumber === 'manual' ? 'Manual' : '-'))}</td>
+          <td>
+            <span class="badge ${p.sudahDapat ? 'badge-ok' : 'badge-no'}">
+              ${p.sudahDapat ? 'Sudah Dapat' : 'Belum Dapat'}
+            </span>
+          </td>
+          <td>
+            <button type="button" class="btn btn-danger" style="padding:5px 10px; font-size:0.8rem;" onclick="hapusPeserta('${esc(p.id)}')">Hapus</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function renderRiwayatPrint() {
+      const headerArea = document.getElementById('printHeaderArea');
+      const footerArea = document.getElementById('printFooterArea');
+      const tbody = document.getElementById('riwayatTableBody');
+
+      const logoHtml = SCHOOL_INFO.logoUrl
+        ? `<img src="${esc(SCHOOL_INFO.logoUrl)}" alt="Logo Madrasah" class="rapor-logo" onerror="this.style.display='none';">`
+        : '';
+
+      if (headerArea) {
+        headerArea.innerHTML = `
+          <div class="rapor-header">
+            ${logoHtml}
+            <div class="rapor-title-block">
+              <p class="doc-title">REKAP HASIL UNDIAN — ${esc((state.nama || 'ARISAN SISWA & GURU').toUpperCase())}</p>
+              <p class="school-name">${esc(SCHOOL_INFO.nama)}</p>
+              <p class="meta-line">NSM : ${esc(SCHOOL_INFO.nsm)} &nbsp;&nbsp; NPSN : ${esc(SCHOOL_INFO.npsn)}</p>
+              <p class="addr-line">${esc(SCHOOL_INFO.alamat)}</p>
+            </div>
+          </div>
+        `;
+      }
+
+      if (footerArea) {
+        footerArea.innerHTML = `
+          <div class="ttd-row">
+            <div class="ttd-box">
+              <div>&nbsp;</div>
+              <div>Mengetahui,</div>
+              <div>Kepala Madrasah</div>
+              <div class="ttd-space"></div>
+              <div class="ttd-name">${esc(SCHOOL_INFO.kepsek)}</div>
+            </div>
+            <div class="ttd-box">
+              <div>${esc(getFormattedDateToday())}</div>
+              <div>Penanggung Jawab Arisan,</div>
+              <div>&nbsp;</div>
+              <div class="ttd-space"></div>
+              <div class="ttd-name">Koordinator / Bendahara</div>
+            </div>
+          </div>
+        `;
+      }
+
+      if (!tbody) return;
+      if (!state.riwayat.length) {
+        tbody.innerHTML = '<tr><td colspan="6">Belum ada putaran yang dikocok.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = state.riwayat.map((r, i) => `
+        <tr class="${i === 0 ? 'latest' : ''}">
+          <td style="text-align:center;"><b>${esc(r.putaran)}</b></td>
+          <td><b>${esc(r.nama)}</b></td>
+          <td>${labelGrup(r.grup)}</td>
+          <td>${esc(r.kelas || '-')}</td>
+          <td>${rupiah(r.nominal !== undefined ? r.nominal : state.nominal)}</td>
+          <td>${esc(r.waktu)}</td>
+        </tr>
+      `).join('');
+    }
+
+    function tambahPeserta(nama, grup) {
+      const bersih = String(nama || '').replace(/\s+/g, ' ').trim();
+      if (!bersih) return false;
+      const id = idPeserta(grup, bersih);
+      if (state.peserta.some(p => p.id === id)) return 'ada';
+      state.tersembunyi = state.tersembunyi.filter(x => x !== id);
+      state.peserta.push({
+        id: id,
+        nama: bersih,
+        grup: grup,
+        kelas: '',
+        sumber: 'manual',
+        sudahDapat: false
+      });
+      return true;
+    }
+
+    function tambahSatu() {
+      const grup = document.getElementById('selectGrupBaru').value;
+      const inp = document.getElementById('inpSatu');
+      const r = tambahPeserta(inp.value, grup);
+      if (r === 'ada') return showToast('Nama tersebut sudah ada di daftar peserta.', true);
+      if (r !== true) return showToast('Tulis nama peserta terlebih dahulu.', true);
+      inp.value = '';
+      simpan({ segera: true });
+      render();
+      showToast('Peserta ditambahkan.');
+      inp.focus();
+    }
+
+    function tambahDariTempel() {
+      const grup = document.getElementById('selectGrupBaru').value;
+      const ta = document.getElementById('inpTempel');
+      const baris = ta.value.split(/\r?\n/);
+      let masuk = 0, dobel = 0;
+      baris.forEach(b => {
+        const r = tambahPeserta(b.replace(/^\s*\d+[\).\-]\s*/, ''), grup);
+        if (r === true) masuk++;
+        else if (r === 'ada') dobel++;
+      });
+      if (!masuk && !dobel) return showToast('Tidak ada nama yang dapat ditambahkan.', true);
+      ta.value = '';
+      simpan({ segera: true });
+      render();
+      showToast(`${masuk} peserta ditambahkan${dobel ? `, ${dobel} duplikat dilewati` : ''}.`);
+    }
+
+    function hapusPeserta(id) {
+      const orang = state.peserta.find(p => p.id === id);
+      if (orang && orang.sumber === 'sheet' && state.tersembunyi.indexOf(id) === -1) {
+        state.tersembunyi.push(id);
+      }
+      state.peserta = state.peserta.filter(p => p.id !== id);
+      state.riwayat = state.riwayat.filter(r => r.id !== id);
+      simpan({ segera: true });
+      render();
+      showToast('Peserta dihapus.');
+    }
+
+    function tarikDariSheet() {
+      if (!ACTIVE_TENANT_ID) return showToast('Sesi lembaga tidak valid. Silakan login ulang.', true);
+      showToast('Mengambil data siswa dan guru...');
+      callBackend('getArisanPeserta', [])
+        .then(function (data) {
+          const hasil = sinkronSheet(data || {});
+          simpan({ segera: true });
+          render();
+          showToast(`${hasil.total} data master dimuat (${hasil.baru} baru, ${hasil.dihapus} keluar).`);
+        })
+        .catch(handleServerError);
+    }
+
+    function kocok() {
+      if (sedangKocok) return;
+      const kand = kandidat();
+      if (!kand.length) return;
+
+      sedangKocok = true;
+      renderTombol();
+
+      const namaEl = document.getElementById('stageName');
+      const grupEl = document.getElementById('stageGroup');
+      document.getElementById('stageLabel').textContent = 'Mengocok...';
+      namaEl.classList.add('shuffle-anim');
+      grupEl.textContent = '';
+
+      const pemenang = kand[angkaAcak(kand.length)];
+      const durasi = 2200;
+      const mulai = performance.now();
+      let terakhirTampil = 0;
+
+      function langkah(now) {
+        const t = Math.min(1, (now - mulai) / durasi);
+        const interval = 60 + t * 240;
+        if (now - terakhirTampil >= interval) {
+          terakhirTampil = now;
+          namaEl.textContent = kand[angkaAcak(kand.length)].nama;
+        }
+        if (t < 1) {
+          requestAnimationFrame(langkah);
+          return;
+        }
+
+        namaEl.classList.remove('shuffle-anim');
+        sedangKocok = false;
+
+        const putaran = state.riwayat.length + 1;
+        const waktu = new Date().toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' });
+        state.riwayat.unshift({
+          putaran: putaran,
+          id: pemenang.id,
+          nama: pemenang.nama,
+          grup: pemenang.grup,
+          kelas: pemenang.kelas || '',
+          nominal: Math.max(0, Number(state.nominal) || 0),
+          waktu: waktu
+        });
+        state.peserta = state.peserta.map(p =>
+          p.id === pemenang.id ? Object.assign({}, p, { sudahDapat: true }) : p
+        );
+
+        simpan({ segera: true });
+        render();
+        showToast(`Selamat! ${pemenang.nama} terpilih pada putaran ${putaran}.`);
+      }
+
+      requestAnimationFrame(langkah);
+    }
+
+    function mulaiUlangArisan() {
+      if (state.riwayat.length > 0 && !confirm('Mulai ulang arisan dan hapus seluruh riwayat putaran?')) {
+        return;
+      }
+      state.peserta = state.peserta.map(p => Object.assign({}, p, { sudahDapat: false }));
+      state.riwayat = [];
+      simpan({ segera: true });
+      render();
+      showToast('Arisan dimulai ulang.');
+    }
+
+    function unduhCsv() {
+      if (!state.riwayat.length) return;
+      const baris = [['Putaran', 'Nama', 'Kelompok', 'Kelas', 'Setoran', 'Waktu']];
+      state.riwayat.slice().reverse().forEach(r => {
+        baris.push([
+          r.putaran,
+          r.nama,
+          labelGrup(r.grup),
+          r.kelas || '',
+          r.nominal !== undefined ? r.nominal : (state.nominal || 0),
+          r.waktu
+        ]);
+      });
+      const csv = baris.map(row => row.map(c => '"' + String(c).replace(/"/g, '""') + '"').join(',')).join('\r\n');
+      const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = (state.nama || 'arisan') + '-riwayat.csv';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function onPengaturanChange() {
+      state.nama = document.getElementById('inpNama').value;
+      state.nominal = Math.max(0, Number(document.getElementById('inpNominal').value) || 0);
+      simpan({ segera: false });
+      render();
+    }
+
+    function simpanPengaturanSegera() {
+      onPengaturanChange();
+      simpan({ segera: true });
+      showToast('Pengaturan arisan disimpan ke Google Sheet.');
+    }
+
+    function initApp() {
+      muatLokal();
+      terapkanFormDariState();
+      render();
+
+      if (!ACTIVE_TENANT_ID) {
+        showToast('Sesi lembaga tidak ditemukan. Silakan login ulang melalui halaman Beranda.', true);
+        return;
+      }
+
+      callBackend('getAppState', [])
+        .then(function (appState) {
+          applySchoolConfig(appState);
+        })
+        .catch(handleServerError);
+
+      callBackend('getArisanBundle', [])
+        .then(function (res) {
+          if (res && res.state) {
+            const s = res.state;
+            const punyaDataSheet = Boolean(
+              s.nama ||
+              Number(s.nominal) > 0 ||
+              (Array.isArray(s.peserta) && s.peserta.length > 0) ||
+              (Array.isArray(s.riwayat) && s.riwayat.length > 0)
+            );
+            if (punyaDataSheet) {
+              state = Object.assign({
+                nama: '',
+                nominal: 0,
+                peserta: [],
+                riwayat: [],
+                tersembunyi: []
+              }, s);
+              simpanLokal();
+              terapkanFormDariState();
+            }
+          }
+
+          sinkronSheet((res && res.pesertaSheet) || {});
+          simpan({ segera: true });
+          render();
+        })
+        .catch(handleServerError);
+    }
+
+    window.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>

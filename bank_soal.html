@@ -1,0 +1,1277 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Studio Bank Soal Madrasah</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <script>
+    window.__LOCAL_STANDALONE__ = true;
+  </script>
+  <script src="js/api.js" onerror="window.__API_MISSING__ = true;"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <style>
+    :root {
+      --bg: #eef3ef;
+      --surface: #fcfdfb;
+      --surface-2: #f4f8f5;
+      --surface-3: #e7efe9;
+      --ink: #0f241c;
+      --ink-soft: #2e4b3f;
+      --muted: #5a7267;
+      --line: #d3dfd6;
+      --line-strong: #b4c8b9;
+      --forest: #0e543e;
+      --forest-deep: #072f22;
+      --forest-mid: #1a6b51;
+      --forest-soft: #e1f0e9;
+      --gold: #a57a28;
+      --gold-bright: #d9b05a;
+      --gold-soft: #f9f1de;
+      --danger: #9e2a2b;
+      --danger-soft: #fdf1f1;
+      --radius-xl: 22px;
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --shadow-card: 0 12px 30px rgba(7, 47, 34, 0.07);
+      --shadow-float: 0 20px 44px rgba(7, 47, 34, 0.22);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-variant-numeric: tabular-nums;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--ink);
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      background-image:
+        radial-gradient(ellipse 75% 45% at 6% 0%, rgba(14, 84, 62, 0.13) 0%, transparent 62%),
+        radial-gradient(ellipse 55% 40% at 95% 4%, rgba(165, 122, 40, 0.10) 0%, transparent 58%),
+        repeating-linear-gradient(
+          45deg,
+          rgba(14, 84, 62, 0.025) 0px,
+          rgba(14, 84, 62, 0.025) 1px,
+          transparent 1px,
+          transparent 22px
+        );
+      padding-bottom: 64px;
+    }
+
+    /* Topbar Madrasah */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      background: linear-gradient(135deg, var(--forest-deep) 0%, var(--forest) 58%, var(--forest-mid) 100%);
+      border-bottom: 2px solid rgba(217, 176, 90, 0.55);
+      color: #fff;
+      box-shadow: 0 6px 24px rgba(7, 47, 34, 0.18);
+    }
+    .topbar-inner {
+      max-width: 1300px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .icon-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      border: 1px solid rgba(217, 176, 90, 0.45);
+      background: rgba(255, 255, 255, 0.09);
+      color: #fff;
+      font-size: 16px;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.15s ease;
+    }
+    .icon-btn:hover { background: rgba(255, 255, 255, 0.18); transform: translateX(-1px); }
+    .brand-meta h1 {
+      margin: 0;
+      font-family: 'Fraunces', Georgia, serif;
+      font-weight: 700;
+      font-size: 23px;
+      line-height: 1.05;
+      letter-spacing: -0.02em;
+    }
+    .brand-meta p {
+      margin: 3px 0 0;
+      font-size: 11px;
+      color: #f3dfb0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 380px;
+    }
+
+    .main-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 4px;
+      background: rgba(5, 28, 20, 0.36);
+      padding: 4px;
+      border-radius: 999px;
+      border: 1px solid rgba(217, 176, 90, 0.35);
+    }
+    .main-tab {
+      height: 35px;
+      padding: 0 16px;
+      border-radius: 999px;
+      border: none;
+      background: transparent;
+      color: rgba(255, 255, 255, 0.86);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.18s ease;
+    }
+    .main-tab:hover { color: #fff; background: rgba(255, 255, 255, 0.1); }
+    .main-tab.active {
+      background: var(--surface);
+      color: var(--forest-deep);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    }
+
+    .container { max-width: 1300px; margin: 18px auto 0; padding: 0 20px; }
+
+    .spec-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-left: 4px solid var(--forest);
+      border-radius: 14px;
+      padding: 10px 16px;
+      margin-bottom: 18px;
+    }
+    .spec-chips { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
+    .spec-chip {
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: var(--surface-3);
+      color: var(--ink-soft);
+      border: 1px solid var(--line);
+    }
+    .spec-chip.accent { background: var(--forest-soft); color: var(--forest); border-color: rgba(14, 84, 62, 0.25); }
+    .spec-chip.warn { background: var(--gold-soft); color: var(--gold); border-color: rgba(165, 122, 40, 0.35); }
+
+    .grid-studio {
+      display: grid;
+      grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.94fr);
+      gap: 22px;
+      align-items: start;
+    }
+    @media (max-width: 1020px) { .grid-studio { grid-template-columns: 1fr; } }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-xl);
+      padding: 24px;
+      box-shadow: var(--shadow-card);
+      margin-bottom: 20px;
+      position: relative;
+      overflow: hidden;
+    }
+    .panel::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--forest) 0%, var(--gold-bright) 50%, var(--forest) 100%);
+      opacity: 0.85;
+    }
+    .panel-sticky { position: sticky; top: 84px; }
+    @media (max-width: 1020px) { .panel-sticky { position: static; } }
+
+    .panel-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 15px;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 18px;
+    }
+    .panel-kicker {
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 4px;
+    }
+    .panel-title {
+      margin: 0;
+      font-family: 'Fraunces', Georgia, serif;
+      font-weight: 700;
+      font-size: 23px;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      color: var(--forest-deep);
+    }
+
+    .section-card {
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      background: var(--surface-2);
+      margin-bottom: 16px;
+    }
+    .section-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--forest-deep);
+      margin-bottom: 12px;
+    }
+    .step-left { display: flex; align-items: center; gap: 8px; }
+    .step-badge {
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      background: var(--forest);
+      color: #fff;
+      border: 1px solid rgba(217, 176, 90, 0.5);
+      font-size: 11px;
+      display: inline-grid;
+      place-items: center;
+    }
+
+    .visual-switch {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      background: var(--forest-soft);
+      border: 1px solid rgba(14, 84, 62, 0.22);
+      border-radius: 14px;
+      padding: 10px 14px;
+      margin-bottom: 16px;
+    }
+    .visual-pills {
+      display: inline-flex;
+      gap: 4px;
+      background: #fff;
+      padding: 3px;
+      border-radius: 999px;
+      border: 1px solid rgba(14, 84, 62, 0.2);
+    }
+    .visual-pill {
+      height: 30px;
+      padding: 0 14px;
+      border-radius: 999px;
+      border: none;
+      background: transparent;
+      color: var(--ink-soft);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .visual-pill.active { background: var(--forest); color: #fff; }
+
+    .preset-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .preset-btn {
+      height: 26px;
+      padding: 0 10px;
+      border-radius: 999px;
+      border: 1px solid var(--line-strong);
+      background: #fff;
+      color: var(--ink-soft);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .preset-btn.active { background: var(--forest); color: #fff; border-color: var(--forest); }
+
+    .field-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .field label { display: block; font-size: 11.5px; font-weight: 700; color: var(--ink-soft); margin-bottom: 5px; }
+    .field input, .field select, .field textarea {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      background: #fff;
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 600;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .field input, .field select { height: 42px; padding: 0 12px; }
+    .field input[type="file"] { padding: 8px 10px; font-size: 12px; }
+    .field textarea { padding: 12px 13px; min-height: 114px; resize: vertical; line-height: 1.55; }
+    .field input:focus, .field select:focus, .field textarea:focus {
+      border-color: var(--forest);
+      box-shadow: 0 0 0 3px rgba(14, 84, 62, 0.13);
+    }
+
+    .dropzone-hint {
+      margin-top: 8px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+    .file-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--forest-soft);
+      color: var(--forest);
+      font-weight: 700;
+      font-size: 11px;
+    }
+
+    .bab-bar {
+      height: 8px;
+      border-radius: 999px;
+      background: var(--line);
+      overflow: hidden;
+      display: flex;
+      margin-bottom: 12px;
+    }
+    .bab-seg { height: 100%; transition: width 0.2s ease; }
+    .bab-seg:nth-child(5n+1) { background: #0e543e; }
+    .bab-seg:nth-child(5n+2) { background: #26735a; }
+    .bab-seg:nth-child(5n+3) { background: #a57a28; }
+    .bab-seg:nth-child(5n+4) { background: #4d8f75; }
+    .bab-seg:nth-child(5n+5) { background: #6b7d72; }
+
+    .bab-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+    .pill-status {
+      font-size: 11.5px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--forest-soft);
+      color: var(--forest);
+      border: 1px solid rgba(14, 84, 62, 0.22);
+    }
+    .pill-status.warn { background: var(--danger-soft); color: var(--danger); border-color: rgba(158, 42, 43, 0.25); }
+    .bab-est { font-size: 11px; color: var(--muted); font-weight: 600; margin-top: 4px; }
+
+    .prompt-frame {
+      border: 1px solid var(--forest-deep);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      background: #0d1f18;
+    }
+    .prompt-frame-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 14px;
+      background: #081510;
+      border-bottom: 1px solid rgba(217, 176, 90, 0.24);
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #e4efe9;
+    }
+    .lock-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      background: rgba(217, 176, 90, 0.16);
+      color: #f3d695;
+      border: 1px solid rgba(217, 176, 90, 0.35);
+    }
+    .lock-chip.unlocked {
+      background: rgba(253, 241, 241, 0.16);
+      color: #ffb4b4;
+      border-color: rgba(255, 180, 180, 0.35);
+    }
+    textarea.prompt-preview {
+      display: block;
+      width: 100%;
+      height: 410px;
+      border: none;
+      background: #0d1f18;
+      color: #e5f0ea;
+      padding: 15px 16px;
+      font-family: 'IBM Plex Mono', ui-monospace, monospace;
+      font-size: 12px;
+      line-height: 1.7;
+      resize: vertical;
+      outline: none;
+    }
+    textarea.prompt-preview.editing { background: #162417; color: #fff8e6; }
+
+    .alert-warn {
+      background: var(--gold-soft);
+      border: 1px solid rgba(165, 122, 40, 0.38);
+      color: #6b4b10;
+      border-radius: var(--radius-md);
+      padding: 10px 13px;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+
+    .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 14px; }
+    .btn {
+      height: 42px;
+      padding: 0 16px;
+      border-radius: var(--radius-md);
+      border: 1px solid transparent;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: transform 0.14s ease, background 0.14s ease;
+    }
+    .btn:active:not(:disabled) { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.46; cursor: not-allowed; }
+    .btn-primary { background: var(--forest); color: #fff; box-shadow: 0 8px 18px rgba(14, 84, 62, 0.22); }
+    .btn-primary:hover:not(:disabled) { background: var(--forest-deep); }
+    .btn-soft { background: var(--forest-soft); color: var(--forest-deep); border-color: rgba(14, 84, 62, 0.24); }
+    .btn-ghost { background: #fff; color: var(--ink-soft); border-color: var(--line-strong); }
+    .btn-dark-ghost { background: rgba(255, 255, 255, 0.08); color: #fff; border-color: rgba(255, 255, 255, 0.2); }
+    .btn-gemini { background: linear-gradient(135deg, var(--forest-deep) 0%, #1c765a 100%); color: #fff; border-color: rgba(217, 176, 90, 0.45); }
+
+    .meta-foot {
+      margin-top: 11px;
+      font-size: 11.5px;
+      color: var(--muted);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .table-wrap { border: 1px solid var(--line); border-radius: var(--radius-lg); overflow-x: auto; margin-top: 16px; }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    th, td { padding: 11px 13px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+    th { background: var(--surface-2); font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--forest-deep); white-space: nowrap; }
+    .empty-cell { text-align: center; color: var(--muted); padding: 28px; }
+    .hidden { display: none !important; }
+
+    #toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(12px);
+      background: var(--forest-deep);
+      color: #fff;
+      border: 1px solid rgba(217, 176, 90, 0.45);
+      padding: 11px 22px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      box-shadow: var(--shadow-float);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 90;
+      white-space: nowrap;
+    }
+    #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  </style>
+</head>
+<body>
+  <div id="toast"></div>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <a class="icon-btn" href="index.php" onclick="navigatePage('index.php'); return false;" title="Beranda Madrasah">←</a>
+        <div class="brand-meta">
+          <h1>Studio Bank Soal</h1>
+          <p id="lembagaHeader">Naskah &amp; Kisi-Kisi Madrasah</p>
+        </div>
+      </div>
+
+      <nav class="main-tabs" aria-label="Mode Kerja">
+        <button type="button" id="nav-tab1" class="main-tab active" onclick="switchTab('tab1')">JSON Convert</button>
+        <button type="button" id="nav-tab2" class="main-tab" onclick="switchTab('tab2')">Upload / Link</button>
+        <button type="button" id="nav-tab3" class="main-tab" onclick="switchTab('tab3')">Cari Materi</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="spec-strip">
+      <div class="spec-chips">
+        <span class="spec-chip accent" id="chip-kelas">Kelas 5 SD</span>
+        <span class="spec-chip" id="chip-mapel">Mapel belum diisi</span>
+        <span class="spec-chip" id="chip-paket">40 Soal · 4 Opsi</span>
+        <span class="spec-chip" id="chip-kemiripan">~50% Seimbang</span>
+      </div>
+      <span class="spec-chip warn" id="chip-ready">Isi Mapel dulu</span>
+    </div>
+
+    <section id="view-studio" class="grid-studio">
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <div class="panel-kicker" id="kicker-mode">JSON Convert</div>
+            <h2 class="panel-title" id="title-mode">Prompt + Konversi Word</h2>
+          </div>
+        </div>
+
+        <div id="subtab-bar" class="visual-switch hidden">
+          <strong style="font-size:12px;color:var(--forest-deep);">Gaya Soal</strong>
+          <div class="visual-pills" role="tablist">
+            <button type="button" id="vis-gambar" class="visual-pill active" onclick="setVisualMode('gambar')">Pakai Gambar</button>
+            <button type="button" id="vis-teks" class="visual-pill" onclick="setVisualMode('teks')">Hanya Teks</button>
+          </div>
+        </div>
+
+        <div class="section-card" id="box-source-card">
+          <div class="section-label">
+            <span class="step-left"><span class="step-badge">1</span> Sumber Materi</span>
+          </div>
+
+          <div id="box-upload-link">
+            <div class="field-grid" style="margin-bottom:0;">
+              <div class="field">
+                <label for="f-file">File (.pdf, .txt, .csv, .md)</label>
+                <input type="file" id="f-file" accept=".pdf,.txt,.csv,.md" onchange="bacaFileMateri(event)" />
+              </div>
+              <div class="field">
+                <label for="f-link">Link Materi</label>
+                <input type="url" id="f-link" placeholder="https://drive.google.com/..." oninput="renderPrompt()" />
+              </div>
+            </div>
+            <div class="dropzone-hint">
+              <span>Pilih file kitab/modul atau tempel tautan.</span>
+              <span class="file-pill" id="file-status">Kosong</span>
+            </div>
+          </div>
+
+          <div id="box-gemini-cari" class="hidden">
+            <div class="dropzone-hint" style="margin-top:0;">
+              <span>Gemini menyusun materi otomatis sesuai jenjang &amp; semester yang dipilih.</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="section-card">
+          <div class="section-label">
+            <span class="step-left"><span class="step-badge">2</span> Pengaturan Ujian</span>
+            <div class="preset-row" aria-label="Preset jumlah soal">
+              <button type="button" class="preset-btn" onclick="setJumlahPreset(20)">20</button>
+              <button type="button" class="preset-btn" onclick="setJumlahPreset(30)">30</button>
+              <button type="button" class="preset-btn active" onclick="setJumlahPreset(40)">40</button>
+              <button type="button" class="preset-btn" onclick="setJumlahPreset(50)">50</button>
+            </div>
+          </div>
+
+          <div class="field-grid">
+            <div class="field">
+              <label for="f-kelas">Kelas</label>
+              <select id="f-kelas" onchange="renderPrompt()">
+                <option>Kelas 1 SD</option>
+                <option>Kelas 2 SD</option>
+                <option>Kelas 3 SD</option>
+                <option>Kelas 4 SD</option>
+                <option selected>Kelas 5 SD</option>
+                <option>Kelas 6 SD</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="f-mapel">Mata Pelajaran</label>
+              <input type="text" id="f-mapel" placeholder="Contoh: Fiqih" oninput="renderPrompt()" />
+            </div>
+            <div class="field">
+              <label for="f-semester">Semester</label>
+              <select id="f-semester" onchange="renderPrompt()">
+                <option>Ganjil</option>
+                <option>Genap</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="f-jumlah">Jumlah Soal</label>
+              <input type="number" id="f-jumlah" value="40" min="1" max="120" oninput="onJumlahChange()" />
+            </div>
+            <div class="field">
+              <label for="f-opsi">Pilihan Ganda</label>
+              <select id="f-opsi" onchange="renderPrompt()">
+                <option value="3">3 (A, B, C)</option>
+                <option value="4" selected>4 (A, B, C, D)</option>
+                <option value="5">5 (A, B, C, D, E)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="f-mode-bab">Pembagian Bab</label>
+              <select id="f-mode-bab" onchange="onModeBabChange()">
+                <option value="bobot" selected>Bobot Materi</option>
+                <option value="manual">Manual (%)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="f-kemiripan">Kemiripan Materi</label>
+              <select id="f-kemiripan" onchange="renderPrompt()">
+                <option value="75">Dekat Buku (~75%)</option>
+                <option value="50" selected>Seimbang (~50%)</option>
+                <option value="25">Kontekstual (~25%)</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="box-manual-bab" class="section-card hidden" style="background:#fff;margin-top:12px;">
+            <div class="bab-top">
+              <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+                <strong style="font-size:12.5px;">Porsi Per Bab</strong>
+                <span id="badge-bab" class="pill-status">Total: 100%</span>
+              </div>
+              <div style="display:flex;align-items:center;gap:8px;">
+                <label for="f-jumlah-bab" style="margin:0;font-size:11.5px;">Bab</label>
+                <input type="number" id="f-jumlah-bab" value="5" min="1" max="20" style="width:70px;height:34px;padding:0 8px;" oninput="onJumlahBabChange()" />
+                <button type="button" class="btn btn-ghost" style="height:34px;padding:0 11px;font-size:11.5px;" onclick="ratakanBab()">Ratakan 100%</button>
+              </div>
+            </div>
+            <div id="bab-bar" class="bab-bar"></div>
+            <div id="list-bab" class="field-grid" style="margin-bottom:0;"></div>
+          </div>
+
+          <div class="field" style="margin-bottom:0;">
+            <label for="f-catatan">Catatan Tambahan</label>
+            <input type="text" id="f-catatan" placeholder="Contoh: Fokus kasus sehari-hari" oninput="renderPrompt()" />
+          </div>
+        </div>
+
+        <div class="section-card" id="box-materi" style="margin-bottom:0;">
+          <div class="section-label">
+            <span class="step-left"><span class="step-badge">3</span> Ringkasan Materi</span>
+          </div>
+          <div class="field" style="margin-bottom:0;">
+            <textarea id="f-materi" placeholder="Tempel teks materi atau unggah file di atas..." oninput="renderPrompt()"></textarea>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel panel-sticky">
+        <div class="panel-head">
+          <div>
+            <div class="panel-kicker">Siap Pakai</div>
+            <h2 class="panel-title">Kotak Prompt</h2>
+          </div>
+          <span id="lock-chip" class="lock-chip">Otomatis</span>
+        </div>
+
+        <div id="warn-bab" class="alert-warn hidden">
+          Total persentase bab belum 100%.
+        </div>
+
+        <div class="prompt-frame">
+          <div class="prompt-frame-bar">
+            <span id="prompt-mode-summary">JSON Convert</span>
+            <button type="button" class="btn btn-dark-ghost" style="height:30px;padding:0 11px;font-size:11px;" id="btn-unlock" onclick="toggleUnlockPrompt()">Edit Manual</button>
+          </div>
+          <textarea id="prompt-output" class="prompt-preview" readonly oninput="onManualPromptInput()"></textarea>
+        </div>
+
+        <div class="actions">
+          <button type="button" id="btn-salin-prompt" class="btn btn-primary" onclick="salinPrompt()">Salin</button>
+          <button type="button" id="btn-buka-gemini" class="btn btn-gemini" onclick="bukaGemini()">Salin &amp; Buka Gemini</button>
+          <button type="button" id="btn-open-convert" class="btn btn-soft" onclick="toggleConvertDrawer()">Convert JSON</button>
+          <button type="button" class="btn btn-ghost" onclick="resetOtomatis()">Reset</button>
+        </div>
+
+        <div class="meta-foot">
+          <span id="prompt-stats">0 karakter</span>
+          <span id="prompt-hint">Format JSON</span>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-convert" class="panel hidden">
+      <div class="panel-head">
+        <div>
+          <div class="panel-kicker">Ekspor Dokumen</div>
+          <h2 class="panel-title">Convert JSON ke Word</h2>
+        </div>
+        <button type="button" class="btn btn-ghost" onclick="toggleConvertDrawer()">Tutup</button>
+      </div>
+
+      <div class="field">
+        <label for="raw-json">Tempel JSON</label>
+        <textarea id="raw-json" style="min-height:132px;font-family:'IBM Plex Mono',monospace;font-size:12px;" oninput="onRawJsonInput()" placeholder='{"items":[{"no":1,"bab":"Bab 1","topik":"...","indikator":"...","level":"L2","perlu_gambar":true,"gambar_prompt":"...","soal":"...","opsi":["..."],"kunci_index":0,"alasan_pengecoh":"..."}]}'></textarea>
+      </div>
+
+      <div class="actions">
+        <button type="button" class="btn btn-ghost" onclick="muatJsonKeTabel()">Muat Tabel</button>
+        <button type="button" class="btn btn-primary" onclick="unduhImportDoc()">Unduh Import_Soal.doc</button>
+        <button type="button" class="btn btn-soft" onclick="unduhKisiDoc()">Unduh Kisi_Kisi.doc</button>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>No</th>
+              <th>Bab</th>
+              <th>Level</th>
+              <th>Gambar</th>
+              <th>Soal &amp; Opsi</th>
+              <th>Kunci</th>
+              <th>Alasan Pengecoh</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-soal">
+            <tr><td colspan="7" class="empty-cell">Belum ada soal.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    if (window.pdfjsLib && pdfjsLib.GlobalWorkerOptions) {
+      pdfjsLib.GlobalWorkerOptions.workerSrc =
+        'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    }
+
+    const STATE = {
+      tab: 'tab1',
+      convertOpen: false,
+      visual: { tab2: 'gambar', tab3: 'gambar' },
+      manual: { tab1: false, tab2: false, tab3: false },
+      custom: { tab1: '', tab2: '', tab3: '' },
+      persenBab: [20, 20, 20, 20, 20],
+      items: []
+    };
+
+    function navigatePage(key) {
+      if (!key || key === 'beranda' || key === 'index' || key === 'index.php') {
+        window.location.href = 'index.php';
+        return;
+      }
+      window.location.href = key.endsWith('.php') || key.endsWith('.html') ? key : key + '.php';
+    }
+
+    function setJumlahPreset(n) {
+      document.getElementById('f-jumlah').value = n;
+      document.querySelectorAll('.preset-btn').forEach(b => b.classList.toggle('active', Number(b.textContent) === n));
+      onJumlahChange();
+    }
+
+    function switchTab(tab) {
+      STATE.tab = tab;
+      ['tab1', 'tab2', 'tab3'].forEach(k => {
+        document.getElementById('nav-' + k).classList.toggle('active', k === tab);
+      });
+
+      const isTab1 = tab === 'tab1';
+      const isTab3 = tab === 'tab3';
+
+      document.getElementById('subtab-bar').classList.toggle('hidden', isTab1);
+      document.getElementById('box-upload-link').classList.toggle('hidden', isTab3);
+      document.getElementById('box-gemini-cari').classList.toggle('hidden', !isTab3);
+      document.getElementById('box-materi').classList.toggle('hidden', !isTab1);
+
+      if (isTab1) {
+        document.getElementById('kicker-mode').textContent = 'JSON Convert';
+        document.getElementById('title-mode').textContent = 'Prompt + Konversi Word';
+        document.getElementById('btn-open-convert').classList.remove('hidden');
+        document.getElementById('prompt-hint').textContent = 'Format JSON';
+      } else if (tab === 'tab2') {
+        document.getElementById('kicker-mode').textContent = 'Upload / Link';
+        document.getElementById('title-mode').textContent = 'Prompt Langsung Jadi';
+        document.getElementById('btn-open-convert').classList.add('hidden');
+        document.getElementById('prompt-hint').textContent = '2 file .docx';
+        STATE.convertOpen = false;
+      } else {
+        document.getElementById('kicker-mode').textContent = 'Cari Materi';
+        document.getElementById('title-mode').textContent = 'Prompt Mandiri Gemini';
+        document.getElementById('btn-open-convert').classList.add('hidden');
+        document.getElementById('prompt-hint').textContent = '2 file .docx';
+        STATE.convertOpen = false;
+      }
+
+      document.getElementById('view-convert').classList.toggle('hidden', !STATE.convertOpen);
+      syncVisualPills();
+      renderPrompt();
+    }
+
+    function toggleConvertDrawer() {
+      if (STATE.tab !== 'tab1') return;
+      STATE.convertOpen = !STATE.convertOpen;
+      document.getElementById('view-convert').classList.toggle('hidden', !STATE.convertOpen);
+    }
+
+    function onRawJsonInput() {
+      const val = document.getElementById('raw-json').value.trim();
+      if (val.startsWith('{') || val.startsWith('[') || val.startsWith('```')) {
+        muatJsonKeTabel();
+      }
+    }
+
+    function syncVisualPills() {
+      const v = STATE.visual[STATE.tab] || 'gambar';
+      document.getElementById('vis-gambar').classList.toggle('active', v === 'gambar');
+      document.getElementById('vis-teks').classList.toggle('active', v === 'teks');
+    }
+
+    function setVisualMode(mode) {
+      if (STATE.tab === 'tab1') return;
+      STATE.visual[STATE.tab] = mode;
+      syncVisualPills();
+      renderPrompt();
+    }
+
+    function toast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+    }
+
+    function esc(v) {
+      return String(v ?? '')
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function onJumlahChange() {
+      const n = Number(document.getElementById('f-jumlah').value);
+      document.querySelectorAll('.preset-btn').forEach(b => b.classList.toggle('active', Number(b.textContent) === n));
+      if (document.getElementById('f-mode-bab').value === 'manual') renderBabInputs();
+      renderPrompt();
+    }
+
+    function onModeBabChange() {
+      const isManual = document.getElementById('f-mode-bab').value === 'manual';
+      document.getElementById('box-manual-bab').classList.toggle('hidden', !isManual);
+      if (isManual) renderBabInputs();
+      renderPrompt();
+    }
+
+    function onJumlahBabChange() {
+      const n = Math.max(1, Math.min(20, Number(document.getElementById('f-jumlah-bab').value) || 5));
+      document.getElementById('f-jumlah-bab').value = n;
+      const rata = Math.floor(100 / n);
+      const sisa = 100 - rata * n;
+      STATE.persenBab = Array.from({ length: n }, (_, i) =>
+        STATE.persenBab[i] !== undefined ? STATE.persenBab[i] : (i === 0 ? rata + sisa : rata)
+      );
+      renderBabInputs();
+    }
+
+    function renderBabInputs() {
+      const n = Math.max(1, Math.min(20, Number(document.getElementById('f-jumlah-bab').value) || 5));
+      const totalSoal = Math.max(1, Number(document.getElementById('f-jumlah').value) || 40);
+      if (STATE.persenBab.length !== n) {
+        const rata = Math.floor(100 / n);
+        const sisa = 100 - rata * n;
+        STATE.persenBab = Array.from({ length: n }, (_, i) =>
+          STATE.persenBab[i] !== undefined ? STATE.persenBab[i] : (i === 0 ? rata + sisa : rata)
+        );
+      }
+      document.getElementById('list-bab').innerHTML = STATE.persenBab.map((pct, i) => {
+        const est = Math.round(((Number(pct) || 0) / 100) * totalSoal);
+        return `
+          <div class="field">
+            <label for="bab-${i + 1}">Bab ${i + 1} (%)</label>
+            <input type="number" id="bab-${i + 1}" value="${pct}" min="0" max="100" oninput="onBabInput(${i}, this.value)" />
+            <div class="bab-est" id="bab-est-${i + 1}">~${est} soal</div>
+          </div>`;
+      }).join('');
+      updateBabStatus();
+    }
+
+    function onBabInput(idx, val) {
+      STATE.persenBab[idx] = Math.max(0, Number(val) || 0);
+      updateBabStatus();
+    }
+
+    function ratakanBab() {
+      const n = Math.max(1, STATE.persenBab.length || 5);
+      const rata = Math.floor(100 / n);
+      const sisa = 100 - rata * n;
+      STATE.persenBab = Array.from({ length: n }, (_, i) => (i === 0 ? rata + sisa : rata));
+      renderBabInputs();
+      toast('Diratakan 100%');
+    }
+
+    function updateBabStatus() {
+      const totalSoal = Math.max(1, Number(document.getElementById('f-jumlah').value) || 40);
+      const totalPct = STATE.persenBab.reduce((a, b) => a + (Number(b) || 0), 0);
+      const bar = document.getElementById('bab-bar');
+      if (bar) {
+        const denom = Math.max(100, totalPct);
+        bar.innerHTML = STATE.persenBab.map(p => `<div class="bab-seg" style="width:${((Number(p) || 0) / denom) * 100}%"></div>`).join('');
+      }
+      STATE.persenBab.forEach((pct, i) => {
+        const est = Math.round(((Number(pct) || 0) / 100) * totalSoal);
+        const el = document.getElementById(`bab-est-${i + 1}`);
+        if (el) el.textContent = `~${est} soal`;
+      });
+      const badge = document.getElementById('badge-bab');
+      badge.textContent = `Total: ${totalPct}%`;
+      badge.classList.toggle('warn', totalPct !== 100);
+      const isManual = document.getElementById('f-mode-bab').value === 'manual';
+      document.getElementById('warn-bab').classList.toggle('hidden', !(isManual && totalPct !== 100));
+      renderPrompt();
+    }
+
+    function syncSpecStrip() {
+      const kelas = document.getElementById('f-kelas').value;
+      const mapel = (document.getElementById('f-mapel').value || '').trim();
+      const jumlah = Math.max(1, Number(document.getElementById('f-jumlah').value) || 40);
+      const opsi = Math.max(3, Number(document.getElementById('f-opsi').value) || 4);
+      const kemiripan = document.getElementById('f-kemiripan').selectedOptions[0]?.textContent || '~50%';
+
+      document.getElementById('chip-kelas').textContent = kelas;
+      document.getElementById('chip-mapel').textContent = mapel || 'Mapel belum diisi';
+      document.getElementById('chip-paket').textContent = `${jumlah} Soal · ${opsi} Opsi`;
+      document.getElementById('chip-kemiripan').textContent = kemiripan;
+
+      const ready = document.getElementById('chip-ready');
+      ready.textContent = mapel ? 'Siap disalin' : 'Isi Mapel dulu';
+      ready.className = mapel ? 'spec-chip accent' : 'spec-chip warn';
+    }
+
+    function buildPrompt(tabKey) {
+      const kelas = document.getElementById('f-kelas').value;
+      const mapel = (document.getElementById('f-mapel').value || '').trim() || '[Nama Mapel]';
+      const semester = document.getElementById('f-semester').value;
+      const jumlah = Math.max(1, Number(document.getElementById('f-jumlah').value) || 40);
+      const opsi = Math.max(3, Number(document.getElementById('f-opsi').value) || 4);
+      const modeBab = document.getElementById('f-mode-bab').value;
+      const kemiripan = Number(document.getElementById('f-kemiripan')?.value || 50);
+      const link = (document.getElementById('f-link').value || '').trim();
+      const catatan = (document.getElementById('f-catatan').value || '').trim();
+      const materi = (document.getElementById('f-materi').value || '').trim();
+      const slugMapel = mapel.replace(/[^a-zA-Z0-9]+/g, '').replace(/^$/, 'Mapel');
+      const slugKelas = kelas.replace(/\s+/g, '');
+      const letters = ['A', 'B', 'C', 'D', 'E'].slice(0, opsi).join(', ');
+
+      const kemiripanRule = kemiripan >= 70
+        ? ['KEMIRIPAN (~75%): pertahankan istilah, definisi, urutan, dan contoh utama dari materi.']
+        : kemiripan <= 30
+          ? ['KEMIRIPAN (~25%): gunakan kasus sehari-hari baru tanpa keluar dari konsep inti.']
+          : ['KEMIRIPAN (~50%): jaga istilah baku, ubah kalimat tanya, pengecoh, dan variasi angka.'];
+
+      const babRule = modeBab === 'manual'
+        ? [`PROPORSI BAB: ${STATE.persenBab.map((p, i) => `Bab ${i + 1}: ${Number(p) || 0}%`).join(' | ')} (total ${jumlah} soal).`]
+        : [`PROPORSI BAB: bagi ${jumlah} soal sesuai bobot materi.`];
+
+      const identitas = [
+        'IDENTITAS:',
+        `- ${kelas} | ${mapel} | Semester ${semester} | ${jumlah} soal | ${opsi} opsi (${letters})`,
+        catatan ? `- Catatan: ${catatan}` : null
+      ].filter(Boolean);
+
+      const aturanNoKolom = [
+        'ATURAN IMPORT_SOAL:',
+        '- Nomor soal hanya di baris SOAL; baris JAWABAN kosongkan No.',
+        '- Jawaban: baris SOAL kosong, baris JAWABAN isi 1 (benar) / 0 (pengecoh).'
+      ];
+
+      if (tabKey === 'tab1') {
+        const sumber = link ? `Link: ${link}` : 'Materi terlampir.';
+        const cuplikan = materi ? ['--- MATERI ---', materi.slice(0, 6000), '--- AKHIR ---'] : [];
+        return [
+          'PERAN: Penyusun bank soal madrasah untuk konversi JSON.',
+          'KELUARAN: HANYA JSON murni.',
+          '',
+          ...identitas,
+          `SUMBER: ${sumber}`,
+          ...babRule,
+          ...kemiripanRule,
+          ...aturanNoKolom,
+          'SKEMA: {"items":[{"no":1,"bab":"Bab 1","topik":"","indikator":"","level":"L2","perlu_gambar":true,"gambar_prompt":"","soal":"","opsi":[],"kunci_index":0,"alasan_pengecoh":""}]}',
+          '',
+          ...cuplikan
+        ].join('\n');
+      }
+
+      const visual = STATE.visual[tabKey] || 'gambar';
+      const sumberBlock = tabKey === 'tab2'
+        ? (link ? `SUMBER: ${link} dan/atau file terlampir.` : 'SUMBER: file terlampir.')
+        : 'SUMBER: susun materi sesuai CP/kurikulum madrasah aktif.';
+      const visualBlock = visual === 'gambar'
+        ? 'VISUAL: pasang gambar hanya pada butir yang butuh ilustrasi/diagram/tabel.'
+        : 'VISUAL: hanya teks, tanpa gambar maupun placeholder.';
+
+      return [
+        'PERAN: Penyusun naskah ujian & kisi-kisi madrasah siap pakai.',
+        'KELUARAN: 2 file .docx terpisah.',
+        '',
+        ...identitas,
+        sumberBlock,
+        ...babRule,
+        ...kemiripanRule,
+        visualBlock,
+        ...aturanNoKolom,
+        `FILE: ${slugMapel}_${slugKelas}_Import_Soal.docx & ${slugMapel}_${slugKelas}_Kisi_Kisi.docx`
+      ].join('\n');
+    }
+
+    function renderPrompt() {
+      const tabKey = STATE.tab;
+      const out = document.getElementById('prompt-output');
+      const chip = document.getElementById('lock-chip');
+      const btn = document.getElementById('btn-unlock');
+      const isManual = !!STATE.manual[tabKey];
+
+      document.getElementById('prompt-mode-summary').textContent =
+        tabKey === 'tab1' ? 'JSON Convert' : (STATE.visual[tabKey] === 'gambar' ? 'Pakai Gambar' : 'Hanya Teks');
+
+      if (isManual) {
+        out.readOnly = false;
+        out.classList.add('editing');
+        out.value = STATE.custom[tabKey] || '';
+        chip.textContent = 'Manual';
+        chip.classList.add('unlocked');
+        btn.textContent = 'Kunci';
+      } else {
+        out.readOnly = true;
+        out.classList.remove('editing');
+        out.value = buildPrompt(tabKey);
+        chip.textContent = 'Otomatis';
+        chip.classList.remove('unlocked');
+        btn.textContent = 'Edit Manual';
+      }
+      const words = out.value.trim() ? out.value.trim().split(/\s+/).length : 0;
+      document.getElementById('prompt-stats').textContent = `${out.value.length} karakter · ~${words} kata`;
+      syncSpecStrip();
+      syncCopyButtonState();
+    }
+
+    function toggleUnlockPrompt() {
+      const tabKey = STATE.tab;
+      if (!STATE.manual[tabKey]) {
+        STATE.manual[tabKey] = true;
+        STATE.custom[tabKey] = document.getElementById('prompt-output').value;
+        renderPrompt();
+      } else {
+        resetOtomatis();
+      }
+    }
+
+    function onManualPromptInput() {
+      const tabKey = STATE.tab;
+      if (STATE.manual[tabKey]) {
+        STATE.custom[tabKey] = document.getElementById('prompt-output').value;
+        const words = STATE.custom[tabKey].trim() ? STATE.custom[tabKey].trim().split(/\s+/).length : 0;
+        document.getElementById('prompt-stats').textContent = `${STATE.custom[tabKey].length} karakter · ~${words} kata`;
+      }
+    }
+
+    function resetOtomatis() {
+      const tabKey = STATE.tab;
+      STATE.manual[tabKey] = false;
+      STATE.custom[tabKey] = '';
+      renderPrompt();
+      toast('Direset');
+    }
+
+    function mapelTerisi() {
+      return Boolean((document.getElementById('f-mapel')?.value || '').trim());
+    }
+
+    function syncCopyButtonState() {
+      const ok = mapelTerisi();
+      document.getElementById('btn-salin-prompt').disabled = !ok;
+      document.getElementById('btn-buka-gemini').disabled = !ok;
+    }
+
+    function salinPrompt() {
+      if (!mapelTerisi()) { syncCopyButtonState(); return toast('Isi Nama Mata Pelajaran dulu.'); }
+      const txt = document.getElementById('prompt-output').value || '';
+      navigator.clipboard?.writeText(txt).then(() => toast('Tersalin')).catch(() => {
+        const el = document.getElementById('prompt-output');
+        el.select();
+        document.execCommand('copy');
+        toast('Tersalin');
+      });
+    }
+
+    async function bacaFileMateri(e) {
+      const f = e.target.files && e.target.files[0];
+      if (!f) return;
+      const ta = document.getElementById('f-materi');
+      const pill = document.getElementById('file-status');
+      if (f.name.toLowerCase().endsWith('.pdf') && window.pdfjsLib) {
+        try {
+          const buf = await f.arrayBuffer();
+          const pdf = await pdfjsLib.getDocument({ data: buf }).promise;
+          let teks = '';
+          for (let p = 1; p <= pdf.numPages; p++) {
+            const page = await pdf.getPage(p);
+            const content = await page.getTextContent();
+            teks += `\n--- Hal ${p} ---\n` + content.items.map(it => it.str).join(' ');
+          }
+          ta.value = teks.trim();
+          pill.textContent = `${f.name} (${pdf.numPages} hal)`;
+        } catch (err) { toast('Gagal baca PDF'); }
+        renderPrompt();
+        return;
+      }
+      const r = new FileReader();
+      r.onload = () => {
+        ta.value = String(r.result || '');
+        pill.textContent = f.name;
+        renderPrompt();
+      };
+      r.readAsText(f);
+    }
+
+    function muatJsonKeTabel() {
+      const raw = document.getElementById('raw-json').value.trim()
+        .replace(/^```json\s*/i, '').replace(/```$/i, '').trim();
+      if (!raw) return;
+      try {
+        const parsed = JSON.parse(raw);
+        STATE.items = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.items) ? parsed.items : []);
+        renderTabel();
+      } catch (err) {}
+    }
+
+    function renderTabel() {
+      const tb = document.getElementById('tbody-soal');
+      if (!STATE.items.length) {
+        tb.innerHTML = '<tr><td colspan="7" class="empty-cell">Belum ada soal.</td></tr>';
+        return;
+      }
+      const letters = ['A', 'B', 'C', 'D', 'E'];
+      tb.innerHTML = STATE.items.map((it, i) => {
+        const opts = (it.opsi || []).map((o, idx) => `${letters[idx] || idx + 1}. ${esc(o)}`).join('<br>');
+        const img = (it.perlu_gambar && it.gambar_prompt) ? `<br><em>[${esc(it.gambar_prompt)}]</em>` : '';
+        return `<tr>
+          <td>${it.no || i + 1}</td>
+          <td>${esc(it.bab || it.topik || '-')}</td>
+          <td>${esc(it.level || 'L1')}</td>
+          <td>${it.perlu_gambar ? 'Ya' : 'Tidak'}</td>
+          <td><strong>${esc(it.soal)}</strong>${img}<br>${opts}</td>
+          <td><strong>${letters[it.kunci_index] || 'A'}</strong></td>
+          <td>${esc(it.alasan_pengecoh || '-')}</td>
+        </tr>`;
+      }).join('');
+    }
+
+    function downloadDoc(filename, bodyHtml) {
+      const blob = new Blob([
+        `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><style>table{border-collapse:collapse;width:100%}th,td{border:1px solid #475569;padding:6px;font-family:Calibri;font-size:10pt;vertical-align:top}</style></head><body>${bodyHtml}</body></html>`
+      ], { type: 'application/msword' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = filename;
+      a.click();
+    }
+
+    function unduhImportDoc() {
+      if (!STATE.items.length) return toast('Belum ada soal.');
+      let rows = '<tr><th>No</th><th>Jenis</th><th>Isi</th><th>Jawaban</th></tr>';
+      STATE.items.forEach((it, i) => {
+        const no = it.no || i + 1;
+        const img = (it.perlu_gambar && it.gambar_prompt) ? `<br>[GAMBAR: ${esc(it.gambar_prompt)}]` : '';
+        rows += `<tr><td align="center">${no}</td><td align="center">SOAL</td><td>${esc(it.soal)}${img}</td><td></td></tr>`;
+        (it.opsi || []).forEach((op, idx) => {
+          rows += `<tr><td></td><td align="center">JAWABAN</td><td>${esc(op)}</td><td align="center">${idx === Number(it.kunci_index) ? 1 : 0}</td></tr>`;
+        });
+      });
+      const mapel = (document.getElementById('f-mapel').value || 'Mapel').replace(/\s+/g, '_');
+      const kelas = (document.getElementById('f-kelas').value || 'Kelas').replace(/\s+/g, '');
+      downloadDoc(`${mapel}_${kelas}_Import_Soal.doc`, `<h3>Form Import Soal Pilihan Ganda</h3><table>${rows}</table>`);
+    }
+
+    function unduhKisiDoc() {
+      if (!STATE.items.length) return toast('Belum ada kisi-kisi.');
+      const letters = ['A', 'B', 'C', 'D', 'E'];
+      let rows = '<tr><th>No</th><th>Bab/Topik</th><th>Indikator</th><th>Level</th><th>Gambar</th><th>Kunci</th><th>Alasan Pengecoh</th></tr>';
+      STATE.items.forEach((it, i) => {
+        rows += `<tr>
+          <td align="center">${it.no || i + 1}</td>
+          <td>${esc(it.bab || it.topik || '-')}</td>
+          <td>${esc(it.indikator || '-')}</td>
+          <td align="center">${esc(it.level || 'L1')}</td>
+          <td align="center">${it.perlu_gambar ? 'Ya' : 'Tidak'}</td>
+          <td align="center">${letters[it.kunci_index] || 'A'}</td>
+          <td>${esc(it.alasan_pengecoh || '-')}</td>
+        </tr>`;
+      });
+      const mapel = (document.getElementById('f-mapel').value || 'Mapel').replace(/\s+/g, '_');
+      const kelas = (document.getElementById('f-kelas').value || 'Kelas').replace(/\s+/g, '');
+      downloadDoc(`${mapel}_${kelas}_Kisi_Kisi.doc`, `<h3>Kisi-Kisi &amp; Telaah Soal</h3><table>${rows}</table>`);
+    }
+
+    function muatProfil() {
+      if (typeof callBackend !== 'function') return;
+      try {
+        const p = callBackend('getAppState', []);
+        if (p && typeof p.then === 'function') {
+          p.then(res => {
+            const nama = res?.config?.nama_sekolah || res?.profilMadrasah?.nama_madrasah;
+            if (nama) document.getElementById('lembagaHeader').textContent = nama;
+          }).catch(() => {});
+        }
+      } catch (e) {}
+    }
+
+    function bukaGemini() {
+      if (!mapelTerisi()) { syncCopyButtonState(); return toast('Isi Nama Mata Pelajaran dulu.'); }
+      const txt = document.getElementById('prompt-output').value || '';
+      const copyPromise = navigator.clipboard?.writeText(txt)
+        ? navigator.clipboard.writeText(txt).catch(() => {})
+        : Promise.resolve();
+      copyPromise.then(() => {
+        window.open('[https://gemini.google.com/app](https://gemini.google.com/app)', '_blank', 'noopener,noreferrer');
+        toast('Tersalin & Gemini dibuka');
+      });
+    }
+
+    function initStudio() {
+      switchTab('tab1');
+      renderPrompt();
+      muatProfil();
+    }
+    if (document.readyState === 'loading') {
+      window.addEventListener('DOMContentLoaded', initStudio);
+    } else {
+      initStudio();
+    }
+  </script>
+</body>
+</html>

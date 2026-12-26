@@ -32,6 +32,9 @@
       --gold-soft: #f9f1de;
       --danger: #9e2a2b;
       --danger-soft: #fdf1f1;
+      --indigo: #4338ca;
+      --indigo-soft: #eef2ff;
+      --indigo-line: #c7d2fe;
       --radius-xl: 22px;
       --radius-lg: 16px;
       --radius-md: 12px;
@@ -69,7 +72,6 @@
       padding-bottom: 64px;
     }
 
-    /* Topbar Madrasah */
     .topbar {
       position: sticky;
       top: 0;
@@ -103,6 +105,7 @@
       display: grid;
       place-items: center;
       cursor: pointer;
+      text-decoration: none;
       transition: background 0.15s ease, transform 0.15s ease;
     }
     .icon-btn:hover { background: rgba(255, 255, 255, 0.18); transform: translateX(-1px); }
@@ -390,7 +393,92 @@
       border: 1px solid rgba(14, 84, 62, 0.22);
     }
     .pill-status.warn { background: var(--danger-soft); color: var(--danger); border-color: rgba(158, 42, 43, 0.25); }
-    .bab-est { font-size: 11px; color: var(--muted); font-weight: 600; margin-top: 4px; }
+
+    .bab-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
+    .bab-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 6px;
+    }
+    .bab-row input[type="text"] {
+      flex: 1;
+      min-width: 0;
+      height: 34px;
+      padding: 0 10px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      background: #fff;
+    }
+    .bab-row input[type="number"] {
+      width: 62px;
+      height: 34px;
+      padding: 0 6px;
+      text-align: center;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      background: #fff;
+    }
+    .bab-est-inline {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      min-width: 56px;
+      text-align: right;
+    }
+    .bab-del {
+      width: 28px;
+      height: 28px;
+      border: none;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      font-weight: 800;
+    }
+    .bab-del:hover { background: var(--danger-soft); color: var(--danger); }
+
+    .json-bab-box {
+      border-top: 1px solid var(--line);
+      padding-top: 12px;
+      margin-top: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .json-bab-box label {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--indigo);
+    }
+    .json-bab-box textarea {
+      width: 100%;
+      min-height: 70px;
+      border: 1px solid var(--indigo-line);
+      background: var(--indigo-soft);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 11px;
+      resize: vertical;
+      outline: none;
+    }
+    .btn-indigo-soft {
+      background: var(--indigo-soft);
+      color: var(--indigo);
+      border: 1px solid var(--indigo-line);
+    }
+    .btn-indigo {
+      background: var(--indigo);
+      color: #fff;
+    }
 
     .prompt-frame {
       border: 1px solid var(--forest-deep);
@@ -522,7 +610,7 @@
   <header class="topbar">
     <div class="topbar-inner">
       <div class="brand">
-        <a class="icon-btn" href="index.php" onclick="navigatePage('index.php'); return false;" title="Beranda Madrasah">←</a>
+        <a class="icon-btn" href="index.html" onclick="navigatePage('index.html'); return false;" title="Beranda Madrasah">←</a>
         <div class="brand-meta">
           <h1>Studio Bank Soal</h1>
           <p id="lembagaHeader">Naskah &amp; Kisi-Kisi Madrasah</p>
@@ -540,7 +628,7 @@
   <main class="container">
     <div class="spec-strip">
       <div class="spec-chips">
-        <span class="spec-chip accent" id="chip-kelas">Kelas 5 SD</span>
+        <span class="spec-chip accent" id="chip-kelas">Kelas 5 MI</span>
         <span class="spec-chip" id="chip-mapel">Mapel belum diisi</span>
         <span class="spec-chip" id="chip-paket">40 Soal · 4 Opsi</span>
         <span class="spec-chip" id="chip-kemiripan">~50% Seimbang</span>
@@ -582,7 +670,7 @@
               </div>
             </div>
             <div class="dropzone-hint">
-              <span>Pilih file kitab/modul atau tempel tautan.</span>
+              <span>Pilih file kitab/modul atau tempel tautan (boleh buku utuh 1 tahun).</span>
               <span class="file-pill" id="file-status">Kosong</span>
             </div>
           </div>
@@ -609,12 +697,12 @@
             <div class="field">
               <label for="f-kelas">Kelas</label>
               <select id="f-kelas" onchange="renderPrompt()">
-                <option>Kelas 1 SD</option>
-                <option>Kelas 2 SD</option>
-                <option>Kelas 3 SD</option>
-                <option>Kelas 4 SD</option>
-                <option selected>Kelas 5 SD</option>
-                <option>Kelas 6 SD</option>
+                <option>Kelas 1 MI</option>
+                <option>Kelas 2 MI</option>
+                <option>Kelas 3 MI</option>
+                <option>Kelas 4 MI</option>
+                <option selected>Kelas 5 MI</option>
+                <option>Kelas 6 MI</option>
               </select>
             </div>
             <div class="field">
@@ -659,23 +747,29 @@
 
           <div id="box-manual-bab" class="section-card hidden" style="background:#fff;margin-top:12px;">
             <div class="bab-top">
-              <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-                <strong style="font-size:12.5px;">Porsi Per Bab</strong>
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                <strong style="font-size:12.5px;">Distribusi Bab &amp; Porsi (%)</strong>
                 <span id="badge-bab" class="pill-status">Total: 100%</span>
               </div>
-              <div style="display:flex;align-items:center;gap:8px;">
-                <label for="f-jumlah-bab" style="margin:0;font-size:11.5px;">Bab</label>
-                <input type="number" id="f-jumlah-bab" value="5" min="1" max="20" style="width:70px;height:34px;padding:0 8px;" oninput="onJumlahBabChange()" />
-                <button type="button" class="btn btn-ghost" style="height:34px;padding:0 11px;font-size:11.5px;" onclick="ratakanBab()">Ratakan 100%</button>
+              <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                <button type="button" class="btn btn-indigo-soft" style="height:30px;padding:0 10px;font-size:11px;" onclick="salinPromptFotoBab()">Prompt Foto / Link ↗</button>
+                <button type="button" class="btn btn-ghost" style="height:30px;padding:0 10px;font-size:11px;" onclick="addBabRow()">+ Bab</button>
+                <button type="button" class="btn btn-ghost" style="height:30px;padding:0 10px;font-size:11px;" onclick="ratakanBab()">Ratakan 100%</button>
               </div>
             </div>
             <div id="bab-bar" class="bab-bar"></div>
-            <div id="list-bab" class="field-grid" style="margin-bottom:0;"></div>
+            <div id="list-bab" class="bab-list"></div>
+
+            <div class="json-bab-box">
+              <label for="jsonBabArea">Paste JSON Bab dari Gemini (Hasil Prompt Foto / Link)</label>
+              <textarea id="jsonBabArea" placeholder='{ "jenis": "bab", "babs": [ { "title": "Bab 1: ...", "persen": 20 } ] }'></textarea>
+              <button type="button" class="btn btn-indigo" style="height:34px;justify-content:center;font-size:11.5px;" onclick="terapkanJsonBab()">Terapkan JSON Bab</button>
+            </div>
           </div>
 
           <div class="field" style="margin-bottom:0;">
-            <label for="f-catatan">Catatan Tambahan</label>
-            <input type="text" id="f-catatan" placeholder="Contoh: Fokus kasus sehari-hari" oninput="renderPrompt()" />
+            <label for="f-catatan">Catatan / Rentang Bab (Opsional)</label>
+            <input type="text" id="f-catatan" placeholder="Contoh: Hanya Bab 1-5, fokus kasus sehari-hari" oninput="renderPrompt()" />
           </div>
         </div>
 
@@ -777,16 +871,22 @@
       visual: { tab2: 'gambar', tab3: 'gambar' },
       manual: { tab1: false, tab2: false, tab3: false },
       custom: { tab1: '', tab2: '', tab3: '' },
-      persenBab: [20, 20, 20, 20, 20],
+      babs: [
+        { title: 'Bab 1', persen: 20 },
+        { title: 'Bab 2', persen: 20 },
+        { title: 'Bab 3', persen: 20 },
+        { title: 'Bab 4', persen: 20 },
+        { title: 'Bab 5', persen: 20 }
+      ],
       items: []
     };
 
     function navigatePage(key) {
-      if (!key || key === 'beranda' || key === 'index' || key === 'index.php') {
-        window.location.href = 'index.php';
+      if (!key || key === 'beranda' || key === 'index' || key === 'index.html') {
+        window.location.href = 'index.html';
         return;
       }
-      window.location.href = key.endsWith('.php') || key.endsWith('.html') ? key : key + '.php';
+      window.location.href = key.endsWith('.html') || key.endsWith('.php') ? key : key + '.html';
     }
 
     function setJumlahPreset(n) {
@@ -875,7 +975,7 @@
     function onJumlahChange() {
       const n = Number(document.getElementById('f-jumlah').value);
       document.querySelectorAll('.preset-btn').forEach(b => b.classList.toggle('active', Number(b.textContent) === n));
-      if (document.getElementById('f-mode-bab').value === 'manual') renderBabInputs();
+      if (document.getElementById('f-mode-bab').value === 'manual') updateBabStatus();
       renderPrompt();
     }
 
@@ -886,64 +986,58 @@
       renderPrompt();
     }
 
-    function onJumlahBabChange() {
-      const n = Math.max(1, Math.min(20, Number(document.getElementById('f-jumlah-bab').value) || 5));
-      document.getElementById('f-jumlah-bab').value = n;
-      const rata = Math.floor(100 / n);
-      const sisa = 100 - rata * n;
-      STATE.persenBab = Array.from({ length: n }, (_, i) =>
-        STATE.persenBab[i] !== undefined ? STATE.persenBab[i] : (i === 0 ? rata + sisa : rata)
-      );
+    function addBabRow() {
+      STATE.babs.push({ title: `Bab ${STATE.babs.length + 1}`, persen: 0 });
+      renderBabInputs();
+    }
+
+    function removeBabRow(idx) {
+      if (STATE.babs.length <= 1) return toast('Minimal 1 Bab.');
+      STATE.babs.splice(idx, 1);
       renderBabInputs();
     }
 
     function renderBabInputs() {
-      const n = Math.max(1, Math.min(20, Number(document.getElementById('f-jumlah-bab').value) || 5));
       const totalSoal = Math.max(1, Number(document.getElementById('f-jumlah').value) || 40);
-      if (STATE.persenBab.length !== n) {
-        const rata = Math.floor(100 / n);
-        const sisa = 100 - rata * n;
-        STATE.persenBab = Array.from({ length: n }, (_, i) =>
-          STATE.persenBab[i] !== undefined ? STATE.persenBab[i] : (i === 0 ? rata + sisa : rata)
-        );
-      }
-      document.getElementById('list-bab').innerHTML = STATE.persenBab.map((pct, i) => {
-        const est = Math.round(((Number(pct) || 0) / 100) * totalSoal);
+      document.getElementById('list-bab').innerHTML = STATE.babs.map((b, i) => {
+        const est = Math.round(((Number(b.persen) || 0) / 100) * totalSoal);
         return `
-          <div class="field">
-            <label for="bab-${i + 1}">Bab ${i + 1} (%)</label>
-            <input type="number" id="bab-${i + 1}" value="${pct}" min="0" max="100" oninput="onBabInput(${i}, this.value)" />
-            <div class="bab-est" id="bab-est-${i + 1}">~${est} soal</div>
+          <div class="bab-row">
+            <input type="text" value="${esc(b.title)}" placeholder="Judul Bab ${i + 1}" oninput="STATE.babs[${i}].title=this.value; renderPrompt();" />
+            <input type="number" value="${Number(b.persen) || 0}" min="0" max="100" oninput="onBabInput(${i}, this.value)" title="Persentase (%)" />
+            <span style="font-size:11px;font-weight:700;">%</span>
+            <span class="bab-est-inline" id="bab-est-${i}">~${est} soal</span>
+            <button type="button" class="bab-del" onclick="removeBabRow(${i})" title="Hapus bab">✕</button>
           </div>`;
       }).join('');
       updateBabStatus();
     }
 
     function onBabInput(idx, val) {
-      STATE.persenBab[idx] = Math.max(0, Number(val) || 0);
+      STATE.babs[idx].persen = Math.max(0, Number(val) || 0);
       updateBabStatus();
     }
 
     function ratakanBab() {
-      const n = Math.max(1, STATE.persenBab.length || 5);
+      const n = Math.max(1, STATE.babs.length);
       const rata = Math.floor(100 / n);
       const sisa = 100 - rata * n;
-      STATE.persenBab = Array.from({ length: n }, (_, i) => (i === 0 ? rata + sisa : rata));
+      STATE.babs.forEach((b, i) => { b.persen = i === 0 ? rata + sisa : rata; });
       renderBabInputs();
       toast('Diratakan 100%');
     }
 
     function updateBabStatus() {
       const totalSoal = Math.max(1, Number(document.getElementById('f-jumlah').value) || 40);
-      const totalPct = STATE.persenBab.reduce((a, b) => a + (Number(b) || 0), 0);
+      const totalPct = STATE.babs.reduce((a, b) => a + (Number(b.persen) || 0), 0);
       const bar = document.getElementById('bab-bar');
       if (bar) {
         const denom = Math.max(100, totalPct);
-        bar.innerHTML = STATE.persenBab.map(p => `<div class="bab-seg" style="width:${((Number(p) || 0) / denom) * 100}%"></div>`).join('');
+        bar.innerHTML = STATE.babs.map(b => `<div class="bab-seg" style="width:${((Number(b.persen) || 0) / denom) * 100}%"></div>`).join('');
       }
-      STATE.persenBab.forEach((pct, i) => {
-        const est = Math.round(((Number(pct) || 0) / 100) * totalSoal);
-        const el = document.getElementById(`bab-est-${i + 1}`);
+      STATE.babs.forEach((b, i) => {
+        const est = Math.round(((Number(b.persen) || 0) / 100) * totalSoal);
+        const el = document.getElementById(`bab-est-${i}`);
         if (el) el.textContent = `~${est} soal`;
       });
       const badge = document.getElementById('badge-bab');
@@ -952,6 +1046,58 @@
       const isManual = document.getElementById('f-mode-bab').value === 'manual';
       document.getElementById('warn-bab').classList.toggle('hidden', !(isManual && totalPct !== 100));
       renderPrompt();
+    }
+
+    function salinPromptFotoBab() {
+      const mapel = (document.getElementById('f-mapel').value || '').trim() || 'Mata Pelajaran';
+      const kelas = document.getElementById('f-kelas').value;
+      const semester = document.getElementById('f-semester').value;
+      const link = (document.getElementById('f-link').value || '').trim();
+      const refBuku = link ? `dari link/file: ${link}` : 'dari foto/file daftar isi yang saya lampirkan';
+
+      const prompt = `Baca daftar isi buku ${refBuku} untuk Mapel ${mapel} ${kelas}.
+Jika buku berisi materi 1 tahun penuh (Semester Ganjil & Genap), HANYA ekstrak bab-bab untuk SEMESTER ${semester.toUpperCase()} dan abaikan semester lainnya.
+Bagi persentase bobot tiap bab sehingga TOTAL tepat 100% (sesuaikan bobotnya dengan kepadatan materi).
+
+ATURAN MUTLAK:
+- Balas HANYA dengan 1 blok JSON valid (tanpa teks pembuka/penutup).
+- Gunakan struktur JSON persis seperti ini:
+{
+  "jenis": "bab",
+  "babs": [
+    { "title": "Bab 1: Judul Bab", "persen": 20 },
+    { "title": "Bab 2: Judul Bab", "persen": 20 }
+  ]
+}`;
+
+      const copyPromise = navigator.clipboard?.writeText(prompt)
+        ? navigator.clipboard.writeText(prompt).catch(() => {})
+        : Promise.resolve();
+      copyPromise.then(() => {
+        window.open('[https://gemini.google.com/app](https://gemini.google.com/app)', '_blank', 'noopener,noreferrer');
+        toast('Prompt Daftar Isi disalin & Gemini dibuka');
+      });
+    }
+
+    function terapkanJsonBab() {
+      let raw = (document.getElementById('jsonBabArea').value || '').trim();
+      if (!raw) return toast('Kotak JSON Bab masih kosong.');
+      raw = raw.replace(/^```(?:json)?\s*/i, '').replace(/```\s*$/i, '').trim();
+      let data;
+      try {
+        data = JSON.parse(raw);
+      } catch (e) {
+        return toast('Format JSON Bab tidak valid.');
+      }
+      const list = Array.isArray(data) ? data : (Array.isArray(data.babs) ? data.babs : []);
+      if (!list.length) return toast('JSON tidak berisi daftar "babs".');
+      STATE.babs = list.map((b, i) => ({
+        title: String(b.title || b.judul || `Bab ${i + 1}`).trim(),
+        persen: Math.max(0, Number(b.persen ?? b.bobot ?? b.pct ?? 0) || 0)
+      }));
+      document.getElementById('jsonBabArea').value = '';
+      renderBabInputs();
+      toast(`${STATE.babs.length} bab berhasil diterapkan!`);
     }
 
     function syncSpecStrip() {
@@ -993,13 +1139,24 @@
           : ['KEMIRIPAN (~50%): jaga istilah baku, ubah kalimat tanya, pengecoh, dan variasi angka.'];
 
       const babRule = modeBab === 'manual'
-        ? [`PROPORSI BAB: ${STATE.persenBab.map((p, i) => `Bab ${i + 1}: ${Number(p) || 0}%`).join(' | ')} (total ${jumlah} soal).`]
+        ? [
+            `PROPORSI BAB (total ${jumlah} soal):`,
+            ...STATE.babs.map(b => {
+              const p = Number(b.persen) || 0;
+              const est = Math.round((p / 100) * jumlah);
+              return `  - ${b.title}: ${p}% (~${est} soal)`;
+            })
+          ]
         : [`PROPORSI BAB: bagi ${jumlah} soal sesuai bobot materi.`];
+
+      const filterSemesterRule = [
+        `FILTER SEMESTER: Jika file/buku berisi 1 tahun penuh (Ganjil & Genap), HANYA gunakan materi Semester ${semester} dan abaikan bab di luar semester tersebut.`
+      ];
 
       const identitas = [
         'IDENTITAS:',
         `- ${kelas} | ${mapel} | Semester ${semester} | ${jumlah} soal | ${opsi} opsi (${letters})`,
-        catatan ? `- Catatan: ${catatan}` : null
+        catatan ? `- Catatan / Rentang Bab: ${catatan}` : null
       ].filter(Boolean);
 
       const aturanNoKolom = [
@@ -1018,6 +1175,7 @@
           ...identitas,
           `SUMBER: ${sumber}`,
           ...babRule,
+          ...filterSemesterRule,
           ...kemiripanRule,
           ...aturanNoKolom,
           'SKEMA: {"items":[{"no":1,"bab":"Bab 1","topik":"","indikator":"","level":"L2","perlu_gambar":true,"gambar_prompt":"","soal":"","opsi":[],"kunci_index":0,"alasan_pengecoh":""}]}',
@@ -1041,6 +1199,7 @@
         ...identitas,
         sumberBlock,
         ...babRule,
+        ...filterSemesterRule,
         ...kemiripanRule,
         visualBlock,
         ...aturanNoKolom,

@@ -672,6 +672,7 @@
           <div class="actions-left" style="margin-bottom:10px;margin-top:0;">
             <button type="button" class="btn" onclick="pkGeneratePromptPreview()">🔄 Buat / Perbarui Prompt</button>
             <button type="button" class="btn btn-blue" onclick="pkCopyPrompt()">📋 Copy Prompt</button>
+            <button type="button" class="btn btn-primary" style="background:#4f46e5;border-color:#4f46e5;" onclick="pkOpenGemini()">✨ Buka Gemini (New Tab)</button>
             <button type="button" class="btn btn-amber" onclick="pkImportJson()">📥 Validasi &amp; Simpan JSON</button>
             <button type="button" class="btn btn-slate" onclick="pkDownloadJson()">⬇️ Backup JSON</button>
             <button type="button" class="btn btn-primary" onclick="window.print()">🖨️ Cetak / Simpan PDF (A4)</button>
@@ -1407,6 +1408,15 @@
       document.getElementById('pk-prompt-preview').value = `Buatkan JSON lengkap Program Kerja Supervisi Akademik ±25 halaman A4 untuk ${p.nama_madrasah} (${p.yayasan}), TP ${p.tapel} Sem ${p.semester}, SK ${p.no_sk}, Kepala ${p.kepala_madrasah}, Pengawas ${p.pengawas_nama}. Berbasis KMA 450/2024, KBC, dan Format SUP-MI 19 butir. Bungkus dalam satu blok \`\`\`json ... \`\`\`.\nJadwal:\n${jTxt}`;
     }
     function pkCopyPrompt() { pkGeneratePromptPreview(); navigator.clipboard.writeText(document.getElementById('pk-prompt-preview').value).then(() => pkSetStatus('✅ Prompt disalin!')); }
+    function pkOpenGemini() {
+      pkGeneratePromptPreview();
+      const txt = document.getElementById('pk-prompt-preview').value;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).catch(() => {});
+      }
+      pkSetStatus('✅ Prompt disalin & Gemini dibuka di tab baru. Tinggal Paste (Ctrl+V)!');
+      window.open('https://gemini.google.com/app', '_blank', 'noopener');
+    }
     function pkImportJson() {
       let raw = (document.getElementById('pk-json-input').value || '').trim().replace(/^```json\s*/i,'').replace(/```$/g,'').trim();
       const s = raw.indexOf('{'), e = raw.lastIndexOf('}'); if (s>=0 && e>s) raw = raw.substring(s, e+1);

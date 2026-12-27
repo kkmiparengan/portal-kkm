@@ -447,7 +447,7 @@ header('Pragma: no-cache');
             <button type="button" class="app-item" data-menu="evaluasi" data-theme="blue" data-keywords="evaluasi semester ujian penilaian laporan" onclick="navigatePage('evaluasi')"><div class="app-squircle">📑</div><span class="app-label">Evaluasi</span></button>
             <button type="button" class="app-item" data-menu="bank_soal" data-theme="indigo" data-keywords="bank soal gemini kisi kisi ujian pg essay member" onclick="navigatePage('bank_soal')"><div class="app-squircle">🧠</div><span class="app-label">Bank Soal</span></button>
             <button type="button" class="app-item" data-menu="analisis_soal" data-theme="emerald" data-keywords="analisis butir soal psikometri p d kr20 kktp matriks 01" onclick="navigatePage('analisis_soal')"><div class="app-squircle">📐</div><span class="app-label">Analisis Soal</span></button>
-         <button type="button" class="app-item" data-menu="rpe" data-theme="emerald" data-keywords="rpe rincian pekan efektif perangkat ajar modul guru" onclick="navigatePage('rpe')"><div class="app-squircle">🗓️</div><span class="app-label">Modal Guru</span></button>
+            <button type="button" class="app-item" data-menu="rpe" data-theme="emerald" data-keywords="rpe rincian pekan efektif perangkat ajar modul guru" onclick="navigatePage('rpe')"><div class="app-squircle">🗓️</div><span class="app-label">Modal Guru</span></button>
             <button type="button" class="app-item" data-menu="proker_kamad" data-theme="sage" data-keywords="proker kamad program kerja kepala madrasah rencana tahunan" onclick="navigatePage('ProkerKamad')"><div class="app-squircle">🗂️</div><span class="app-label">Proker Kamad</span></button>
           </div>
         </section>
@@ -462,7 +462,6 @@ header('Pragma: no-cache');
           <button type="button" class="tab-pill" data-tab="supervisi" onclick="switchRecapTab('supervisi')">Supervisi &amp; PKG</button>
           <button type="button" class="tab-pill" data-tab="ppdb" onclick="switchRecapTab('ppdb')">PPDB</button>
           <button type="button" class="tab-pill" data-tab="evaluasi" onclick="switchRecapTab('evaluasi')">Evaluasi</button>
-          
         </div>
 
         <section class="recap-grid" id="recapGrid">
@@ -532,15 +531,16 @@ header('Pragma: no-cache');
       "mis manbaul ulum": "https://miselogabus2.kkmiparengan.com/"
     };
 
-function normalizeMenuKey(key) {
+    function normalizeMenuKey(key) {
       return String(key || '')
         .trim()
-        .toLowerCase()
         .replace(/([a-z])([A-Z])/g, '$1_$2')
         .replace(/[\s-]+/g, '_')
+        .toLowerCase()
         .replace(/^admguru$/, 'adm_guru')
         .replace(/^inputdata$/, 'input_data')
-        .replace(/^sk_tugas$/, 'sk_pembagian_tugas');
+        .replace(/^sk_tugas$/, 'sk_pembagian_tugas')
+        .replace(/^prokerkamad$/, 'proker_kamad');
     }
 
     function getMenuLabel_(btn, key) {
@@ -569,7 +569,7 @@ function normalizeMenuKey(key) {
       return ACTIVE_IS_KKM || u === 'kkm007' || n.startsWith('kkmi ') || n.startsWith('kkm ');
     }
 
-function isMenuAllowed_(pageKey) {
+    function isMenuAllowed_(pageKey) {
       const key = normalizeMenuKey(pageKey);
       if (isKkmMode_()) return true;
 
@@ -581,7 +581,7 @@ function isMenuAllowed_(pageKey) {
       return allowed.includes('*') || allowed.includes(key);
     }
 
-function applyMenuLocksUI_() {
+    function applyMenuLocksUI_() {
       document.querySelectorAll('#menuGrid .app-item[data-menu]').forEach(btn => {
         const key = normalizeMenuKey(btn.getAttribute('data-menu'));
         const allowed = isMenuAllowed_(key);
@@ -623,30 +623,32 @@ function applyMenuLocksUI_() {
       if (!url) { alert('Link RDM untuk lembaga "' + (ACTIVE_NAMA || '-') + '" belum terdaftar.'); return; }
       window.open(url, '_blank', 'noopener,noreferrer');
     }
-let ACTIVE_GATED_MENUS = {};
 
-function getGatedMenus_() {
-  if (window.KKM_GATED_MENUS && typeof window.KKM_GATED_MENUS === 'object') {
-    return window.KKM_GATED_MENUS;
-  }
+    let ACTIVE_GATED_MENUS = {};
 
-  let parsed = {};
-  try {
-    const raw = (typeof safeGetStorage === 'function'
-      ? (safeGetStorage('KKM_GATED_MENUS') || '')
-      : (sessionStorage.getItem('KKM_GATED_MENUS') || localStorage.getItem('KKM_GATED_MENUS') || ''));
-    if (raw) {
-      const obj = JSON.parse(raw);
-      if (obj && typeof obj === 'object') parsed = obj;
+    function getGatedMenus_() {
+      if (window.KKM_GATED_MENUS && typeof window.KKM_GATED_MENUS === 'object') {
+        return window.KKM_GATED_MENUS;
+      }
+
+      let parsed = {};
+      try {
+        const raw = (typeof safeGetStorage === 'function'
+          ? (safeGetStorage('KKM_GATED_MENUS') || '')
+          : (sessionStorage.getItem('KKM_GATED_MENUS') || localStorage.getItem('KKM_GATED_MENUS') || ''));
+        if (raw) {
+          const obj = JSON.parse(raw);
+          if (obj && typeof obj === 'object') parsed = obj;
+        }
+      } catch (e) {}
+
+      ACTIVE_GATED_MENUS = parsed;
+      window.KKM_GATED_MENUS = parsed;
+      return parsed;
     }
-  } catch (e) {}
 
-  ACTIVE_GATED_MENUS = parsed;
-  window.KKM_GATED_MENUS = parsed;
-  return parsed;
-}
+    getGatedMenus_();
 
-getGatedMenus_();
     async function apiPost(action, tenantId, args) {
       const res = await fetch(GAS_API_URL, {
         method: 'POST',
@@ -680,11 +682,11 @@ getGatedMenus_();
         safeSetStorage('KKM_IS_KKM', ACTIVE_IS_KKM ? '1' : '0');
         safeSetStorage('KKM_ALLOWED_MENUS', JSON.stringify(ACTIVE_ALLOWED_MENUS));
         const gatedMenus = (res && res.gatedMenus && typeof res.gatedMenus === 'object')
-      ? res.gatedMenus
-      : {};
-    ACTIVE_GATED_MENUS = gatedMenus;
-    window.KKM_GATED_MENUS = gatedMenus;
-    safeSetStorage('KKM_GATED_MENUS', JSON.stringify(gatedMenus));
+          ? res.gatedMenus
+          : {};
+        ACTIVE_GATED_MENUS = gatedMenus;
+        window.KKM_GATED_MENUS = gatedMenus;
+        safeSetStorage('KKM_GATED_MENUS', JSON.stringify(gatedMenus));
         tampilkanDashboard();
       } catch (e) {
         btn.textContent = 'Masuk Aplikasi'; btn.disabled = false;
@@ -693,7 +695,7 @@ getGatedMenus_();
     }
 
     function logoutLembaga() {
-['KKM_TENANT_ID', 'KKM_NAMA', 'KKM_USER', 'KKM_IS_KKM', 'KKM_ALLOWED_MENUS', 'KKM_GATED_MENUS'].forEach(safeRemoveStorage);
+      ['KKM_TENANT_ID', 'KKM_NAMA', 'KKM_USER', 'KKM_IS_KKM', 'KKM_ALLOWED_MENUS', 'KKM_GATED_MENUS'].forEach(safeRemoveStorage);
       ACTIVE_TENANT_ID = ''; ACTIVE_NAMA = ''; ACTIVE_USER = ''; ACTIVE_IS_KKM = false; ACTIVE_ALLOWED_MENUS = []; ACTIVE_GATED_MENUS = {}; window.KKM_GATED_MENUS = {}; KKM_CACHE = null;
       setBrandLogo('');
       document.getElementById('loginUser').value = '';
@@ -755,9 +757,12 @@ getGatedMenus_();
       if (n >= 61) return 'Cukup';
       return 'Kurang';
     }
-function navigatePage(pageKey) {
-      const key = normalizeMenuKey(pageKey);
-      const btn = document.querySelector(`#menuGrid .app-item[data-menu="${pageKey}"]`);
+
+    function navigatePage(pageKey) {
+      const btn = document.querySelector(
+        `#menuGrid .app-item[data-menu="${pageKey}"], #menuGrid .app-item[onclick="navigatePage('${pageKey}')"]`
+      );
+      const key = normalizeMenuKey(btn ? btn.getAttribute('data-menu') : pageKey);
       if (!isMenuAllowed_(key)) {
         openMemberGateModal(getMenuLabel_(btn, key));
         return;

@@ -643,6 +643,7 @@
             <table class="instrumen-table">
               <thead>
                 <tr>
+                  <th rowspan="2" style="width:44px;" title="Centang guru yang diikutkan supervisi">Ikut</th>
                   <th rowspan="2" style="width:32px;">No</th>
                   <th rowspan="2">Nama Guru</th>
                   <th rowspan="2" style="width:120px;">Kelas / Mapel</th>
@@ -658,7 +659,7 @@
                   <th style="width:66px;">Jam Ke-</th>
                 </tr>
               </thead>
-              <tbody id="pk-jadwal-tbody"><tr><td colspan="9" class="sup-txt-c">Memuat daftar guru...</td></tr></tbody>
+              <tbody id="pk-jadwal-tbody"><tr><td colspan="10" class="sup-txt-c">Memuat daftar guru...</td></tr></tbody>
             </table>
           </div>
           <div class="actions-left">
@@ -1021,7 +1022,7 @@
           <table class="pk-meta-table">
             <tr><td class="lbl">Nama Kegiatan</td><td>${escapeHtml(keg)}</td></tr>
             <tr><td class="lbl">Hari / Tanggal</td><td>${escapeHtml(tgl)}</td></tr>
-            <tr><td class="lbl">Tahun Pelajaran / Semester</td><td>${escapeHtml(p.tapel)} / ${escapeHtml(p.semester)}</td></tr>
+            <tr><td class="lbl">Tahun Pelajaran</td><td>${escapeHtml(p.tapel)}</td></tr>
             <tr><td class="lbl">Tempat</td><td>${escapeHtml(p.nama_madrasah)}</td></tr>
           </table>
           <table class="sup-table">
@@ -1130,11 +1131,11 @@
           <!-- LEMBAR PENGESAHAN -->
           <div class="pk-page-break" style="padding-top:10px;">
             <div class="pk-h1">LEMBAR PENGESAHAN</div>
-            <p class="pk-p">Laporan Akhir Hasil Supervisi Akademik dan Kegiatan Belajar Mengajar (KBM) Semester ${escapeHtml(p.semester)} Tahun Pelajaran ${escapeHtml(p.tapel)} pada <strong>${escapeHtml(p.nama_madrasah)}</strong> telah diperiksa dan disahkan sebagai dokumen resmi penjaminan mutu madrasah.</p>
+            <p class="pk-p">Laporan Akhir Hasil Supervisi Akademik dan Kegiatan Belajar Mengajar (KBM) Tahun Pelajaran ${escapeHtml(p.tapel)} pada <strong>${escapeHtml(p.nama_madrasah)}</strong> telah diperiksa dan disahkan sebagai dokumen resmi penjaminan mutu madrasah.</p>
             <table class="pk-meta-table">
               <tr><td class="lbl">Nama Madrasah</td><td>${escapeHtml(p.nama_madrasah)}</td></tr>
               <tr><td class="lbl">Nomor SK Tim Supervisor</td><td><strong>${escapeHtml(p.no_sk)}</strong></td></tr>
-              <tr><td class="lbl">Tahun Pelajaran / Semester</td><td>${escapeHtml(p.tapel)} / ${escapeHtml(p.semester)}</td></tr>
+              <tr><td class="lbl">Tahun Pelajaran</td><td>${escapeHtml(p.tapel)}</td></tr>
               <tr><td class="lbl">Jumlah Sesi Observasi</td><td>${nAll} Sesi</td></tr>
               <tr><td class="lbl">Tempat &amp; Tanggal Pengesahan</td><td>${escapeHtml(p.tempat_ttd)}, ${escapeHtml(p.tgl_sah)}</td></tr>
             </table>
@@ -1155,7 +1156,7 @@
           <!-- KATA PENGANTAR -->
           <div class="pk-page-break" style="padding-top:10px;">
             <div class="pk-h1">KATA PENGANTAR</div>
-            <p class="pk-p">Puji syukur ke hadirat Allah SWT atas limpahan rahmat dan karunia-Nya, sehingga Laporan Akhir Supervisi Akademik Semester ${escapeHtml(p.semester)} Tahun Pelajaran ${escapeHtml(p.tapel)} di <strong>${escapeHtml(p.nama_madrasah)}</strong> dapat disusun dan diselesaikan dengan baik.</p>
+            <p class="pk-p">Puji syukur ke hadirat Allah SWT atas limpahan rahmat dan karunia-Nya, sehingga Laporan Akhir Supervisi Akademik Tahun Pelajaran ${escapeHtml(p.tapel)} di <strong>${escapeHtml(p.nama_madrasah)}</strong> dapat disusun dan diselesaikan dengan baik.</p>
             <p class="pk-p">Laporan ini disusun sebagai bentuk pertanggungjawaban pelaksanaan program supervisi akademik yang berpedoman pada Kurikulum Merdeka (KMA Nomor 450 Tahun 2024) dan penguatan nilai-nilai Kurikulum Berbasis Cinta (KBC) menggunakan Instrumen Baku Format SUP-MI (19 butir indikator). Di dalamnya memuat hasil analisis capaian rata-rata per aspek, distribusi predikat guru, rekapitulasi nilai, serta rekomendasi tindak lanjut pembinaan.</p>
             <p class="pk-p">Kami mengucapkan terima kasih kepada Pengawas Pembina, seluruh dewan guru, dan pihak yayasan atas kerja sama dan komitmen dalam meningkatkan mutu pembelajaran di madrasah. Semoga laporan ini dapat menjadi dasar perbaikan berkelanjutan pada semester berikutnya.</p>
             <div class="sup-ttd-grid sup-ttd-two" style="margin-top:38px;">
@@ -1187,7 +1188,7 @@
               </div>
             </div>
             <div class="pk-h2">A. Ringkasan Capaian</div>
-            <p class="pk-p">Pada Semester ${escapeHtml(p.semester)} Tahun Pelajaran ${escapeHtml(p.tapel)}, telah dilaksanakan supervisi akademik terhadap <strong>${nAll} sesi observasi guru</strong> di ${escapeHtml(p.nama_madrasah)}. Capaian rata-rata aspek Administrasi &amp; Perencanaan (ADM) mencapai <strong>${pctA.toFixed(1)}%</strong>, Pelaksanaan Pembelajaran (KLS) mencapai <strong>${pctB.toFixed(1)}%</strong>, dan Kurikulum Berbasis Cinta (KBC) mencapai <strong>${pctC.toFixed(1)}%</strong>.</p>
+            <p class="pk-p">Pada Tahun Pelajaran ${escapeHtml(p.tapel)}, telah dilaksanakan supervisi akademik terhadap <strong>${nAll} sesi observasi guru</strong> di ${escapeHtml(p.nama_madrasah)}. Capaian rata-rata aspek Administrasi &amp; Perencanaan (ADM) mencapai <strong>${pctA.toFixed(1)}%</strong>, Pelaksanaan Pembelajaran (KLS) mencapai <strong>${pctB.toFixed(1)}%</strong>, dan Kurikulum Berbasis Cinta (KBC) mencapai <strong>${pctC.toFixed(1)}%</strong>.</p>
             <div class="pk-h2">B. Rekomendasi &amp; Tindak Lanjut (RTL)</div>
             <p class="pk-p">Guru dengan predikat Sangat Baik (A) berjumlah <strong>${cA} orang</strong>, Baik (B) <strong>${cB} orang</strong>, Cukup (C) <strong>${cC} orang</strong>, dan Kurang (D) <strong>${cD} orang</strong>. Bagi guru dengan predikat C dan D akan diberikan pendampingan intensif, <em>coaching</em>, serta supervisi ulang sesuai Rencana Tindak Lanjut (RTL) yang tercatat di Tab Riwayat &amp; RTL.</p>
 
@@ -1346,13 +1347,15 @@
     function pkRenderJadwalEditor() {
       const tbody = document.getElementById('pk-jadwal-tbody'); if (!tbody) return;
       const list = supState.guruNames || [];
-      if (!list.length) { tbody.innerHTML = '<tr><td colspan="9" class="sup-txt-c">Data guru kosong.</td></tr>'; return; }
+      if (!list.length) { tbody.innerHTML = '<tr><td colspan="10" class="sup-txt-c">Data guru kosong.</td></tr>'; return; }
       const sMap = {}; (window.PK_STATE.jadwal_guru||[]).forEach(r => sMap[r.nama_guru] = r);
       tbody.innerHTML = list.map((nama, i) => {
         const nip = supState.petaNipGuru[nama] || '-', kls = supState.petaKelasGuru[nama] || '', s = sMap[nama] || {};
         const tGanjil = s.tgl_ganjil || (s.hari_tanggal && /^\d{4}-\d{2}-\d{2}$/.test(s.hari_tanggal) ? s.hari_tanggal : '');
         const tGenap = s.tgl_genap || '';
-        return `<tr data-guru="${escapeHtml(nama)}" data-nip="${escapeHtml(nip)}">
+        const isAktif = s.aktif !== false;
+        return `<tr data-guru="${escapeHtml(nama)}" data-nip="${escapeHtml(nip)}" style="${isAktif ? '' : 'opacity:0.45;background:#f8fafc;'}">
+          <td class="sup-txt-c"><input type="checkbox" class="j-aktif" ${isAktif ? 'checked' : ''} onchange="this.closest('tr').style.opacity=this.checked?'1':'0.45';this.closest('tr').style.background=this.checked?'':'#f8fafc';"/></td>
           <td class="sup-txt-c">${i+1}</td>
           <td><strong>${escapeHtml(nama)}</strong></td>
           <td><input class="j-kelas" value="${escapeHtml(s.kelas_mapel||kls)}" placeholder="Kelas / Mapel"/></td>
@@ -1367,6 +1370,7 @@
     }
     function pkCollectJadwal() {
       return Array.from(document.querySelectorAll('#pk-jadwal-tbody tr[data-guru]')).map(tr => ({
+        aktif: tr.querySelector('.j-aktif') ? tr.querySelector('.j-aktif').checked : true,
         nama_guru: tr.getAttribute('data-guru'),
         nip: tr.getAttribute('data-nip'),
         kelas_mapel: tr.querySelector('.j-kelas').value.trim(),
@@ -1404,8 +1408,8 @@
       });
     }
     function pkGeneratePromptPreview() {
-      const p = pkGetProfil(), jTxt = pkCollectJadwal().map((j,i) => `${i+1}. ${j.nama_guru} | ${j.hari_tanggal||'-'} | ${j.kelas_mapel||'-'}`).join('\n');
-      document.getElementById('pk-prompt-preview').value = `Buatkan JSON lengkap Program Kerja Supervisi Akademik ±25 halaman A4 untuk ${p.nama_madrasah} (${p.yayasan}), TP ${p.tapel} Sem ${p.semester}, SK ${p.no_sk}, Kepala ${p.kepala_madrasah}, Pengawas ${p.pengawas_nama}. Berbasis KMA 450/2024, KBC, dan Format SUP-MI 19 butir. Bungkus dalam satu blok \`\`\`json ... \`\`\`.\nJadwal:\n${jTxt}`;
+      const p = pkGetProfil(), jTxt = pkCollectJadwal().filter(j => j.aktif !== false).map((j,i) => `${i+1}. ${j.nama_guru} | ${j.hari_tanggal||'-'} | ${j.kelas_mapel||'-'}`).join('\n');
+      document.getElementById('pk-prompt-preview').value = `Buatkan JSON lengkap Program Kerja Supervisi Akademik ±25 halaman A4 untuk ${p.nama_madrasah} (${p.yayasan}), Tahun Pelajaran ${p.tapel} (1 Tahun Penuh / Semester Ganjil & Genap), SK ${p.no_sk}, Kepala ${p.kepala_madrasah}, Pengawas ${p.pengawas_nama}. Berbasis KMA 450/2024, KBC, dan Format SUP-MI 19 butir. Bungkus dalam satu blok \`\`\`json ... \`\`\`.\nJadwal:\n${jTxt}`;
     }
     function pkCopyPrompt() { pkGeneratePromptPreview(); navigator.clipboard.writeText(document.getElementById('pk-prompt-preview').value).then(() => pkSetStatus('✅ Prompt disalin!')); }
     function pkOpenGemini() {
@@ -1437,13 +1441,13 @@
       const area = document.getElementById('prokerPrintArea'), pk = window.PK_STATE.proker || {};
       if (!pk.bab1_pendahuluan && !pk.kata_pengantar) return;
       const p = pkGetProfil(), j = (window.PK_STATE.jadwal_guru && window.PK_STATE.jadwal_guru.length) ? window.PK_STATE.jadwal_guru : pkCollectJadwal();
-      const jRows = j.map((x,i) => `<tr><td class="sup-txt-c">${i+1}</td><td>${escapeHtml(x.nama_guru)}</td><td>${escapeHtml(x.kelas_mapel||'-')}</td><td class="sup-txt-c">${escapeHtml(x.tgl_ganjil||x.hari_tanggal||'-')} (Jam ${escapeHtml(x.jam_ganjil||x.jam_ke||'-')})</td><td class="sup-txt-c">${escapeHtml(x.tgl_genap||'-')} (Jam ${escapeHtml(x.jam_genap||'-')})</td><td>${escapeHtml(x.teknik||'-')}</td><td>${escapeHtml(x.supervisor||'-')}</td></tr>`).join('');
+      const jRows = j.filter(x => x.aktif !== false).map((x,i) => `<tr><td class="sup-txt-c">${i+1}</td><td>${escapeHtml(x.nama_guru)}</td><td>${escapeHtml(x.kelas_mapel||'-')}</td><td class="sup-txt-c">${escapeHtml(x.tgl_ganjil||x.hari_tanggal||'-')} (Jam ${escapeHtml(x.jam_ganjil||x.jam_ke||'-')})</td><td class="sup-txt-c">${escapeHtml(x.tgl_genap||'-')} (Jam ${escapeHtml(x.jam_genap||'-')})</td><td>${escapeHtml(x.teknik||'-')}</td><td>${escapeHtml(x.supervisor||'-')}</td></tr>`).join('');
       const b1=pk.bab1_pendahuluan||{}, b2=pk.bab2_konsep_dan_sistem||{}, b3=pk.bab3_pelaksanaan||{}, b4=pk.bab4_evaluasi_pelaporan_rtl||{}, b5=pk.bab5_penutup||{}, lp=pk.lampiran_teks||{};
       const img = document.querySelector('#lapKopLogo img');
       const logoHtml = img ? `<div class="pk-cover-logo"><img src="${escapeHtml(img.src)}" alt="Logo"/></div>` : `<div class="pk-cover-logo no-logo">LOGO<br/>MADRASAH</div>`;
       area.innerHTML = `
         <div class="pk-cover"><div><div class="pk-cover-yayasan">${escapeHtml(p.yayasan.toUpperCase())}</div><div class="pk-cover-title">${escapeHtml((pk.meta&&pk.meta.judul)||'PROGRAM KERJA SUPERVISI AKADEMIK')}</div><div class="pk-cover-year">TAHUN PELAJARAN ${escapeHtml(p.tapel)} (SEMESTER GANJIL &amp; GENAP)</div><div class="pk-cover-sub">${escapeHtml((pk.meta&&pk.meta.subjudul)||'Berbasis Kurikulum Merdeka & KBC')}</div></div>${logoHtml}<div class="pk-cover-inst"><div>${escapeHtml(p.nama_madrasah.toUpperCase())}</div><div style="font-size:12pt;font-weight:400;">NSM: ${escapeHtml(p.nsm)} | NPSN: ${escapeHtml(p.npsn)}</div><div style="font-size:11pt;font-weight:400;">${escapeHtml(p.alamat)}</div></div></div>
-        <div class="pk-page-break" style="padding-top:10px;"><div class="pk-h1">LEMBAR PENGESAHAN</div><table class="pk-meta-table"><tr><td class="lbl">Nama Madrasah</td><td>${escapeHtml(p.nama_madrasah)}</td></tr><tr><td class="lbl">Nomor SK</td><td><strong>${escapeHtml(p.no_sk)}</strong></td></tr><tr><td class="lbl">Tahun Pelajaran / Sem</td><td>${escapeHtml(p.tapel)} / ${escapeHtml(p.semester)}</td></tr><tr><td class="lbl">Tempat &amp; Tanggal</td><td>${escapeHtml(p.tempat_ttd)}, ${escapeHtml(p.tgl_sah)}</td></tr></table><div class="sup-ttd-grid sup-ttd-two" style="margin-top:42px;"><div><div class="sup-ttd-jabatan" style="margin-bottom:60px;">Pengawas Pembina</div><div class="sup-ttd-nama">${escapeHtml(p.pengawas_nama)}</div><div>NIP. ${escapeHtml(p.pengawas_nip)}</div></div><div><div class="sup-ttd-jabatan" style="margin-bottom:60px;">Kepala Madrasah</div><div class="sup-ttd-nama">${escapeHtml(p.kepala_madrasah)}</div><div>NIP. ${escapeHtml(p.nip_kepala)}</div></div></div></div>
+        <div class="pk-page-break" style="padding-top:10px;"><div class="pk-h1">LEMBAR PENGESAHAN</div><table class="pk-meta-table"><tr><td class="lbl">Nama Madrasah</td><td>${escapeHtml(p.nama_madrasah)}</td></tr><tr><td class="lbl">Nomor SK</td><td><strong>${escapeHtml(p.no_sk)}</strong></td></tr><tr><td class="lbl">Tahun Pelajaran</td><td>${escapeHtml(p.tapel)}</td></tr><tr><td class="lbl">Tempat &amp; Tanggal</td><td>${escapeHtml(p.tempat_ttd)}, ${escapeHtml(p.tgl_sah)}</td></tr></table><div class="sup-ttd-grid sup-ttd-two" style="margin-top:42px;"><div><div class="sup-ttd-jabatan" style="margin-bottom:60px;">Pengawas Pembina</div><div class="sup-ttd-nama">${escapeHtml(p.pengawas_nama)}</div><div>NIP. ${escapeHtml(p.pengawas_nip)}</div></div><div><div class="sup-ttd-jabatan" style="margin-bottom:60px;">Kepala Madrasah</div><div class="sup-ttd-nama">${escapeHtml(p.kepala_madrasah)}</div><div>NIP. ${escapeHtml(p.nip_kepala)}</div></div></div></div>
         <div class="pk-page-break"><div class="pk-h1">KATA PENGANTAR</div>${pkRenderBlocks(pk.kata_pengantar,false)}</div>
         <div class="pk-page-break"><div class="pk-h1">BAB I<br/>PENDAHULUAN</div><div class="pk-h2">A. Latar Belakang</div>${pkRenderBlocks(b1.latar_belakang,false)}<div class="pk-h2">B. Landasan Hukum</div>${pkRenderBlocks(b1.landasan_hukum,true)}<div class="pk-h2">C. Tujuan Umum</div>${pkRenderBlocks(b1.tujuan_umum,false)}<div class="pk-h2">D. Tujuan Khusus</div>${pkRenderBlocks(b1.tujuan_khusus,true)}<div class="pk-h2">E. Manfaat</div>${pkRenderBlocks(b1.manfaat,false)}<div class="pk-h2">F. Ruang Lingkup</div>${pkRenderBlocks(b1.ruang_lingkup,false)}</div>
         <div class="pk-page-break"><div class="pk-h1">BAB II<br/>KONSEP DAN SISTEM SUPERVISI</div><div class="pk-h2">A. Pengertian</div>${pkRenderBlocks(b2.pengertian_supervisi,false)}<div class="pk-h2">B. Prinsip</div>${pkRenderBlocks(b2.prinsip_supervisi,true)}<div class="pk-h2">C. Pendekatan</div>${pkRenderBlocks(b2.pendekatan_supervisi,false)}<div class="pk-h2">D. Tahapan</div>${pkRenderBlocks(b2.tahapan_supervisi,false)}<div class="pk-h2">E. Sistem Penilaian</div>${pkRenderBlocks(b2.sistem_penilaian,false)}</div>

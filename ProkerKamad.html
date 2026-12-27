@@ -13,7 +13,7 @@
     .container { max-width: 1180px; margin: 16px auto; padding: 0 16px; }
     .card { background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 16px; margin-bottom: 16px; box-shadow: 0 1px 3px rgba(0,0,0,0.04); }
     .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
-    .btn { border: none; border-radius: 6px; padding: 9px 14px; font-weight: 600; cursor: pointer; font-size: 13px; display: inline-flex; align-items: center; gap: 6px; }
+    .btn { border: none; border-radius: 6px; padding: 9px 14px; font-weight: 600; cursor: pointer; font-size: 13px; display: inline-flex; align-items: center; gap: 6px; text-decoration: none; }
     .btn-sm { padding: 5px 10px; font-size: 12px; }
     .btn-primary { background: var(--primary); color: #fff; }
     .btn-primary:hover { background: var(--primary-dark); }
@@ -211,9 +211,12 @@
         </div>
 
         <div class="card" style="position:sticky; top:14px;">
-          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
             <div class="step-title" style="margin:0;">Live Prompt untuk Gemini</div>
-            <button class="btn btn-amber btn-sm" onclick="copyPrompt()">📋 Copy Prompt</button>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button class="btn btn-amber btn-sm" onclick="copyPrompt()">📋 Copy Prompt</button>
+              <a href="https://gemini.google.com/app" target="_blank" rel="noopener" class="btn btn-primary btn-sm">✨ Buka Gemini</a>
+            </div>
           </div>
           <p class="hint">Prompt ini <b>otomatis mengikuti</b> semua perubahan data lembaga, visi/misi, dan program di sebelah kiri.</p>
           <textarea id="txtPrompt" class="mono" rows="28" readonly></textarea>
@@ -233,7 +236,8 @@
             <div class="step-title" style="margin:0;">Langkah 2 — Tempel JSON Hasil Gemini</div>
             <p class="hint" style="margin:2px 0 0;">Setelah prompt disalin dan dijalankan di Gemini, tempel output JSON-nya di sini (tanda <code>```json</code> otomatis dibersihkan).</p>
           </div>
-          <div style="display:flex; gap:8px;">
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <a href="https://gemini.google.com/app" target="_blank" rel="noopener" class="btn btn-outline">✨ Buka Gemini</a>
             <button class="btn btn-primary" onclick="applyJsonFromGemini()">✨ Terapkan &amp; Tata Template A4</button>
             <button class="btn btn-danger" onclick="document.getElementById('txtJsonInput').value=''">Bersihkan</button>
           </div>
@@ -475,7 +479,7 @@
       const ta = document.getElementById('txtPrompt');
       ta.select();
       navigator.clipboard.writeText(ta.value).then(() => {
-        showStatus('Prompt disalin! Tempel di Gemini, lalu paste JSON hasilnya di tab "2. Paste JSON Gemini".');
+        showStatus('Prompt disalin! Klik "✨ Buka Gemini", tempel prompt-nya, lalu paste JSON hasilnya di tab "2. Paste JSON Gemini".');
       }).catch(() => {
         document.execCommand('copy');
         showStatus('Prompt disalin!');

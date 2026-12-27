@@ -4,7 +4,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>SOP Madrasah Builder (MI) - Portal KKM</title>
-  <!-- Wajib load js/api.js -->
   <script src="js/api.js"></script>
   <style>
     :root {
@@ -26,18 +25,6 @@
       color: var(--text);
       line-height: 1.5;
     }
-    /* Sembunyikan konten sampai cek login lulus */
-    #appWrapper { display: none; }
-    #authChecking {
-      min-height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-direction: column;
-      gap: 10px;
-      color: var(--muted);
-      font-size: 14px;
-    }
     .topbar {
       background: var(--primary);
       color: #fff;
@@ -50,15 +37,13 @@
     }
     .topbar h1 { margin: 0; font-size: 18px; }
     .topbar .nav-actions { display: flex; gap: 8px; align-items: center; }
-    .topbar a, .topbar button.nav-btn {
+    .topbar a {
       color: #fff;
       text-decoration: none;
       background: rgba(255,255,255,0.18);
       padding: 6px 12px;
       border-radius: 6px;
       font-size: 13px;
-      border: none;
-      cursor: pointer;
       font-weight: 600;
     }
     .container {
@@ -250,159 +235,95 @@
   </style>
 </head>
 <body>
-  <!-- Indikator cek login -->
-  <div id="authChecking" class="no-print">
-    <div>Memverifikasi sesi login portal...</div>
+  <div class="topbar no-print">
+    <h1>SOP Madrasah Builder &amp; JSON-to-PDF Converter (MI)</h1>
+    <div class="nav-actions">
+      <a href="index.html">← Beranda</a>
+    </div>
   </div>
 
-  <!-- Aplikasi utama (hanya tampil setelah login terverifikasi) -->
-  <div id="appWrapper">
-    <div class="topbar no-print">
-      <h1>SOP Madrasah Builder & JSON-to-PDF Converter (MI)</h1>
-      <div class="nav-actions">
-        <span id="userBadge" style="font-size:12px;opacity:0.9;"></span>
-        <a href="index.html">← Beranda</a>
+  <div class="container">
+    <!-- 1. IDENTITAS LEMBAGA -->
+    <div class="card no-print">
+      <h2>1. Data Lembaga (Otomatis dari Profil Madrasah)</h2>
+      <div class="grid-2">
+        <div class="field"><label>Nama Yayasan</label><input id="idYayasan" type="text" /></div>
+        <div class="field"><label>Nama Madrasah (MI)</label><input id="idNamaMadrasah" type="text" /></div>
+        <div class="field"><label>NSM</label><input id="idNsm" type="text" /></div>
+        <div class="field"><label>NPSN</label><input id="idNpsn" type="text" /></div>
+        <div class="field"><label>Alamat Lengkap</label><input id="idAlamat" type="text" /></div>
+        <div class="field"><label>Kota / Kabupaten</label><input id="idKota" type="text" /></div>
+        <div class="field"><label>Kepala Madrasah</label><input id="idKepala" type="text" /></div>
+        <div class="field"><label>NIP / NPK / NUPTK Kepala</label><input id="idNipKepala" type="text" /></div>
+        <div class="field"><label>Tahun Pelajaran</label><input id="idTp" type="text" value="2026/2027" /></div>
+        <div class="field"><label>Nomor Dokumen SOP</label><input id="idNomorDok" type="text" placeholder="mis. 001/SOP/MI/2026" /></div>
+        <div class="field"><label>Tanggal Pengesahan</label><input id="idTglSah" type="date" /></div>
+        <div class="field"><label>Target Jumlah SOP (~1 SOP/lembar)</label><input id="idJumlahSop" type="number" value="18" min="5" max="35" /></div>
+      </div>
+      <div class="btn-row">
+        <button type="button" onclick="loadDataFromServer()">Muat Ulang Profil dari Server</button>
+        <button type="button" class="info" onclick="buildGeminiPrompt()">Buat Prompt untuk Gemini</button>
+      </div>
+      <div id="statusMsg" class="status"></div>
+    </div>
+
+    <!-- 2. PROMPT GEMINI -->
+    <div class="card no-print">
+      <h2>2. Prompt Pembuatan SOP Madrasah MI (Salin ke Gemini)</h2>
+      <p style="font-size:12.5px; color:#475569; margin-top:0;">
+        Target <b>~20 lembar siap cetak</b>: 1 Cover + 1 Lembar Pengesahan + 1 Daftar Isi + sekitar <b>17–18 lembar SOP</b> (1 SOP per halaman).
+      </p>
+      <textarea id="promptBox" class="mono" readonly></textarea>
+      <div class="btn-row">
+        <button type="button" onclick="copyPrompt()">Salin Prompt ke Clipboard</button>
+        <button type="button" class="secondary" onclick="window.open('https://gemini.google.com', '_blank')">Buka Gemini ↗</button>
       </div>
     </div>
 
-    <div class="container">
-      <!-- 1. IDENTITAS LEMBAGA -->
-      <div class="card no-print">
-        <h2>1. Data Lembaga (Otomatis dari Profil Madrasah)</h2>
-        <div class="grid-2">
-          <div class="field"><label>Nama Yayasan</label><input id="idYayasan" type="text" /></div>
-          <div class="field"><label>Nama Madrasah (MI)</label><input id="idNamaMadrasah" type="text" /></div>
-          <div class="field"><label>NSM</label><input id="idNsm" type="text" /></div>
-          <div class="field"><label>NPSN</label><input id="idNpsn" type="text" /></div>
-          <div class="field"><label>Alamat Lengkap</label><input id="idAlamat" type="text" /></div>
-          <div class="field"><label>Kota / Kabupaten</label><input id="idKota" type="text" /></div>
-          <div class="field"><label>Kepala Madrasah</label><input id="idKepala" type="text" /></div>
-          <div class="field"><label>NIP / NPK / NUPTK Kepala</label><input id="idNipKepala" type="text" /></div>
-          <div class="field"><label>Tahun Pelajaran</label><input id="idTp" type="text" value="2026/2027" /></div>
-          <div class="field"><label>Nomor Dokumen SOP</label><input id="idNomorDok" type="text" placeholder="mis. 001/SOP/MI/2026" /></div>
-          <div class="field"><label>Tanggal Pengesahan</label><input id="idTglSah" type="date" /></div>
-          <div class="field"><label>Target Jumlah SOP (~1 SOP/lembar)</label><input id="idJumlahSop" type="number" value="18" min="5" max="35" /></div>
-        </div>
-        <div class="btn-row">
-          <button type="button" onclick="loadDataFromServer()">Muat Ulang Profil dari Server</button>
-          <button type="button" class="info" onclick="buildGeminiPrompt()">Buat Prompt untuk Gemini</button>
-        </div>
-        <div id="statusMsg" class="status"></div>
+    <!-- 3. INPUT JSON -->
+    <div class="card no-print">
+      <h2>3. Masukkan JSON Hasil Gemini (Tempel atau Upload File .json)</h2>
+      <textarea id="jsonInput" class="mono" placeholder='Tempel JSON hasil dari Gemini di sini...'></textarea>
+      <div class="btn-row">
+        <input type="file" id="jsonFile" accept=".json,.txt" onchange="handleJsonFile(event)" />
+        <button type="button" class="info" onclick="renderPreviewFromInput()">Preview SOP Siap Cetak</button>
+        <button type="button" onclick="saveSopToServer()">Simpan ke Google Sheet</button>
+        <button type="button" class="secondary" onclick="window.print()">Cetak / Simpan PDF</button>
       </div>
+    </div>
 
-      <!-- 2. PROMPT GEMINI -->
-      <div class="card no-print">
-        <h2>2. Prompt Pembuatan SOP Madrasah MI (Salin ke Gemini)</h2>
-        <p style="font-size:12.5px; color:#475569; margin-top:0;">
-          Target <b>~20 lembar siap cetak</b>: 1 Cover + 1 Lembar Pengesahan + 1 Daftar Isi + sekitar <b>17–18 lembar SOP</b> (1 SOP per halaman).
-        </p>
-        <textarea id="promptBox" class="mono" readonly></textarea>
-        <div class="btn-row">
-          <button type="button" onclick="copyPrompt()">Salin Prompt ke Clipboard</button>
-          <button type="button" class="secondary" onclick="window.open('https://gemini.google.com', '_blank')">Buka Gemini ↗</button>
-        </div>
-      </div>
+    <!-- 4. RIWAYAT TERSIMPAN -->
+    <div class="card no-print">
+      <h2>4. Riwayat Dokumen SOP Tersimpan</h2>
+      <table class="hist">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Tahun Pelajaran</th>
+            <th>Nomor Dokumen</th>
+            <th>Judul</th>
+            <th>Jumlah SOP</th>
+            <th>Aksi</th>
+          </tr>
+        </thead>
+        <tbody id="histBody">
+          <tr><td colspan="6" style="text-align:center;color:#64748b;">Belum ada data dimuat.</td></tr>
+        </tbody>
+      </table>
+    </div>
 
-      <!-- 3. INPUT JSON -->
-      <div class="card no-print">
-        <h2>3. Masukkan JSON Hasil Gemini (Tempel atau Upload File .json)</h2>
-        <textarea id="jsonInput" class="mono" placeholder='Tempel JSON hasil dari Gemini di sini...'></textarea>
-        <div class="btn-row">
-          <input type="file" id="jsonFile" accept=".json,.txt" onchange="handleJsonFile(event)" />
-          <button type="button" class="info" onclick="renderPreviewFromInput()">Preview SOP Siap Cetak</button>
-          <button type="button" onclick="saveSopToServer()">Simpan ke Google Sheet</button>
-          <button type="button" class="secondary" onclick="window.print()">Cetak / Simpan PDF</button>
-        </div>
-      </div>
-
-      <!-- 4. RIWAYAT TERSIMPAN -->
-      <div class="card no-print">
-        <h2>4. Riwayat Dokumen SOP Tersimpan</h2>
-        <table class="hist">
-          <thead>
-            <tr>
-              <th>ID</th>
-              <th>Tahun Pelajaran</th>
-              <th>Nomor Dokumen</th>
-              <th>Judul</th>
-              <th>Jumlah SOP</th>
-              <th>Aksi</th>
-            </tr>
-          </thead>
-          <tbody id="histBody">
-            <tr><td colspan="6" style="text-align:center;color:#64748b;">Belum ada data dimuat.</td></tr>
-          </tbody>
-        </table>
-      </div>
-
-      <!-- 5. AREA PREVIEW / CETAK PDF -->
-      <div id="printArea">
-        <div style="text-align:center; color:#64748b; padding:30px 10px;" class="no-print">
-          Pratinjau dokumen SOP (~20 lembar) akan muncul di sini setelah Anda menekan <b>Preview SOP Siap Cetak</b>.
-        </div>
+    <!-- 5. AREA PREVIEW / CETAK PDF -->
+    <div id="printArea">
+      <div style="text-align:center; color:#64748b; padding:30px 10px;" class="no-print">
+        Pratinjau dokumen SOP (~20 lembar) akan muncul di sini setelah Anda menekan <b>Preview SOP Siap Cetak</b>.
       </div>
     </div>
   </div>
 
   <script>
-    // =========================================================================
-    // BRIDGE KE js/api.js (WAJIB LOGIN & MULTI-TENANT)
-    // =========================================================================
-    const LOGIN_PAGE_URL = 'login.html'; // Sesuaikan jika halaman login Anda bernama index.html
-
-    const API_BRIDGE = {
-      getSession() {
-        // Deteksi otomatis berbagai pola helper di js/api.js atau localStorage
-        if (typeof window.getSession === 'function') return window.getSession();
-        if (window.API && typeof window.API.getSession === 'function') return window.API.getSession();
-        const raw = localStorage.getItem('kkm_session') || localStorage.getItem('session') || localStorage.getItem('user');
-        if (raw) {
-          try { return JSON.parse(raw); } catch (e) {}
-        }
-        const tenantId = localStorage.getItem('tenantId') || localStorage.getItem('TENANT_ID') || '';
-        const token = localStorage.getItem('token') || localStorage.getItem('authToken') || '';
-        if (tenantId || token) return { tenantId, token, nama: localStorage.getItem('nama') || '' };
-        return null;
-      },
-
-      async callTenantAction(funcName, args = []) {
-        // 1. Jika js/api.js menyediakan window.runTenantAction
-        if (typeof window.runTenantAction === 'function') {
-          return await window.runTenantAction(funcName, args);
-        }
-        // 2. Jika js/api.js menyediakan window.API.runTenantAction / call
-        if (window.API) {
-          if (typeof window.API.runTenantAction === 'function') {
-            return await window.API.runTenantAction(funcName, args);
-          }
-          if (typeof window.API.call === 'function') {
-            return await window.API.call('runTenantAction', [funcName, args]);
-          }
-        }
-        // 3. Jika js/api.js menyediakan window.apiCall
-        if (typeof window.apiCall === 'function') {
-          return await window.apiCall(funcName, args);
-        }
-        throw new Error('Fungsi pemanggil GAS di js/api.js tidak ditemukan. Pastikan js/api.js sudah dimuat dengan benar.');
-      }
-    };
-
-    function enforceLogin() {
-      const sess = API_BRIDGE.getSession();
-      if (!sess) {
-        const nextUrl = encodeURIComponent(window.location.pathname + window.location.search);
-        window.location.replace(`${LOGIN_PAGE_URL}?next=${nextUrl}`);
-        return false;
-      }
-      const badge = document.getElementById('userBadge');
-      if (badge) {
-        const label = sess.nama_madrasah || sess.nama || sess.tenantId || 'Member';
-        badge.textContent = label;
-      }
-      document.getElementById('authChecking').style.display = 'none';
-      document.getElementById('appWrapper').style.display = 'block';
-      return true;
-    }
+    // Sama persis dengan absensi.html: gunakan helper bawaan dari js/api.js
+    wajibLogin();
+    const ACTIVE_TENANT_ID = getTenantId();
 
     let currentLogoUrl = '';
     let currentSopList = [];
@@ -414,39 +335,39 @@
       el.className = 'status show ' + (isError ? 'err' : 'ok');
     }
 
-    async function loadDataFromServer() {
-      try {
-        const res = await API_BRIDGE.callTenantAction('getSopMadrasahData', []);
-        const data = (res && res.data) ? res.data : res;
-        const idn = data.identitas || {};
-
-        document.getElementById('idYayasan').value = idn.yayasan || '';
-        document.getElementById('idNamaMadrasah').value = idn.namaMadrasah || '';
-        document.getElementById('idNsm').value = idn.nsm || '';
-        document.getElementById('idNpsn').value = idn.npsn || '';
-        document.getElementById('idAlamat').value = idn.alamat || '';
-        document.getElementById('idKota').value = idn.kota || '';
-        document.getElementById('idKepala').value = idn.kepalaMadrasah || '';
-        document.getElementById('idNipKepala').value = idn.nipKepala || '';
-        document.getElementById('idTp').value = idn.tahunPelajaran || '2026/2027';
-        currentLogoUrl = idn.logoUrl || '';
-
-        if (!document.getElementById('idTglSah').value) {
-          document.getElementById('idTglSah').value = new Date().toISOString().slice(0, 10);
-        }
-
-        currentSopList = Array.isArray(data.riwayat) ? data.riwayat : [];
-        renderHistory();
-        buildGeminiPrompt();
-        showStatus('Profil madrasah dan riwayat SOP berhasil dimuat.', false);
-      } catch (err) {
-        const msg = String(err && err.message ? err.message : err);
-        if (/login|auth|token|sesi|unauthorized/i.test(msg)) {
-          window.location.replace(LOGIN_PAGE_URL);
-          return;
-        }
-        showStatus('Gagal memuat data: ' + msg, true);
+    function loadDataFromServer() {
+      if (!ACTIVE_TENANT_ID) {
+        showStatus('Sesi lembaga tidak ditemukan. Silakan kembali ke Beranda untuk login.', true);
+        return;
       }
+      callBackend('getSopMadrasahData', [])
+        .then(function (data) {
+          const safe = data || {};
+          const idn = safe.identitas || {};
+
+          document.getElementById('idYayasan').value = idn.yayasan || '';
+          document.getElementById('idNamaMadrasah').value = idn.namaMadrasah || '';
+          document.getElementById('idNsm').value = idn.nsm || '';
+          document.getElementById('idNpsn').value = idn.npsn || '';
+          document.getElementById('idAlamat').value = idn.alamat || '';
+          document.getElementById('idKota').value = idn.kota || '';
+          document.getElementById('idKepala').value = idn.kepalaMadrasah || '';
+          document.getElementById('idNipKepala').value = idn.nipKepala || '';
+          document.getElementById('idTp').value = idn.tahunPelajaran || '2026/2027';
+          currentLogoUrl = idn.logoUrl || '';
+
+          if (!document.getElementById('idTglSah').value) {
+            document.getElementById('idTglSah').value = new Date().toISOString().slice(0, 10);
+          }
+
+          currentSopList = Array.isArray(safe.riwayat) ? safe.riwayat : [];
+          renderHistory();
+          buildGeminiPrompt();
+          showStatus('Profil madrasah dan riwayat SOP berhasil dimuat.', false);
+        })
+        .catch(function (err) {
+          showStatus('Gagal memuat data: ' + (err && err.message ? err.message : err), true);
+        });
     }
 
     function getFormIdentitas() {
@@ -646,7 +567,7 @@
             </thead>
             <tbody>
               <tr><td style="text-align:center;">-</td><td>-</td><td>Cover</td><td>Pendahuluan</td><td style="text-align:center;">1</td></tr>
-              <tr><td style="text-align:center;">-</td><td>-</td><td>Lembar Pengesahan & Kata Pengantar</td><td>Pendahuluan</td><td style="text-align:center;">2</td></tr>
+              <tr><td style="text-align:center;">-</td><td>-</td><td>Lembar Pengesahan &amp; Kata Pengantar</td><td>Pendahuluan</td><td style="text-align:center;">2</td></tr>
               <tr><td style="text-align:center;">-</td><td>-</td><td>Daftar Isi</td><td>Pendahuluan</td><td style="text-align:center;">3</td></tr>
               ${tocRows}
             </tbody>
@@ -754,23 +675,27 @@
       }
     }
 
-    async function saveSopToServer() {
+    function saveSopToServer() {
       try {
         const parsed = parseJsonInput();
         const idn = getFormIdentitas();
         const meta = parsed.meta || {};
-        const res = await API_BRIDGE.callTenantAction('saveSopMadrasahJson', [{
+        callBackend('saveSopMadrasahJson', [{
           idSop: currentIdSop,
           tahunPelajaran: meta.tahun_pelajaran || idn.tahunPelajaran,
           nomorDokumen: meta.nomor_dokumen || idn.nomorDokumen,
           judulDokumen: meta.judul_dokumen || 'STANDAR OPERASIONAL PROSEDUR (SOP) MADRASAH',
           tanggalPengesahan: meta.tanggal_pengesahan || idn.tanggalPengesahan,
           payload: parsed
-        }]);
-        const data = (res && res.data) ? res.data : res;
-        currentIdSop = data.idSop || '';
-        showStatus(data.message || 'Tersimpan!', false);
-        await loadDataFromServer();
+        }])
+          .then(function (res) {
+            currentIdSop = (res && res.idSop) || '';
+            showStatus((res && res.message) || 'Tersimpan!', false);
+            loadDataFromServer();
+          })
+          .catch(function (err) {
+            showStatus('Gagal menyimpan: ' + (err && err.message ? err.message : err), true);
+          });
       } catch (err) {
         showStatus('Gagal menyimpan: ' + err.message, true);
       }
@@ -806,23 +731,20 @@
       window.scrollTo({ top: document.getElementById('printArea').offsetTop - 20, behavior: 'smooth' });
     }
 
-    async function deleteHistoryItem(idSop) {
+    function deleteHistoryItem(idSop) {
       if (!confirm('Hapus dokumen SOP ' + idSop + '?')) return;
-      try {
-        const res = await API_BRIDGE.callTenantAction('deleteSopMadrasahRecord', [idSop]);
-        const data = (res && res.data) ? res.data : res;
-        showStatus(data.message || 'Terhapus.', false);
-        if (currentIdSop === idSop) currentIdSop = '';
-        await loadDataFromServer();
-      } catch (err) {
-        showStatus('Gagal menghapus: ' + err.message, true);
-      }
+      callBackend('deleteSopMadrasahRecord', [idSop])
+        .then(function (res) {
+          showStatus((res && res.message) || 'Terhapus.', false);
+          if (currentIdSop === idSop) currentIdSop = '';
+          loadDataFromServer();
+        })
+        .catch(function (err) {
+          showStatus('Gagal menghapus: ' + (err && err.message ? err.message : err), true);
+        });
     }
 
-    window.addEventListener('DOMContentLoaded', () => {
-      if (!enforceLogin()) return;
-      loadDataFromServer();
-    });
+    window.addEventListener('DOMContentLoaded', loadDataFromServer);
   </script>
 </body>
 </html>

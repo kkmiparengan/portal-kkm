@@ -55,8 +55,8 @@
     <div id="statusBox" class="status no-print"></div>
 
     <div class="tabs no-print">
-      <button class="btn btn-primary" onclick="switchTab('editor')">1. Editor & Ceklis KBC</button>
-      <button class="btn btn-outline" onclick="switchTab('preview'); renderPrintDocument();">2. Pratinjau & Cetak A4</button>
+      <button class="btn btn-primary" onclick="switchTab('editor')">1. Editor &amp; Ceklis KBC</button>
+      <button class="btn btn-outline" onclick="switchTab('preview'); renderPrintDocument();">2. Pratinjau &amp; Cetak A4</button>
       <button class="btn btn-primary" onclick="simpanProker()">Simpan ke Sheet</button>
       <button class="btn btn-outline" onclick="window.print()">🖨️ Cetak / PDF</button>
       <button class="btn btn-danger" onclick="resetDefault()">Reset Template</button>
@@ -79,7 +79,7 @@
             <input id="inpKomite" placeholder="Nama lengkap Ketua Komite" />
           </div>
           <div>
-            <label>Nama & NIP Pengawas Madrasah</label>
+            <label>Nama &amp; NIP Pengawas Madrasah</label>
             <div style="display:flex; gap:6px;">
               <input id="inpPengawas" placeholder="Nama Pengawas" />
               <input id="inpNipPengawas" placeholder="NIP Pengawas" />
@@ -102,7 +102,7 @@
             <tr>
               <th style="width:42px; text-align:center;">Aktif</th>
               <th style="width:160px;">Standar (SNP)</th>
-              <th>Program & Kegiatan Utama</th>
+              <th>Program &amp; Kegiatan Utama</th>
               <th style="width:160px;">Target / Sasaran</th>
               <th style="width:120px;">Waktu</th>
               <th style="width:130px;">Penanggung Jawab</th>
@@ -117,10 +117,44 @@
     <div id="tabPreview" style="display:none;"></div>
   </div>
 
-  <!-- Hubungkan ke api.js -->
+  <!-- Hubungkan ke api.js (dengan fallback otomatis jika api.js belum terunggah / 404) -->
   <script src="api.js"></script>
   <script>
-    // Cek login otomatis memakai helper dari api.js
+    const FALLBACK_GAS_API_URL = "https://script.google.com/macros/s/AKfycbwCA4qn25IZDHRD-oIeFz7fZJiICa2W2PK4PF4tLSABCaL61aBv4c5QjMf2mdlTamIv/exec";
+
+    if (typeof window.getTenantId !== 'function') {
+      window.getTenantId = function() {
+        try { return localStorage.getItem('KKM_TENANT_ID') || ''; } catch (e) { return ''; }
+      };
+    }
+
+    if (typeof window.wajibLogin !== 'function') {
+      window.wajibLogin = function() {
+        if (!window.getTenantId()) {
+          window.location.href = 'index.html';
+        }
+      };
+    }
+
+    if (typeof window.callBackend !== 'function') {
+      window.callBackend = async function(namaFungsi, args) {
+        const res = await fetch(FALLBACK_GAS_API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'runTenantAction',
+            tenantId: window.getTenantId(),
+            args: [namaFungsi, Array.isArray(args) ? args : []]
+          })
+        });
+        const json = await res.json();
+        if (!json.ok) {
+          throw new Error(json.error || 'Terjadi kesalahan pada server.');
+        }
+        return json.data;
+      };
+    }
+
     wajibLogin();
 
     let BUNDLE = null;
@@ -292,10 +326,10 @@
         <!-- BAB II: MATRIKS 8 SNP + KBC -->
         <div class="print-sheet">
           ${kopHtml(id)}
-          <h2 class="bab">BAB II<br/>MATRIKS PROGRAM KERJA 8 SNP & INTEGRASI KBC</h2>
+          <h2 class="bab">BAB II<br/>MATRIKS PROGRAM KERJA 8 SNP &amp; INTEGRASI KBC</h2>
           <table>
             <thead>
-              <tr><th>No</th><th>Standar (SNP)</th><th>Program & Kegiatan Utama</th><th>Sasaran / Target</th><th>Waktu</th><th>PJ</th></tr>
+              <tr><th>No</th><th>Standar (SNP)</th><th>Program &amp; Kegiatan Utama</th><th>Sasaran / Target</th><th>Waktu</th><th>PJ</th></tr>
             </thead>
             <tbody>
               ${st.matriks.map((m, i) => `
@@ -336,7 +370,7 @@
         <!-- LAMPIRAN 1: DATA GURU -->
         <div class="print-sheet">
           ${kopHtml(id)}
-          <h2 class="bab">LAMPIRAN 1<br/>DATA PENDIDIK & TENAGA KEPENDIDIKAN</h2>
+          <h2 class="bab">LAMPIRAN 1<br/>DATA PENDIDIK &amp; TENAGA KEPENDIDIKAN</h2>
           <table>
             <thead><tr><th>No</th><th>Nama Guru</th><th>NIP / NUPTK</th><th>Jabatan / Golongan</th><th>Pendidikan</th></tr></thead>
             <tbody>
@@ -377,7 +411,7 @@
         <!-- LAMPIRAN 3: INSTRUMEN SUPERVISI (TERMASUK KBC) -->
         <div class="print-sheet">
           ${kopHtml(id)}
-          <h2 class="bab">LAMPIRAN 3<br/>INSTRUMEN SUPERVISI AKADEMIK & KBC</h2>
+          <h2 class="bab">LAMPIRAN 3<br/>INSTRUMEN SUPERVISI AKADEMIK &amp; KBC</h2>
           <table>
             <thead><tr><th>No</th><th>Kode</th><th>Aspek / Indikator Pengamatan</th><th style="width:90px; text-align:center;">Skor (1-4)</th></tr></thead>
             <tbody>

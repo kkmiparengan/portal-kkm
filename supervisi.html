@@ -661,17 +661,30 @@
         </div>
 
         <div class="card">
-          <h2 class="card-title">3. Generator Prompt Otomatis (±25 Halaman) &amp; Import JSON</h2>
+          <h2 class="card-title">3. Generator Prompt Super Rinci (±25 Halaman A4)</h2>
           <p style="font-size:12.5px;color:#475569;margin:0 0 10px 0;">
-            Klik <strong>Copy Prompt Otomatis</strong> → paste ke AI (Gemini/ChatGPT) → salin hasil JSON-nya ke kotak di bawah → klik <strong>Validasi &amp; Simpan JSON ke Sheet</strong>.
+            Prompt di bawah otomatis terisi Data Pengesahan, Profil Madrasah, dan Jadwal Guru. Klik <strong>Buat / Perbarui Prompt</strong> lalu <strong>Copy Prompt</strong> untuk di-paste ke Gemini/ChatGPT.
           </p>
           <div class="actions-left" style="margin-bottom:10px;margin-top:0;">
-            <button type="button" class="btn btn-blue" onclick="pkCopyPrompt()">📋 Copy Prompt Otomatis</button>
+            <button type="button" class="btn" onclick="pkGeneratePromptPreview()">🔄 Buat / Perbarui Prompt</button>
+            <button type="button" class="btn btn-blue" onclick="pkCopyPrompt()">📋 Copy Prompt ke Clipboard</button>
+            <button type="button" class="btn btn-slate" onclick="pkCopyTemplateJson()">📄 Copy Template JSON Kosong</button>
+          </div>
+          <textarea id="pk-prompt-preview" rows="8" readonly style="width:100%;font-family:monospace;font-size:11.5px;padding:10px;border:1px solid #cbd5e1;border-radius:8px;background:#f8fafc;color:#0f172a;" placeholder="Klik 'Buat / Perbarui Prompt' untuk melihat isi prompt lengkap..."></textarea>
+        </div>
+
+        <div class="card">
+          <h2 class="card-title">4. Import JSON Hasil AI, Backup &amp; Cetak PDF</h2>
+          <p style="font-size:12.5px;color:#475569;margin:0 0 10px 0;">
+            Paste hasil JSON dari AI ke kotak di bawah (otomatis dibersihkan jika ada teks <code>```json</code>), lalu klik <strong>Validasi &amp; Simpan JSON ke Sheet</strong>.
+          </p>
+          <div class="actions-left" style="margin-bottom:10px;margin-top:0;">
             <button type="button" class="btn btn-amber" onclick="pkImportJson()">📥 Validasi &amp; Simpan JSON ke Sheet</button>
+            <button type="button" class="btn" onclick="pkLoadSampleToBox()">📝 Isi Template JSON Contoh</button>
             <button type="button" class="btn btn-slate" onclick="pkDownloadJson()">⬇️ Download Backup JSON</button>
             <button type="button" class="btn btn-primary" onclick="window.print()">🖨️ Cetak / Simpan PDF (A4)</button>
           </div>
-          <textarea id="pk-json-input" rows="7" style="width:100%;font-family:monospace;font-size:12px;padding:10px;border:1px solid #cbd5e1;border-radius:8px;" placeholder='Paste hasil JSON lengkap dari AI di sini (otomatis dibersihkan jika ada teks ```json)...'></textarea>
+          <textarea id="pk-json-input" rows="8" style="width:100%;font-family:monospace;font-size:12px;padding:10px;border:1px solid #cbd5e1;border-radius:8px;" placeholder='Paste hasil JSON lengkap dari AI di sini...'></textarea>
           <div id="pk-status" style="margin-top:8px;font-size:12.5px;font-weight:600;color:#0e7a5f;"></div>
         </div>
       </div>
@@ -1075,6 +1088,7 @@
       else if (tabName === 'laporan') refreshSupLaporan();
       else if (tabName === 'proker') {
         pkRenderJadwalEditor();
+        pkGeneratePromptPreview();
         pkRenderPrintDocument();
       }
     }
@@ -1457,39 +1471,48 @@
         .catch(err => pkSetStatus('❌ ' + (err && err.message ? err.message : err), true));
     }
 
-    function pkCopyPrompt() {
+    function pkBuildDetailedPrompt() {
       const p = pkGetProfil();
       const jadwal = pkCollectJadwal();
       const jadwalTxt = jadwal.map((j, i) =>
-        `${i + 1}. ${j.nama_guru} (NIP/NUPTK: ${j.nip}) | ${j.hari_tanggal || 'Menyusul'} | Jam ${j.jam_ke || '-'} | ${j.kelas_mapel || '-'} | ${j.teknik}`
+        `${i + 1}. ${j.nama_guru} (NIP/NUPTK: ${j.nip}) | ${j.hari_tanggal || 'Menyusul'} | Jam ${j.jam_ke || '-'} | ${j.kelas_mapel || '-'} | ${j.teknik} | Supervisor: ${j.supervisor}`
       ).join('\n');
 
-      const promptText = `Buatkan dokumen lengkap "Program Kerja Supervisi Akademik Madrasah Ibtidaiyah (MI)" yang sangat mendalam, formal, baku, dan setara dengan dokumen cetak ±25 halaman A4.
+      return `Anda adalah Pakar Pengawas Madrasah & Penyusun Dokumen Akreditasi Kementerian Agama RI.
+Buatkan dokumen lengkap "PROGRAM KERJA SUPERVISI AKADEMIK MADRASAH IBTIDAIYAH (MI)" yang sangat mendalam, formal, baku, sistematis, dan memiliki kedalaman materi setara dokumen cetak ±25 halaman A4.
 
-DATA LEMBAGA & PENGESAHAN (Gunakan secara akurat):
+=== DATA LEMBAGA & PENGESAHAN (WAJIB DIGUNAKAN AKURAT) ===
 - Nama Madrasah: ${p.nama_madrasah}
-- Yayasan: ${p.yayasan}
+- Yayasan / Naungan: ${p.yayasan}
 - NSM / NPSN: ${p.nsm} / ${p.npsn}
-- Alamat: ${p.alamat}
+- Alamat Lengkap: ${p.alamat}
 - Kepala Madrasah: ${p.kepala_madrasah} (NIP: ${p.nip_kepala})
 - Pengawas Pembina: ${p.pengawas_nama} (NIP: ${p.pengawas_nip})
 - Nomor SK / Dokumen: ${p.no_sk}
 - Tahun Pelajaran / Semester: ${p.tapel} / ${p.semester}
 - Tempat & Tanggal Pengesahan: ${p.tempat_ttd}, ${p.tgl_sah}
 
-JADWAL GURU YANG AKAN DISUPERVISI:
+=== JADWAL GURU YANG DISUPERVISI ===
 ${jadwalTxt || '(Daftar guru akan dilampirkan otomatis oleh aplikasi)'}
 
-SYARAT WAJIB:
-1. Mengacu pada Kurikulum Merdeka Kemenag RI dan Kurikulum Berbasis Cinta (KBC).
-2. Instrumen baku 19 butir Format SUP-MI skala 1–4 (skor maks 76, konversi 0–100):
-   - Bagian A (ADM-01 s.d. ADM-08): Administrasi & Perencanaan Pembelajaran
-   - Bagian B (KLS-01 s.d. KLS-06): Observasi Pelaksanaan Pembelajaran di Kelas
-   - Bagian C (KBC-01 s.d. KBC-05): Kurikulum Berbasis Cinta (KBC)
-3. Predikat: 86–100 Sangat Baik (A), 71–85 Baik (B), 56–70 Cukup (C), ≤55 Kurang/Perlu Pembinaan (D).
-4. Gunakan array of strings untuk paragraf dan daftar poin agar tampilan cetak rapi.
+=== SYARAT & RUANG LINGKUP WAJIB ===
+1. Berbasis Kurikulum Merdeka Kemenag RI (KMA 450 Tahun 2024) dan Kurikulum Berbasis Cinta (KBC).
+2. Wajib mengacu dan menguraikan instrumen baku 19 butir Format SUP-MI skala 1–4 (Skor Maksimal 76, Konversi 0–100):
+   - Bagian A (ADM-01 s.d. ADM-08): Administrasi & Perencanaan Pembelajaran (Prota, Promes, CP/TP/ATP, Modul Ajar/RPP, Diferensiasi & Rahmatan lil 'Alamin, Projek Karakter, LKPD/Media, KKTP & Asesmen, Jurnal & Remedial).
+   - Bagian B (KLS-01 s.d. KLS-06): Observasi Pelaksanaan Pembelajaran di Kelas (Pembukaan & Apersepsi, Penguasaan Materi & Akhlak, Keaktifan & Ramah Anak, Pemanfaatan Media, Asesmen Formatif & Umpan Balik, Pengelolaan Waktu & Penutup).
+   - Bagian C (KBC-01 s.d. KBC-05): Kurikulum Berbasis Cinta (Sapaan hangat & memuliakan, Kepekaan emosi, Adil & inklusif, Teladan tutur kata santun & cinta Allah/sesama/lingkungan, Koreksi menenangkan tanpa mempermalukan).
+3. Rumus & Predikat:
+   - Rata-rata Skala 4 = Total Skor ÷ 19
+   - Nilai Akhir (0–100) = (Total Skor ÷ 76) × 100
+   - 86–100: Sangat Baik (A) | 71–85: Baik (B) | 56–70: Cukup (C) | ≤55: Kurang / Perlu Pembinaan (D)
+4. Setiap bagian narasi harus PANJANG, mendalam, menggunakan bahasa resmi kedinasan (bukan poin singkat 1 kalimat).
+5. Gunakan array of strings untuk paragraf dan daftar poin.
 
-KELUARAN WAJIB BERUPA JSON MURNI (tanpa teks di luar JSON) dengan struktur:
+=== ATURAN OUTPUT (PENTING) ===
+- Langsung keluarkan HANYA 1 blok JSON murni yang valid (bisa langsung di-parse oleh JSON.parse).
+- JANGAN tambahkan kalimat pembuka, penjelasan, atau penutup di luar JSON.
+
+Struktur JSON WAJIB:
 {
   "meta": {
     "judul": "PROGRAM KERJA SUPERVISI AKADEMIK",
@@ -1497,52 +1520,136 @@ KELUARAN WAJIB BERUPA JSON MURNI (tanpa teks di luar JSON) dengan struktur:
     "tahun_pelajaran": "${p.tapel}",
     "nama_madrasah": "${p.nama_madrasah}"
   },
-  "kata_pengantar": ["paragraf 1...", "paragraf 2...", "paragraf 3...", "paragraf 4..."],
+  "kata_pengantar": [
+    "Paragraf 1 (puji syukur & konteks umum madrasah)...",
+    "Paragraf 2 (urgensi supervisi akademik & integrasi SUP-MI/KBC)...",
+    "Paragraf 3 (harapan peningkatan mutu guru dan peserta didik)...",
+    "Paragraf 4 (ucapan terima kasih & penutup kata pengantar)..."
+  ],
   "bab1_pendahuluan": {
-    "latar_belakang": ["6–10 paragraf mendalam..."],
-    "landasan_hukum": ["Daftar lengkap UU, PP, PMA, KMA, Dirjen Pendis..."],
-    "tujuan_umum": ["..."],
-    "tujuan_khusus": ["8–10 poin rinci..."],
-    "manfaat": ["Uraian manfaat bagi madrasah, kepala, guru, peserta didik..."],
-    "ruang_lingkup": ["..."]
+    "latar_belakang": ["Minimal 6–8 paragraf mendalam tentang mutu pendidikan MI, tantangan Kurikulum Merdeka, peran kepala madrasah, dan pentingnya KBC..."],
+    "landasan_hukum": ["Minimal 10–12 regulasi lengkap: UU Sisdiknas, PP SNP, Perpres PPK, Permendikbudristek SKL/Isi/Proses/Penilaian, PMA, KMA 450/2024, Juknis KBC..."],
+    "tujuan_umum": ["2–3 paragraf tujuan umum supervisi akademik..."],
+    "tujuan_khusus": ["Minimal 8–10 poin rinci dan terukur..."],
+    "manfaat": ["Uraian mendalam manfaat bagi Madrasah, Kepala Madrasah, Guru, Peserta Didik, dan Orang Tua/Yayasan..."],
+    "ruang_lingkup": ["2–3 paragraf mencakup objek ADM, KLS, KBC dan sasaran guru..."]
   },
   "bab2_konsep_dan_sistem": {
-    "pengertian_supervisi": ["..."],
-    "prinsip_supervisi": ["8–10 prinsip beserta penjelasannya..."],
-    "pendekatan_supervisi": ["Pendekatan direktif, non-direktif, kolaboratif..."],
-    "tahapan_supervisi": ["Pra-observasi, observasi kelas, pasca-observasi, tindak lanjut..."],
-    "sistem_penilaian": ["Rubrik 1–4, rumus 19 butir, dan tindak lanjut predikat A/B/C/D..."]
+    "pengertian_supervisi": ["3–4 paragraf definisi supervisi akademik modern & klinis..."],
+    "prinsip_supervisi": ["8–10 prinsip (Objektif, Komprehensif, Partisipatif, Konstruktif, Berkelanjutan, Humanis/KBC, dll.) beserta penjelasannya..."],
+    "pendekatan_supervisi": ["Uraian rinci Pendekatan Direktif, Non-Direktif, dan Kolaboratif beserta kapan digunakan..."],
+    "tahapan_supervisi": ["Uraian rinci 4 tahap: Pra-observasi, Observasi Kelas, Pasca-observasi (Coaching), dan Tindak Lanjut..."],
+    "sistem_penilaian": ["Penjelasan rubrik skor 1, 2, 3, dan 4; rincian bobot 19 butir ADM/KLS/KBC; rumus konversi; dan matriks tindak lanjut predikat A/B/C/D..."]
   },
   "bab3_pelaksanaan": {
-    "strategi_pelaksanaan": ["..."],
-    "teknik_individual": ["..."],
-    "teknik_kelompok": ["..."],
-    "mekanisme_penjadwalan": ["..."],
-    "indikator_keberhasilan": ["..."]
+    "strategi_pelaksanaan": ["2–3 paragraf strategi pelaksanaan Semester ${p.semester} Tahun Pelajaran ${p.tapel}..."],
+    "teknik_individual": ["5–6 poin: Kunjungan kelas, Observasi kelas, Pertemuan individual/coaching, Kunjungan antar kelas, Self-evaluation..."],
+    "teknik_kelompok": ["5–6 poin: Rapat dewan guru, FGD, KKG/MGMP mini, Workshop/IHT, Peer coaching..."],
+    "mekanisme_penjadwalan": ["2–3 paragraf mekanisme penyusunan jadwal, pemberitahuan pra-observasi, dan penyesuaian jika berhalangan..."],
+    "indikator_keberhasilan": ["6–8 indikator keberhasilan kuantitatif dan kualitatif..."]
   },
   "bab4_evaluasi_pelaporan_rtl": {
-    "mekanisme_evaluasi": ["..."],
-    "analisis_hasil": ["..."],
-    "format_pelaporan": ["..."],
-    "rencana_tindak_lanjut": ["..."]
+    "mekanisme_evaluasi": ["2–3 paragraf cara mengevaluasi capaian Subtotal A, B, dan C..."],
+    "analisis_hasil": ["2–3 paragraf metode pemetaan kekuatan dan kelemahan guru berbasis data aplikasi..."],
+    "format_pelaporan": ["Penjelasan laporan individu (Raport Guru), Rekapitulasi Madrasah, dan laporan ke Yayasan/Pengawas..."],
+    "rencana_tindak_lanjut": ["3–4 paragraf skema RTL untuk guru predikat A (mentor), B (penguatan), C (pendampingan), D (pembinaan intensif)..."]
   },
   "bab5_penutup": {
-    "kesimpulan": ["..."],
-    "rekomendasi": ["..."]
+    "kesimpulan": ["2–3 paragraf kesimpulan menyeluruh..."],
+    "rekomendasi": ["5–6 poin rekomendasi untuk guru, madrasah, yayasan, dan pengawas pembina..."]
   },
   "lampiran_teks": {
-    "panduan_pra_observasi": ["8–10 pertanyaan wawancara pra-observasi..."],
-    "panduan_pasca_observasi": ["8–10 pertanyaan refleksi coaching pasca-observasi..."],
-    "catatan_rtl": ["Template narasi komitmen tindak lanjut guru..."]
+    "panduan_pra_observasi": ["8–10 pertanyaan wawancara pra-observasi yang ramah dan reflektif..."],
+    "panduan_pasca_observasi": ["8–10 pertanyaan refleksi coaching pasca-observasi berbasis KBC..."],
+    "catatan_rtl": ["Template narasi komitmen rencana tindak lanjut guru dan jadwal pendampingan..."]
   }
 }`;
+    }
 
+    function pkGetTemplateJsonObj() {
+      const p = pkGetProfil();
+      return {
+        meta: {
+          judul: "PROGRAM KERJA SUPERVISI AKADEMIK",
+          subjudul: "Berbasis Kurikulum Merdeka & Kurikulum Berbasis Cinta (KBC)",
+          tahun_pelajaran: p.tapel,
+          nama_madrasah: p.nama_madrasah
+        },
+        kata_pengantar: [
+          "Puji syukur ke hadirat Allah Swt. atas tersusunnya Program Kerja Supervisi Akademik {{nama_madrasah}} Tahun Pelajaran {{tahun_pelajaran}} Semester {{semester}}."
+        ],
+        bab1_pendahuluan: {
+          latar_belakang: ["Supervisi akademik merupakan bagian penting dari penjaminan mutu pembelajaran di {{nama_madrasah}}."],
+          landasan_hukum: ["Undang-Undang Nomor 20 Tahun 2003 tentang Sistem Pendidikan Nasional.", "KMA Nomor 450 Tahun 2024 tentang Pedoman Implementasi Kurikulum pada Madrasah."],
+          tujuan_umum: ["Meningkatkan mutu proses dan hasil pembelajaran di {{nama_madrasah}}."],
+          tujuan_khusus: ["Meningkatkan kompetensi perencanaan pembelajaran (ADM).", "Meningkatkan kualitas pelaksanaan KBM (KLS).", "Menguatkan implementasi Kurikulum Berbasis Cinta (KBC)."],
+          manfaat: ["Bagi guru, kepala madrasah, dan peserta didik."],
+          ruang_lingkup: ["Mencakup 19 butir indikator Format SUP-MI."]
+        },
+        bab2_konsep_dan_sistem: {
+          pengertian_supervisi: ["Supervisi akademik adalah bantuan profesional kepala madrasah kepada guru."],
+          prinsip_supervisi: ["Objektif, konstruktif, partisipatif, dan berkelanjutan."],
+          pendekatan_supervisi: ["Direktif, non-direktif, dan kolaboratif."],
+          tahapan_supervisi: ["Pra-observasi, observasi kelas, pasca-observasi, dan tindak lanjut."],
+          sistem_penilaian: ["Skala 1–4 pada 19 butir instrumen (skor maksimal 76), dikonversi ke nilai 0–100."]
+        },
+        bab3_pelaksanaan: {
+          strategi_pelaksanaan: ["Dilaksanakan secara terjadwal pada Semester {{semester}} Tahun Pelajaran {{tahun_pelajaran}}."],
+          teknik_individual: ["Observasi kelas dan coaching individual."],
+          teknik_kelompok: ["Rapat dewan guru dan KKG/FGD."],
+          mekanisme_penjadwalan: ["Jadwal disusun bersama dan disosialisasikan sebelum pelaksanaan."],
+          indikator_keberhasilan: ["Seluruh guru aktif telah disupervisi dan memiliki RTL."]
+        },
+        bab4_evaluasi_pelaporan_rtl: {
+          mekanisme_evaluasi: ["Membandingkan capaian Subtotal A, B, dan C."],
+          analisis_hasil: ["Pemetaan kekuatan dan area pengembangan guru."],
+          format_pelaporan: ["Raport Individu Guru dan Rekapitulasi Seluruh Guru."],
+          rencana_tindak_lanjut: ["Pembinaan terarah dan apresiasi praktik baik."]
+        },
+        bab5_penutup: {
+          kesimpulan: ["Program ini menjadi pedoman pelaksanaan supervisi akademik."],
+          rekomendasi: ["Dilaksanakan secara konsisten dan dievaluasi setiap akhir semester."]
+        },
+        lampiran_teks: {
+          panduan_pra_observasi: ["Apa tujuan pembelajaran yang ingin dicapai hari ini?"],
+          panduan_pasca_observasi: ["Bagian mana dari pembelajaran tadi yang berjalan paling baik?"],
+          catatan_rtl: ["Guru berkomitmen menindaklanjuti saran perbaikan pada pertemuan berikutnya."]
+        }
+      };
+    }
+
+    function pkGeneratePromptPreview() {
+      const box = document.getElementById('pk-prompt-preview');
+      if (!box) return;
+      box.value = pkBuildDetailedPrompt();
+      pkSetStatus('✅ Prompt super rinci (±25 halaman) berhasil dibuat. Silakan klik "Copy Prompt ke Clipboard".');
+    }
+
+    function pkCopyPrompt() {
+      const promptText = pkBuildDetailedPrompt();
+      const box = document.getElementById('pk-prompt-preview');
+      if (box) box.value = promptText;
       navigator.clipboard.writeText(promptText).then(() => {
-        pkSetStatus('✅ Prompt Otomatis (lengkap dengan Pengesahan & Jadwal Guru) berhasil disalin! Silakan paste ke AI.');
+        pkSetStatus('✅ Prompt Otomatis (super rinci + Data Pengesahan + Jadwal Guru) berhasil disalin ke clipboard!');
       }).catch(() => {
-        document.getElementById('pk-json-input').value = promptText;
-        pkSetStatus('⚠️ Browser membatasi clipboard otomatis. Prompt sudah diletakkan di kotak teks di bawah.');
+        if (box) { box.focus(); box.select(); }
+        pkSetStatus('⚠️ Clipboard otomatis dibatasi browser. Prompt sudah disorot di kotak di atas — tekan Ctrl+C.');
       });
+    }
+
+    function pkCopyTemplateJson() {
+      const jsonStr = JSON.stringify(pkGetTemplateJsonObj(), null, 2);
+      navigator.clipboard.writeText(jsonStr).then(() => {
+        pkSetStatus('✅ Template JSON contoh berhasil disalin ke clipboard.');
+      }).catch(() => {
+        document.getElementById('pk-json-input').value = jsonStr;
+        pkSetStatus('⚠️ Template JSON sudah diletakkan di kotak Import JSON.');
+      });
+    }
+
+    function pkLoadSampleToBox() {
+      document.getElementById('pk-json-input').value = JSON.stringify(pkGetTemplateJsonObj(), null, 2);
+      pkSetStatus('ℹ️ Template JSON contoh sudah dimasukkan ke kotak. Anda bisa edit manual atau klik Validasi & Simpan.');
     }
 
     function pkImportJson() {

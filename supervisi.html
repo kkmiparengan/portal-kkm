@@ -319,10 +319,9 @@
     <div class="sup-sub-bar no-print">
       <button type="button" class="sup-nav-btn active" data-tab="input" onclick="switchSupervisiTab('input')">1. Input &amp; Observasi</button>
       <button type="button" class="sup-nav-btn" data-tab="riwayat" onclick="switchSupervisiTab('riwayat')">2. Riwayat &amp; RTL</button>
-      <button type="button" class="sup-nav-btn" data-tab="evaldiri" onclick="switchSupervisiTab('evaldiri')">3. Evaluasi Diri Guru</button>
-      <button type="button" class="sup-nav-btn" data-tab="admin" onclick="switchSupervisiTab('admin')">4. Administrasi &amp; Bukti</button>
-      <button type="button" class="sup-nav-btn" data-tab="laporan" onclick="switchSupervisiTab('laporan')">5. Laporan &amp; Grafik</button>
-      <button type="button" class="sup-nav-btn" data-tab="proker" onclick="switchSupervisiTab('proker')">6. Program Kerja (±25 Hal)</button>
+      <button type="button" class="sup-nav-btn" data-tab="admin" onclick="switchSupervisiTab('admin')">3. Administrasi &amp; Bukti</button>
+      <button type="button" class="sup-nav-btn" data-tab="laporan" onclick="switchSupervisiTab('laporan')">4. Laporan &amp; Grafik</button>
+      <button type="button" class="sup-nav-btn" data-tab="proker" onclick="switchSupervisiTab('proker')">5. Program Kerja (1 Tahun)</button>
     </div>
 
     <div id="supStatusBanner" class="status-banner no-print" role="status" aria-live="polite"></div>
@@ -482,42 +481,6 @@
       </div>
     </section>
 
-    <!-- ================= TAB 3: EVALUASI DIRI GURU ================= -->
-    <section id="tab-evaldiri" class="sup-tab-panel" style="display:none;">
-      <div class="card">
-        <h2 class="card-title">Evaluasi Diri Guru (Self-Evaluation) <span class="badge-soft">Pra-Supervisi</span></h2>
-        <p style="font-size:13px;color:var(--muted);margin:0 0 12px 0;">
-          Diisi oleh guru sebelum observasi kelas sebagai bahan refleksi bersama saat sesi <em>coaching</em>. Anda juga dapat mencetak lembar ini untuk diisi secara manual.
-        </p>
-        <div class="form-grid-3">
-          <div class="field">
-            <label for="edNamaGuru">Pilih Guru</label>
-            <select id="edNamaGuru"><option value="">-- Pilih Guru --</option></select>
-          </div>
-          <div class="field">
-            <label for="edTanggal">Tanggal Pengisian</label>
-            <input type="date" id="edTanggal" />
-          </div>
-          <div class="field" style="display:flex;align-items:flex-end;gap:8px;">
-            <button type="button" class="btn btn-primary" onclick="simpanEvalDiri()">💾 Simpan di Browser</button>
-            <button type="button" class="btn" onclick="cetakEvalDiri()">🖨️ Cetak Form</button>
-          </div>
-        </div>
-        <div id="edCompareInfo" style="margin-bottom:10px;font-size:12.5px;font-weight:600;color:var(--primary-dark);"></div>
-        <table class="instrumen-table">
-          <thead>
-            <tr>
-              <th style="width:40px;">No</th>
-              <th style="width:72px;">Kode</th>
-              <th>Indikator Refleksi Diri Guru</th>
-              <th style="width:130px;">Skor Diri (1–4)</th>
-            </tr>
-          </thead>
-          <tbody id="edTableBody"></tbody>
-        </table>
-      </div>
-    </section>
-
     <!-- ================= TAB 4: ADMINISTRASI & BUKTI (DAFTAR HADIR, BERITA ACARA, SK) ================= -->
     <section id="tab-admin" class="sup-tab-panel" style="display:none;">
       <div class="sup-report-toolbar no-print">
@@ -651,19 +614,6 @@
 
       <!-- Grafik Analisis & Laporan Akhir Semester -->
       <div id="supViewGrafik" class="sup-raport-sheet" style="display:none;">
-        <div class="sup-kop">
-          <div class="sup-kop-logo" id="grafikKopLogo">LOGO</div>
-          <div class="sup-kop-center">
-            <div class="sup-kop-instansi" id="grafikKopInstansi">Yayasan Pendidikan Islam · Kementerian Agama</div>
-            <div class="sup-kop-nama" id="grafikKopNama">-</div>
-            <div class="sup-kop-alamat" id="grafikKopAlamat">-</div>
-          </div>
-          <div class="sup-kop-right"><div><strong>Laporan:</strong> AKHIR-SEM</div><div><strong>Format:</strong> SUP-MI</div></div>
-        </div>
-        <div class="sup-judul">
-          <h2>Laporan Akhir &amp; Grafik Analisis Supervisi Akademik</h2>
-          <div id="grafikPeriode">Tahun Pelajaran 2026/2027 · Semester Ganjil</div>
-        </div>
         <div id="grafikContentArea"></div>
       </div>
     </section>
@@ -677,29 +627,42 @@
             <div class="field"><label for="pk-no-sk">Nomor SK / Dokumen</label><input id="pk-no-sk" placeholder="012/MI.01/SK-SUP/VII/2026" /></div>
             <div class="field"><label for="pk-tgl-sah">Tanggal Pengesahan</label><input id="pk-tgl-sah" placeholder="15 Juli 2026" /></div>
             <div class="field"><label for="pk-tempat-ttd">Tempat TTD</label><input id="pk-tempat-ttd" placeholder="Parengan" /></div>
-            <div class="field"><label for="pk-tapel">Tahun Pelajaran</label><input id="pk-tapel" placeholder="2026/2027" /></div>
-            <div class="field"><label for="pk-semester">Semester</label><select id="pk-semester"><option value="Ganjil">Ganjil</option><option value="Genap">Genap</option></select></div>
+            <div class="field"><label for="pk-tapel">Tahun Pelajaran (1 Tahun)</label><input id="pk-tapel" placeholder="2026/2027" /></div>
             <div class="field"><label for="pk-pengawas-nama">Nama Pengawas Pembina</label><input id="pk-pengawas-nama" placeholder="Nama lengkap & gelar" /></div>
             <div class="field"><label for="pk-pengawas-nip">NIP Pengawas Pembina</label><input id="pk-pengawas-nip" placeholder="NIP Pengawas" /></div>
-            <div class="field"><label for="pk-yayasan">Nama Yayasan / Naungan</label><input id="pk-yayasan" placeholder="Yayasan Pendidikan Islam ..." /></div>
+            <div class="field" style="grid-column: span 2;"><label for="pk-yayasan">Nama Yayasan / Naungan</label><input id="pk-yayasan" placeholder="Yayasan Pendidikan Islam ..." /></div>
           </div>
         </div>
 
         <div class="card">
-          <h2 class="card-title">2. Jadwal Supervisi Guru (Otomatis dari Input_Data_Guru)</h2>
+          <h2 class="card-title">2. Jadwal Supervisi 1 Tahun Pelajaran (2 Semester: Ganjil &amp; Genap)</h2>
+          <p style="font-size:12.5px;color:var(--muted);margin:0 0 10px 0;">
+            Jadwal yang tersimpan di sini otomatis akan mengisi <strong>Tanggal, Kelas/Mapel, dan Supervisor</strong> di Tab 1 (Input &amp; Observasi) saat Anda memilih <strong>Nama Guru</strong> &amp; <strong>Semester</strong>.
+          </p>
           <div style="overflow-x:auto;">
             <table class="instrumen-table">
               <thead>
                 <tr>
-                  <th style="width:36px;">No</th><th>Nama Guru</th><th>NIP / NUPTK</th><th>Hari / Tanggal</th>
-                  <th style="width:82px;">Jam Ke-</th><th>Kelas / Mapel</th><th>Teknik</th><th>Supervisor</th>
+                  <th rowspan="2" style="width:32px;">No</th>
+                  <th rowspan="2">Nama Guru</th>
+                  <th rowspan="2" style="width:120px;">Kelas / Mapel</th>
+                  <th colspan="2">Semester Ganjil</th>
+                  <th colspan="2">Semester Genap</th>
+                  <th rowspan="2" style="width:120px;">Teknik</th>
+                  <th rowspan="2" style="width:130px;">Supervisor</th>
+                </tr>
+                <tr>
+                  <th style="width:130px;">Tanggal (YYYY-MM-DD)</th>
+                  <th style="width:66px;">Jam Ke-</th>
+                  <th style="width:130px;">Tanggal (YYYY-MM-DD)</th>
+                  <th style="width:66px;">Jam Ke-</th>
                 </tr>
               </thead>
-              <tbody id="pk-jadwal-tbody"><tr><td colspan="8" class="sup-txt-c">Memuat daftar guru...</td></tr></tbody>
+              <tbody id="pk-jadwal-tbody"><tr><td colspan="9" class="sup-txt-c">Memuat daftar guru...</td></tr></tbody>
             </table>
           </div>
           <div class="actions-left">
-            <button type="button" class="btn btn-primary" onclick="pkSavePengesahanDanJadwal()">💾 Simpan Pengesahan &amp; Jadwal</button>
+            <button type="button" class="btn btn-primary" onclick="pkSavePengesahanDanJadwal()">💾 Simpan Pengesahan &amp; Jadwal 2 Semester</button>
             <button type="button" class="btn" onclick="pkLoadFromSheet()">🔄 Muat Ulang dari Sheet</button>
           </div>
         </div>
@@ -800,12 +763,11 @@
 
     function switchSupervisiTab(tabName) {
       document.querySelectorAll('.sup-nav-btn').forEach(btn => btn.classList.toggle('active', btn.getAttribute('data-tab') === tabName));
-      ['input','riwayat','evaldiri','admin','laporan','proker'].forEach(t => {
+      ['input','riwayat','admin','laporan','proker'].forEach(t => {
         const el = document.getElementById('tab-' + t);
         if (el) el.style.display = (t === tabName) ? 'block' : 'none';
       });
       if (tabName === 'riwayat') renderRiwayatTable();
-      else if (tabName === 'evaldiri') renderEvalDiriForm();
       else if (tabName === 'admin') renderAdminDokumen();
       else if (tabName === 'laporan') refreshSupLaporan();
       else if (tabName === 'proker') { pkRenderJadwalEditor(); pkGeneratePromptPreview(); pkRenderPrintDocument(); }
@@ -833,7 +795,38 @@
       kelasSel.innerHTML = '<option value="">-- Pilih Kelas --</option>';
       const kSet = new Set([...(Array.isArray(data && data.kelasList) ? data.kelasList : []), ...Object.values(petaKelasGuru)]);
       Array.from(kSet).filter(Boolean).sort().forEach(k => { const o = document.createElement('option'); o.value = k; o.textContent = k; kelasSel.appendChild(o); });
-      guruSel.onchange = () => { if (petaKelasGuru[guruSel.value]) ensureSelectValue(kelasSel, petaKelasGuru[guruSel.value]); };
+      guruSel.onchange = () => { autoFillDariJadwalProker(); };
+      const semSel = document.getElementById('inpSemester');
+      if (semSel) semSel.onchange = () => { autoFillDariJadwalProker(); };
+    }
+
+    function autoFillDariJadwalProker() {
+      const nama = document.getElementById('inpNamaGuru').value;
+      const sem = document.getElementById('inpSemester').value;
+      const kelasSel = document.getElementById('inpKelas');
+      if (!nama) return;
+
+      const listJadwal = (window.PK_STATE && Array.isArray(window.PK_STATE.jadwal_guru)) ? window.PK_STATE.jadwal_guru : [];
+      const row = listJadwal.find(j => j.nama_guru === nama);
+
+      if (row) {
+        const tgl = sem === 'Genap' ? (row.tgl_genap || '') : (row.tgl_ganjil || row.hari_tanggal || '');
+        if (tgl && /^\d{4}-\d{2}-\d{2}$/.test(tgl)) {
+          document.getElementById('inpTanggal').value = tgl;
+        }
+        if (row.supervisor) {
+          document.getElementById('inpSupervisor').value = row.supervisor;
+        }
+        if (row.kelas_mapel) {
+          const parts = String(row.kelas_mapel).split(/[·\/-]/).map(s => s.trim());
+          if (parts[0]) ensureSelectValue(kelasSel, parts[0]);
+          if (parts.length > 1) document.getElementById('inpMapel').value = parts.slice(1).join(' · ');
+        } else if (supState.petaKelasGuru[nama]) {
+          ensureSelectValue(kelasSel, supState.petaKelasGuru[nama]);
+        }
+      } else if (supState.petaKelasGuru[nama]) {
+        ensureSelectValue(kelasSel, supState.petaKelasGuru[nama]);
+      }
     }
 
     function renderInstrumenForm(skorMap, catatanMap) {
@@ -1122,7 +1115,7 @@
             <div>
               <div class="pk-cover-yayasan">${escapeHtml(p.yayasan.toUpperCase())}</div>
               <div class="pk-cover-title">LAPORAN AKHIR<br/>SUPERVISI AKADEMIK &amp; KBM</div>
-              <div class="pk-cover-year">TAHUN PELAJARAN ${escapeHtml(p.tapel)} — SEMESTER ${escapeHtml(p.semester.toUpperCase())}</div>
+              <div class="pk-cover-year">TAHUN PELAJARAN ${escapeHtml(p.tapel)} (SEMESTER GANJIL &amp; GENAP)</div>
               <div class="pk-cover-sub">Berbasis Kurikulum Merdeka &amp; Kurikulum Berbasis Cinta (KBC)</div>
             </div>
             ${logoHtml}
@@ -1335,7 +1328,7 @@
         yayasan: document.getElementById('pk-yayasan').value.trim() || p.yayasan || DEFAULT_INSTANSI_KOP,
         tempat_ttd: document.getElementById('pk-tempat-ttd').value.trim() || p.tempatTtd || 'Parengan',
         tapel: document.getElementById('pk-tapel').value.trim() || document.getElementById('inpTahunPelajaran').value || '2026/2027',
-        semester: document.getElementById('pk-semester').value || 'Ganjil',
+        semester: (document.getElementById('inpSemester') && document.getElementById('inpSemester').value) || 'Ganjil',
         no_sk: document.getElementById('pk-no-sk').value.trim() || '-',
         tgl_sah: document.getElementById('pk-tgl-sah').value.trim() || '-',
         pengawas_nama: document.getElementById('pk-pengawas-nama').value.trim() || '-',
@@ -1352,26 +1345,53 @@
     function pkRenderJadwalEditor() {
       const tbody = document.getElementById('pk-jadwal-tbody'); if (!tbody) return;
       const list = supState.guruNames || [];
-      if (!list.length) { tbody.innerHTML = '<tr><td colspan="8" class="sup-txt-c">Data guru kosong.</td></tr>'; return; }
+      if (!list.length) { tbody.innerHTML = '<tr><td colspan="9" class="sup-txt-c">Data guru kosong.</td></tr>'; return; }
       const sMap = {}; (window.PK_STATE.jadwal_guru||[]).forEach(r => sMap[r.nama_guru] = r);
       tbody.innerHTML = list.map((nama, i) => {
         const nip = supState.petaNipGuru[nama] || '-', kls = supState.petaKelasGuru[nama] || '', s = sMap[nama] || {};
-        return `<tr data-guru="${escapeHtml(nama)}" data-nip="${escapeHtml(nip)}"><td class="sup-txt-c">${i+1}</td><td><strong>${escapeHtml(nama)}</strong></td><td>${escapeHtml(nip)}</td><td><input class="j-hari" value="${escapeHtml(s.hari_tanggal||'')}" placeholder="Senin, 10 Agt 2026"/></td><td><input class="j-jam" value="${escapeHtml(s.jam_ke||'')}" placeholder="1-2"/></td><td><input class="j-kelas" value="${escapeHtml(s.kelas_mapel||kls)}"/></td><td><select class="j-teknik"><option ${s.teknik==='Observasi Kelas'?'selected':''}>Observasi Kelas</option><option ${s.teknik==='Kunjungan Kelas'?'selected':''}>Kunjungan Kelas</option><option ${s.teknik==='Supervisi Klinis'?'selected':''}>Supervisi Klinis</option></select></td><td><input class="j-sup" value="${escapeHtml(s.supervisor||'Kepala Madrasah')}"/></td></tr>`;
+        const tGanjil = s.tgl_ganjil || (s.hari_tanggal && /^\d{4}-\d{2}-\d{2}$/.test(s.hari_tanggal) ? s.hari_tanggal : '');
+        const tGenap = s.tgl_genap || '';
+        return `<tr data-guru="${escapeHtml(nama)}" data-nip="${escapeHtml(nip)}">
+          <td class="sup-txt-c">${i+1}</td>
+          <td><strong>${escapeHtml(nama)}</strong></td>
+          <td><input class="j-kelas" value="${escapeHtml(s.kelas_mapel||kls)}" placeholder="Kelas / Mapel"/></td>
+          <td><input type="date" class="j-tgl-ganjil" value="${escapeHtml(tGanjil)}"/></td>
+          <td><input class="j-jam-ganjil" value="${escapeHtml(s.jam_ganjil||s.jam_ke||'')}" placeholder="1-2"/></td>
+          <td><input type="date" class="j-tgl-genap" value="${escapeHtml(tGenap)}"/></td>
+          <td><input class="j-jam-genap" value="${escapeHtml(s.jam_genap||'')}" placeholder="1-2"/></td>
+          <td><select class="j-teknik"><option ${s.teknik==='Observasi Kelas'?'selected':''}>Observasi Kelas</option><option ${s.teknik==='Kunjungan Kelas'?'selected':''}>Kunjungan Kelas</option><option ${s.teknik==='Supervisi Klinis'?'selected':''}>Supervisi Klinis</option></select></td>
+          <td><input class="j-sup" value="${escapeHtml(s.supervisor||'Kepala Madrasah')}"/></td>
+        </tr>`;
       }).join('');
     }
     function pkCollectJadwal() {
       return Array.from(document.querySelectorAll('#pk-jadwal-tbody tr[data-guru]')).map(tr => ({
-        nama_guru: tr.getAttribute('data-guru'), nip: tr.getAttribute('data-nip'),
-        hari_tanggal: tr.querySelector('.j-hari').value.trim(), jam_ke: tr.querySelector('.j-jam').value.trim(),
-        kelas_mapel: tr.querySelector('.j-kelas').value.trim(), teknik: tr.querySelector('.j-teknik').value,
+        nama_guru: tr.getAttribute('data-guru'),
+        nip: tr.getAttribute('data-nip'),
+        kelas_mapel: tr.querySelector('.j-kelas').value.trim(),
+        tgl_ganjil: tr.querySelector('.j-tgl-ganjil').value,
+        jam_ganjil: tr.querySelector('.j-jam-ganjil').value.trim(),
+        tgl_genap: tr.querySelector('.j-tgl-genap').value,
+        jam_genap: tr.querySelector('.j-jam-genap').value.trim(),
+        hari_tanggal: tr.querySelector('.j-tgl-ganjil').value,
+        jam_ke: tr.querySelector('.j-jam-ganjil').value.trim(),
+        teknik: tr.querySelector('.j-teknik').value,
         supervisor: tr.querySelector('.j-sup').value.trim()
       }));
     }
     function pkSavePengesahanDanJadwal() {
-      const mp = { no_sk: document.getElementById('pk-no-sk').value.trim(), tgl_sah: document.getElementById('pk-tgl-sah').value.trim(), tempat_ttd: document.getElementById('pk-tempat-ttd').value.trim(), tapel: document.getElementById('pk-tapel').value.trim(), semester: document.getElementById('pk-semester').value, pengawas_nama: document.getElementById('pk-pengawas-nama').value.trim(), pengawas_nip: document.getElementById('pk-pengawas-nip').value.trim(), yayasan: document.getElementById('pk-yayasan').value.trim() };
+      const mp = {
+        no_sk: document.getElementById('pk-no-sk').value.trim(),
+        tgl_sah: document.getElementById('pk-tgl-sah').value.trim(),
+        tempat_ttd: document.getElementById('pk-tempat-ttd').value.trim(),
+        tapel: document.getElementById('pk-tapel').value.trim(),
+        pengawas_nama: document.getElementById('pk-pengawas-nama').value.trim(),
+        pengawas_nip: document.getElementById('pk-pengawas-nip').value.trim(),
+        yayasan: document.getElementById('pk-yayasan').value.trim()
+      };
       const jg = pkCollectJadwal(); window.PK_STATE.meta_pengesahan = mp; window.PK_STATE.jadwal_guru = jg;
       callBackend('saveProgramKerjaSupervisi', [{ meta_pengesahan: JSON.stringify(mp), jadwal_guru: JSON.stringify(jg) }])
-        .then(res => { pkRenderPrintDocument(); pkSetStatus((res&&res.ok)?'✅ Pengesahan & jadwal tersimpan.':'❌ Gagal menyimpan.', !(res&&res.ok)); });
+        .then(res => { pkRenderPrintDocument(); pkSetStatus((res&&res.ok)?'✅ Pengesahan & jadwal 2 semester tersimpan.':'❌ Gagal menyimpan.', !(res&&res.ok)); });
     }
     function pkLoadFromSheet() {
       callBackend('getProgramKerjaSupervisi', []).then(res => {
@@ -1407,12 +1427,12 @@
       const area = document.getElementById('prokerPrintArea'), pk = window.PK_STATE.proker || {};
       if (!pk.bab1_pendahuluan && !pk.kata_pengantar) return;
       const p = pkGetProfil(), j = (window.PK_STATE.jadwal_guru && window.PK_STATE.jadwal_guru.length) ? window.PK_STATE.jadwal_guru : pkCollectJadwal();
-      const jRows = j.map((x,i) => `<tr><td class="sup-txt-c">${i+1}</td><td>${escapeHtml(x.nama_guru)}</td><td>${escapeHtml(x.nip)}</td><td>${escapeHtml(x.hari_tanggal||'-')}</td><td class="sup-txt-c">${escapeHtml(x.jam_ke||'-')}</td><td>${escapeHtml(x.kelas_mapel||'-')}</td><td>${escapeHtml(x.teknik||'-')}</td><td>${escapeHtml(x.supervisor||'-')}</td></tr>`).join('');
+      const jRows = j.map((x,i) => `<tr><td class="sup-txt-c">${i+1}</td><td>${escapeHtml(x.nama_guru)}</td><td>${escapeHtml(x.kelas_mapel||'-')}</td><td class="sup-txt-c">${escapeHtml(x.tgl_ganjil||x.hari_tanggal||'-')} (Jam ${escapeHtml(x.jam_ganjil||x.jam_ke||'-')})</td><td class="sup-txt-c">${escapeHtml(x.tgl_genap||'-')} (Jam ${escapeHtml(x.jam_genap||'-')})</td><td>${escapeHtml(x.teknik||'-')}</td><td>${escapeHtml(x.supervisor||'-')}</td></tr>`).join('');
       const b1=pk.bab1_pendahuluan||{}, b2=pk.bab2_konsep_dan_sistem||{}, b3=pk.bab3_pelaksanaan||{}, b4=pk.bab4_evaluasi_pelaporan_rtl||{}, b5=pk.bab5_penutup||{}, lp=pk.lampiran_teks||{};
       const img = document.querySelector('#lapKopLogo img');
       const logoHtml = img ? `<div class="pk-cover-logo"><img src="${escapeHtml(img.src)}" alt="Logo"/></div>` : `<div class="pk-cover-logo no-logo">LOGO<br/>MADRASAH</div>`;
       area.innerHTML = `
-        <div class="pk-cover"><div><div class="pk-cover-yayasan">${escapeHtml(p.yayasan.toUpperCase())}</div><div class="pk-cover-title">${escapeHtml((pk.meta&&pk.meta.judul)||'PROGRAM KERJA SUPERVISI AKADEMIK')}</div><div class="pk-cover-year">TAHUN PELAJARAN ${escapeHtml(p.tapel)} — SEMESTER ${escapeHtml(p.semester.toUpperCase())}</div><div class="pk-cover-sub">${escapeHtml((pk.meta&&pk.meta.subjudul)||'Berbasis Kurikulum Merdeka & KBC')}</div></div>${logoHtml}<div class="pk-cover-inst"><div>${escapeHtml(p.nama_madrasah.toUpperCase())}</div><div style="font-size:12pt;font-weight:400;">NSM: ${escapeHtml(p.nsm)} | NPSN: ${escapeHtml(p.npsn)}</div><div style="font-size:11pt;font-weight:400;">${escapeHtml(p.alamat)}</div></div></div>
+        <div class="pk-cover"><div><div class="pk-cover-yayasan">${escapeHtml(p.yayasan.toUpperCase())}</div><div class="pk-cover-title">${escapeHtml((pk.meta&&pk.meta.judul)||'PROGRAM KERJA SUPERVISI AKADEMIK')}</div><div class="pk-cover-year">TAHUN PELAJARAN ${escapeHtml(p.tapel)} (SEMESTER GANJIL &amp; GENAP)</div><div class="pk-cover-sub">${escapeHtml((pk.meta&&pk.meta.subjudul)||'Berbasis Kurikulum Merdeka & KBC')}</div></div>${logoHtml}<div class="pk-cover-inst"><div>${escapeHtml(p.nama_madrasah.toUpperCase())}</div><div style="font-size:12pt;font-weight:400;">NSM: ${escapeHtml(p.nsm)} | NPSN: ${escapeHtml(p.npsn)}</div><div style="font-size:11pt;font-weight:400;">${escapeHtml(p.alamat)}</div></div></div>
         <div class="pk-page-break" style="padding-top:10px;"><div class="pk-h1">LEMBAR PENGESAHAN</div><table class="pk-meta-table"><tr><td class="lbl">Nama Madrasah</td><td>${escapeHtml(p.nama_madrasah)}</td></tr><tr><td class="lbl">Nomor SK</td><td><strong>${escapeHtml(p.no_sk)}</strong></td></tr><tr><td class="lbl">Tahun Pelajaran / Sem</td><td>${escapeHtml(p.tapel)} / ${escapeHtml(p.semester)}</td></tr><tr><td class="lbl">Tempat &amp; Tanggal</td><td>${escapeHtml(p.tempat_ttd)}, ${escapeHtml(p.tgl_sah)}</td></tr></table><div class="sup-ttd-grid sup-ttd-two" style="margin-top:42px;"><div><div class="sup-ttd-jabatan" style="margin-bottom:60px;">Pengawas Pembina</div><div class="sup-ttd-nama">${escapeHtml(p.pengawas_nama)}</div><div>NIP. ${escapeHtml(p.pengawas_nip)}</div></div><div><div class="sup-ttd-jabatan" style="margin-bottom:60px;">Kepala Madrasah</div><div class="sup-ttd-nama">${escapeHtml(p.kepala_madrasah)}</div><div>NIP. ${escapeHtml(p.nip_kepala)}</div></div></div></div>
         <div class="pk-page-break"><div class="pk-h1">KATA PENGANTAR</div>${pkRenderBlocks(pk.kata_pengantar,false)}</div>
         <div class="pk-page-break"><div class="pk-h1">BAB I<br/>PENDAHULUAN</div><div class="pk-h2">A. Latar Belakang</div>${pkRenderBlocks(b1.latar_belakang,false)}<div class="pk-h2">B. Landasan Hukum</div>${pkRenderBlocks(b1.landasan_hukum,true)}<div class="pk-h2">C. Tujuan Umum</div>${pkRenderBlocks(b1.tujuan_umum,false)}<div class="pk-h2">D. Tujuan Khusus</div>${pkRenderBlocks(b1.tujuan_khusus,true)}<div class="pk-h2">E. Manfaat</div>${pkRenderBlocks(b1.manfaat,false)}<div class="pk-h2">F. Ruang Lingkup</div>${pkRenderBlocks(b1.ruang_lingkup,false)}</div>
@@ -1420,7 +1440,7 @@
         <div class="pk-page-break"><div class="pk-h1">BAB III<br/>PELAKSANAAN SUPERVISI</div><div class="pk-h2">A. Strategi</div>${pkRenderBlocks(b3.strategi_pelaksanaan,false)}<div class="pk-h2">B. Teknik Individual</div>${pkRenderBlocks(b3.teknik_individual,true)}<div class="pk-h2">C. Teknik Kelompok</div>${pkRenderBlocks(b3.teknik_kelompok,true)}<div class="pk-h2">D. Mekanisme Penjadwalan</div>${pkRenderBlocks(b3.mekanisme_penjadwalan,false)}<div class="pk-h2">E. Indikator Keberhasilan</div>${pkRenderBlocks(b3.indikator_keberhasilan,true)}</div>
         <div class="pk-page-break"><div class="pk-h1">BAB IV<br/>EVALUASI, PELAPORAN &amp; RTL</div><div class="pk-h2">A. Mekanisme Evaluasi</div>${pkRenderBlocks(b4.mekanisme_evaluasi,false)}<div class="pk-h2">B. Analisis Hasil</div>${pkRenderBlocks(b4.analisis_hasil,false)}<div class="pk-h2">C. Format Pelaporan</div>${pkRenderBlocks(b4.format_pelaporan,false)}<div class="pk-h2">D. Rencana Tindak Lanjut</div>${pkRenderBlocks(b4.rencana_tindak_lanjut,false)}</div>
         <div class="pk-page-break"><div class="pk-h1">BAB V<br/>PENUTUP</div><div class="pk-h2">A. Kesimpulan</div>${pkRenderBlocks(b5.kesimpulan,false)}<div class="pk-h2">B. Rekomendasi</div>${pkRenderBlocks(b5.rekomendasi,true)}</div>
-        <div class="pk-page-break"><div class="pk-h1">LAMPIRAN 1<br/>JADWAL SUPERVISI</div><table class="sup-table"><thead><tr><th>No</th><th>Nama Guru</th><th>NIP</th><th>Hari/Tgl</th><th>Jam</th><th>Kelas/Mapel</th><th>Teknik</th><th>Supervisor</th></tr></thead><tbody>${jRows}</tbody></table></div>
+        <div class="pk-page-break"><div class="pk-h1">LAMPIRAN 1<br/>JADWAL SUPERVISI TAHUN PELAJARAN ${escapeHtml(p.tapel)}</div><table class="sup-table"><thead><tr><th>No</th><th>Nama Guru</th><th>Kelas/Mapel</th><th>Semester Ganjil</th><th>Semester Genap</th><th>Teknik</th><th>Supervisor</th></tr></thead><tbody>${jRows}</tbody></table></div>
         <div class="pk-page-break"><div class="pk-h1">LAMPIRAN 2<br/>PANDUAN WAWANCARA</div><div class="pk-h2">A. Pra-Observasi</div>${pkRenderBlocks(lp.panduan_pra_observasi,true)}<div class="pk-h2">B. Pasca-Observasi</div>${pkRenderBlocks(lp.panduan_pasca_observasi,true)}<div class="pk-h2">C. Catatan RTL</div>${pkRenderBlocks(lp.catatan_rtl,false)}</div>`;
     }
 

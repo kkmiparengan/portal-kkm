@@ -30,6 +30,8 @@
     th { background: #f1f5f9; text-align: left; }
     .status { font-size: 13px; padding: 10px 14px; border-radius: 6px; margin-bottom: 12px; display: none; font-weight: 500; }
     .badge-live { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; background: #dcfce7; color: #166534; }
+    .badge-src { display: inline-block; padding: 2px 7px; border-radius: 999px; font-size: 11px; font-weight: 600; background: #e0f2fe; color: #0369a1; }
+    .badge-src.sheet { background: #dcfce7; color: #166534; }
     .step-title { font-size: 15px; font-weight: 700; margin: 0 0 6px; color: var(--primary-dark); display: flex; align-items: center; gap: 8px; }
     .hint { font-size: 12px; color: var(--muted); margin: 0 0 10px; }
     .split-layout { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 16px; align-items: start; }
@@ -147,6 +149,7 @@
       <button class="btn btn-primary" onclick="switchTab('builder')">1. Edit Data, Program &amp; Live Prompt</button>
       <button class="btn btn-outline" onclick="switchTab('json')">2. Paste JSON Gemini</button>
       <button class="btn btn-primary" onclick="switchTab('preview'); renderDocument();">3. Pratinjau &amp; Cetak A4</button>
+      <button class="btn btn-outline" onclick="switchTab('history'); renderHistoryTab();">4. Riwayat Simpan</button>
       <button class="btn btn-outline" onclick="loadBundle()">🔄 Tarik Ulang Data Sheet</button>
       <button class="btn btn-outline" onclick="simpanKeSheet()">💾 Simpan ke Sheet</button>
       <button class="btn btn-outline" onclick="window.print()">🖨️ Cetak / PDF</button>
@@ -248,11 +251,42 @@
 
     <!-- TAB 3: PRATINJAU CETAK A4 -->
     <div id="tabPreview" style="display:none;"></div>
+
+    <!-- TAB 4: RIWAYAT SIMPAN -->
+    <div id="tabHistory" class="no-print" style="display:none;">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+          <div>
+            <div class="step-title" style="margin:0;">Riwayat Simpan Dokumen Program Kerja</div>
+            <p class="hint" style="margin:2px 0 0;">Menampilkan riwayat dokumen yang tersimpan di <b>browser ini</b> serta versi terbaru dari <b>Google Sheet</b>. Klik <b>Buka / Lihat</b> untuk langsung menata &amp; mencetak ulang di Tab 3.</p>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn btn-primary btn-sm" onclick="simpanKeSheet()">💾 Simpan Versi Sekarang</button>
+            <button class="btn btn-danger btn-sm" onclick="hapusSemuaRiwayat()">🗑️ Kosongkan Riwayat Lokal</button>
+          </div>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th style="width:40px; text-align:center;">No</th>
+              <th style="width:155px;">Tanggal &amp; Jam</th>
+              <th style="width:100px;">TP</th>
+              <th>Judul / Keterangan Dokumen</th>
+              <th style="width:95px; text-align:center;">Program Aktif</th>
+              <th style="width:105px; text-align:center;">Sumber</th>
+              <th style="width:190px; text-align:center;">Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="tbodyHistory"></tbody>
+        </table>
+      </div>
+    </div>
   </div>
 
   <script src="api.js"></script>
   <script>
     const FALLBACK_GAS_API_URL = "https://script.google.com/macros/s/AKfycbwCA4qn25IZDHRD-oIeFz7fZJiICa2W2PK4PF4tLSABCaL61aBv4c5QjMf2mdlTamIv/exec";
+    const HISTORY_STORAGE_KEY = "PROKER_KAMAD_HISTORY_V1";
 
     if (typeof window.getTenantId !== 'function') {
       window.getTenantId = function() {
@@ -340,10 +374,132 @@
       document.getElementById('tabBuilder').style.display = name === 'builder' ? 'block' : 'none';
       document.getElementById('tabJson').style.display = name === 'json' ? 'block' : 'none';
       document.getElementById('tabPreview').style.display = name === 'preview' ? 'block' : 'none';
+      document.getElementById('tabHistory').style.display = name === 'history' ? 'block' : 'none';
     }
 
     function esc(s) {
       return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function getHistoryKey() {
+      const tid = window.getTenantId() || 'default';
+      return `${HISTORY_STORAGE_KEY}_${tid}`;
+    }
+
+    function readHistory() {
+      try {
+        const raw = localStorage.getItem(getHistoryKey());
+        const arr = raw ? JSON.parse(raw) : [];
+        return Array.isArray(arr) ? arr : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function writeHistory(list) {
+      try {
+        localStorage.setItem(getHistoryKey(), JSON.stringify(list));
+      } catch (e) {
+        console.warn('Gagal menyimpan riwayat ke localStorage:', e);
+      }
+    }
+
+    function catatRiwayat(sumberLabel) {
+      const d = getFormData();
+      const aktifCount = AGENDA_LIST.filter(a => a.aktif && a.nama.trim()).length;
+      const now = new Date();
+      const entry = {
+        id: 'h_' + Date.now(),
+        timestamp: now.toISOString(),
+        displayTime: now.toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' }),
+        tahunPelajaran: d.tahunPelajaran,
+        judul: `Program Kerja Kamad ${d.namaMadrasah}`,
+        aktifCount,
+        sumber: sumberLabel || 'Lokal',
+        tanggalPengesahan: d.tanggalPengesahan,
+        ketuaKomite: d.ketuaKomite,
+        namaPengawas: d.namaPengawas,
+        nipPengawas: d.nipPengawas,
+        visi: d.visi,
+        misi: d.misi,
+        agendaList: JSON.parse(JSON.stringify(AGENDA_LIST)),
+        prokerJson: PROKER_JSON ? JSON.parse(JSON.stringify(PROKER_JSON)) : null
+      };
+      const list = readHistory();
+      list.unshift(entry);
+      if (list.length > 30) list.length = 30;
+      writeHistory(list);
+      renderHistoryTab();
+    }
+
+    function renderHistoryTab() {
+      const tb = document.getElementById('tbodyHistory');
+      if (!tb) return;
+      const list = readHistory();
+      if (!list.length) {
+        tb.innerHTML = `<tr><td colspan="7" style="text-align:center; padding:24px; color:#64748b;">Belum ada riwayat simpan. Klik <b>💾 Simpan ke Sheet</b> untuk mencatat versi dokumen saat ini ke riwayat.</td></tr>`;
+        return;
+      }
+      tb.innerHTML = list.map((item, i) => `
+        <tr>
+          <td style="text-align:center;">${i + 1}</td>
+          <td>${esc(item.displayTime || item.timestamp || '-')}</td>
+          <td><b>${esc(item.tahunPelajaran || '-')}</b></td>
+          <td>${esc(item.judul || 'Program Kerja Kamad')}${item.prokerJson ? '' : ' <em style="color:#b45309;">(tanpa JSON)</em>'}</td>
+          <td style="text-align:center;">${esc(item.aktifCount != null ? item.aktifCount : '-')} item</td>
+          <td style="text-align:center;"><span class="badge-src ${item.sumber === 'Google Sheet' ? 'sheet' : ''}">${esc(item.sumber || 'Lokal')}</span></td>
+          <td style="text-align:center;">
+            <div style="display:flex; gap:5px; justify-content:center; flex-wrap:wrap;">
+              <button class="btn btn-primary btn-sm" onclick="bukaRiwayat('${esc(item.id)}', 'preview')">👁️ Buka</button>
+              <button class="btn btn-outline btn-sm" onclick="bukaRiwayat('${esc(item.id)}', 'json')">JSON</button>
+              <button class="btn btn-danger btn-sm" onclick="hapusRiwayat('${esc(item.id)}')">Hapus</button>
+            </div>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function bukaRiwayat(id, targetTab) {
+      const list = readHistory();
+      const item = list.find(x => x.id === id);
+      if (!item) return;
+      if (item.tahunPelajaran) document.getElementById('inpTp').value = item.tahunPelajaran;
+      if (item.tanggalPengesahan) document.getElementById('inpTglSah').value = item.tanggalPengesahan;
+      if (item.ketuaKomite != null) document.getElementById('inpKomite').value = item.ketuaKomite;
+      if (item.namaPengawas != null) document.getElementById('inpPengawas').value = item.namaPengawas;
+      if (item.nipPengawas != null) document.getElementById('inpNipPengawas').value = item.nipPengawas;
+      if (item.visi != null) document.getElementById('inpVisi').value = item.visi;
+      if (Array.isArray(item.misi)) document.getElementById('inpMisi').value = item.misi.join('\n');
+      if (Array.isArray(item.agendaList) && item.agendaList.length) {
+        AGENDA_LIST = JSON.parse(JSON.stringify(item.agendaList));
+        renderAgendaTable();
+      }
+      if (item.prokerJson) {
+        PROKER_JSON = JSON.parse(JSON.stringify(item.prokerJson));
+        document.getElementById('txtJsonInput').value = JSON.stringify(PROKER_JSON, null, 2);
+      } else {
+        PROKER_JSON = null;
+        document.getElementById('txtJsonInput').value = '';
+      }
+      buildGeminiPrompt();
+      renderDocument();
+      switchTab(targetTab || 'preview');
+      showStatus(`Riwayat "${item.judul} (${item.tahunPelajaran})" berhasil dimuat.`);
+    }
+
+    function hapusRiwayat(id) {
+      if (!confirm('Hapus item riwayat ini dari browser?')) return;
+      const list = readHistory().filter(x => x.id !== id);
+      writeHistory(list);
+      renderHistoryTab();
+      showStatus('Item riwayat dihapus.');
+    }
+
+    function hapusSemuaRiwayat() {
+      if (!confirm('Kosongkan semua riwayat simpan lokal di browser ini? Data di Google Sheet tidak akan terhapus.')) return;
+      writeHistory([]);
+      renderHistoryTab();
+      showStatus('Semua riwayat lokal telah dikosongkan.');
     }
 
     function renderAgendaTable() {
@@ -502,7 +658,7 @@
         PROKER_JSON = parseCleanJson(raw);
         renderDocument();
         switchTab('preview');
-        showStatus('Berhasil! JSON dari Gemini telah ditata ke template A4 siap cetak. Jangan lupa klik "💾 Simpan ke Sheet".');
+        showStatus('Berhasil! JSON dari Gemini telah ditata ke template A4 siap cetak. Klik "💾 Simpan ke Sheet" untuk menyimpan & mencatat ke Riwayat.');
       } catch (e) {
         showStatus('JSON tidak valid: ' + e.message, true);
       }
@@ -721,7 +877,8 @@
           agendaList: AGENDA_LIST,
           prokerJson: PROKER_JSON
         }]);
-        showStatus(res.message || 'Tersimpan!');
+        catatRiwayat('Google Sheet');
+        showStatus((res.message || 'Tersimpan!') + ' Versi ini juga sudah dicatat di tab "4. Riwayat Simpan".');
       } catch (e) {
         showStatus('Gagal menyimpan: ' + e.message, true);
       }
@@ -729,6 +886,7 @@
 
     async function loadBundle() {
       renderAgendaTable();
+      renderHistoryTab();
       buildGeminiPrompt();
       try {
         showStatus('Menarik data otomatis dari Profil_Madrasah, Guru, Siswa & Kaldik...');
@@ -753,7 +911,6 @@
           AGENDA_LIST = st.agendaList;
           renderAgendaTable();
         }
-        // Muat kembali hasil JSON Gemini dari Sheet (jika ada) agar Tab 2 & Tab 3 langsung terisi otomatis
         if (st.prokerJson) {
           try {
             PROKER_JSON = typeof st.prokerJson === 'string' ? parseCleanJson(st.prokerJson) : st.prokerJson;
@@ -764,6 +921,7 @@
           }
         }
         buildGeminiPrompt();
+        renderHistoryTab();
         showStatus(st.prokerJson
           ? 'Siap! Data lembaga & hasil dokumen Proker terakhir berhasil dimuat ulang dari Sheet.'
           : 'Siap! Data lembaga sudah terhubung & Prompt otomatis ter-update.');

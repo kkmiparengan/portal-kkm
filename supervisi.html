@@ -1509,10 +1509,10 @@ ${jadwalTxt || '(Daftar guru akan dilampirkan otomatis oleh aplikasi)'}
 5. Gunakan array of strings untuk paragraf dan daftar poin.
 
 === ATURAN OUTPUT WAJIB (SANGAT PENTING) ===
-1. WAJIB membungkus seluruh output di dalam satu blok kode Markdown dengan awalan ```json dan akhiran ``` (agar muncul kotak kode dan tombol Copy).
-2. JANGAN menulis kalimat pembuka, penjelasan, atau penutup apa pun di luar blok ```json ... ```.
-3. Isi JSON harus valid dan langsung bisa di-parse oleh JSON.parse (gunakan tanda kutip ganda "", tidak boleh ada trailing comma, dan escape karakter khusus jika ada).
-4. JANGAN meringkas isi dengan "..." atau komentar seperti "// dst". Semua array wajib diisi lengkap dengan narasi panjang, formal, dan baku.
+1. WAJIB membungkus seluruh output di dalam SATU blok kode Markdown dengan awalan \`\`\`json dan akhiran \`\`\` (agar muncul kotak kode dan tombol Copy di layar).
+2. JANGAN menulis kalimat pembuka, penjelasan, atau penutup apa pun di luar blok \`\`\`json ... \`\`\`.
+3. Isi JSON harus valid dan langsung bisa di-parse oleh JSON.parse (gunakan tanda kutip ganda "", tidak boleh ada trailing comma, dan hindari tanda kutip ganda mentah di dalam teks).
+4. JANGAN meringkas isi dengan "...", "dst", atau komentar seperti "// lanjutan". Semua array wajib diisi penuh sesuai jumlah paragraf/poin yang diminta.
 
 Struktur JSON WAJIB:
 {

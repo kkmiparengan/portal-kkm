@@ -73,8 +73,6 @@
     .doc-table { width: 100%; border-collapse: collapse; font-size: 10.5pt; margin: 8px 0 12px; }
     .doc-table th, .doc-table td { border: 1px solid #000; padding: 5px 7px; vertical-align: top; }
     .doc-table th { background: #e2e8f0; text-align: center; font-weight: bold; }
-    .toc-row { display: flex; justify-content: space-between; border-bottom: 1px dotted #94a3b8; padding: 3px 0; font-size: 11.5pt; }
-    .toc-indent { padding-left: 20px; font-size: 11pt; }
     .page-foot { position: absolute; bottom: 10mm; left: 22mm; right: 20mm; text-align: center; font-size: 10pt; color: #334155; }
 
     @media print {
@@ -98,6 +96,7 @@
       <button class="btn btn-primary" onclick="switchTab('builder')">1. Edit Data, Program &amp; Live Prompt</button>
       <button class="btn btn-outline" onclick="switchTab('json')">2. Paste JSON Gemini</button>
       <button class="btn btn-primary" onclick="switchTab('preview'); renderDocument();">3. Pratinjau &amp; Cetak A4 (~20 Hal)</button>
+      <button class="btn btn-outline" onclick="loadBundle()">🔄 Tarik Ulang Data Sheet</button>
       <button class="btn btn-outline" onclick="simpanKeSheet()">💾 Simpan ke Sheet</button>
       <button class="btn btn-outline" onclick="window.print()">🖨️ Cetak / PDF</button>
     </div>
@@ -301,8 +300,7 @@
         namaPengawas: document.getElementById('inpPengawas').value.trim(),
         nipPengawas: document.getElementById('inpNipPengawas').value.trim() || '-',
         visi: document.getElementById('inpVisi').value.trim(),
-        misi: document.getElementById('inpMisi').value.split('
-').map(s => s.trim()).filter(Boolean),
+        misi: document.getElementById('inpMisi').value.split('\n').map(s => s.trim()).filter(Boolean),
         logoUrl: (BUNDLE && BUNDLE.identitas && BUNDLE.identitas.logoUrl) || ''
       };
     }
@@ -313,63 +311,67 @@
       const jmlSiswa = (BUNDLE && BUNDLE.lampiran && BUNDLE.lampiran.totalSiswa) ? BUNDLE.lampiran.totalSiswa : 0;
       const aktifAgenda = AGENDA_LIST.filter(a => a.aktif && a.nama.trim());
       const agendaText = aktifAgenda.length
-        ? aktifAgenda.map((a, i) => `  ${i + 1}. ${a.nama}${a.ket ? ' (' + a.ket + ')' : ''}`).join('
-')
+        ? aktifAgenda.map((a, i) => `  ${i + 1}. ${a.nama}${a.ket ? ' (' + a.ket + ')' : ''}`).join('\n')
         : '  (gunakan program standar MI terbaru Kemenag)';
 
-      const prompt = `Anda adalah konsultan manajemen pendidikan madrasah (Kemenag RI) spesialis jenjang MI (Madrasah Ibtidaiyah).
-Buatkan dokumen lengkap **Program Kerja Kepala Madrasah (MI)** Tahun Pelajaran ${d.tahunPelajaran} yang mendalam, operasional, formal, dan siap cetak setara **±20 halaman A4**.
+      const misiText = d.misi.length
+        ? d.misi.map((m, i) => `  ${i + 1}. ${m}`).join('\n')
+        : '  (rumuskan 5-6 misi MI yang selaras dengan visi)';
 
-DATA MADRASAH (terbaru dari aplikasi):
-- Yayasan: ${d.yayasan}
-- Nama Madrasah: ${d.namaMadrasah} (NSM: ${d.nsm || '-'}, NPSN: ${d.npsn || '-'})
-- Alamat: ${d.alamat || '-'}
-- Tahun Berdiri: ${d.tahunBerdiri}
-- Kepala Madrasah: ${d.kepalaMadrasah || '-'} (NIP: ${d.nipKepala})
-- Jumlah Guru/PTK: ${jmlGuru} orang | Jumlah Siswa Aktif: ${jmlSiswa} siswa
-- Visi: ${d.visi || '(rumuskan visi MI yang islami & berprestasi)'}
-- Misi:
-${d.misi.length ? d.misi.map((m, i) => `  ${i + 1}. ${m}`).join('
-') : '  (rumuskan 5-6 misi MI yang selaras dengan visi)'}
-
-PROGRAM / AGENDA PRIORITAS YANG WAJIB MASUK:
-${agendaText}
-
-ATURAN PENTING:
-1. Gunakan istilah & nomor SK/regulasi resmi terbaru jenjang **MI (Madrasah Ibtidaiyah)** Kemenag RI (BUKAN SD/SMP/Wakasek/OSIS/KTSP/RKAS — gunakan: Wakamad, KOM/Kurikulum Merdeka, e-RKAM, RDM, ANBK Kelas 5 MI, AM Kelas 6 MI, P5RA, dan **Kurikulum Berbasis Cinta / KBC**).
-2. Output WAJIB berupa **JSON murni** (tanpa teks di luar blok JSON) dengan skema persis berikut:
-
-{
-  "kata_pengantar": ["paragraf 1", "paragraf 2", "paragraf 3", "paragraf 4"],
-  "bab1": {
-    "latar_belakang_sejarah": ["paragraf 1...", "paragraf 2...", "paragraf 3..."],
-    "manfaat": ["poin 1...", "poin 2...", "poin 3..."],
-    "tujuan": ["poin 1...", "poin 2...", "poin 3..."],
-    "landasan_hukum": ["UU No. 20 Tahun 2003...", "PMA/KMA/SK Dirjen Pendis terbaru...", "dst (minimal 8 regulasi)"]
-  },
-  "bab2": {
-    "pengantar_visi": "paragraf pengantar...",
-    "visi": "teks visi",
-    "indikator_visi": ["indikator 1...", "dst (6-8 poin)"],
-    "misi": ["misi 1...", "dst (5-7 poin)"],
-    "tujuan_madrasah": ["tujuan 1...", "dst (7-10 poin)"]
-  },
-  "bab3": {
-    "sasaran": [{ "kategori": "1. Kurikulum dan Pembelajaran", "poin": ["..."] }],
-    "program": [{ "kategori": "1. Kurikulum dan Pembelajaran", "poin": ["..."] }],
-    "indikator_keberhasilan": [{ "kategori": "1. Kurikulum dan Pembelajaran", "poin": ["..."] }],
-    "kegiatan": [{ "kategori": "1. Kurikulum dan Pembelajaran", "poin": ["..."] }],
-    "jadwal_kegiatan": [{ "sasaran": "...", "program": "...", "smt1": true, "smt2": false }],
-    "penanggung_jawab": [{ "program": "...", "pj": "..." }]
-  },
-  "bab4": {
-    "simpulan": ["paragraf 1...", "paragraf 2..."],
-    "saran": ["paragraf 1...", "paragraf 2..."]
-  }
-}
-
-Pastikan \`sasaran\`, \`program\`, \`indikator_keberhasilan\`, dan \`kegiatan\` masing-masing memuat lengkap **9 kategori** (Kurikulum, Administrasi, Organisasi, Sarpras, Ketenagaan, Pembiayaan, Peserta Didik, Peran Serta Masyarakat, Lingkungan/KBC).
-Pastikan \`jadwal_kegiatan\` dan \`penanggung_jawab\` masing-masing berisi **30 sampai 40 baris** sesuai program prioritas di atas.`;
+      const prompt = [
+        'Anda adalah konsultan manajemen pendidikan madrasah (Kemenag RI) spesialis jenjang MI (Madrasah Ibtidaiyah).',
+        `Buatkan dokumen lengkap **Program Kerja Kepala Madrasah (MI)** Tahun Pelajaran ${d.tahunPelajaran} yang mendalam, operasional, formal, dan siap cetak setara **±20 halaman A4**.`,
+        '',
+        'DATA MADRASAH (terbaru dari aplikasi):',
+        `- Yayasan: ${d.yayasan}`,
+        `- Nama Madrasah: ${d.namaMadrasah} (NSM: ${d.nsm || '-'}, NPSN: ${d.npsn || '-'})`,
+        `- Alamat: ${d.alamat || '-'}`,
+        `- Tahun Berdiri: ${d.tahunBerdiri}`,
+        `- Kepala Madrasah: ${d.kepalaMadrasah || '-'} (NIP: ${d.nipKepala})`,
+        `- Jumlah Guru/PTK: ${jmlGuru} orang | Jumlah Siswa Aktif: ${jmlSiswa} siswa`,
+        `- Visi: ${d.visi || '(rumuskan visi MI yang islami & berprestasi)'}`,
+        '- Misi:',
+        misiText,
+        '',
+        'PROGRAM / AGENDA PRIORITAS YANG WAJIB MASUK:',
+        agendaText,
+        '',
+        'ATURAN PENTING:',
+        '1. Gunakan istilah & nomor SK/regulasi resmi terbaru jenjang **MI (Madrasah Ibtidaiyah)** Kemenag RI (BUKAN SD/SMP/Wakasek/OSIS/KTSP/RKAS — gunakan: Wakamad, KOM/Kurikulum Merdeka, e-RKAM, RDM, ANBK Kelas 5 MI, AM Kelas 6 MI, P5RA, dan **Kurikulum Berbasis Cinta / KBC**).',
+        '2. Output WAJIB berupa **JSON murni** (tanpa teks di luar blok JSON) dengan skema persis berikut:',
+        '',
+        '{',
+        '  "kata_pengantar": ["paragraf 1", "paragraf 2", "paragraf 3", "paragraf 4"],',
+        '  "bab1": {',
+        '    "latar_belakang_sejarah": ["paragraf 1...", "paragraf 2...", "paragraf 3..."],',
+        '    "manfaat": ["poin 1...", "poin 2...", "poin 3..."],',
+        '    "tujuan": ["poin 1...", "poin 2...", "poin 3..."],',
+        '    "landasan_hukum": ["UU No. 20 Tahun 2003...", "PMA/KMA/SK Dirjen Pendis terbaru...", "dst (minimal 8 regulasi)"]',
+        '  },',
+        '  "bab2": {',
+        '    "pengantar_visi": "paragraf pengantar...",',
+        '    "visi": "teks visi",',
+        '    "indikator_visi": ["indikator 1...", "dst (6-8 poin)"],',
+        '    "misi": ["misi 1...", "dst (5-7 poin)"],',
+        '    "tujuan_madrasah": ["tujuan 1...", "dst (7-10 poin)"]',
+        '  },',
+        '  "bab3": {',
+        '    "sasaran": [{ "kategori": "1. Kurikulum dan Pembelajaran", "poin": ["..."] }],',
+        '    "program": [{ "kategori": "1. Kurikulum dan Pembelajaran", "poin": ["..."] }],',
+        '    "indikator_keberhasilan": [{ "kategori": "1. Kurikulum dan Pembelajaran", "poin": ["..."] }],',
+        '    "kegiatan": [{ "kategori": "1. Kurikulum dan Pembelajaran", "poin": ["..."] }],',
+        '    "jadwal_kegiatan": [{ "sasaran": "...", "program": "...", "smt1": true, "smt2": false }],',
+        '    "penanggung_jawab": [{ "program": "...", "pj": "..." }]',
+        '  },',
+        '  "bab4": {',
+        '    "simpulan": ["paragraf 1...", "paragraf 2..."],',
+        '    "saran": ["paragraf 1...", "paragraf 2..."]',
+        '  }',
+        '}',
+        '',
+        'Pastikan `sasaran`, `program`, `indikator_keberhasilan`, dan `kegiatan` masing-masing memuat lengkap **9 kategori** (Kurikulum, Administrasi, Organisasi, Sarpras, Ketenagaan, Pembiayaan, Peserta Didik, Peran Serta Masyarakat, Lingkungan/KBC).',
+        'Pastikan `jadwal_kegiatan` dan `penanggung_jawab` masing-masing berisi **30 sampai 40 baris** sesuai program prioritas di atas.'
+      ].join('\n');
 
       const ta = document.getElementById('txtPrompt');
       if (ta) ta.value = prompt;
@@ -443,7 +445,6 @@ Pastikan \`jadwal_kegiatan\` dan \`penanggung_jawab\` masing-masing berisi **30 
         return;
       }
 
-      const lamp = (BUNDLE && BUNDLE.lampiran) || {};
       document.getElementById('tabPreview').innerHTML = `
         <div class="print-sheet cover">
           <div>
@@ -603,13 +604,16 @@ Pastikan \`jadwal_kegiatan\` dan \`penanggung_jawab\` masing-masing berisi **30 
         if (st.namaPengawas) document.getElementById('inpPengawas').value = st.namaPengawas;
         if (st.nipPengawas) document.getElementById('inpNipPengawas').value = st.nipPengawas;
         if (st.visi) document.getElementById('inpVisi').value = st.visi;
-        if (Array.isArray(st.misi) && st.misi.length) document.getElementById('inpMisi').value = st.misi.join('
-');
+        if (Array.isArray(st.misi) && st.misi.length) document.getElementById('inpMisi').value = st.misi.join('\n');
+        if (Array.isArray(st.agendaList) && st.agendaList.length) {
+          AGENDA_LIST = st.agendaList;
+          renderAgendaTable();
+        }
         buildGeminiPrompt();
-        showStatus('Siap! Data lembaga sudah terisi & Prompt otomatis ter-update.');
+        showStatus('Siap! Data lembaga sudah terhubung & Prompt otomatis ter-update.');
       } catch (e) {
         buildGeminiPrompt();
-        showStatus('Mode offline aktif: ' + e.message + ' — Silakan isi manual, Prompt tetap live otomatis.', true);
+        showStatus('Gagal terhubung ke Sheet lembaga: ' + e.message, true);
       }
     }
 

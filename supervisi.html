@@ -217,8 +217,21 @@
     .pk-cover-logo img { width: 100%; height: 100%; object-fit: contain; display: block; }
     .pk-cover-logo.no-logo { border: 1.5px dashed #cbd5e1; border-radius: 10px; color: #64748b; font-size: 11px; }
     .pk-cover-inst { font-size: 14pt; font-weight: 700; text-transform: uppercase; line-height: 1.45; }
-    .pk-h1 { text-align: center; font-size: 14pt; font-weight: 800; color: var(--primary-dark); margin: 0 0 14px 0; text-transform: uppercase; line-height: 1.3; }
-    .pk-h2 { font-size: 12pt; font-weight: 700; color: var(--primary-dark); margin: 16px 0 6px 0; }
+    .pk-h1 {
+      text-align: center; font-size: 14pt; font-weight: 800; color: #095c47;
+      margin: 0 0 16px 0; padding-bottom: 6px; border-bottom: 2px solid #0e7a5f;
+      text-transform: uppercase; line-height: 1.35;
+    }
+    .pk-h2 {
+      font-size: 12pt; font-weight: 700; color: #0e7a5f;
+      margin: 16px 0 6px 0;
+    }
+    .pk-sheet .sup-table thead th {
+      background: #0e7a5f !important; color: #ffffff !important; border-color: #095c47;
+    }
+    .pk-meta-table td.lbl {
+      width: 36%; font-weight: 700; background: #f0fdfa !important; color: #095c47;
+    }
     .pk-p { font-size: 12pt; text-align: justify; margin: 0 0 10px 0; text-indent: 28px; }
     .pk-list { font-size: 12pt; margin: 6px 0 12px 26px; padding: 0; }
     .pk-list li { margin-bottom: 5px; text-align: justify; }
@@ -239,9 +252,13 @@
 
     @page {
       size: A4 portrait;
-      margin: 15mm 16mm 15mm 16mm;
+      margin: 18mm 18mm 18mm 28mm; /* Margin kiri 28mm (2,8 cm) aman untuk jilid */
     }
     @media print {
+      * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
       body { background: #ffffff; padding: 0; margin: 0; font-size: 12pt; }
       .no-print, nav.top-nav, .sup-sub-bar, .sup-report-toolbar { display: none !important; }
       .app-container { max-width: 100%; margin: 0; padding: 0; }
@@ -252,7 +269,7 @@
       .pk-sheet { font-size: 12pt !important; line-height: 1.6 !important; }
       .pk-sheet .sup-table { font-size: 10.5pt !important; }
       .pk-cover {
-        height: 262mm;
+        height: 256mm;
         page-break-after: always; break-after: page;
         margin: 0;
       }

@@ -316,6 +316,7 @@
         </div>
         <div class="actions">
           <button type="button" class="btn btn-primary" onclick="simpanHasilSupervisi()">💾 Simpan Penilaian Supervisi</button>
+          <button type="button" class="btn btn-outline" onclick="initSupervisiData()">🔄 Muat Ulang Data Guru & Sheet</button>
         </div>
         <div id="sup-status" class="status-msg"></div>
       </div>
@@ -485,16 +486,25 @@
   </main>
 
   <script>
-    // ================= TENANT ID DARI doGet() / URL / LOCALSTORAGE =================
+    // ================= TENANT ID DARI doGet() / URL / LOCALSTORAGE / SESSIONSTORAGE =================
     const SERVER_TENANT_ID = "<?= typeof tenantId !== 'undefined' ? tenantId : '' ?>";
+
     function getActiveTenantId() {
-      if (SERVER_TENANT_ID && !SERVER_TENANT_ID.includes('<?=')) return SERVER_TENANT_ID.trim();
+      if (SERVER_TENANT_ID && !SERVER_TENANT_ID.includes('<?=')) {
+        return SERVER_TENANT_ID.trim();
+      }
       try {
         const sp = new URLSearchParams(window.location.search);
         const fromUrl = sp.get('tenant') || sp.get('tenantId') || sp.get('idSheet') || '';
         if (fromUrl) return fromUrl.trim();
-        const fromLs = localStorage.getItem('tenantId') || localStorage.getItem('idSheet') || localStorage.getItem('activeTenantId') || '';
-        if (fromLs) return fromLs.trim();
+
+        const keys = ['idSheet', 'tenantId', 'activeTenantId', 'ACTIVE_TENANT_ID'];
+        for (const k of keys) {
+          const v1 = localStorage.getItem(k);
+          if (v1) return v1.trim();
+          const v2 = sessionStorage.getItem(k);
+          if (v2) return v2.trim();
+        }
       } catch (e) {}
       return '';
     }
@@ -530,8 +540,7 @@
       proker: {}
     };
 
-    // ================= HELPER GAS SESUAI gs revisi.txt =================
-    // Signature backend: runTenantAction(tenantId, funcName, args)
+    // ================= HELPER GAS REVISI (MULTI-TENANT + FALLBACK AMAN) =================
     function gasCall(fnName, payload, onOk, onErr) {
       const fail = (err) => {
         const msg = err && err.message ? err.message : String(err);
@@ -539,23 +548,31 @@
         if (onErr) onErr(msg);
       };
 
-      const tenantId = getActiveTenantId();
-      if (!tenantId) {
-        fail('Tenant ID tidak ditemukan. Buka halaman ini melalui login Portal KKM atau tambahkan &tenant=ID_SHEET pada URL.');
+      if (!(window.google && google.script && google.script.run)) {
+        fail('google.script.run tidak tersedia (buka dari URL Web App Apps Script).');
         return;
       }
 
+      const tenantId = getActiveTenantId();
       const args = (payload === null || payload === undefined)
         ? []
         : (Array.isArray(payload) ? payload : [payload]);
 
-      if (window.google && google.script && google.script.run) {
+      if (tenantId) {
         google.script.run
           .withSuccessHandler(onOk)
           .withFailureHandler(fail)
           .runTenantAction(tenantId, fnName, args);
       } else {
-        fail('google.script.run tidak tersedia (buka dari URL Web App Apps Script).');
+        // Fallback jika dibuka langsung tanpa ?tenant= (pakai sheet master/aktif)
+        const runner = google.script.run
+          .withSuccessHandler(onOk)
+          .withFailureHandler(fail);
+        if (typeof runner[fnName] === 'function') {
+          runner[fnName].apply(runner, args);
+        } else {
+          fail('Tenant ID tidak ditemukan dan fungsi ' + fnName + ' tidak dapat dipanggil langsung.');
+        }
       }
     }
 
@@ -615,6 +632,9 @@
     function initSupervisiData() {
       renderInstrumenTable();
       document.getElementById('sup-tanggal').value = new Date().toISOString().split('T')[0];
+
+      const tId = getActiveTenantId();
+      setMsg('sup-status', '⏳ Menghubungkan ke Google Sheets' + (tId ? ' (Tenant: ' + tId.slice(0, 8) + '...)' : '') + '...');
 
       gasCall('getSupervisiData', null, function(res) {
         if (res && res.ok) {

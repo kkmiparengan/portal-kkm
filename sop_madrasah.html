@@ -4,9 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>SOP Madrasah Builder (MI) - Portal KKM</title>
-  <link rel="preconnect" href="[https://fonts.googleapis.com](https://fonts.googleapis.com)">
-  <link rel="preconnect" href="[https://fonts.gstatic.com](https://fonts.gstatic.com)" crossorigin>
-  <link href="[https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap](https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap)" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <script src="js/api.js"></script>
   <style>
     :root {
@@ -22,7 +22,6 @@
       --accent: #0284c7;
       --accent-soft: #e0f2fe;
       --danger: #dc2626;
-      --danger-soft: #fee2e2;
       --radius-lg: 14px;
       --radius-md: 10px;
       --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06);
@@ -285,7 +284,7 @@
       </button>
       <button type="button" class="step-tab" data-step="2" onclick="goStep(2)">
         <div class="step-num">2</div>
-        <div class="step-info"><b>Prompt Gemini</b><span>Rinci &amp; wajib JSON</span></div>
+        <div class="step-info"><b>Prompt Gemini</b><span>Rinci &amp; blok kode JSON</span></div>
       </button>
       <button type="button" class="step-tab" data-step="3" onclick="goStep(3)">
         <div class="step-num">3</div>
@@ -331,18 +330,18 @@
     <section id="step-2" class="card card-panel no-print">
       <div class="card-head">
         <div>
-          <h2>2. Prompt Konsultan Mutu MI (Wajib Keluaran JSON)</h2>
-          <p>Prompt ini sudah memerintahkan Gemini berperan sebagai Konsultan Penjaminan Mutu MI dan <b>hanya mengeluarkan JSON murni</b>.</p>
+          <h2>2. Prompt Konsultan Mutu MI (Wajib Blok Kode JSON)</h2>
+          <p>Prompt ini memerintahkan Gemini berperan sebagai Konsultan Penjaminan Mutu MI dan mengeluarkan <b>satu blok kode JSON siap salin</b>.</p>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
           <button type="button" class="btn btn-info btn-sm" onclick="buildGeminiPrompt()">↻ Refresh Prompt</button>
           <button type="button" class="btn btn-sm" onclick="copyPrompt()">📋 Salin Prompt</button>
-          <button type="button" class="btn btn-dark btn-sm" onclick="window.open('[https://gemini.google.com](https://gemini.google.com)', '_blank')">Buka Gemini ↗</button>
+          <button type="button" class="btn btn-dark btn-sm" onclick="openGemini()">Buka Gemini ↗</button>
         </div>
       </div>
 
       <div class="callout">
-        <b>Cara pakai:</b> Klik <b>Salin Prompt</b> → Buka Gemini → Tempel &amp; kirim → Salin seluruh blok JSON yang dihasilkan Gemini → Lanjut ke <b>Langkah 3</b>.
+        <b>Cara pakai:</b> Klik <b>Salin Prompt</b> → Klik <b>Buka Gemini ↗</b> → Tempel &amp; kirim → Klik tombol <b>Salin kode</b> pada kotak JSON hasil Gemini → Lanjut ke <b>Langkah 3</b>.
       </div>
 
       <textarea id="promptBox" class="mono" readonly></textarea>
@@ -358,7 +357,7 @@
       <div class="card-head">
         <div>
           <h2>3. Tempel atau Upload JSON Hasil Gemini</h2>
-          <p>Sistem akan otomatis membersihkan tanda backtick (<code>```json</code>) jika terbawa saat Anda menyalin dari Gemini.</p>
+          <p>Sistem otomatis membersihkan tanda backtick (<code>```json</code>) jika terbawa saat Anda menyalin dari Gemini.</p>
         </div>
       </div>
 
@@ -373,7 +372,7 @@
         <input type="file" id="jsonFile" accept=".json,.txt" onchange="handleJsonFile(event)" />
       </div>
 
-      <textarea id="jsonInput" class="mono light" oninput="liveValidateJson()" placeholder='Tempel JSON murni dari Gemini di sini, contoh: { "meta": { ... }, "daftar_sop": [ ... ] }'></textarea>
+      <textarea id="jsonInput" class="mono light" oninput="liveValidateJson()" placeholder='Tempel JSON dari Gemini di sini, contoh: { "meta": { ... }, "daftar_sop": [ ... ] }'></textarea>
 
       <div class="btn-row" style="justify-content:space-between;">
         <button type="button" class="btn btn-outline" onclick="goStep(2)">← Kembali</button>
@@ -385,7 +384,7 @@
     </section>
 
     <!-- LANGKAH 4: PREVIEW A4 & RIWAYAT -->
-    <section id="step-4" class="card-panel active" style="display:none;">
+    <section id="step-4" class="card-panel" style="display:none;">
       <div class="card no-print">
         <div class="card-head">
           <div>
@@ -433,6 +432,10 @@
     let currentLogoUrl = '';
     let currentSopList = [];
     let currentIdSop = '';
+
+    function openGemini() {
+      window.open('[https://gemini.google.com/app](https://gemini.google.com/app)', '_blank', 'noopener,noreferrer');
+    }
 
     function setLoading(show, title, sub) {
       const el = document.getElementById('loadingOverlay');
@@ -572,9 +575,9 @@
         `- Berikan kata_pengantar yang profesional dari Kepala Madrasah di bagian meta.`,
         ``,
         `ATURAN OUTPUT SANGAT PENTING (WAJIB DIPATUHI):`,
-        `1. Keluaran WAJIB berupa JSON MURNI yang valid (siap di-parse oleh JSON.parse()).`,
-        `2. DILARANG menulis teks pengantar, penjelasan, atau penutup apa pun sebelum atau sesudah JSON.`,
-        `3. DILARANG membungkus JSON dengan markdown code fence (\`\`\`json atau \`\`\`).`,
+        `1. Keluaran WAJIB berupa JSON yang valid (siap di-parse oleh JSON.parse()).`,
+        `2. DILARANG menulis teks pengantar, penjelasan, atau penutup apa pun sebelum atau sesudah blok kode JSON.`,
+        `3. WAJIB membungkus seluruh JSON di dalam satu markdown code block \`\`\`json ... \`\`\` agar mudah disalin dengan 1 klik.`,
         `4. Gunakan tanda kutip ganda (") untuk semua key dan string, dan pastikan TIDAK ada trailing comma di akhir array/objek.`,
         ``,
         `STRUKTUR JSON YANG WAJIB DIIKUTI:`,

@@ -3,51 +3,91 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Program Kerja Kepala Madrasah (MI)</title>
+  <title>Program Kerja Kepala Madrasah (MI) — Live Prompt &amp; JSON Builder</title>
   <style>
-    :root { --primary: #0f766e; --dark: #0f172a; --muted: #64748b; --border: #cbd5e1; --bg: #f1f5f9; }
+    :root { --primary: #0f766e; --primary-dark: #115e59; --dark: #0f172a; --muted: #64748b; --border: #cbd5e1; --bg: #f1f5f9; }
     * { box-sizing: border-box; font-family: 'Segoe UI', Arial, sans-serif; }
     body { margin: 0; background: var(--bg); color: var(--dark); }
     .topbar { background: var(--primary); color: #fff; padding: 12px 20px; display: flex; justify-content: space-between; align-items: center; }
-    .topbar a { color: #fff; text-decoration: none; font-size: 14px; background: rgba(255,255,255,0.18); padding: 6px 12px; border-radius: 6px; }
-    .container { max-width: 1120px; margin: 16px auto; padding: 0 16px; }
-    .card { background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 16px; margin-bottom: 16px; }
+    .topbar a { color: #fff; text-decoration: none; font-size: 13px; background: rgba(255,255,255,0.18); padding: 6px 12px; border-radius: 6px; }
+    .container { max-width: 1180px; margin: 16px auto; padding: 0 16px; }
+    .card { background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 16px; margin-bottom: 16px; box-shadow: 0 1px 3px rgba(0,0,0,0.04); }
     .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
-    .btn { border: none; border-radius: 6px; padding: 9px 14px; font-weight: 600; cursor: pointer; font-size: 13px; }
+    .btn { border: none; border-radius: 6px; padding: 9px 14px; font-weight: 600; cursor: pointer; font-size: 13px; display: inline-flex; align-items: center; gap: 6px; }
+    .btn-sm { padding: 5px 10px; font-size: 12px; }
     .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-dark); }
     .btn-outline { background: #fff; color: var(--primary); border: 1px solid var(--primary); }
+    .btn-amber { background: #d97706; color: #fff; }
     .btn-danger { background: #dc2626; color: #fff; }
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
     label { font-size: 12px; font-weight: 600; color: var(--muted); display: block; margin-bottom: 4px; }
     input, textarea, select { width: 100%; padding: 8px 10px; border: 1px solid var(--border); border-radius: 6px; font-size: 13px; margin-bottom: 10px; }
+    textarea.mono { font-family: Consolas, Monaco, monospace; font-size: 12px; background: #f8fafc; line-height: 1.45; }
     table { width: 100%; border-collapse: collapse; font-size: 12px; }
-    th, td { border: 1px solid #334155; padding: 6px 8px; vertical-align: top; }
-    th { background: #e2e8f0; text-align: left; }
-    .status { font-size: 13px; padding: 8px 12px; border-radius: 6px; background: #e0f2fe; color: #0369a1; margin-bottom: 12px; display: none; }
+    th, td { border: 1px solid #cbd5e1; padding: 6px 8px; vertical-align: middle; }
+    th { background: #f1f5f9; text-align: left; }
+    .status { font-size: 13px; padding: 10px 14px; border-radius: 6px; margin-bottom: 12px; display: none; font-weight: 500; }
+    .badge-live { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; background: #dcfce7; color: #166534; }
+    .step-title { font-size: 15px; font-weight: 700; margin: 0 0 6px; color: var(--primary-dark); display: flex; align-items: center; gap: 8px; }
+    .hint { font-size: 12px; color: var(--muted); margin: 0 0 10px; }
+    .split-layout { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 16px; align-items: start; }
+    @media (max-width: 960px) { .split-layout { grid-template-columns: 1fr; } }
 
     /* AREA CETAK A4 */
-    .print-sheet { background: #fff; width: 210mm; min-height: 297mm; margin: 0 auto 18px; padding: 18mm 18mm; box-shadow: 0 2px 10px rgba(0,0,0,0.08); page-break-after: always; font-family: 'Times New Roman', serif; line-height: 1.45; }
-    .print-sheet * { font-family: 'Times New Roman', serif; }
-    .cover { text-align: center; display: flex; flex-direction: column; justify-content: space-between; min-height: 255mm; }
-    .cover img { width: 95px; height: 95px; object-fit: contain; margin: 16px auto; }
-    .kop { border-bottom: 3px double #000; padding-bottom: 8px; margin-bottom: 14px; display: flex; align-items: center; gap: 12px; text-align: center; }
-    .kop img { width: 62px; height: 62px; object-fit: contain; }
+    .print-sheet {
+      background: #fff;
+      width: 210mm;
+      min-height: 297mm;
+      margin: 0 auto 18px;
+      padding: 18mm 20mm 18mm 22mm;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+      page-break-after: always;
+      font-family: 'Times New Roman', Times, serif;
+      font-size: 12pt;
+      line-height: 1.5;
+      color: #000;
+      position: relative;
+    }
+    .print-sheet * { font-family: 'Times New Roman', Times, serif; }
+    .print-sheet p { text-align: justify; margin: 6px 0 8px; }
+    .print-sheet ol, .print-sheet ul { margin: 4px 0 8px 20px; padding: 0; }
+    .print-sheet li { margin-bottom: 4px; text-align: justify; }
+    .cover { text-align: center; display: flex; flex-direction: column; justify-content: space-between; min-height: 255mm; border: 3px double #0f766e; padding: 18mm 12mm; }
+    .cover img { width: 110px; height: 110px; object-fit: contain; margin: 18px auto; }
+    .cover h1 { font-size: 22pt; letter-spacing: 0.5px; margin: 8px 0; line-height: 1.3; }
+    .cover h2 { font-size: 16pt; margin: 4px 0; }
+    .cover h3 { font-size: 13pt; margin: 4px 0; font-weight: bold; }
+    .kop { border-bottom: 3px double #000; padding-bottom: 8px; margin-bottom: 16px; display: flex; align-items: center; gap: 12px; text-align: center; }
+    .kop img { width: 64px; height: 64px; object-fit: contain; }
     .kop-text { flex: 1; }
-    .kop-text h4, .kop-text p { margin: 1px 0; }
+    .kop-text h4, .kop-text h3, .kop-text p { margin: 1px 0; text-align: center; }
+    .kop-text h3 { font-size: 14pt; }
+    .kop-text h4 { font-size: 11pt; }
+    .kop-text p { font-size: 9.5pt; }
+    h2.bab { text-align: center; font-size: 14pt; margin: 0 0 14px; text-transform: uppercase; line-height: 1.35; }
+    h3.sub { font-size: 12pt; margin: 14px 0 6px; font-weight: bold; }
+    h4.sub2 { font-size: 11.5pt; margin: 10px 0 4px; font-weight: bold; }
     .ttd-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 28px; text-align: center; }
-    h2.bab { text-align: center; font-size: 16px; margin: 0 0 12px; text-transform: uppercase; }
-    h3.sub { font-size: 14px; margin: 12px 0 6px; }
+    .doc-table { width: 100%; border-collapse: collapse; font-size: 10.5pt; margin: 8px 0 12px; }
+    .doc-table th, .doc-table td { border: 1px solid #000; padding: 5px 7px; vertical-align: top; }
+    .doc-table th { background: #e2e8f0; text-align: center; font-weight: bold; }
+    .toc-row { display: flex; justify-content: space-between; border-bottom: 1px dotted #94a3b8; padding: 3px 0; font-size: 11.5pt; }
+    .toc-indent { padding-left: 20px; font-size: 11pt; }
+    .page-foot { position: absolute; bottom: 10mm; left: 22mm; right: 20mm; text-align: center; font-size: 10pt; color: #334155; }
+
     @media print {
       body { background: #fff; }
       .no-print { display: none !important; }
       .container { max-width: none; margin: 0; padding: 0; }
-      .print-sheet { box-shadow: none; margin: 0; width: auto; min-height: auto; padding: 12mm 14mm; page-break-after: always; }
+      .print-sheet { box-shadow: none; margin: 0; width: auto; min-height: 297mm; padding: 14mm 16mm 14mm 18mm; page-break-after: always; }
     }
   </style>
 </head>
 <body>
   <div class="topbar no-print">
-    <strong>Portal KKM MI — Program Kerja Kepala Madrasah</strong>
+    <strong>Portal KKM MI — Program Kerja Kepala Madrasah (Live Prompt Builder)</strong>
     <a href="index.html">← Kembali ke Beranda</a>
   </div>
 
@@ -55,69 +95,105 @@
     <div id="statusBox" class="status no-print"></div>
 
     <div class="tabs no-print">
-      <button class="btn btn-primary" onclick="switchTab('editor')">1. Editor &amp; Ceklis KBC</button>
-      <button class="btn btn-outline" onclick="switchTab('preview'); renderPrintDocument();">2. Pratinjau &amp; Cetak A4</button>
-      <button class="btn btn-primary" onclick="simpanProker()">Simpan ke Sheet</button>
+      <button class="btn btn-primary" onclick="switchTab('builder')">1. Edit Data, Program &amp; Live Prompt</button>
+      <button class="btn btn-outline" onclick="switchTab('json')">2. Paste JSON Gemini</button>
+      <button class="btn btn-primary" onclick="switchTab('preview'); renderDocument();">3. Pratinjau &amp; Cetak A4 (~20 Hal)</button>
+      <button class="btn btn-outline" onclick="simpanKeSheet()">💾 Simpan ke Sheet</button>
       <button class="btn btn-outline" onclick="window.print()">🖨️ Cetak / PDF</button>
-      <button class="btn btn-danger" onclick="resetDefault()">Reset Template</button>
     </div>
 
-    <!-- TAB EDITOR -->
-    <div id="tabEditor" class="no-print">
-      <div class="card">
-        <div class="grid-2">
-          <div>
-            <label>Tahun Pelajaran</label>
-            <input id="inpTp" placeholder="2026/2027" />
-          </div>
-          <div>
-            <label>Tanggal Pengesahan</label>
-            <input id="inpTglSah" type="date" />
-          </div>
-          <div>
-            <label>Nama Ketua Komite Madrasah</label>
-            <input id="inpKomite" placeholder="Nama lengkap Ketua Komite" />
-          </div>
-          <div>
-            <label>Nama &amp; NIP Pengawas Madrasah</label>
-            <div style="display:flex; gap:6px;">
-              <input id="inpPengawas" placeholder="Nama Pengawas" />
-              <input id="inpNipPengawas" placeholder="NIP Pengawas" />
+    <!-- TAB 1: SPLIT LAYOUT (EDITOR KIRI + LIVE PROMPT KANAN) -->
+    <div id="tabBuilder" class="no-print">
+      <div class="split-layout">
+        <!-- KIRI: DATA LEMBAGA + DAFTAR PROGRAM -->
+        <div>
+          <div class="card">
+            <div class="step-title">Data Lembaga <span class="badge-live">Auto-sync Prompt</span></div>
+            <p class="hint">Setiap kali kamu mengubah isian di bawah ini, <b>Prompt Gemini di sebelah kanan langsung berubah otomatis</b>.</p>
+            <div class="grid-3">
+              <div><label>Tahun Pelajaran</label><input id="inpTp" value="2026/2027" oninput="buildGeminiPrompt()" /></div>
+              <div><label>Tanggal Pengesahan</label><input id="inpTglSah" type="date" oninput="buildGeminiPrompt()" /></div>
+              <div><label>Tahun Berdiri</label><input id="inpThnBerdiri" value="1987" oninput="buildGeminiPrompt()" /></div>
             </div>
+            <div class="grid-2">
+              <div><label>Nama Yayasan</label><input id="inpYayasan" placeholder="YAYASAN ..." oninput="buildGeminiPrompt()" /></div>
+              <div><label>Nama Madrasah (MI)</label><input id="inpNamaMadrasah" placeholder="MI ..." oninput="buildGeminiPrompt()" /></div>
+              <div><label>NSM</label><input id="inpNsm" placeholder="NSM" oninput="buildGeminiPrompt()" /></div>
+              <div><label>NPSN</label><input id="inpNpsn" placeholder="NPSN" oninput="buildGeminiPrompt()" /></div>
+            </div>
+            <label>Alamat Lengkap</label>
+            <input id="inpAlamat" placeholder="Jl. ... Desa ... Kec. ... Kab. ..." oninput="buildGeminiPrompt()" />
+            <div class="grid-2">
+              <div><label>Nama Kepala Madrasah</label><input id="inpKamad" oninput="buildGeminiPrompt()" /></div>
+              <div><label>NIP Kepala Madrasah</label><input id="inpNipKamad" placeholder="- jika non-PNS" oninput="buildGeminiPrompt()" /></div>
+              <div><label>Nama Ketua Komite</label><input id="inpKomite" oninput="buildGeminiPrompt()" /></div>
+              <div><label>Nama Pengawas Madrasah</label><input id="inpPengawas" oninput="buildGeminiPrompt()" /></div>
+            </div>
+            <label>NIP Pengawas</label>
+            <input id="inpNipPengawas" oninput="buildGeminiPrompt()" />
+            <label>Visi Madrasah</label>
+            <textarea id="inpVisi" rows="2" placeholder="Otomatis dari Profil_Madrasah" oninput="buildGeminiPrompt()"></textarea>
+            <label>Misi Madrasah (1 baris = 1 misi)</label>
+            <textarea id="inpMisi" rows="4" placeholder="Otomatis dari Profil_Madrasah" oninput="buildGeminiPrompt()"></textarea>
+          </div>
+
+          <div class="card">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+              <div class="step-title" style="margin:0;">Daftar Program &amp; Agenda <span class="badge-live">Live</span></div>
+              <button class="btn btn-outline btn-sm" onclick="tambahAgenda()">+ Tambah Program</button>
+            </div>
+            <p class="hint">Centang/ubah/tambah program di sini. Hanya program yang <b>dicentang</b> yang otomatis dimasukkan ke dalam Prompt Gemini.</p>
+            <table>
+              <thead>
+                <tr>
+                  <th style="width:36px; text-align:center;">✔</th>
+                  <th>Nama Program / Agenda Madrasah</th>
+                  <th style="width:130px;">Keterangan / SK</th>
+                  <th style="width:40px;"></th>
+                </tr>
+              </thead>
+              <tbody id="tbodyAgenda"></tbody>
+            </table>
           </div>
         </div>
-        <label>Visi Madrasah</label>
-        <textarea id="inpVisi" rows="2"></textarea>
-        <label>Misi Madrasah (satu baris satu misi)</label>
-        <textarea id="inpMisi" rows="5"></textarea>
-      </div>
 
-      <div class="card">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-          <strong>Matriks 8 SNP + Kurikulum Berbasis Cinta (KBC)</strong>
-          <button class="btn btn-outline" onclick="tambahBarisMatriks()">+ Tambah Program</button>
+        <!-- KANAN: LIVE PROMPT GEMINI -->
+        <div class="card" style="position:sticky; top:14px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
+            <div class="step-title" style="margin:0;">Live Prompt untuk Gemini</div>
+            <button class="btn btn-amber btn-sm" onclick="copyPrompt()">📋 Copy Prompt</button>
+          </div>
+          <p class="hint">Prompt ini <b>otomatis mengikuti</b> semua perubahan data lembaga, visi/misi, dan program di sebelah kiri.</p>
+          <textarea id="txtPrompt" class="mono" rows="28" readonly></textarea>
+          <div style="display:flex; justify-content:space-between; align-items:center; font-size:11px; color:#64748b;">
+            <span id="promptMeta">Otomatis diperbarui</span>
+            <button class="btn btn-outline btn-sm" onclick="buildGeminiPrompt()">🔄 Refresh Manual</button>
+          </div>
         </div>
-        <table>
-          <thead>
-            <tr>
-              <th style="width:42px; text-align:center;">Aktif</th>
-              <th style="width:160px;">Standar (SNP)</th>
-              <th>Program &amp; Kegiatan Utama</th>
-              <th style="width:160px;">Target / Sasaran</th>
-              <th style="width:120px;">Waktu</th>
-              <th style="width:130px;">Penanggung Jawab</th>
-            </tr>
-          </thead>
-          <tbody id="tbodyMatriksEditor"></tbody>
-        </table>
       </div>
     </div>
 
-    <!-- TAB PRATINJAU CETAK -->
+    <!-- TAB 2: PASTE JSON GEMINI -->
+    <div id="tabJson" class="no-print" style="display:none;">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+          <div>
+            <div class="step-title" style="margin:0;">Langkah 2 — Tempel JSON Hasil Gemini</div>
+            <p class="hint" style="margin:2px 0 0;">Setelah prompt disalin dan dijalankan di Gemini, tempel output JSON-nya di sini (tanda <code>```json</code> otomatis dibersihkan).</p>
+          </div>
+          <div style="display:flex; gap:8px;">
+            <button class="btn btn-primary" onclick="applyJsonFromGemini()">✨ Terapkan &amp; Tata Template A4</button>
+            <button class="btn btn-danger" onclick="document.getElementById('txtJsonInput').value=''">Bersihkan</button>
+          </div>
+        </div>
+        <textarea id="txtJsonInput" class="mono" rows="22" placeholder="Tempel JSON hasil Gemini di sini..."></textarea>
+      </div>
+    </div>
+
+    <!-- TAB 3: PRATINJAU CETAK A4 -->
     <div id="tabPreview" style="display:none;"></div>
   </div>
 
-  <!-- Hubungkan ke api.js (dengan fallback otomatis jika api.js belum terunggah / 404) -->
   <script src="api.js"></script>
   <script>
     const FALLBACK_GAS_API_URL = "https://script.google.com/macros/s/AKfycbwCA4qn25IZDHRD-oIeFz7fZJiICa2W2PK4PF4tLSABCaL61aBv4c5QjMf2mdlTamIv/exec";
@@ -127,15 +203,11 @@
         try { return localStorage.getItem('KKM_TENANT_ID') || ''; } catch (e) { return ''; }
       };
     }
-
     if (typeof window.wajibLogin !== 'function') {
       window.wajibLogin = function() {
-        if (!window.getTenantId()) {
-          window.location.href = 'index.html';
-        }
+        if (!window.getTenantId()) window.location.href = 'index.html';
       };
     }
-
     if (typeof window.callBackend !== 'function') {
       window.callBackend = async function(namaFungsi, args) {
         const res = await fetch(FALLBACK_GAS_API_URL, {
@@ -148,9 +220,7 @@
           })
         });
         const json = await res.json();
-        if (!json.ok) {
-          throw new Error(json.error || 'Terjadi kesalahan pada server.');
-        }
+        if (!json.ok) throw new Error(json.error || 'Terjadi kesalahan pada server.');
         return json.data;
       };
     }
@@ -158,6 +228,16 @@
     wajibLogin();
 
     let BUNDLE = null;
+    let PROKER_JSON = null;
+    let AGENDA_LIST = [
+      { aktif: true, nama: 'Implementasi Kurikulum Merdeka & KOM', ket: 'KMA 450/2024' },
+      { aktif: true, nama: 'Integrasi Kurikulum Berbasis Cinta (KBC)', ket: 'Program Kemenag' },
+      { aktif: true, nama: 'Proyek P5RA (Pancasila & Rahmatan lil Alamin)', ket: 'Terjadwal' },
+      { aktif: true, nama: 'Persiapan ANBK Kelas 5 MI & AM Kelas 6 MI', ket: 'Asesmen' },
+      { aktif: true, nama: 'Digitalisasi RDM, EMIS, SIMPATIKA & e-RKAM', ket: 'Tata Kelola' },
+      { aktif: true, nama: 'Madrasah BERSERI, Ramah Anak & Anti-Bullying', ket: 'Budaya' },
+      { aktif: true, nama: 'Pembiasaan Sholat Dhuha, BTQ & Tahfidz Juz 30', ket: 'Keagamaan' }
+    ];
 
     function showStatus(msg, isErr) {
       const el = document.getElementById('statusBox');
@@ -168,277 +248,368 @@
     }
 
     function switchTab(name) {
-      document.getElementById('tabEditor').style.display = name === 'editor' ? 'block' : 'none';
+      document.getElementById('tabBuilder').style.display = name === 'builder' ? 'block' : 'none';
+      document.getElementById('tabJson').style.display = name === 'json' ? 'block' : 'none';
       document.getElementById('tabPreview').style.display = name === 'preview' ? 'block' : 'none';
     }
 
-    function fillEditor(data) {
-      const st = data.state || {};
-      document.getElementById('inpTp').value = (data.identitas && data.identitas.tahunPelajaran) || '2026/2027';
-      document.getElementById('inpTglSah').value = st.tanggalPengesahan || '';
-      document.getElementById('inpKomite').value = st.ketuaKomite || '';
-      document.getElementById('inpPengawas').value = st.namaPengawas || '';
-      document.getElementById('inpNipPengawas').value = st.nipPengawas || '';
-      document.getElementById('inpVisi').value = st.visi || '';
-      document.getElementById('inpMisi').value = (st.misi || []).join('\n');
-      renderMatriksEditor(st.matriks || []);
+    function esc(s) {
+      return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     }
 
-    function renderMatriksEditor(list) {
-      const tb = document.getElementById('tbodyMatriksEditor');
+    function renderAgendaTable() {
+      const tb = document.getElementById('tbodyAgenda');
       tb.innerHTML = '';
-      list.forEach((item, idx) => {
+      AGENDA_LIST.forEach((item, i) => {
         const tr = document.createElement('tr');
         tr.innerHTML = `
-          <td style="text-align:center;"><input type="checkbox" ${item.aktif ? 'checked' : ''} onchange="BUNDLE.state.matriks[${idx}].aktif = this.checked" /></td>
-          <td><input value="${esc(item.standar)}" onchange="BUNDLE.state.matriks[${idx}].standar = this.value" /></td>
-          <td><textarea rows="2" onchange="BUNDLE.state.matriks[${idx}].program = this.value">${esc(item.program)}</textarea></td>
-          <td><textarea rows="2" onchange="BUNDLE.state.matriks[${idx}].target = this.value">${esc(item.target)}</textarea></td>
-          <td><input value="${esc(item.waktu)}" onchange="BUNDLE.state.matriks[${idx}].waktu = this.value" /></td>
-          <td><input value="${esc(item.pj)}" onchange="BUNDLE.state.matriks[${idx}].pj = this.value" /></td>
+          <td style="text-align:center;"><input type="checkbox" ${item.aktif ? 'checked' : ''} style="margin:0;" onchange="AGENDA_LIST[${i}].aktif=this.checked; buildGeminiPrompt();" /></td>
+          <td><input value="${esc(item.nama)}" style="margin:0;" oninput="AGENDA_LIST[${i}].nama=this.value; buildGeminiPrompt();" /></td>
+          <td><input value="${esc(item.ket)}" style="margin:0;" oninput="AGENDA_LIST[${i}].ket=this.value; buildGeminiPrompt();" /></td>
+          <td style="text-align:center;"><button class="btn btn-danger btn-sm" onclick="hapusAgenda(${i})">×</button></td>
         `;
         tb.appendChild(tr);
       });
     }
 
-    function tambahBarisMatriks() {
-      if (!BUNDLE) return;
-      BUNDLE.state.matriks.push({
-        id: 'CUSTOM-' + Date.now(),
-        standar: 'Standar Isi (Kurikulum)',
-        aktif: true,
-        program: '',
-        target: '',
-        waktu: 'Sepanjang Tahun',
-        pj: 'Kepala Madrasah'
+    function tambahAgenda() {
+      AGENDA_LIST.push({ aktif: true, nama: '', ket: '' });
+      renderAgendaTable();
+      buildGeminiPrompt();
+    }
+
+    function hapusAgenda(idx) {
+      AGENDA_LIST.splice(idx, 1);
+      renderAgendaTable();
+      buildGeminiPrompt();
+    }
+
+    function getFormData() {
+      return {
+        tahunPelajaran: document.getElementById('inpTp').value.trim() || '2026/2027',
+        tanggalPengesahan: document.getElementById('inpTglSah').value || '',
+        tahunBerdiri: document.getElementById('inpThnBerdiri').value.trim() || '1987',
+        yayasan: document.getElementById('inpYayasan').value.trim() || 'YAYASAN PENDIDIKAN ISLAM',
+        namaMadrasah: document.getElementById('inpNamaMadrasah').value.trim() || 'MI ...',
+        nsm: document.getElementById('inpNsm').value.trim(),
+        npsn: document.getElementById('inpNpsn').value.trim(),
+        alamat: document.getElementById('inpAlamat').value.trim(),
+        kota: (BUNDLE && BUNDLE.identitas && BUNDLE.identitas.kota) || 'Tuban',
+        kepalaMadrasah: document.getElementById('inpKamad').value.trim(),
+        nipKepala: document.getElementById('inpNipKamad').value.trim() || '-',
+        ketuaKomite: document.getElementById('inpKomite').value.trim(),
+        namaPengawas: document.getElementById('inpPengawas').value.trim(),
+        nipPengawas: document.getElementById('inpNipPengawas').value.trim() || '-',
+        visi: document.getElementById('inpVisi').value.trim(),
+        misi: document.getElementById('inpMisi').value.split('
+').map(s => s.trim()).filter(Boolean),
+        logoUrl: (BUNDLE && BUNDLE.identitas && BUNDLE.identitas.logoUrl) || ''
+      };
+    }
+
+    function buildGeminiPrompt() {
+      const d = getFormData();
+      const jmlGuru = (BUNDLE && BUNDLE.lampiran && BUNDLE.lampiran.guruList) ? BUNDLE.lampiran.guruList.length : 0;
+      const jmlSiswa = (BUNDLE && BUNDLE.lampiran && BUNDLE.lampiran.totalSiswa) ? BUNDLE.lampiran.totalSiswa : 0;
+      const aktifAgenda = AGENDA_LIST.filter(a => a.aktif && a.nama.trim());
+      const agendaText = aktifAgenda.length
+        ? aktifAgenda.map((a, i) => `  ${i + 1}. ${a.nama}${a.ket ? ' (' + a.ket + ')' : ''}`).join('
+')
+        : '  (gunakan program standar MI terbaru Kemenag)';
+
+      const prompt = `Anda adalah konsultan manajemen pendidikan madrasah (Kemenag RI) spesialis jenjang MI (Madrasah Ibtidaiyah).
+Buatkan dokumen lengkap **Program Kerja Kepala Madrasah (MI)** Tahun Pelajaran ${d.tahunPelajaran} yang mendalam, operasional, formal, dan siap cetak setara **±20 halaman A4**.
+
+DATA MADRASAH (terbaru dari aplikasi):
+- Yayasan: ${d.yayasan}
+- Nama Madrasah: ${d.namaMadrasah} (NSM: ${d.nsm || '-'}, NPSN: ${d.npsn || '-'})
+- Alamat: ${d.alamat || '-'}
+- Tahun Berdiri: ${d.tahunBerdiri}
+- Kepala Madrasah: ${d.kepalaMadrasah || '-'} (NIP: ${d.nipKepala})
+- Jumlah Guru/PTK: ${jmlGuru} orang | Jumlah Siswa Aktif: ${jmlSiswa} siswa
+- Visi: ${d.visi || '(rumuskan visi MI yang islami & berprestasi)'}
+- Misi:
+${d.misi.length ? d.misi.map((m, i) => `  ${i + 1}. ${m}`).join('
+') : '  (rumuskan 5-6 misi MI yang selaras dengan visi)'}
+
+PROGRAM / AGENDA PRIORITAS YANG WAJIB MASUK:
+${agendaText}
+
+ATURAN PENTING:
+1. Gunakan istilah & nomor SK/regulasi resmi terbaru jenjang **MI (Madrasah Ibtidaiyah)** Kemenag RI (BUKAN SD/SMP/Wakasek/OSIS/KTSP/RKAS — gunakan: Wakamad, KOM/Kurikulum Merdeka, e-RKAM, RDM, ANBK Kelas 5 MI, AM Kelas 6 MI, P5RA, dan **Kurikulum Berbasis Cinta / KBC**).
+2. Output WAJIB berupa **JSON murni** (tanpa teks di luar blok JSON) dengan skema persis berikut:
+
+{
+  "kata_pengantar": ["paragraf 1", "paragraf 2", "paragraf 3", "paragraf 4"],
+  "bab1": {
+    "latar_belakang_sejarah": ["paragraf 1...", "paragraf 2...", "paragraf 3..."],
+    "manfaat": ["poin 1...", "poin 2...", "poin 3..."],
+    "tujuan": ["poin 1...", "poin 2...", "poin 3..."],
+    "landasan_hukum": ["UU No. 20 Tahun 2003...", "PMA/KMA/SK Dirjen Pendis terbaru...", "dst (minimal 8 regulasi)"]
+  },
+  "bab2": {
+    "pengantar_visi": "paragraf pengantar...",
+    "visi": "teks visi",
+    "indikator_visi": ["indikator 1...", "dst (6-8 poin)"],
+    "misi": ["misi 1...", "dst (5-7 poin)"],
+    "tujuan_madrasah": ["tujuan 1...", "dst (7-10 poin)"]
+  },
+  "bab3": {
+    "sasaran": [{ "kategori": "1. Kurikulum dan Pembelajaran", "poin": ["..."] }],
+    "program": [{ "kategori": "1. Kurikulum dan Pembelajaran", "poin": ["..."] }],
+    "indikator_keberhasilan": [{ "kategori": "1. Kurikulum dan Pembelajaran", "poin": ["..."] }],
+    "kegiatan": [{ "kategori": "1. Kurikulum dan Pembelajaran", "poin": ["..."] }],
+    "jadwal_kegiatan": [{ "sasaran": "...", "program": "...", "smt1": true, "smt2": false }],
+    "penanggung_jawab": [{ "program": "...", "pj": "..." }]
+  },
+  "bab4": {
+    "simpulan": ["paragraf 1...", "paragraf 2..."],
+    "saran": ["paragraf 1...", "paragraf 2..."]
+  }
+}
+
+Pastikan \`sasaran\`, \`program\`, \`indikator_keberhasilan\`, dan \`kegiatan\` masing-masing memuat lengkap **9 kategori** (Kurikulum, Administrasi, Organisasi, Sarpras, Ketenagaan, Pembiayaan, Peserta Didik, Peran Serta Masyarakat, Lingkungan/KBC).
+Pastikan \`jadwal_kegiatan\` dan \`penanggung_jawab\` masing-masing berisi **30 sampai 40 baris** sesuai program prioritas di atas.`;
+
+      const ta = document.getElementById('txtPrompt');
+      if (ta) ta.value = prompt;
+      const meta = document.getElementById('promptMeta');
+      if (meta) meta.textContent = `Live: ${aktifAgenda.length} program aktif • Diperbarui ${new Date().toLocaleTimeString('id-ID')}`;
+    }
+
+    function copyPrompt() {
+      const ta = document.getElementById('txtPrompt');
+      ta.select();
+      navigator.clipboard.writeText(ta.value).then(() => {
+        showStatus('Prompt disalin! Tempel di Gemini, lalu paste JSON hasilnya di tab "2. Paste JSON Gemini".');
+      }).catch(() => {
+        document.execCommand('copy');
+        showStatus('Prompt disalin!');
       });
-      renderMatriksEditor(BUNDLE.state.matriks);
     }
 
-    function esc(s) {
-      return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    function parseCleanJson(raw) {
+      let s = String(raw || '').trim();
+      s = s.replace(/^```json\s*/i, '').replace(/^```\s*/i, '').replace(/\s*```$/, '').trim();
+      const first = s.indexOf('{');
+      const last = s.lastIndexOf('}');
+      if (first >= 0 && last > first) s = s.slice(first, last + 1);
+      return JSON.parse(s);
     }
 
-    async function simpanProker() {
-      if (!BUNDLE) return;
+    function applyJsonFromGemini() {
       try {
-        showStatus('Menyimpan Program Kerja ke Google Sheet...');
-        const payload = {
-          tahunPelajaran: document.getElementById('inpTp').value.trim(),
-          tanggalPengesahan: document.getElementById('inpTglSah').value,
-          ketuaKomite: document.getElementById('inpKomite').value.trim(),
-          namaPengawas: document.getElementById('inpPengawas').value.trim(),
-          nipPengawas: document.getElementById('inpNipPengawas').value.trim(),
-          visi: document.getElementById('inpVisi').value.trim(),
-          misi: document.getElementById('inpMisi').value.split('\n').map(s => s.trim()).filter(Boolean),
-          matriks: BUNDLE.state.matriks
-        };
-        const res = await callBackend('saveProkerKamadState', [payload]);
+        const raw = document.getElementById('txtJsonInput').value;
+        if (!raw.trim()) throw new Error('Kotak JSON masih kosong.');
+        PROKER_JSON = parseCleanJson(raw);
+        renderDocument();
+        switchTab('preview');
+        showStatus('Berhasil! JSON dari Gemini telah ditata ke template A4 siap cetak.');
+      } catch (e) {
+        showStatus('JSON tidak valid: ' + e.message, true);
+      }
+    }
+
+    function kopHtml(d) {
+      return `
+        <div class="kop">
+          ${d.logoUrl ? `<img src="${d.logoUrl}" alt="Logo" />` : ''}
+          <div class="kop-text">
+            <h4>${esc(d.yayasan)}</h4>
+            <h3>${esc(d.namaMadrasah)}</h3>
+            <p>NSM: ${esc(d.nsm || '-')} | NPSN: ${esc(d.npsn || '-')} | ${esc(d.alamat || '-')}</p>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderKategoriSection(arr) {
+      if (!Array.isArray(arr) || !arr.length) return '<p><em>Belum ada data.</em></p>';
+      return arr.map(cat => `
+        <h4 class="sub2">${esc(cat.kategori)}</h4>
+        <ol>${(cat.poin || []).map(p => `<li>${esc(p)}</li>`).join('')}</ol>
+      `).join('');
+    }
+
+    function renderDocument() {
+      const d = getFormData();
+      const j = PROKER_JSON;
+      if (!j) {
+        document.getElementById('tabPreview').innerHTML = `
+          <div class="card" style="text-align:center; padding:40px;">
+            <h3>Belum Ada Konten JSON dari Gemini</h3>
+            <p class="hint">Salin prompt di tab <b>1. Edit Data, Program &amp; Live Prompt</b>, jalankan di Gemini, lalu tempel JSON hasilnya di tab <b>2. Paste JSON Gemini</b>.</p>
+          </div>`;
+        return;
+      }
+
+      const lamp = (BUNDLE && BUNDLE.lampiran) || {};
+      document.getElementById('tabPreview').innerHTML = `
+        <div class="print-sheet cover">
+          <div>
+            <h3>${esc(d.yayasan)}</h3>
+            <hr style="border:1px solid #0f766e; width:60%; margin:12px auto;" />
+            <h1>PROGRAM KERJA<br/>KEPALA MADRASAH</h1>
+            <h2 style="margin-top:8px;">TAHUN PELAJARAN ${esc(d.tahunPelajaran)}</h2>
+          </div>
+          <div>${d.logoUrl ? `<img src="${d.logoUrl}" alt="Logo" />` : ''}</div>
+          <div>
+            <h2>${esc(d.namaMadrasah)}</h2>
+            <p style="text-align:center;">NSM: ${esc(d.nsm || '-')} &nbsp;|&nbsp; NPSN: ${esc(d.npsn || '-')}</p>
+            <p style="text-align:center;">${esc(d.alamat || '-')}</p>
+          </div>
+        </div>
+
+        <div class="print-sheet">
+          ${kopHtml(d)}
+          <h2 class="bab">LEMBAR PENGESAHAN</h2>
+          <p>Program / Rencana Kerja Kepala Madrasah Ibtidaiyah (MI) <b>${esc(d.namaMadrasah)}</b> Tahun Pelajaran <b>${esc(d.tahunPelajaran)}</b> telah diperiksa, dibahas bersama dewan guru dan komite madrasah, serta disahkan untuk dilaksanakan sebagaimana mestinya.</p>
+          <p style="text-align:right; margin-top:24px;">${esc(d.kota)}, ${esc(d.tanggalPengesahan || '................')}</p>
+          <div class="ttd-grid">
+            <div>Ketua Komite Madrasah<br/><br/><br/><br/><b><u>${esc(d.ketuaKomite || '........................')}</u></b></div>
+            <div>Kepala Madrasah<br/><br/><br/><br/><b><u>${esc(d.kepalaMadrasah || '........................')}</u></b><br/>NIP. ${esc(d.nipKepala || '-')}</div>
+          </div>
+          <div style="text-align:center; margin-top:44px;">
+            Mengetahui / Mengesahkan,<br/>Pengawas Madrasah<br/><br/><br/><br/>
+            <b><u>${esc(d.namaPengawas || '........................')}</u></b><br/>NIP. ${esc(d.nipPengawas || '-')}
+          </div>
+          <div class="page-foot">ii</div>
+        </div>
+
+        <div class="print-sheet">
+          ${kopHtml(d)}
+          <h2 class="bab">KATA PENGANTAR</h2>
+          ${(j.kata_pengantar || []).map(p => `<p>${esc(p)}</p>`).join('')}
+          <div style="width:45%; margin-left:auto; text-align:center; margin-top:32px;">
+            ${esc(d.kota)}, ${esc(d.tanggalPengesahan || '................')}<br/>Penyusun / Kepala Madrasah<br/><br/><br/><br/>
+            <b><u>${esc(d.kepalaMadrasah || '........................')}</u></b><br/>NIP. ${esc(d.nipKepala || '-')}
+          </div>
+          <div class="page-foot">iii</div>
+        </div>
+
+        <div class="print-sheet">
+          ${kopHtml(d)}
+          <h2 class="bab">BAB I<br/>PENDAHULUAN</h2>
+          <h3 class="sub">A. Latar Belakang dan Sejarah Berdirinya ${esc(d.namaMadrasah)}</h3>
+          ${((j.bab1 && j.bab1.latar_belakang_sejarah) || []).map(p => `<p>${esc(p)}</p>`).join('')}
+          <h3 class="sub">B. Manfaat dan Tujuan Penyusunan</h3>
+          <h4 class="sub2">1. Manfaat Penyusunan</h4>
+          <ol>${((j.bab1 && j.bab1.manfaat) || []).map(p => `<li>${esc(p)}</li>`).join('')}</ol>
+          <h4 class="sub2">2. Tujuan Penyusunan</h4>
+          <ol>${((j.bab1 && j.bab1.tujuan) || []).map(p => `<li>${esc(p)}</li>`).join('')}</ol>
+          <h3 class="sub">C. Landasan Hukum</h3>
+          <ol>${((j.bab1 && j.bab1.landasan_hukum) || []).map(p => `<li>${esc(p)}</li>`).join('')}</ol>
+        </div>
+
+        <div class="print-sheet">
+          ${kopHtml(d)}
+          <h2 class="bab">BAB II<br/>VISI, MISI DAN TUJUAN MADRASAH</h2>
+          <h3 class="sub">A. Visi Madrasah</h3>
+          <p>${esc((j.bab2 && j.bab2.pengantar_visi) || '')}</p>
+          <p style="text-align:center; font-style:italic; font-weight:bold; font-size:13pt; margin:12px 18px;">“${esc((j.bab2 && j.bab2.visi) || d.visi)}”</p>
+          <h4 class="sub2">Indikator Visi:</h4>
+          <ol>${((j.bab2 && j.bab2.indikator_visi) || []).map(p => `<li>${esc(p)}</li>`).join('')}</ol>
+          <h3 class="sub">B. Misi Madrasah</h3>
+          <ol>${((j.bab2 && j.bab2.misi) || d.misi).map(p => `<li>${esc(p)}</li>`).join('')}</ol>
+          <h3 class="sub">C. Tujuan Madrasah</h3>
+          <ol>${((j.bab2 && j.bab2.tujuan_madrasah) || []).map(p => `<li>${esc(p)}</li>`).join('')}</ol>
+        </div>
+
+        <div class="print-sheet">${kopHtml(d)}<h2 class="bab">BAB III<br/>PROGRAM KERJA KEPALA MADRASAH</h2><h3 class="sub">A. Sasaran</h3>${renderKategoriSection(j.bab3 && j.bab3.sasaran)}</div>
+        <div class="print-sheet">${kopHtml(d)}<h3 class="sub">B. Program</h3>${renderKategoriSection(j.bab3 && j.bab3.program)}</div>
+        <div class="print-sheet">${kopHtml(d)}<h3 class="sub">C. Indikator Keberhasilan</h3>${renderKategoriSection(j.bab3 && j.bab3.indikator_keberhasilan)}</div>
+        <div class="print-sheet">${kopHtml(d)}<h3 class="sub">D. Kegiatan</h3>${renderKategoriSection(j.bab3 && j.bab3.kegiatan)}</div>
+
+        <div class="print-sheet">
+          ${kopHtml(d)}
+          <h3 class="sub">E. Tabel Jadwal Kegiatan</h3>
+          <table class="doc-table">
+            <thead><tr><th style="width:36px;">NO</th><th>SASARAN</th><th>PROGRAM / KEGIATAN</th><th style="width:62px;">SMT 1</th><th style="width:62px;">SMT 2</th></tr></thead>
+            <tbody>
+              ${((j.bab3 && j.bab3.jadwal_kegiatan) || []).map((r, i) => `
+                <tr><td style="text-align:center;">${i + 1}</td><td>${esc(r.sasaran)}</td><td>${esc(r.program)}</td><td style="text-align:center;">${r.smt1 ? '√' : ''}</td><td style="text-align:center;">${r.smt2 ? '√' : ''}</td></tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+
+        <div class="print-sheet">
+          ${kopHtml(d)}
+          <h3 class="sub">F. Tabel Penanggung Jawab Program</h3>
+          <table class="doc-table">
+            <thead><tr><th style="width:36px;">NO</th><th>PROGRAM</th><th style="width:220px;">PENANGGUNG JAWAB</th></tr></thead>
+            <tbody>
+              ${((j.bab3 && j.bab3.penanggung_jawab) || []).map((r, i) => `
+                <tr><td style="text-align:center;">${i + 1}</td><td>${esc(r.program)}</td><td>${esc(r.pj)}</td></tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+
+        <div class="print-sheet">
+          ${kopHtml(d)}
+          <h2 class="bab">BAB IV<br/>PENUTUP</h2>
+          <h3 class="sub">A. Simpulan</h3>
+          ${((j.bab4 && j.bab4.simpulan) || []).map(p => `<p>${esc(p)}</p>`).join('')}
+          <h3 class="sub">B. Saran</h3>
+          ${((j.bab4 && j.bab4.saran) || []).map(p => `<p>${esc(p)}</p>`).join('')}
+          <div style="width:45%; margin-left:auto; text-align:center; margin-top:42px;">
+            ${esc(d.kota)}, ${esc(d.tanggalPengesahan || '................')}<br/>Kepala Madrasah<br/><br/><br/><br/>
+            <b><u>${esc(d.kepalaMadrasah || '........................')}</u></b><br/>NIP. ${esc(d.nipKepala || '-')}
+          </div>
+        </div>
+      `;
+    }
+
+    async function simpanKeSheet() {
+      try {
+        showStatus('Menyimpan ke Google Sheet...');
+        const d = getFormData();
+        const res = await callBackend('saveProkerKamadState', [{
+          tahunPelajaran: d.tahunPelajaran,
+          tanggalPengesahan: d.tanggalPengesahan,
+          ketuaKomite: d.ketuaKomite,
+          namaPengawas: d.namaPengawas,
+          nipPengawas: d.nipPengawas,
+          visi: d.visi,
+          misi: d.misi,
+          agendaList: AGENDA_LIST,
+          prokerJson: PROKER_JSON
+        }]);
         showStatus(res.message || 'Tersimpan!');
-        await loadBundle();
       } catch (e) {
         showStatus('Gagal menyimpan: ' + e.message, true);
       }
     }
 
-    async function resetDefault() {
-      if (!confirm('Reset isi Visi/Misi & Matriks 8 SNP ke template awal?')) return;
-      try {
-        await callBackend('resetProkerKamadDefault', [document.getElementById('inpTp').value.trim()]);
-        await loadBundle();
-        showStatus('Template berhasil direset.');
-      } catch (e) {
-        showStatus(e.message, true);
-      }
-    }
-
-    function kopHtml(id) {
-      return `
-        <div class="kop">
-          ${id.logoUrl ? `<img src="${id.logoUrl}" alt="Logo" />` : ''}
-          <div class="kop-text">
-            <h4>${esc(id.yayasan)}</h4>
-            <h3 style="margin:2px 0;">${esc(id.namaMadrasah)}</h3>
-            <p style="font-size:11px;">NSM: ${esc(id.nsm)} | NPSN: ${esc(id.npsn)} | ${esc(id.alamat)}</p>
-          </div>
-        </div>
-      `;
-    }
-
-    function renderPrintDocument() {
-      if (!BUNDLE) return;
-      const id = BUNDLE.identitas;
-      const st = {
-        visi: document.getElementById('inpVisi').value,
-        misi: document.getElementById('inpMisi').value.split('\n').filter(Boolean),
-        ketuaKomite: document.getElementById('inpKomite').value,
-        namaPengawas: document.getElementById('inpPengawas').value,
-        nipPengawas: document.getElementById('inpNipPengawas').value,
-        tanggalPengesahan: document.getElementById('inpTglSah').value,
-        matriks: (BUNDLE.state.matriks || []).filter(m => m.aktif)
-      };
-      const lamp = BUNDLE.lampiran;
-
-      const html = `
-        <!-- COVER -->
-        <div class="print-sheet cover">
-          <div>
-            <h3>${esc(id.yayasan)}</h3>
-            <h1 style="font-size:28px; margin:16px 0 6px;">PROGRAM KERJA<br/>KEPALA MADRASAH</h1>
-            <p>TAHUN PELAJARAN ${esc(id.tahunPelajaran)}</p>
-          </div>
-          <div>${id.logoUrl ? `<img src="${id.logoUrl}" alt="Logo" />` : ''}</div>
-          <div>
-            <h2 style="margin:4px 0;">${esc(id.namaMadrasah)}</h2>
-            <p>NSM: ${esc(id.nsm)} | NPSN: ${esc(id.npsn)}</p>
-            <p>${esc(id.alamat)}</p>
-          </div>
-        </div>
-
-        <!-- LEMBAR PENGESAHAN -->
-        <div class="print-sheet">
-          ${kopHtml(id)}
-          <h2 class="bab">LEMBAR PENGESAHAN</h2>
-          <p>Program Kerja Kepala Madrasah Ibtidaiyah (MI) <b>${esc(id.namaMadrasah)}</b> Tahun Pelajaran <b>${esc(id.tahunPelajaran)}</b> telah diperiksa, dibahas bersama dewan guru dan komite madrasah, serta disahkan untuk dilaksanakan sebagaimana mestinya.</p>
-          <p style="text-align:right; margin-top:24px;">${esc(id.kota)}, ${esc(st.tanggalPengesahan)}</p>
-          <div class="ttd-grid">
-            <div>Ketua Komite Madrasah<br/><br/><br/><br/><b><u>${esc(st.ketuaKomite || '........................')}</u></b></div>
-            <div>Kepala Madrasah<br/><br/><br/><br/><b><u>${esc(id.kepalaMadrasah || '........................')}</u></b><br/>NIP. ${esc(id.nipKepala || '-')}</div>
-          </div>
-          <div style="text-align:center; margin-top:42px;">
-            Mengetahui,<br/>Pengawas Madrasah<br/><br/><br/><br/>
-            <b><u>${esc(st.namaPengawas || '........................')}</u></b><br/>NIP. ${esc(st.nipPengawas || '-')}
-          </div>
-        </div>
-
-        <!-- BAB I -->
-        <div class="print-sheet">
-          ${kopHtml(id)}
-          <h2 class="bab">BAB I<br/>PENDAHULUAN</h2>
-          <h3 class="sub">A. Latar Belakang</h3>
-          <p>Madrasah Ibtidaiyah (MI) berperan strategis dalam meletakkan dasar kecerdasan, akhlak mulia, dan keterampilan hidup peserta didik. Sejalan dengan kebijakan Kementerian Agama, ${esc(id.namaMadrasah)} mengimplementasikan Kurikulum Merdeka, <b>P5RA</b>, serta mengintegrasikan <b>Kurikulum Berbasis Cinta (KBC)</b> guna menciptakan ekosistem belajar yang ramah anak, bebas perundungan, toleran, peduli lingkungan, serta penuh kasih sayang.</p>
-          <h3 class="sub">B. Visi Madrasah</h3>
-          <p style="font-style:italic;">"${esc(st.visi)}"</p>
-          <h3 class="sub">C. Misi Madrasah</h3>
-          <ol>${st.misi.map(m => `<li>${esc(m)}</li>`).join('')}</ol>
-        </div>
-
-        <!-- BAB II: MATRIKS 8 SNP + KBC -->
-        <div class="print-sheet">
-          ${kopHtml(id)}
-          <h2 class="bab">BAB II<br/>MATRIKS PROGRAM KERJA 8 SNP &amp; INTEGRASI KBC</h2>
-          <table>
-            <thead>
-              <tr><th>No</th><th>Standar (SNP)</th><th>Program &amp; Kegiatan Utama</th><th>Sasaran / Target</th><th>Waktu</th><th>PJ</th></tr>
-            </thead>
-            <tbody>
-              ${st.matriks.map((m, i) => `
-                <tr>
-                  <td style="text-align:center;">${i + 1}</td>
-                  <td><b>${esc(m.standar)}</b></td>
-                  <td>${esc(m.program)}</td>
-                  <td>${esc(m.target)}</td>
-                  <td>${esc(m.waktu)}</td>
-                  <td>${esc(m.pj)}</td>
-                </tr>
-              `).join('')}
-            </tbody>
-          </table>
-        </div>
-
-        <!-- BAB III: JADWAL KALDIK OTOMATIS -->
-        <div class="print-sheet">
-          ${kopHtml(id)}
-          <h2 class="bab">BAB III<br/>JADWAL PELAKSANAAN (SINKRON KALDIK)</h2>
-          <table>
-            <thead><tr><th>No</th><th>Tanggal Mulai</th><th>Selesai</th><th>Kegiatan</th><th>Kategori</th><th>Semester</th></tr></thead>
-            <tbody>
-              ${(lamp.kaldikItems || []).map((k, i) => `
-                <tr>
-                  <td style="text-align:center;">${i + 1}</td>
-                  <td>${esc(k.tanggalMulai)}</td>
-                  <td>${esc(k.tanggalSelesai)}</td>
-                  <td>${esc(k.kegiatan)}</td>
-                  <td>${esc(k.kategori)}</td>
-                  <td>${esc(k.semester)}</td>
-                </tr>
-              `).join('') || '<tr><td colspan="6" style="text-align:center;">Belum ada agenda Kaldik tersimpan.</td></tr>'}
-            </tbody>
-          </table>
-        </div>
-
-        <!-- LAMPIRAN 1: DATA GURU -->
-        <div class="print-sheet">
-          ${kopHtml(id)}
-          <h2 class="bab">LAMPIRAN 1<br/>DATA PENDIDIK &amp; TENAGA KEPENDIDIKAN</h2>
-          <table>
-            <thead><tr><th>No</th><th>Nama Guru</th><th>NIP / NUPTK</th><th>Jabatan / Golongan</th><th>Pendidikan</th></tr></thead>
-            <tbody>
-              ${(lamp.guruList || []).map((g, i) => `
-                <tr>
-                  <td style="text-align:center;">${i + 1}</td>
-                  <td>${esc(g.nama_guru)}</td>
-                  <td>${esc(g.nip_karpeg || g.nuptk_npk_nrg)}</td>
-                  <td>${esc(g.pangkat_jabatan_golongan)}</td>
-                  <td>${esc(g.pendidikan_terakhir_spesialisasi)}</td>
-                </tr>
-              `).join('') || '<tr><td colspan="5" style="text-align:center;">Data guru belum tersedia.</td></tr>'}
-            </tbody>
-          </table>
-        </div>
-
-        <!-- LAMPIRAN 2: REKAP SISWA -->
-        <div class="print-sheet">
-          ${kopHtml(id)}
-          <h2 class="bab">LAMPIRAN 2<br/>REKAPITULASI DATA SISWA PER ROMBEL</h2>
-          <table>
-            <thead><tr><th>No</th><th>Kelas / Rombel</th><th>Laki-laki (L)</th><th>Perempuan (P)</th><th>Jumlah</th></tr></thead>
-            <tbody>
-              ${(lamp.rekapSiswa || []).map((r, i) => `
-                <tr>
-                  <td style="text-align:center;">${i + 1}</td>
-                  <td>${esc(r.kelas)}</td>
-                  <td style="text-align:center;">${r.l}</td>
-                  <td style="text-align:center;">${r.p}</td>
-                  <td style="text-align:center;"><b>${r.total}</b></td>
-                </tr>
-              `).join('')}
-              <tr><th colspan="4" style="text-align:right;">Total Siswa Aktif</th><th style="text-align:center;">${lamp.totalSiswa || 0}</th></tr>
-            </tbody>
-          </table>
-        </div>
-
-        <!-- LAMPIRAN 3: INSTRUMEN SUPERVISI (TERMASUK KBC) -->
-        <div class="print-sheet">
-          ${kopHtml(id)}
-          <h2 class="bab">LAMPIRAN 3<br/>INSTRUMEN SUPERVISI AKADEMIK &amp; KBC</h2>
-          <table>
-            <thead><tr><th>No</th><th>Kode</th><th>Aspek / Indikator Pengamatan</th><th style="width:90px; text-align:center;">Skor (1-4)</th></tr></thead>
-            <tbody>
-              ${(lamp.instrumenSupervisi || []).map(it => `
-                <tr>
-                  <td style="text-align:center;">${it.no}</td>
-                  <td>${esc(it.kode)}</td>
-                  <td>${esc(it.indikator)}</td>
-                  <td style="text-align:center;">1 / 2 / 3 / 4</td>
-                </tr>
-              `).join('')}
-            </tbody>
-          </table>
-        </div>
-      `;
-
-      document.getElementById('tabPreview').innerHTML = html;
-    }
-
     async function loadBundle() {
+      renderAgendaTable();
+      buildGeminiPrompt();
       try {
-        showStatus('Memuat data otomatis dari server...');
+        showStatus('Menarik data otomatis dari Profil_Madrasah, Guru, Siswa & Kaldik...');
         BUNDLE = await callBackend('getProkerKamadBundle', []);
-        fillEditor(BUNDLE);
-        showStatus('Siap! Data Profil, Guru, Siswa, Kaldik & Instrumen Supervisi KBC telah ditarik otomatis.');
+        const id = BUNDLE.identitas || {};
+        const st = BUNDLE.state || {};
+        if (id.tahunPelajaran) document.getElementById('inpTp').value = id.tahunPelajaran;
+        if (id.yayasan) document.getElementById('inpYayasan').value = id.yayasan;
+        if (id.namaMadrasah) document.getElementById('inpNamaMadrasah').value = id.namaMadrasah;
+        if (id.nsm) document.getElementById('inpNsm').value = id.nsm;
+        if (id.npsn) document.getElementById('inpNpsn').value = id.npsn;
+        if (id.alamat) document.getElementById('inpAlamat').value = id.alamat;
+        if (id.kepalaMadrasah) document.getElementById('inpKamad').value = id.kepalaMadrasah;
+        if (id.nipKepala) document.getElementById('inpNipKamad').value = id.nipKepala;
+        if (st.tanggalPengesahan) document.getElementById('inpTglSah').value = st.tanggalPengesahan;
+        if (st.ketuaKomite) document.getElementById('inpKomite').value = st.ketuaKomite;
+        if (st.namaPengawas) document.getElementById('inpPengawas').value = st.namaPengawas;
+        if (st.nipPengawas) document.getElementById('inpNipPengawas').value = st.nipPengawas;
+        if (st.visi) document.getElementById('inpVisi').value = st.visi;
+        if (Array.isArray(st.misi) && st.misi.length) document.getElementById('inpMisi').value = st.misi.join('
+');
+        buildGeminiPrompt();
+        showStatus('Siap! Data lembaga sudah terisi & Prompt otomatis ter-update.');
       } catch (e) {
-        showStatus('Gagal memuat data: ' + e.message, true);
+        buildGeminiPrompt();
+        showStatus('Mode offline aktif: ' + e.message + ' — Silakan isi manual, Prompt tetap live otomatis.', true);
       }
     }
 

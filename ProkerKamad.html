@@ -502,7 +502,7 @@
         PROKER_JSON = parseCleanJson(raw);
         renderDocument();
         switchTab('preview');
-        showStatus('Berhasil! JSON dari Gemini telah ditata ke template A4 siap cetak.');
+        showStatus('Berhasil! JSON dari Gemini telah ditata ke template A4 siap cetak. Jangan lupa klik "💾 Simpan ke Sheet".');
       } catch (e) {
         showStatus('JSON tidak valid: ' + e.message, true);
       }
@@ -753,8 +753,20 @@
           AGENDA_LIST = st.agendaList;
           renderAgendaTable();
         }
+        // Muat kembali hasil JSON Gemini dari Sheet (jika ada) agar Tab 2 & Tab 3 langsung terisi otomatis
+        if (st.prokerJson) {
+          try {
+            PROKER_JSON = typeof st.prokerJson === 'string' ? parseCleanJson(st.prokerJson) : st.prokerJson;
+            document.getElementById('txtJsonInput').value = JSON.stringify(PROKER_JSON, null, 2);
+            renderDocument();
+          } catch (errJson) {
+            console.warn('Gagal parse st.prokerJson:', errJson);
+          }
+        }
         buildGeminiPrompt();
-        showStatus('Siap! Data lembaga sudah terhubung & Prompt otomatis ter-update.');
+        showStatus(st.prokerJson
+          ? 'Siap! Data lembaga & hasil dokumen Proker terakhir berhasil dimuat ulang dari Sheet.'
+          : 'Siap! Data lembaga sudah terhubung & Prompt otomatis ter-update.');
       } catch (e) {
         buildGeminiPrompt();
         showStatus('Gagal terhubung ke Sheet lembaga: ' + e.message, true);

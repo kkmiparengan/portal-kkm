@@ -12,7 +12,7 @@
     .topbar a { color: #fff; text-decoration: none; font-size: 14px; background: rgba(255,255,255,0.18); padding: 6px 12px; border-radius: 6px; }
     .container { max-width: 1120px; margin: 16px auto; padding: 0 16px; }
     .card { background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 16px; margin-bottom: 16px; }
-    .tabs { display: flex; gap: 8px; margin-bottom: 14px; }
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
     .btn { border: none; border-radius: 6px; padding: 9px 14px; font-weight: 600; cursor: pointer; font-size: 13px; }
     .btn-primary { background: var(--primary); color: #fff; }
     .btn-outline { background: #fff; color: var(--primary); border: 1px solid var(--primary); }
@@ -117,10 +117,11 @@
     <div id="tabPreview" style="display:none;"></div>
   </div>
 
+  <!-- Hubungkan ke api.js -->
+  <script src="api.js"></script>
   <script>
-    // Konfigurasi URL Web App GAS (sesuaikan dengan URL deploy aktif Anda)
-    const GAS_WEBAPP_URL = localStorage.getItem('gas_webapp_url') || '';
-    const TENANT_ID = localStorage.getItem('tenant_id') || '';
+    // Cek login otomatis memakai helper dari api.js
+    wajibLogin();
 
     let BUNDLE = null;
 
@@ -130,25 +131,6 @@
       el.style.background = isErr ? '#fee2e2' : '#dcfce7';
       el.style.color = isErr ? '#991b1b' : '#166534';
       el.textContent = msg;
-    }
-
-    async function callTenant(funcName, args = []) {
-      if (GAS_WEBAPP_URL && TENANT_ID) {
-        const res = await fetch(GAS_WEBAPP_URL, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ action: 'runTenantAction', tenantId: TENANT_ID, args: [funcName, args] })
-        });
-        const json = await res.json();
-        if (!json.ok) throw new Error(json.error || 'Gagal memanggil server');
-        return json.data;
-      }
-      if (typeof google !== 'undefined' && google.script && google.script.run) {
-        return new Promise((resolve, reject) => {
-          google.script.run.withSuccessHandler(resolve).withFailureHandler(reject).runTenantAction(TENANT_ID, funcName, args);
-        });
-      }
-      throw new Error('URL Web App GAS atau Tenant ID belum tersedia di localStorage.');
     }
 
     function switchTab(name) {
@@ -186,7 +168,16 @@
     }
 
     function tambahBarisMatriks() {
-      BUNDLE.state.matriks.push({ id: 'CUSTOM-' + Date.now(), standar: 'Standar Isi (Kurikulum)', aktif: true, program: '', target: '', waktu: 'Sepanjang Tahun', pj: 'Kepala Madrasah' });
+      if (!BUNDLE) return;
+      BUNDLE.state.matriks.push({
+        id: 'CUSTOM-' + Date.now(),
+        standar: 'Standar Isi (Kurikulum)',
+        aktif: true,
+        program: '',
+        target: '',
+        waktu: 'Sepanjang Tahun',
+        pj: 'Kepala Madrasah'
+      });
       renderMatriksEditor(BUNDLE.state.matriks);
     }
 
@@ -195,6 +186,7 @@
     }
 
     async function simpanProker() {
+      if (!BUNDLE) return;
       try {
         showStatus('Menyimpan Program Kerja ke Google Sheet...');
         const payload = {
@@ -207,7 +199,7 @@
           misi: document.getElementById('inpMisi').value.split('\n').map(s => s.trim()).filter(Boolean),
           matriks: BUNDLE.state.matriks
         };
-        const res = await callTenant('saveProkerKamadState', [payload]);
+        const res = await callBackend('saveProkerKamadState', [payload]);
         showStatus(res.message || 'Tersimpan!');
         await loadBundle();
       } catch (e) {
@@ -218,7 +210,7 @@
     async function resetDefault() {
       if (!confirm('Reset isi Visi/Misi & Matriks 8 SNP ke template awal?')) return;
       try {
-        await callTenant('resetProkerKamadDefault', [document.getElementById('inpTp').value.trim()]);
+        await callBackend('resetProkerKamadDefault', [document.getElementById('inpTp').value.trim()]);
         await loadBundle();
         showStatus('Template berhasil direset.');
       } catch (e) {
@@ -408,7 +400,7 @@
     async function loadBundle() {
       try {
         showStatus('Memuat data otomatis dari server...');
-        BUNDLE = await callTenant('getProkerKamadBundle', []);
+        BUNDLE = await callBackend('getProkerKamadBundle', []);
         fillEditor(BUNDLE);
         showStatus('Siap! Data Profil, Guru, Siswa, Kaldik & Instrumen Supervisi KBC telah ditarik otomatis.');
       } catch (e) {

@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SOP Madrasah Builder (MI) - Portal KKM</title>
+  <!-- Wajib load js/api.js -->
+  <script src="js/api.js"></script>
+  <style>
+    :root {
+      --primary: #0f766e;
+      --primary-dark: #115e59;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --danger: #dc2626;
+      --accent: #0284c7;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    /* Sembunyikan konten sampai cek login lulus */
+    #appWrapper { display: none; }
+    #authChecking {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 10px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+    .topbar {
+      background: var(--primary);
+      color: #fff;
+      padding: 12px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .topbar h1 { margin: 0; font-size: 18px; }
+    .topbar .nav-actions { display: flex; gap: 8px; align-items: center; }
+    .topbar a, .topbar button.nav-btn {
+      color: #fff;
+      text-decoration: none;
+      background: rgba(255,255,255,0.18);
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 13px;
+      border: none;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .container {
+      max-width: 1120px;
+      margin: 18px auto;
+      padding: 0 14px 40px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px 18px;
+      margin-bottom: 16px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    .card h2 {
+      margin: 0 0 10px;
+      font-size: 16px;
+      color: var(--primary-dark);
+      border-bottom: 1px solid #e2e8f0;
+      padding-bottom: 6px;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 12px;
+    }
+    .field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .field input, .field textarea, .field select {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-family: inherit;
+      font-size: 13px;
+    }
+    textarea.mono {
+      font-family: Consolas, Monaco, monospace;
+      font-size: 12px;
+      line-height: 1.45;
+      min-height: 210px;
+      resize: vertical;
+      background: #f8fafc;
+    }
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 6px;
+      padding: 9px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      background: var(--primary);
+      color: #fff;
+    }
+    button:hover { background: var(--primary-dark); }
+    button.secondary { background: #334155; }
+    button.info { background: var(--accent); }
+    button.danger { background: var(--danger); }
+    .badge {
+      display: inline-block;
+      background: #ccfbf1;
+      color: #115e59;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .status {
+      font-size: 13px;
+      margin-top: 8px;
+      padding: 8px 12px;
+      border-radius: 6px;
+      background: #e2e8f0;
+      display: none;
+    }
+    .status.show { display: block; }
+    .status.ok { background: #dcfce7; color: #166534; }
+    .status.err { background: #fee2e2; color: #991b1b; }
+
+    table.hist {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    table.hist th, table.hist td {
+      border: 1px solid var(--border);
+      padding: 7px 9px;
+      text-align: left;
+    }
+    table.hist th { background: #e2e8f0; }
+
+    /* =================== AREA CETAK PDF (~20 LEMBAR) =================== */
+    #printArea {
+      background: #fff;
+      padding: 20px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+    .print-page {
+      width: 100%;
+      min-height: 255mm;
+      padding: 12mm 14mm;
+      margin-bottom: 18px;
+      background: #fff;
+      border: 1px dashed #cbd5e1;
+      page-break-after: always;
+      break-after: page;
+      position: relative;
+      color: #000;
+    }
+    .print-page:last-child {
+      page-break-after: auto;
+      break-after: auto;
+    }
+    .kop {
+      display: flex;
+      align-items: center;
+      border-bottom: 3px double #000;
+      padding-bottom: 8px;
+      margin-bottom: 14px;
+      gap: 14px;
+    }
+    .kop img {
+      width: 68px;
+      height: 68px;
+      object-fit: contain;
+    }
+    .kop-text { flex: 1; text-align: center; }
+    .kop-text .yayasan { font-size: 13px; font-weight: 700; text-transform: uppercase; }
+    .kop-text .madrasah { font-size: 18px; font-weight: 800; text-transform: uppercase; margin: 2px 0; }
+    .kop-text .meta { font-size: 11px; }
+    .cover-box { text-align: center; margin-top: 32mm; }
+    .cover-box h1 { font-size: 26px; margin: 14px 0 8px; text-transform: uppercase; }
+    .cover-box h2 { font-size: 18px; font-weight: 600; margin: 0 0 24px; }
+    .sop-meta-table, .sop-step-table, .toc-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11.5px;
+      margin-bottom: 12px;
+    }
+    .sop-meta-table th, .sop-meta-table td,
+    .sop-step-table th, .sop-step-table td,
+    .toc-table th, .toc-table td {
+      border: 1px solid #000;
+      padding: 5px 7px;
+      vertical-align: top;
+    }
+    .sop-meta-table th, .sop-step-table th, .toc-table th {
+      background: #f1f5f9;
+      text-align: left;
+    }
+    .ttd-wrap {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 26px;
+      font-size: 12px;
+    }
+    .ttd-box { width: 44%; text-align: center; }
+    .ttd-space { height: 64px; }
+
+    @media print {
+      body { background: #fff; }
+      .no-print { display: none !important; }
+      .container { max-width: none; margin: 0; padding: 0; }
+      #printArea { border: none; padding: 0; }
+      .print-page {
+        border: none;
+        margin: 0;
+        padding: 10mm 12mm;
+        min-height: auto;
+      }
+      @page {
+        size: A4 portrait;
+        margin: 8mm;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Indikator cek login -->
+  <div id="authChecking" class="no-print">
+    <div>Memverifikasi sesi login portal...</div>
+  </div>
+
+  <!-- Aplikasi utama (hanya tampil setelah login terverifikasi) -->
+  <div id="appWrapper">
+    <div class="topbar no-print">
+      <h1>SOP Madrasah Builder & JSON-to-PDF Converter (MI)</h1>
+      <div class="nav-actions">
+        <span id="userBadge" style="font-size:12px;opacity:0.9;"></span>
+        <a href="index.html">← Beranda</a>
+      </div>
+    </div>
+
+    <div class="container">
+      <!-- 1. IDENTITAS LEMBAGA -->
+      <div class="card no-print">
+        <h2>1. Data Lembaga (Otomatis dari Profil Madrasah)</h2>
+        <div class="grid-2">
+          <div class="field"><label>Nama Yayasan</label><input id="idYayasan" type="text" /></div>
+          <div class="field"><label>Nama Madrasah (MI)</label><input id="idNamaMadrasah" type="text" /></div>
+          <div class="field"><label>NSM</label><input id="idNsm" type="text" /></div>
+          <div class="field"><label>NPSN</label><input id="idNpsn" type="text" /></div>
+          <div class="field"><label>Alamat Lengkap</label><input id="idAlamat" type="text" /></div>
+          <div class="field"><label>Kota / Kabupaten</label><input id="idKota" type="text" /></div>
+          <div class="field"><label>Kepala Madrasah</label><input id="idKepala" type="text" /></div>
+          <div class="field"><label>NIP / NPK / NUPTK Kepala</label><input id="idNipKepala" type="text" /></div>
+          <div class="field"><label>Tahun Pelajaran</label><input id="idTp" type="text" value="2026/2027" /></div>
+          <div class="field"><label>Nomor Dokumen SOP</label><input id="idNomorDok" type="text" placeholder="mis. 001/SOP/MI/2026" /></div>
+          <div class="field"><label>Tanggal Pengesahan</label><input id="idTglSah" type="date" /></div>
+          <div class="field"><label>Target Jumlah SOP (~1 SOP/lembar)</label><input id="idJumlahSop" type="number" value="18" min="5" max="35" /></div>
+        </div>
+        <div class="btn-row">
+          <button type="button" onclick="loadDataFromServer()">Muat Ulang Profil dari Server</button>
+          <button type="button" class="info" onclick="buildGeminiPrompt()">Buat Prompt untuk Gemini</button>
+        </div>
+        <div id="statusMsg" class="status"></div>
+      </div>
+
+      <!-- 2. PROMPT GEMINI -->
+      <div class="card no-print">
+        <h2>2. Prompt Pembuatan SOP Madrasah MI (Salin ke Gemini)</h2>
+        <p style="font-size:12.5px; color:#475569; margin-top:0;">
+          Target <b>~20 lembar siap cetak</b>: 1 Cover + 1 Lembar Pengesahan + 1 Daftar Isi + sekitar <b>17–18 lembar SOP</b> (1 SOP per halaman).
+        </p>
+        <textarea id="promptBox" class="mono" readonly></textarea>
+        <div class="btn-row">
+          <button type="button" onclick="copyPrompt()">Salin Prompt ke Clipboard</button>
+          <button type="button" class="secondary" onclick="window.open('https://gemini.google.com', '_blank')">Buka Gemini ↗</button>
+        </div>
+      </div>
+
+      <!-- 3. INPUT JSON -->
+      <div class="card no-print">
+        <h2>3. Masukkan JSON Hasil Gemini (Tempel atau Upload File .json)</h2>
+        <textarea id="jsonInput" class="mono" placeholder='Tempel JSON hasil dari Gemini di sini...'></textarea>
+        <div class="btn-row">
+          <input type="file" id="jsonFile" accept=".json,.txt" onchange="handleJsonFile(event)" />
+          <button type="button" class="info" onclick="renderPreviewFromInput()">Preview SOP Siap Cetak</button>
+          <button type="button" onclick="saveSopToServer()">Simpan ke Google Sheet</button>
+          <button type="button" class="secondary" onclick="window.print()">Cetak / Simpan PDF</button>
+        </div>
+      </div>
+
+      <!-- 4. RIWAYAT TERSIMPAN -->
+      <div class="card no-print">
+        <h2>4. Riwayat Dokumen SOP Tersimpan</h2>
+        <table class="hist">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Tahun Pelajaran</th>
+              <th>Nomor Dokumen</th>
+              <th>Judul</th>
+              <th>Jumlah SOP</th>
+              <th>Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="histBody">
+            <tr><td colspan="6" style="text-align:center;color:#64748b;">Belum ada data dimuat.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- 5. AREA PREVIEW / CETAK PDF -->
+      <div id="printArea">
+        <div style="text-align:center; color:#64748b; padding:30px 10px;" class="no-print">
+          Pratinjau dokumen SOP (~20 lembar) akan muncul di sini setelah Anda menekan <b>Preview SOP Siap Cetak</b>.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // BRIDGE KE js/api.js (WAJIB LOGIN & MULTI-TENANT)
+    // =========================================================================
+    const LOGIN_PAGE_URL = 'login.html'; // Sesuaikan jika halaman login Anda bernama index.html
+
+    const API_BRIDGE = {
+      getSession() {
+        // Deteksi otomatis berbagai pola helper di js/api.js atau localStorage
+        if (typeof window.getSession === 'function') return window.getSession();
+        if (window.API && typeof window.API.getSession === 'function') return window.API.getSession();
+        const raw = localStorage.getItem('kkm_session') || localStorage.getItem('session') || localStorage.getItem('user');
+        if (raw) {
+          try { return JSON.parse(raw); } catch (e) {}
+        }
+        const tenantId = localStorage.getItem('tenantId') || localStorage.getItem('TENANT_ID') || '';
+        const token = localStorage.getItem('token') || localStorage.getItem('authToken') || '';
+        if (tenantId || token) return { tenantId, token, nama: localStorage.getItem('nama') || '' };
+        return null;
+      },
+
+      async callTenantAction(funcName, args = []) {
+        // 1. Jika js/api.js menyediakan window.runTenantAction
+        if (typeof window.runTenantAction === 'function') {
+          return await window.runTenantAction(funcName, args);
+        }
+        // 2. Jika js/api.js menyediakan window.API.runTenantAction / call
+        if (window.API) {
+          if (typeof window.API.runTenantAction === 'function') {
+            return await window.API.runTenantAction(funcName, args);
+          }
+          if (typeof window.API.call === 'function') {
+            return await window.API.call('runTenantAction', [funcName, args]);
+          }
+        }
+        // 3. Jika js/api.js menyediakan window.apiCall
+        if (typeof window.apiCall === 'function') {
+          return await window.apiCall(funcName, args);
+        }
+        throw new Error('Fungsi pemanggil GAS di js/api.js tidak ditemukan. Pastikan js/api.js sudah dimuat dengan benar.');
+      }
+    };
+
+    function enforceLogin() {
+      const sess = API_BRIDGE.getSession();
+      if (!sess) {
+        const nextUrl = encodeURIComponent(window.location.pathname + window.location.search);
+        window.location.replace(`${LOGIN_PAGE_URL}?next=${nextUrl}`);
+        return false;
+      }
+      const badge = document.getElementById('userBadge');
+      if (badge) {
+        const label = sess.nama_madrasah || sess.nama || sess.tenantId || 'Member';
+        badge.textContent = label;
+      }
+      document.getElementById('authChecking').style.display = 'none';
+      document.getElementById('appWrapper').style.display = 'block';
+      return true;
+    }
+
+    let currentLogoUrl = '';
+    let currentSopList = [];
+    let currentIdSop = '';
+
+    function showStatus(msg, isError) {
+      const el = document.getElementById('statusMsg');
+      el.textContent = msg;
+      el.className = 'status show ' + (isError ? 'err' : 'ok');
+    }
+
+    async function loadDataFromServer() {
+      try {
+        const res = await API_BRIDGE.callTenantAction('getSopMadrasahData', []);
+        const data = (res && res.data) ? res.data : res;
+        const idn = data.identitas || {};
+
+        document.getElementById('idYayasan').value = idn.yayasan || '';
+        document.getElementById('idNamaMadrasah').value = idn.namaMadrasah || '';
+        document.getElementById('idNsm').value = idn.nsm || '';
+        document.getElementById('idNpsn').value = idn.npsn || '';
+        document.getElementById('idAlamat').value = idn.alamat || '';
+        document.getElementById('idKota').value = idn.kota || '';
+        document.getElementById('idKepala').value = idn.kepalaMadrasah || '';
+        document.getElementById('idNipKepala').value = idn.nipKepala || '';
+        document.getElementById('idTp').value = idn.tahunPelajaran || '2026/2027';
+        currentLogoUrl = idn.logoUrl || '';
+
+        if (!document.getElementById('idTglSah').value) {
+          document.getElementById('idTglSah').value = new Date().toISOString().slice(0, 10);
+        }
+
+        currentSopList = Array.isArray(data.riwayat) ? data.riwayat : [];
+        renderHistory();
+        buildGeminiPrompt();
+        showStatus('Profil madrasah dan riwayat SOP berhasil dimuat.', false);
+      } catch (err) {
+        const msg = String(err && err.message ? err.message : err);
+        if (/login|auth|token|sesi|unauthorized/i.test(msg)) {
+          window.location.replace(LOGIN_PAGE_URL);
+          return;
+        }
+        showStatus('Gagal memuat data: ' + msg, true);
+      }
+    }
+
+    function getFormIdentitas() {
+      return {
+        yayasan: document.getElementById('idYayasan').value.trim() || 'YAYASAN PENDIDIKAN ISLAM',
+        namaMadrasah: document.getElementById('idNamaMadrasah').value.trim() || 'MADRASAH IBTIDAIYAH',
+        nsm: document.getElementById('idNsm').value.trim(),
+        npsn: document.getElementById('idNpsn').value.trim(),
+        alamat: document.getElementById('idAlamat').value.trim(),
+        kota: document.getElementById('idKota').value.trim() || 'Semarang',
+        kepalaMadrasah: document.getElementById('idKepala').value.trim(),
+        nipKepala: document.getElementById('idNipKepala').value.trim(),
+        tahunPelajaran: document.getElementById('idTp').value.trim() || '2026/2027',
+        nomorDokumen: document.getElementById('idNomorDok').value.trim() || '001/SOP/MI/2026',
+        tanggalPengesahan: document.getElementById('idTglSah').value || new Date().toISOString().slice(0, 10),
+        jumlahSop: Math.max(5, Math.min(35, Number(document.getElementById('idJumlahSop').value) || 18))
+      };
+    }
+
+    function buildGeminiPrompt() {
+      const idn = getFormIdentitas();
+      const prompt = [
+        `Buatkan dokumen Standar Operasional Prosedur (SOP) lengkap untuk jenjang MI (Madrasah Ibtidaiyah) Kelas 1 MI s.d. Kelas 6 MI sebanyak ${idn.jumlahSop} SOP (agar saat dicetak bersama Cover, Lembar Pengesahan, dan Daftar Isi menghasilkan sekitar 20 lembar A4 siap cetak).`,
+        ``,
+        `DATA LEMBAGA:`,
+        `- Yayasan: ${idn.yayasan}`,
+        `- Nama Madrasah: ${idn.namaMadrasah}`,
+        `- NSM: ${idn.nsm || '-'} | NPSN: ${idn.npsn || '-'}`,
+        `- Alamat: ${idn.alamat || '-'}`,
+        `- Kota/Kabupaten: ${idn.kota}`,
+        `- Kepala Madrasah: ${idn.kepalaMadrasah || '-'} (NIP/NPK: ${idn.nipKepala || '-'})`,
+        `- Tahun Pelajaran: ${idn.tahunPelajaran}`,
+        `- Nomor Dokumen Induk: ${idn.nomorDokumen}`,
+        ``,
+        `CAKUPAN ${idn.jumlahSop} SOP (sesuaikan dengan regulasi Kemenag & Kurikulum Merdeka MI):`,
+        `1. Kurikulum & Pembelajaran: Penyusunan KOM, KBM Harian, Supervisi Akademik, Penilaian/RDM, Asesmen Madrasah (Kelas 6 MI), Remedial & Pengayaan.`,
+        `2. Kesiswaan: PPDB MI, Kehadiran/Absensi Siswa, Mutasi Siswa, Tata Tertib & Penanganan Perundungan (Ramah Anak), Ekstrakurikuler & P5RA.`,
+        `3. Pendidik & Tendik: Kehadiran Guru/Tendik, Pengembangan Keprofesian (KKG/PKG), Pembagian Tugas Mengajar.`,
+        `4. Sarpras, Keuangan & Layanan: Pengelolaan Dana BOS/e-RKAM, Peminjaman Buku Perpustakaan, Pelayanan UKS, Surat-Menyurat & Arsip, Keamanan/K3 Madrasah.`,
+        ``,
+        `FORMAT KELUARAN WAJIB: JSON MURNI (tanpa teks pengantar, tanpa markdown backticks) dengan struktur PERSIS seperti berikut:`,
+        `{`,
+        `  "meta": {`,
+        `    "judul_dokumen": "STANDAR OPERASIONAL PROSEDUR (SOP) MADRASAH",`,
+        `    "nomor_dokumen": "${idn.nomorDokumen}",`,
+        `    "tahun_pelajaran": "${idn.tahunPelajaran}",`,
+        `    "tanggal_pengesahan": "${idn.tanggalPengesahan}",`,
+        `    "kata_pengantar": "Paragraf singkat kata pengantar dari Kepala Madrasah."`,
+        `  },`,
+        `  "daftar_sop": [`,
+        `    {`,
+        `      "kode": "SOP-01",`,
+        `      "kategori": "Kurikulum & Pembelajaran",`,
+        `      "judul": "SOP Penyusunan Kurikulum Operasional Madrasah (KOM)",`,
+        `      "tujuan": "Menjelaskan tujuan SOP secara ringkas dan operasional.",`,
+        `      "ruang_lingkup": "Berlaku bagi Kepala Madrasah, Tim Pengembang Kurikulum, dan Guru Kelas 1 MI s.d. Kelas 6 MI.",`,
+        `      "dasar_hukum": ["Regulasi Kemenag terkait"],`,
+        `      "pelaksana": ["Kepala Madrasah", "Wakamad Kurikulum", "Guru"],`,
+        `      "langkah": [`,
+        `        { "no": 1, "uraian": "Uraian langkah kerja", "pelaksana": "Kepala Madrasah", "dokumen": "SK Tim", "waktu": "1 hari" }`,
+        `      ],`,
+        `      "catatan": "Catatan kepatuhan atau tindak lanjut."`,
+        `    }`,
+        `  ]`,
+        `}`
+      ].join('\n');
+
+      document.getElementById('promptBox').value = prompt;
+    }
+
+    async function copyPrompt() {
+      const box = document.getElementById('promptBox');
+      if (!box.value) buildGeminiPrompt();
+      try {
+        await navigator.clipboard.writeText(box.value);
+        showStatus('Prompt berhasil disalin! Silakan tempel ke Gemini.', false);
+      } catch (e) {
+        box.select();
+        document.execCommand('copy');
+        showStatus('Prompt berhasil disalin.', false);
+      }
+    }
+
+    function handleJsonFile(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        document.getElementById('jsonInput').value = e.target.result || '';
+        renderPreviewFromInput();
+      };
+      reader.readAsText(file, 'UTF-8');
+    }
+
+    function parseJsonInput() {
+      const raw = document.getElementById('jsonInput').value.trim();
+      if (!raw) throw new Error('Kotak JSON masih kosong. Tempel JSON hasil Gemini atau upload file .json.');
+      const cleaned = raw.replace(/^```json\s*/i, '').replace(/```\s*$/i, '').trim();
+      const parsed = JSON.parse(cleaned);
+      if (!parsed || !Array.isArray(parsed.daftar_sop) || parsed.daftar_sop.length === 0) {
+        throw new Error('Struktur JSON harus memiliki array "daftar_sop" yang tidak kosong.');
+      }
+      return parsed;
+    }
+
+    function esc(str) {
+      return String(str == null ? '' : str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function renderKop(idn) {
+      const logoHtml = currentLogoUrl ? `<img src="${esc(currentLogoUrl)}" alt="Logo" />` : '';
+      return `
+        <div class="kop">
+          ${logoHtml}
+          <div class="kop-text">
+            <div class="yayasan">${esc(idn.yayasan)}</div>
+            <div class="madrasah">${esc(idn.namaMadrasah)}</div>
+            <div class="meta">NSM: ${esc(idn.nsm || '-')} | NPSN: ${esc(idn.npsn || '-')}</div>
+            <div class="meta">${esc(idn.alamat || '')}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderPreview(parsed) {
+      const idn = getFormIdentitas();
+      const meta = parsed.meta || {};
+      const sopList = parsed.daftar_sop || [];
+      const judulDok = meta.judul_dokumen || 'STANDAR OPERASIONAL PROSEDUR (SOP) MADRASAH';
+      const nomorDok = meta.nomor_dokumen || idn.nomorDokumen;
+      const tp = meta.tahun_pelajaran || idn.tahunPelajaran;
+      const tglSah = meta.tanggal_pengesahan || idn.tanggalPengesahan;
+
+      let html = '';
+
+      // Cover
+      html += `
+        <div class="print-page">
+          ${renderKop(idn)}
+          <div class="cover-box">
+            <div style="font-size:15px;font-weight:700;letter-spacing:1px;">DOKUMEN MUTU LEMBAGA</div>
+            <h1>${esc(judulDok)}</h1>
+            <h2>${esc(idn.namaMadrasah)}</h2>
+            <p style="font-size:14px;">Nomor Dokumen: <b>${esc(nomorDok)}</b><br/>Tahun Pelajaran: <b>${esc(tp)}</b></p>
+            <p style="margin-top:45mm;font-size:13px;">${esc(idn.alamat || '')}<br/>${esc(idn.kota)}</p>
+          </div>
+        </div>
+      `;
+
+      // Pengesahan
+      html += `
+        <div class="print-page">
+          ${renderKop(idn)}
+          <h3 style="text-align:center;text-transform:uppercase;margin:8px 0 14px;">Lembar Pengesahan</h3>
+          <p style="text-align:justify;font-size:12.5px;">
+            Dokumen <b>${esc(judulDok)}</b> Nomor <b>${esc(nomorDok)}</b> pada <b>${esc(idn.namaMadrasah)}</b> Tahun Pelajaran <b>${esc(tp)}</b> telah disusun dan disahkan untuk menjadi pedoman pelaksanaan tugas seluruh pendidik, tenaga kependidikan, dan warga madrasah.
+          </p>
+          ${meta.kata_pengantar ? `<h4 style="margin:18px 0 6px;">Kata Pengantar</h4><p style="text-align:justify;font-size:12.5px;">${esc(meta.kata_pengantar)}</p>` : ''}
+          <div class="ttd-wrap" style="margin-top:42px;">
+            <div class="ttd-box">
+              Mengetahui,<br/>Ketua Komite / Yayasan
+              <div class="ttd-space"></div>
+              <b>( ........................................ )</b>
+            </div>
+            <div class="ttd-box">
+              ${esc(idn.kota)}, ${esc(tglSah)}<br/>Kepala Madrasah
+              <div class="ttd-space"></div>
+              <b><u>${esc(idn.kepalaMadrasah || '........................................')}</u></b><br/>
+              NIP/NPK: ${esc(idn.nipKepala || '-')}
+            </div>
+          </div>
+        </div>
+      `;
+
+      // Daftar Isi
+      const tocRows = sopList.map((s, idx) => `
+        <tr>
+          <td style="text-align:center;width:36px;">${idx + 1}</td>
+          <td style="width:85px;">${esc(s.kode || 'SOP-' + String(idx + 1).padStart(2, '0'))}</td>
+          <td>${esc(s.judul || '-')}</td>
+          <td style="width:140px;">${esc(s.kategori || '-')}</td>
+          <td style="text-align:center;width:54px;">${idx + 4}</td>
+        </tr>
+      `).join('');
+
+      html += `
+        <div class="print-page">
+          ${renderKop(idn)}
+          <h3 style="text-align:center;text-transform:uppercase;margin:8px 0 12px;">Daftar Isi</h3>
+          <table class="toc-table">
+            <thead>
+              <tr><th>No</th><th>Kode</th><th>Judul SOP</th><th>Kategori</th><th>Hal.</th></tr>
+            </thead>
+            <tbody>
+              <tr><td style="text-align:center;">-</td><td>-</td><td>Cover</td><td>Pendahuluan</td><td style="text-align:center;">1</td></tr>
+              <tr><td style="text-align:center;">-</td><td>-</td><td>Lembar Pengesahan & Kata Pengantar</td><td>Pendahuluan</td><td style="text-align:center;">2</td></tr>
+              <tr><td style="text-align:center;">-</td><td>-</td><td>Daftar Isi</td><td>Pendahuluan</td><td style="text-align:center;">3</td></tr>
+              ${tocRows}
+            </tbody>
+          </table>
+        </div>
+      `;
+
+      // 1 SOP per halaman
+      sopList.forEach((s, idx) => {
+        const kode = s.kode || ('SOP-' + String(idx + 1).padStart(2, '0'));
+        const langkahRows = (Array.isArray(s.langkah) ? s.langkah : []).map((l, li) => `
+          <tr>
+            <td style="text-align:center;width:32px;">${esc(l.no || (li + 1))}</td>
+            <td>${esc(l.uraian || '')}</td>
+            <td style="width:120px;">${esc(l.pelaksana || '')}</td>
+            <td style="width:110px;">${esc(l.dokumen || '-')}</td>
+            <td style="width:76px;">${esc(l.waktu || '-')}</td>
+          </tr>
+        `).join('');
+
+        const dasarHtml = Array.isArray(s.dasar_hukum) && s.dasar_hukum.length
+          ? `<ul style="margin:2px 0;padding-left:18px;">${s.dasar_hukum.map(d => `<li>${esc(d)}</li>`).join('')}</ul>`
+          : esc(s.dasar_hukum || '-');
+
+        const pelaksanaStr = Array.isArray(s.pelaksana) ? s.pelaksana.join(', ') : (s.pelaksana || '-');
+
+        html += `
+          <div class="print-page">
+            ${renderKop(idn)}
+            <table class="sop-meta-table">
+              <tr>
+                <th style="width:140px;">Kode SOP</th>
+                <td><b>${esc(kode)}</b></td>
+                <th style="width:130px;">Tanggal Efektif</th>
+                <td>${esc(tglSah)}</td>
+              </tr>
+              <tr>
+                <th>Judul SOP</th>
+                <td colspan="3"><b>${esc(s.judul || '')}</b></td>
+              </tr>
+              <tr>
+                <th>Kategori</th>
+                <td>${esc(s.kategori || '-')}</td>
+                <th>Tahun Pelajaran</th>
+                <td>${esc(tp)}</td>
+              </tr>
+              <tr>
+                <th>Tujuan</th>
+                <td colspan="3">${esc(s.tujuan || '-')}</td>
+              </tr>
+              <tr>
+                <th>Ruang Lingkup</th>
+                <td colspan="3">${esc(s.ruang_lingkup || '-')}</td>
+              </tr>
+              <tr>
+                <th>Dasar Hukum</th>
+                <td colspan="3">${dasarHtml}</td>
+              </tr>
+              <tr>
+                <th>Pelaksana Terkait</th>
+                <td colspan="3">${esc(pelaksanaStr)}</td>
+              </tr>
+            </table>
+
+            <div style="font-weight:700;font-size:12px;margin:8px 0 4px;">Prosedur / Langkah Kerja:</div>
+            <table class="sop-step-table">
+              <thead>
+                <tr>
+                  <th style="text-align:center;">No</th>
+                  <th>Uraian Kegiatan</th>
+                  <th>Pelaksana</th>
+                  <th>Dokumen / Output</th>
+                  <th>Waktu</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${langkahRows || '<tr><td colspan="5">-</td></tr>'}
+              </tbody>
+            </table>
+
+            ${s.catatan ? `<div style="font-size:11.5px;border:1px solid #000;padding:6px 8px;background:#f8fafc;"><b>Catatan / Kepatuhan:</b> ${esc(s.catatan)}</div>` : ''}
+
+            <div class="ttd-wrap" style="margin-top:20px;">
+              <div class="ttd-box"></div>
+              <div class="ttd-box">
+                ${esc(idn.kota)}, ${esc(tglSah)}<br/>Kepala Madrasah
+                <div class="ttd-space" style="height:46px;"></div>
+                <b><u>${esc(idn.kepalaMadrasah || '........................')}</u></b>
+              </div>
+            </div>
+          </div>
+        `;
+      });
+
+      document.getElementById('printArea').innerHTML = html;
+      showStatus(`Preview siap! Total ${sopList.length + 3} halaman (siap cetak PDF).`, false);
+    }
+
+    function renderPreviewFromInput() {
+      try {
+        const parsed = parseJsonInput();
+        renderPreview(parsed);
+      } catch (err) {
+        showStatus(err.message, true);
+      }
+    }
+
+    async function saveSopToServer() {
+      try {
+        const parsed = parseJsonInput();
+        const idn = getFormIdentitas();
+        const meta = parsed.meta || {};
+        const res = await API_BRIDGE.callTenantAction('saveSopMadrasahJson', [{
+          idSop: currentIdSop,
+          tahunPelajaran: meta.tahun_pelajaran || idn.tahunPelajaran,
+          nomorDokumen: meta.nomor_dokumen || idn.nomorDokumen,
+          judulDokumen: meta.judul_dokumen || 'STANDAR OPERASIONAL PROSEDUR (SOP) MADRASAH',
+          tanggalPengesahan: meta.tanggal_pengesahan || idn.tanggalPengesahan,
+          payload: parsed
+        }]);
+        const data = (res && res.data) ? res.data : res;
+        currentIdSop = data.idSop || '';
+        showStatus(data.message || 'Tersimpan!', false);
+        await loadDataFromServer();
+      } catch (err) {
+        showStatus('Gagal menyimpan: ' + err.message, true);
+      }
+    }
+
+    function renderHistory() {
+      const tbody = document.getElementById('histBody');
+      if (!currentSopList.length) {
+        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:#64748b;">Belum ada dokumen SOP tersimpan.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = currentSopList.map((item, i) => `
+        <tr>
+          <td>${esc(item.idSop)}</td>
+          <td>${esc(item.tahunPelajaran)}</td>
+          <td>${esc(item.nomorDokumen)}</td>
+          <td>${esc(item.judulDokumen)}</td>
+          <td><span class="badge">${esc(item.jumlahSop)} SOP</span></td>
+          <td>
+            <button type="button" class="info" style="padding:4px 8px;font-size:12px;" onclick="loadHistoryItem(${i})">Buka</button>
+            <button type="button" class="danger" style="padding:4px 8px;font-size:12px;" onclick="deleteHistoryItem('${esc(item.idSop)}')">Hapus</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function loadHistoryItem(idx) {
+      const item = currentSopList[idx];
+      if (!item || !item.payload) return;
+      currentIdSop = item.idSop;
+      document.getElementById('jsonInput').value = JSON.stringify(item.payload, null, 2);
+      renderPreview(item.payload);
+      window.scrollTo({ top: document.getElementById('printArea').offsetTop - 20, behavior: 'smooth' });
+    }
+
+    async function deleteHistoryItem(idSop) {
+      if (!confirm('Hapus dokumen SOP ' + idSop + '?')) return;
+      try {
+        const res = await API_BRIDGE.callTenantAction('deleteSopMadrasahRecord', [idSop]);
+        const data = (res && res.data) ? res.data : res;
+        showStatus(data.message || 'Terhapus.', false);
+        if (currentIdSop === idSop) currentIdSop = '';
+        await loadDataFromServer();
+      } catch (err) {
+        showStatus('Gagal menghapus: ' + err.message, true);
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      if (!enforceLogin()) return;
+      loadDataFromServer();
+    });
+  </script>
+</body>
+</html>

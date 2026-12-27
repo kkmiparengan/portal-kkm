@@ -26,7 +26,7 @@
     input, textarea, select { width: 100%; padding: 8px 10px; border: 1px solid var(--border); border-radius: 6px; font-size: 13px; margin-bottom: 10px; }
     textarea.mono { font-family: Consolas, Monaco, monospace; font-size: 12px; background: #f8fafc; line-height: 1.45; }
     table { width: 100%; border-collapse: collapse; font-size: 12px; }
-    th, td { border: 1px solid #cbd5e1; padding: 6px 8px; vertical-align: middle; }
+    th, td { border: 1px solid #cbd5e1; padding: 5px 7px; vertical-align: middle; }
     th { background: #f1f5f9; text-align: left; }
     .status { font-size: 13px; padding: 10px 14px; border-radius: 6px; margin-bottom: 12px; display: none; font-weight: 500; }
     .badge-live { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; background: #dcfce7; color: #166534; }
@@ -137,18 +137,22 @@
           </div>
 
           <div class="card">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-              <div class="step-title" style="margin:0;">Daftar Program &amp; Agenda <span class="badge-live">Live</span></div>
-              <button class="btn btn-outline btn-sm" onclick="tambahAgenda()">+ Tambah Program</button>
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:8px;">
+              <div class="step-title" style="margin:0;">Daftar Program &amp; Agenda (32 Item) <span class="badge-live">Live</span></div>
+              <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                <button class="btn btn-outline btn-sm" onclick="toggleAllAgenda(true)">✔ Pilih Semua</button>
+                <button class="btn btn-outline btn-sm" onclick="toggleAllAgenda(false)">☐ Kosongkan</button>
+                <button class="btn btn-primary btn-sm" onclick="tambahAgenda()">+ Tambah</button>
+              </div>
             </div>
-            <p class="hint">Centang/ubah/tambah program di sini. Hanya program yang <b>dicentang</b> yang otomatis dimasukkan ke dalam Prompt Gemini.</p>
+            <p class="hint">Tinggal <b>hilangkan centang (✔)</b> untuk program yang tidak dipakai tahun ini. Hanya program yang dicentang yang otomatis masuk ke Prompt Gemini.</p>
             <table>
               <thead>
                 <tr>
-                  <th style="width:36px; text-align:center;">✔</th>
+                  <th style="width:34px; text-align:center;">✔</th>
                   <th>Nama Program / Agenda Madrasah</th>
-                  <th style="width:130px;">Keterangan / SK</th>
-                  <th style="width:40px;"></th>
+                  <th style="width:125px;">Bidang / SK</th>
+                  <th style="width:36px;"></th>
                 </tr>
               </thead>
               <tbody id="tbodyAgenda"></tbody>
@@ -229,13 +233,48 @@
     let BUNDLE = null;
     let PROKER_JSON = null;
     let AGENDA_LIST = [
-      { aktif: true, nama: 'Implementasi Kurikulum Merdeka & KOM', ket: 'KMA 450/2024' },
-      { aktif: true, nama: 'Integrasi Kurikulum Berbasis Cinta (KBC)', ket: 'Program Kemenag' },
-      { aktif: true, nama: 'Proyek P5RA (Pancasila & Rahmatan lil Alamin)', ket: 'Terjadwal' },
-      { aktif: true, nama: 'Persiapan ANBK Kelas 5 MI & AM Kelas 6 MI', ket: 'Asesmen' },
-      { aktif: true, nama: 'Digitalisasi RDM, EMIS, SIMPATIKA & e-RKAM', ket: 'Tata Kelola' },
-      { aktif: true, nama: 'Madrasah BERSERI, Ramah Anak & Anti-Bullying', ket: 'Budaya' },
-      { aktif: true, nama: 'Pembiasaan Sholat Dhuha, BTQ & Tahfidz Juz 30', ket: 'Keagamaan' }
+      // 1. Kurikulum & Pembelajaran
+      { aktif: true, nama: 'Penyusunan & Reviu Dokumen KOM / Kurikulum Merdeka', ket: 'KMA 450/2024' },
+      { aktif: true, nama: 'Integrasi Kurikulum Berbasis Cinta (KBC)', ket: 'Kurikulum' },
+      { aktif: true, nama: 'Pelaksanaan Proyek P5RA (Pancasila & Rahmatan lil Alamin)', ket: 'Kurikulum' },
+      { aktif: true, nama: 'Penyusunan Perangkat Ajar (CP, TP, ATP, Modul Ajar)', ket: 'Kurikulum' },
+      { aktif: true, nama: 'Penguatan Literasi & Numerasi serta Pojok Baca Kelas', ket: 'Kurikulum' },
+      { aktif: true, nama: 'Simulasi & Pelaksanaan ANBK Kelas 5 MI', ket: 'Asesmen' },
+      { aktif: true, nama: 'Asesmen Sumatif Tengah & Akhir Semester', ket: 'Asesmen' },
+      { aktif: true, nama: 'Pelaksanaan Asesmen Madrasah (AM) Kelas 6 MI', ket: 'Asesmen' },
+      { aktif: true, nama: 'Pengolahan & Input Nilai Rapor Digital Madrasah (RDM)', ket: 'Kurikulum' },
+      { aktif: true, nama: 'Supervisi Akademik & Tindak Lanjut Pembinaan Guru', ket: 'Supervisi' },
+      // 2. Administrasi & Manajemen
+      { aktif: true, nama: 'Rapat Pembagian Tugas (Tupoksi) & Sosialisasi Tata Tertib', ket: 'Manajemen' },
+      { aktif: true, nama: 'Rapat Koordinasi & Pembinaan Bulanan PTK', ket: 'Manajemen' },
+      { aktif: true, nama: 'Pemutakhiran Data EMIS, SIMPATIKA & VERVAL PD', ket: 'Administrasi' },
+      { aktif: true, nama: 'Pelaksanaan Evaluasi Diri Madrasah (EDM) Tahunan', ket: 'Manajemen' },
+      { aktif: true, nama: 'Penataan Arsip Persuratan & Dokumentasi Digital', ket: 'Administrasi' },
+      // 3. Organisasi & Kelembagaan
+      { aktif: true, nama: 'Penyusunan & Pengesahan Program Kerja Kamad / Wakamad', ket: 'Kelembagaan' },
+      { aktif: true, nama: 'Koordinasi Berkala dengan Pengurus Yayasan', ket: 'Kelembagaan' },
+      { aktif: true, nama: 'Keaktifan Forum KKM / K3MI Tingkat Kecamatan', ket: 'Kelembagaan' },
+      // 4. Sarana & Prasarana
+      { aktif: true, nama: 'Pemeliharaan Gedung, Ruang Kelas, Mushola & Sanitasi', ket: 'Sarpras' },
+      { aktif: true, nama: 'Perbaikan & Pengadaan Perabot Belajar (Meja/Kursi)', ket: 'Sarpras' },
+      { aktif: true, nama: 'Perawatan Komputer, Printer, Proyektor & Internet', ket: 'Sarpras' },
+      { aktif: true, nama: 'Penataan Ruang Perpustakaan, UKS & Cuci Tangan (CTPS)', ket: 'Sarpras' },
+      // 5. Ketenagaan (PTK)
+      { aktif: true, nama: 'In House Training (IHT) Kurikulum Merdeka & KBC', ket: 'PTK' },
+      { aktif: true, nama: 'Kegiatan Rutin KKG & Pelatihan Mandiri Guru', ket: 'PTK' },
+      { aktif: true, nama: 'Pelaksanaan Penilaian Kinerja Guru (PKG) Tahunan', ket: 'PTK' },
+      // 6. Pembiayaan & Pendanaan
+      { aktif: true, nama: 'Penyusunan & Pengesahan Anggaran e-RKAM', ket: 'Pembiayaan' },
+      { aktif: true, nama: 'Pengelolaan & LPJ Dana BOS / BOP Secara Transparan', ket: 'Pembiayaan' },
+      // 7. Peserta Didik
+      { aktif: true, nama: 'Pelaksanaan PPDB & MATSAMA Ramah Anak', ket: 'Kesiswaan' },
+      { aktif: true, nama: 'Ekstrakurikuler Pramuka, BTQ/Tahfidz, Seni & Olahraga', ket: 'Kesiswaan' },
+      { aktif: true, nama: 'Pembiasaan Sholat Dhuha, Doa Bersama & Infaq Jumat', ket: 'Keagamaan' },
+      // 8. Peran Serta Masyarakat & Komite
+      { aktif: true, nama: 'Rapat Pleno Komite & Pertemuan Wali Murid / Parenting', ket: 'Humas' },
+      { aktif: true, nama: 'Kerja Sama Layanan Kesehatan & BIAS dengan Puskesmas', ket: 'Humas' },
+      // 9. Lingkungan, Budaya Madrasah & KBC
+      { aktif: true, nama: 'Madrasah BERSERI, Jumat Bersih, Budaya 5S & Anti-Bullying', ket: 'Budaya/KBC' }
     ];
 
     function showStatus(msg, isErr) {
@@ -269,6 +308,12 @@
         `;
         tb.appendChild(tr);
       });
+    }
+
+    function toggleAllAgenda(state) {
+      AGENDA_LIST.forEach(a => a.aktif = state);
+      renderAgendaTable();
+      buildGeminiPrompt();
     }
 
     function tambahAgenda() {
@@ -370,7 +415,7 @@
         '}',
         '',
         'Pastikan `sasaran`, `program`, `indikator_keberhasilan`, dan `kegiatan` masing-masing memuat lengkap **9 kategori** (Kurikulum, Administrasi, Organisasi, Sarpras, Ketenagaan, Pembiayaan, Peserta Didik, Peran Serta Masyarakat, Lingkungan/KBC).',
-        'Pastikan `jadwal_kegiatan` dan `penanggung_jawab` masing-masing berisi **30 sampai 40 baris** sesuai program prioritas di atas.'
+        'Pastikan `jadwal_kegiatan` dan `penanggung_jawab` masing-masing berisi **30 sampai 40 baris** sesuai program prioritas yang dicentang di atas.'
       ].join('\n');
 
       const ta = document.getElementById('txtPrompt');

@@ -198,26 +198,33 @@
 
     /* Program Kerja A4 Styles */
     .pk-sheet {
-      font-family: "Times New Roman", Georgia, serif;
+      font-family: "Times New Roman", Times, Georgia, serif;
       font-size: 12pt;
-      line-height: 1.55;
+      line-height: 1.6;
       color: #0f172a;
     }
     .pk-cover {
       display: flex; flex-direction: column; justify-content: space-between; align-items: center;
-      text-align: center; min-height: 255mm; border: 3px double var(--primary-dark); padding: 24mm 16mm;
+      text-align: center; height: 268mm; box-sizing: border-box;
+      border: 4px double var(--primary-dark); padding: 22mm 16mm;
+      background: #ffffff;
     }
-    .pk-cover-title { font-size: 20pt; font-weight: 800; color: var(--primary-dark); margin: 0 0 8px 0; text-transform: uppercase; }
-    .pk-cover-year { font-size: 14pt; font-weight: 700; margin: 0 0 8px 0; }
-    .pk-cover-sub { font-size: 11pt; font-style: italic; color: #475569; }
-    .pk-cover-logo { width: 110px; height: 110px; object-fit: contain; margin: 16px auto; display: flex; align-items: center; justify-content: center; border: 1px dashed #cbd5e1; border-radius: 10px; color: #64748b; font-size: 11px; overflow: hidden; }
+    .pk-cover-yayasan { font-size: 13pt; font-weight: 700; letter-spacing: 0.4px; margin-bottom: 14px; color: #0f172a; }
+    .pk-cover-title { font-size: 21pt; font-weight: 800; color: var(--primary-dark); margin: 0 0 10px 0; text-transform: uppercase; line-height: 1.25; }
+    .pk-cover-year { font-size: 14pt; font-weight: 700; margin: 0 0 8px 0; color: #0f172a; }
+    .pk-cover-sub { font-size: 12pt; font-style: italic; color: #334155; }
+    .pk-cover-logo { width: 125px; height: 125px; margin: 20px auto; display: flex; align-items: center; justify-content: center; overflow: hidden; }
     .pk-cover-logo img { width: 100%; height: 100%; object-fit: contain; display: block; }
-    .pk-cover-inst { font-size: 13pt; font-weight: 700; text-transform: uppercase; line-height: 1.4; }
-    .pk-h1 { text-align: center; font-size: 14pt; font-weight: 800; color: var(--primary-dark); margin: 0 0 12px 0; text-transform: uppercase; }
-    .pk-h2 { font-size: 12pt; font-weight: 700; color: var(--primary-dark); margin: 14px 0 4px 0; }
-    .pk-p { text-align: justify; margin: 0 0 8px 0; text-indent: 24px; }
-    .pk-list { margin: 4px 0 10px 24px; padding: 0; }
-    .pk-list li { margin-bottom: 4px; text-align: justify; }
+    .pk-cover-logo.no-logo { border: 1.5px dashed #cbd5e1; border-radius: 10px; color: #64748b; font-size: 11px; }
+    .pk-cover-inst { font-size: 14pt; font-weight: 700; text-transform: uppercase; line-height: 1.45; }
+    .pk-h1 { text-align: center; font-size: 14pt; font-weight: 800; color: var(--primary-dark); margin: 0 0 14px 0; text-transform: uppercase; line-height: 1.3; }
+    .pk-h2 { font-size: 12pt; font-weight: 700; color: var(--primary-dark); margin: 16px 0 6px 0; }
+    .pk-p { font-size: 12pt; text-align: justify; margin: 0 0 10px 0; text-indent: 28px; }
+    .pk-list { font-size: 12pt; margin: 6px 0 12px 26px; padding: 0; }
+    .pk-list li { margin-bottom: 5px; text-align: justify; }
+    .pk-meta-table { width: 100%; border-collapse: collapse; margin: 14px 0 18px 0; font-size: 12pt; }
+    .pk-meta-table td { padding: 6px 10px; border: 1px solid #cbd5e1; vertical-align: top; }
+    .pk-meta-table td.lbl { width: 36%; font-weight: 700; background: #f8fafc; }
     .pk-page-break { page-break-before: always; break-before: page; }
 
     .sup-txt-c { text-align: center; }
@@ -230,15 +237,25 @@
       .pk-cover { min-height: auto; padding: 20px 12px; }
     }
 
+    @page {
+      size: A4 portrait;
+      margin: 15mm 16mm 15mm 16mm;
+    }
     @media print {
-      body { background: #ffffff; padding: 0; margin: 0; }
+      body { background: #ffffff; padding: 0; margin: 0; font-size: 12pt; }
       .no-print, nav.top-nav, .sup-sub-bar, .sup-report-toolbar { display: none !important; }
       .app-container { max-width: 100%; margin: 0; padding: 0; }
       .sup-raport-sheet {
-        width: 100%; min-height: auto; margin: 0; padding: 8mm 10mm;
+        width: 100%; min-height: auto; margin: 0; padding: 0;
         border: none !important; box-shadow: none !important; border-radius: 0 !important;
       }
-      .pk-cover { min-height: 265mm; page-break-after: always; break-after: page; }
+      .pk-sheet { font-size: 12pt !important; line-height: 1.6 !important; }
+      .pk-sheet .sup-table { font-size: 10.5pt !important; }
+      .pk-cover {
+        height: 262mm;
+        page-break-after: always; break-after: page;
+        margin: 0;
+      }
       tr, .sup-catatan-box, .sup-ringkasan-boxes, .sup-identitas { page-break-inside: avoid; }
     }
   </style>
@@ -1334,6 +1351,9 @@
     function pkReplaceVars(str) {
       const p = pkGetProfil();
       return String(str || '')
+        .replace(/\$([^$]+)\$/g, '$1')
+        .replace(/~/g, ' ')
+        .replace(/\\times/g, '×')
         .replace(/\{\{nama_madrasah\}\}/g, p.nama_madrasah)
         .replace(/\{\{yayasan\}\}/g, p.yayasan)
         .replace(/\{\{nsm\}\}/g, p.nsm)
@@ -1737,27 +1757,54 @@ Struktur JSON WAJIB:
       const b5 = pk.bab5_penutup || {};
       const lp = pk.lampiran_teks || {};
 
+      const kopImgEl = document.querySelector('#lapKopLogo img');
+      const logoSrc = (kopImgEl && kopImgEl.src) ? kopImgEl.src : '';
+      const coverLogoHtml = logoSrc
+        ? `<div class="pk-cover-logo"><img src="${escapeHtml(logoSrc)}" alt="Logo Madrasah" referrerpolicy="no-referrer" /></div>`
+        : `<div class="pk-cover-logo no-logo">LOGO<br/>MADRASAH</div>`;
+
       area.innerHTML = `
         <div class="pk-cover">
           <div>
-            <div style="font-size:12pt;font-weight:bold;margin-bottom:8px;">${escapeHtml(p.yayasan.toUpperCase())}</div>
+            <div class="pk-cover-yayasan">${escapeHtml(p.yayasan.toUpperCase())}</div>
             <div class="pk-cover-title">${escapeHtml((pk.meta && pk.meta.judul) || 'PROGRAM KERJA SUPERVISI AKADEMIK')}</div>
             <div class="pk-cover-year">TAHUN PELAJARAN ${escapeHtml(p.tapel)} — SEMESTER ${escapeHtml(p.semester.toUpperCase())}</div>
             <div class="pk-cover-sub">${escapeHtml((pk.meta && pk.meta.subjudul) || 'Berbasis Kurikulum Merdeka & Kurikulum Berbasis Cinta (KBC)')}</div>
           </div>
+          ${coverLogoHtml}
           <div class="pk-cover-inst">
             <div>${escapeHtml(p.nama_madrasah.toUpperCase())}</div>
-            <div style="font-size:11pt;font-weight:400;">NSM: ${escapeHtml(p.nsm)} | NPSN: ${escapeHtml(p.npsn)}</div>
-            <div style="font-size:10.5pt;font-weight:400;">${escapeHtml(p.alamat)}</div>
+            <div style="font-size:12pt;font-weight:400;margin-top:4px;">NSM: ${escapeHtml(p.nsm)} &nbsp;|&nbsp; NPSN: ${escapeHtml(p.npsn)}</div>
+            <div style="font-size:11pt;font-weight:400;margin-top:4px;">${escapeHtml(p.alamat)}</div>
           </div>
         </div>
 
-        <div class="pk-page-break" style="padding-top:14px;">
+        <div class="pk-page-break" style="padding-top:10px;">
           <div class="pk-h1">LEMBAR PENGESAHAN</div>
-          <p class="pk-p">Program Kerja Supervisi Akademik ${escapeHtml(p.nama_madrasah)} Tahun Pelajaran ${escapeHtml(p.tapel)} Semester ${escapeHtml(p.semester)} Nomor: <strong>${escapeHtml(p.no_sk)}</strong> telah disusun sebagai pedoman pelaksanaan pembinaan, pemantauan, dan peningkatan mutu pembelajaran serta disahkan pada tanggal ${escapeHtml(p.tgl_sah)}.</p>
-          <div class="sup-ttd-grid sup-ttd-two" style="margin-top:32px;">
-            <div><div class="sup-ttd-jabatan">Mengetahui,<br/>Pengawas Pembina</div><div class="sup-ttd-nama">${escapeHtml(p.pengawas_nama)}</div><div>NIP. ${escapeHtml(p.pengawas_nip)}</div></div>
-            <div><div class="sup-ttd-jabatan">${escapeHtml(p.tempat_ttd)}, ${escapeHtml(p.tgl_sah)}<br/>Kepala Madrasah</div><div class="sup-ttd-nama">${escapeHtml(p.kepala_madrasah)}</div><div>NIP. ${escapeHtml(p.nip_kepala)}</div></div>
+          <p class="pk-p">Dengan memohon rahmat dan rida Allah Subhanahu wa Ta'ala, dokumen <strong>Program Kerja Supervisi Akademik</strong> ini telah disusun dan ditetapkan sebagai pedoman resmi dalam pelaksanaan pembinaan, pemantauan, evaluasi, serta peningkatan mutu pembelajaran di lingkungan <strong>${escapeHtml(p.nama_madrasah)}</strong> di bawah naungan ${escapeHtml(p.yayasan)}.</p>
+          <p class="pk-p">Dokumen ini mengacu pada implementasi Kurikulum Merdeka Kementerian Agama Republik Indonesia (KMA Nomor 450 Tahun 2024) dan penguatan Kurikulum Berbasis Cinta (KBC) melalui Instrumen Baku Format SUP-MI 19 butir. Adapun identitas pengesahan dokumen adalah sebagai berikut:</p>
+
+          <table class="pk-meta-table">
+            <tr><td class="lbl">Nama Madrasah</td><td>${escapeHtml(p.nama_madrasah)}</td></tr>
+            <tr><td class="lbl">NSM / NPSN</td><td>${escapeHtml(p.nsm)} / ${escapeHtml(p.npsn)}</td></tr>
+            <tr><td class="lbl">Nomor SK / Dokumen</td><td><strong>${escapeHtml(p.no_sk)}</strong></td></tr>
+            <tr><td class="lbl">Tahun Pelajaran / Semester</td><td>${escapeHtml(p.tapel)} / ${escapeHtml(p.semester)}</td></tr>
+            <tr><td class="lbl">Tempat &amp; Tanggal Pengesahan</td><td>${escapeHtml(p.tempat_ttd)}, ${escapeHtml(p.tgl_sah)}</td></tr>
+          </table>
+
+          <p class="pk-p">Demikian lembar pengesahan ini dibuat dengan sebenarnya untuk dilaksanakan secara konsisten, penuh tanggung jawab, dan berkelanjutan oleh seluruh unsur pendidik serta tenaga kependidikan demi terwujudnya madrasah yang unggul dan berakhlakul karimah.</p>
+
+          <div class="sup-ttd-grid sup-ttd-two" style="margin-top:42px;font-size:12pt;">
+            <div>
+              <div class="sup-ttd-jabatan" style="margin-bottom:64px;">Mengetahui &amp; Menyetujui,<br/>Pengawas Pembina</div>
+              <div class="sup-ttd-nama">${escapeHtml(p.pengawas_nama !== '-' ? p.pengawas_nama : '........................................')}</div>
+              <div>NIP. ${escapeHtml(p.pengawas_nip)}</div>
+            </div>
+            <div>
+              <div class="sup-ttd-jabatan" style="margin-bottom:64px;">${escapeHtml(p.tempat_ttd)}, ${escapeHtml(p.tgl_sah)}<br/>Kepala Madrasah</div>
+              <div class="sup-ttd-nama">${escapeHtml(p.kepala_madrasah)}</div>
+              <div>NIP. ${escapeHtml(p.nip_kepala)}</div>
+            </div>
           </div>
         </div>
 

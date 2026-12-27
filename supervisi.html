@@ -26,7 +26,6 @@
       font-size: 14px;
     }
 
-    /* HEADER & NAV TABS */
     .app-header {
       background: linear-gradient(135deg, #0f766e, #115e59);
       color: #fff;
@@ -71,7 +70,6 @@
     .tab-panel { display: none; }
     .tab-panel.active { display: block; }
 
-    /* CARDS & FORMS */
     .card {
       background: var(--card);
       border: 1px solid var(--border);
@@ -127,7 +125,6 @@
     .btn-slate { background: var(--slate); color: #fff; }
     .btn-outline { background: #fff; border: 1px solid #cbd5e1; color: #1e293b; }
 
-    /* TABLES */
     .table-wrap { overflow-x: auto; margin-top: 8px; }
     table.tbl {
       width: 100%;
@@ -393,7 +390,6 @@
     <!-- ================= TAB 4: PROGRAM KERJA (±25 HALAMAN) ================= -->
     <section id="tab-proker" class="tab-panel">
       <div class="no-print">
-        <!-- 1. IDENTITAS PENGESAHAN -->
         <div class="card">
           <h3>1. Data Pengesahan & Identitas Dokumen Program Kerja</h3>
           <div class="grid">
@@ -435,7 +431,6 @@
           </div>
         </div>
 
-        <!-- 2. JADWAL SUPERVISI GURU -->
         <div class="card">
           <h3>2. Jadwal Supervisi Guru (Otomatis Tarik dari Input_Data_Guru)</h3>
           <div class="table-wrap">
@@ -463,7 +458,6 @@
           </div>
         </div>
 
-        <!-- 3. GENERATOR PROMPT & IMPORT JSON -->
         <div class="card">
           <h3>3. Generator Prompt Otomatis (±25 Halaman) & Import JSON</h3>
           <p style="font-size:12.5px;color:#475569;margin:0 0 10px 0;">
@@ -480,7 +474,6 @@
         </div>
       </div>
 
-      <!-- AREA DOKUMEN CETAK A4 -->
       <div id="proker-print-area">
         <div style="text-align:center;color:#64748b;padding:40px 10px;">
           Belum ada teks JSON Program Kerja yang dimuat.<br>
@@ -492,30 +485,43 @@
   </main>
 
   <script>
+    // ================= TENANT ID DARI doGet() / URL / LOCALSTORAGE =================
+    const SERVER_TENANT_ID = "<?= typeof tenantId !== 'undefined' ? tenantId : '' ?>";
+    function getActiveTenantId() {
+      if (SERVER_TENANT_ID && !SERVER_TENANT_ID.includes('<?=')) return SERVER_TENANT_ID.trim();
+      try {
+        const sp = new URLSearchParams(window.location.search);
+        const fromUrl = sp.get('tenant') || sp.get('tenantId') || sp.get('idSheet') || '';
+        if (fromUrl) return fromUrl.trim();
+        const fromLs = localStorage.getItem('tenantId') || localStorage.getItem('idSheet') || localStorage.getItem('activeTenantId') || '';
+        if (fromLs) return fromLs.trim();
+      } catch (e) {}
+      return '';
+    }
+
     // ================= 19 BUTIR INSTRUMEN BAKU FORMAT SUP-MI =================
     const INSTRUMEN_19 = [
-      { kode: 'ADM-01', teks: 'Kalender pendidikan & rincian minggu efektif tersedia dan sesuai.' },
-      { kode: 'ADM-02', teks: 'Program Tahunan (Prota) & Program Semester (Promes) lengkap.' },
-      { kode: 'ADM-03', teks: 'Alur Tujuan Pembelajaran (ATP) / Silabus terstruktur.' },
-      { kode: 'ADM-04', teks: 'Modul Ajar / RPP sesuai Kurikulum Merdeka & berpusat pada murid.' },
-      { kode: 'ADM-05', teks: 'Bahan ajar, LKPD, dan media pembelajaran relevan.' },
-      { kode: 'ADM-06', teks: 'Instrumen asesmen diagnostik, formatif, dan sumatif lengkap.' },
-      { kode: 'ADM-07', teks: 'Daftar hadir, jurnal mengajar, dan agenda harian terisi rapi.' },
-      { kode: 'ADM-08', teks: 'Program remedial dan pengayaan tersedia.' },
-      { kode: 'KLS-01', teks: 'Kegiatan pendahuluan, apersepsi, dan motivasi berjalan efektif.' },
-      { kode: 'KLS-02', teks: 'Penguasaan materi ajar dan penyampaian sistematis.' },
-      { kode: 'KLS-03', teks: 'Penggunaan metode, model, dan media pembelajaran variatif.' },
-      { kode: 'KLS-04', teks: 'Pengelolaan kelas kondusif dan partisipasi aktif peserta didik.' },
-      { kode: 'KLS-05', teks: 'Pelaksanaan asesmen proses & umpan balik konstruktif.' },
-      { kode: 'KLS-06', teks: 'Kegiatan penutup, refleksi, dan kesimpulan tepat waktu.' },
-      { kode: 'KBC-01', teks: 'Penanaman nilai cinta Allah SWT & Rasul-Nya dalam pembelajaran.' },
-      { kode: 'KBC-02', teks: 'Penguatan cinta ilmu pengetahuan & rasa ingin tahu peserta didik.' },
-      { kode: 'KBC-03', teks: 'Pengembangan cinta diri & lingkungan hidup (peduli sekitar).' },
-      { kode: 'KBC-04', teks: 'Pembiasaan cinta sesama, empati, dan anti-perundungan.' },
-      { kode: 'KBC-05', teks: 'Penguatan cinta tanah air, toleransi, dan moderasi beragama.' }
+      { kode: 'ADM-01', teks: 'Kalender pendidikan, analisis pekan efektif, Prota, dan Promes sesuai fase & mapel.' },
+      { kode: 'ADM-02', teks: 'Perumusan TP dan ATP selaras dengan CP fase berjalan.' },
+      { kode: 'ADM-03', teks: 'Modul Ajar / RPP Merdeka memuat identitas, tujuan, langkah kegiatan, serta rencana asesmen.' },
+      { kode: 'ADM-04', teks: 'Perencanaan mengakomodasi diferensiasi serta nilai keislaman & Rahmatan lil Alamin.' },
+      { kode: 'ADM-05', teks: 'Ketersediaan dokumen/modul kegiatan kokurikuler / projek penguatan karakter.' },
+      { kode: 'ADM-06', teks: 'Buku teks, LKPD, dan media/alat peraga tersedia dan relevan.' },
+      { kode: 'ADM-07', teks: 'Memiliki KKTP serta instrumen asesmen diagnostik, formatif, dan sumatif.' },
+      { kode: 'ADM-08', teks: 'Memiliki jurnal mengajar, presensi, daftar nilai, serta analisis hasil asesmen.' },
+      { kode: 'KLS-01', teks: 'Membuka pembelajaran dengan salam, doa, cek kehadiran, apersepsi, dan tujuan belajar.' },
+      { kode: 'KLS-02', teks: 'Menyampaikan materi runtut, akurat, dan mengaitkan nilai akhlak/konteks nyata.' },
+      { kode: 'KLS-03', teks: 'Mendorong keaktifan dan pembelajaran bermakna yang ramah anak.' },
+      { kode: 'KLS-04', teks: 'Memanfaatkan media, alat peraga, atau sumber belajar sekitar secara efektif.' },
+      { kode: 'KLS-05', teks: 'Melakukan asesmen formatif selama proses dan memberi umpan balik membangun.' },
+      { kode: 'KLS-06', teks: 'Mengelola waktu dan ketertiban kelas, menyimpulkan, refleksi, dan menutup dengan doa.' },
+      { kode: 'KBC-01', teks: 'Menyapa hangat, ramah, memuliakan, dan membangun kedekatan emosional.' },
+      { kode: 'KBC-02', teks: 'Peka terhadap emosi/kesulitan belajar siswa dan merespons suportif.' },
+      { kode: 'KBC-03', teks: 'Memperlakukan seluruh siswa adil dan inklusif tanpa perundungan.' },
+      { kode: 'KBC-04', teks: 'Teladan tutur kata santun & mengaitkan cinta Allah, sesama, dan lingkungan.' },
+      { kode: 'KBC-05', teks: 'Memberi koreksi yang menenangkan, menghargai usaha, tanpa mempermalukan siswa.' }
     ];
 
-    // State Global
     window.SUP_GURU_LIST = [];
     window.SUP_PROFIL = {};
     window.PK_STATE = {
@@ -524,18 +530,30 @@
       proker: {}
     };
 
-    // Helper Pemanggil Backend Multi-Tenant (SELALU via runTenantAction di gs kkm.txt)
+    // ================= HELPER GAS SESUAI gs revisi.txt =================
+    // Signature backend: runTenantAction(tenantId, funcName, args)
     function gasCall(fnName, payload, onOk, onErr) {
       const fail = (err) => {
         const msg = err && err.message ? err.message : String(err);
         console.error('[GAS Error]', fnName, err);
         if (onErr) onErr(msg);
       };
+
+      const tenantId = getActiveTenantId();
+      if (!tenantId) {
+        fail('Tenant ID tidak ditemukan. Buka halaman ini melalui login Portal KKM atau tambahkan &tenant=ID_SHEET pada URL.');
+        return;
+      }
+
+      const args = (payload === null || payload === undefined)
+        ? []
+        : (Array.isArray(payload) ? payload : [payload]);
+
       if (window.google && google.script && google.script.run) {
         google.script.run
           .withSuccessHandler(onOk)
           .withFailureHandler(fail)
-          .runTenantAction(fnName, payload);
+          .runTenantAction(tenantId, fnName, args);
       } else {
         fail('google.script.run tidak tersedia (buka dari URL Web App Apps Script).');
       }
@@ -556,7 +574,7 @@
       el.textContent = msg;
     }
 
-    // ================= INISIALISASI INSTRUMEN =================
+    // ================= INSTRUMEN =================
     function renderInstrumenTable() {
       const tbody = document.getElementById('sup-instrumen-tbody');
       tbody.innerHTML = INSTRUMEN_19.map(item => `
@@ -577,34 +595,35 @@
     }
 
     function getPredikat(nilai) {
-      if (nilai >= 86) return 'A (Sangat Baik)';
-      if (nilai >= 71) return 'B (Baik)';
-      if (nilai >= 56) return 'C (Cukup)';
-      return 'D (Kurang)';
+      if (nilai >= 86) return 'Sangat Baik (A)';
+      if (nilai >= 71) return 'Baik (B)';
+      if (nilai >= 56) return 'Cukup (C)';
+      return 'Kurang / Perlu Pembinaan (D)';
     }
 
     function hitungSkorLive() {
       const selects = document.querySelectorAll('.sup-skor');
       let total = 0;
       selects.forEach(s => { total += Number(s.value || 0); });
-      const nilai = Math.round((total / 76) * 100);
+      const nilai = Number(((total / 76) * 100).toFixed(1));
       document.getElementById('sup-live-score').textContent =
         `Skor: ${total} / 76 (${nilai}) — Predikat: ${getPredikat(nilai)}`;
       return { total, nilai, predikat: getPredikat(nilai) };
     }
 
-    // ================= LOAD DATA UTAMA (GURU + PROFIL) =================
+    // ================= LOAD DATA UTAMA =================
     function initSupervisiData() {
       renderInstrumenTable();
       document.getElementById('sup-tanggal').value = new Date().toISOString().split('T')[0];
 
       gasCall('getSupervisiData', null, function(res) {
         if (res && res.ok) {
-          window.SUP_GURU_LIST = res.guruList || res.guru || [];
-          window.SUP_PROFIL = res.profil || res.pengaturan || {};
+          window.SUP_GURU_LIST = res.guruList || [];
+          window.SUP_PROFIL = res.pengaturan || res.profil || {};
           isiDropdownGuru();
           isiFormPengaturan();
           pkRenderJadwalEditor();
+          setMsg('sup-status', '✅ Terhubung ke Google Sheets (' + window.SUP_GURU_LIST.length + ' guru dimuat).');
         } else {
           setMsg('sup-status', '❌ Gagal memuat data guru: ' + (res?.message || ''), true);
         }
@@ -628,7 +647,6 @@
         }).join('');
     }
 
-    // Auto-isi Kelas/Mapel di Tab 1 dari jadwal guru Tab 4
     function onSelectGuruSupervisi() {
       const nama = document.getElementById('sup-guru').value;
       const found = (window.PK_STATE.jadwal_guru || []).find(j => j.nama_guru === nama);
@@ -642,21 +660,26 @@
 
     function isiFormPengaturan() {
       const p = window.SUP_PROFIL || {};
-      if (p.nama_madrasah) document.getElementById('set-nama-madrasah').value = p.nama_madrasah;
+      if (p.namaMadrasah || p.nama_madrasah) document.getElementById('set-nama-madrasah').value = p.namaMadrasah || p.nama_madrasah;
       if (p.nsm) document.getElementById('set-nsm').value = p.nsm;
       if (p.npsn) document.getElementById('set-npsn').value = p.npsn;
-      if (p.kepala_madrasah) document.getElementById('set-kepala').value = p.kepala_madrasah;
-      if (p.nip_kepala) document.getElementById('set-nip-kepala').value = p.nip_kepala;
+      if (p.kepalaMadrasah || p.namaKepala || p.kepala_madrasah) document.getElementById('set-kepala').value = p.kepalaMadrasah || p.namaKepala || p.kepala_madrasah;
+      if (p.nipKepala || p.nip_kepala) document.getElementById('set-nip-kepala').value = p.nipKepala || p.nip_kepala;
       if (p.alamat) document.getElementById('set-alamat').value = p.alamat;
+      if (p.yayasan) document.getElementById('pk-yayasan').value = p.yayasan;
+      if (p.tempatTtd) document.getElementById('pk-tempat-ttd').value = p.tempatTtd;
+      if (p.tahunPelajaran) document.getElementById('pk-tapel').value = p.tahunPelajaran;
+      if (p.semester) document.getElementById('pk-semester').value = p.semester;
     }
 
     function simpanPengaturanUmum() {
       const payload = {
-        nama_madrasah: document.getElementById('set-nama-madrasah').value.trim(),
+        namaMadrasah: document.getElementById('set-nama-madrasah').value.trim(),
         nsm: document.getElementById('set-nsm').value.trim(),
         npsn: document.getElementById('set-npsn').value.trim(),
-        kepala_madrasah: document.getElementById('set-kepala').value.trim(),
-        nip_kepala: document.getElementById('set-nip-kepala').value.trim(),
+        kepalaMadrasah: document.getElementById('set-kepala').value.trim(),
+        namaKepala: document.getElementById('set-kepala').value.trim(),
+        nipKepala: document.getElementById('set-nip-kepala').value.trim(),
         alamat: document.getElementById('set-alamat').value.trim()
       };
       window.SUP_PROFIL = Object.assign({}, window.SUP_PROFIL, payload);
@@ -666,34 +689,42 @@
       }, (e) => setMsg('set-status', '❌ ' + e, true));
     }
 
+    // Menggunakan saveSupervisiRecord (sesuai gs revisi.txt)
     function simpanHasilSupervisi() {
-      const guru = document.getElementById('sup-guru').value;
-      if (!guru) { setMsg('sup-status', '❌ Pilih guru terlebih dahulu.', true); return; }
-      const skorObj = {};
-      document.querySelectorAll('.sup-skor').forEach(s => { skorObj[s.dataset.kode] = Number(s.value); });
-      const hs = hitungSkorLive();
+      const namaGuru = document.getElementById('sup-guru').value;
+      if (!namaGuru) { setMsg('sup-status', '❌ Pilih guru terlebih dahulu.', true); return; }
+
+      const guruObj = window.SUP_GURU_LIST.find(g => (g.nama_guru || g.nama) === namaGuru) || {};
+      const skorMap = {};
+      document.querySelectorAll('.sup-skor').forEach(s => { skorMap[s.dataset.kode] = Number(s.value); });
+
       const payload = {
-        nama_guru: guru,
+        namaGuru: namaGuru,
+        nipGuru: guruObj.nip_karpeg || guruObj.nuptk_npk_nrg || '',
         tanggal: document.getElementById('sup-tanggal').value,
-        kelas_mapel: document.getElementById('sup-kelas-mapel').value.trim(),
+        tahunPelajaran: document.getElementById('pk-tapel').value.trim() || window.SUP_PROFIL.tahunPelajaran || '2026/2027',
+        semester: document.getElementById('pk-semester').value || window.SUP_PROFIL.semester || 'Ganjil',
+        kelasMapel: document.getElementById('sup-kelas-mapel').value.trim(),
         supervisor: document.getElementById('sup-supervisor').value.trim(),
-        skor: skorObj,
-        total_skor: hs.total,
-        nilai_akhir: hs.nilai,
-        predikat: hs.predikat,
-        catatan: document.getElementById('sup-catatan').value.trim()
+        skorMap: skorMap,
+        catatanButirMap: {},
+        catatanKelebihan: document.getElementById('sup-catatan').value.trim(),
+        catatanSaran: '',
+        tindakLanjut: ''
       };
+
       setMsg('sup-status', '⏳ Menyimpan hasil supervisi...');
-      gasCall('simpanSupervisi', payload, function(res) {
-        setMsg('sup-status', res && res.ok ? '✅ Hasil supervisi berhasil disimpan.' : ('❌ ' + (res?.message || 'Gagal')), !(res && res.ok));
+      gasCall('saveSupervisiRecord', payload, function(res) {
+        setMsg('sup-status', res && res.ok ? '✅ ' + res.message : ('❌ ' + (res?.message || 'Gagal')), !(res && res.ok));
       }, (e) => setMsg('sup-status', '❌ ' + e, true));
     }
 
+    // Menggunakan res.items (sesuai gs revisi.txt)
     function loadLaporanSupervisi() {
       const tbody = document.getElementById('lap-tbody');
       tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;">Memuat...</td></tr>';
       gasCall('getSupervisiLaporan', {}, function(res) {
-        const rows = (res && (res.data || res.rows)) || [];
+        const rows = (res && res.items) || [];
         if (!rows.length) {
           tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;color:#64748b;">Belum ada data supervisi.</td></tr>';
           return;
@@ -702,12 +733,12 @@
           <tr>
             <td style="text-align:center;">${i + 1}</td>
             <td>${r.tanggal || '-'}</td>
-            <td><b>${r.nama_guru || '-'}</b></td>
-            <td>${r.kelas_mapel || '-'}</td>
-            <td style="text-align:center;">${r.total_skor ?? '-'}</td>
-            <td style="text-align:center;"><b>${r.nilai_akhir ?? '-'}</b></td>
+            <td><b>${r.namaGuru || '-'}</b></td>
+            <td>${r.kelasMapel || '-'}</td>
+            <td style="text-align:center;">${r.totalSkor ?? '-'}</td>
+            <td style="text-align:center;"><b>${r.nilaiAkhir100 ?? '-'}</b></td>
             <td style="text-align:center;">${r.predikat || '-'}</td>
-            <td>${r.catatan || '-'}</td>
+            <td>${r.catatanKelebihan || '-'}</td>
           </tr>`).join('');
       }, (e) => {
         tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;color:#b91c1c;">Gagal memuat laporan: ${e}</td></tr>`;
@@ -718,16 +749,16 @@
     function pkGetProfil() {
       const p = window.SUP_PROFIL || {};
       return {
-        nama_madrasah: document.getElementById('set-nama-madrasah').value || p.nama_madrasah || 'Madrasah Ibtidaiyah',
+        nama_madrasah: document.getElementById('set-nama-madrasah').value || p.namaMadrasah || p.nama_madrasah || 'Madrasah Ibtidaiyah',
         nsm: document.getElementById('set-nsm').value || p.nsm || '-',
         npsn: document.getElementById('set-npsn').value || p.npsn || '-',
         alamat: document.getElementById('set-alamat').value || p.alamat || '-',
-        kepala_madrasah: document.getElementById('set-kepala').value || p.kepala_madrasah || 'Kepala Madrasah',
-        nip_kepala: document.getElementById('set-nip-kepala').value || p.nip_kepala || '-',
+        kepala_madrasah: document.getElementById('set-kepala').value || p.kepalaMadrasah || p.namaKepala || 'Kepala Madrasah',
+        nip_kepala: document.getElementById('set-nip-kepala').value || p.nipKepala || '-',
         yayasan: document.getElementById('pk-yayasan').value || p.yayasan || '-',
-        tempat_ttd: document.getElementById('pk-tempat-ttd').value || '-',
-        tapel: document.getElementById('pk-tapel').value || '2026/2027',
-        semester: document.getElementById('pk-semester').value || 'Ganjil',
+        tempat_ttd: document.getElementById('pk-tempat-ttd').value || p.tempatTtd || '-',
+        tapel: document.getElementById('pk-tapel').value || p.tahunPelajaran || '2026/2027',
+        semester: document.getElementById('pk-semester').value || p.semester || 'Ganjil',
         no_sk: document.getElementById('pk-no-sk').value || '-',
         tgl_sah: document.getElementById('pk-tgl-sah').value || '-',
         pengawas_nama: document.getElementById('pk-pengawas-nama').value || '-',

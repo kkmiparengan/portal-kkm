@@ -524,21 +524,20 @@
       proker: {}
     };
 
-    // Helper Pemanggil Backend Multi-Tenant (kompatibel dengan gs kkm.txt)
+    // Helper Pemanggil Backend Multi-Tenant (SELALU via runTenantAction di gs kkm.txt)
     function gasCall(fnName, payload, onOk, onErr) {
       const fail = (err) => {
         const msg = err && err.message ? err.message : String(err);
-        console.error(fnName, err);
+        console.error('[GAS Error]', fnName, err);
         if (onErr) onErr(msg);
       };
       if (window.google && google.script && google.script.run) {
-        if (typeof runTenantAction === 'function') {
-          google.script.run.withSuccessHandler(onOk).withFailureHandler(fail).runTenantAction(fnName, payload);
-        } else {
-          google.script.run.withSuccessHandler(onOk).withFailureHandler(fail)[fnName](payload);
-        }
+        google.script.run
+          .withSuccessHandler(onOk)
+          .withFailureHandler(fail)
+          .runTenantAction(fnName, payload);
       } else {
-        fail('google.script.run tidak tersedia (mode preview lokal).');
+        fail('google.script.run tidak tersedia (buka dari URL Web App Apps Script).');
       }
     }
 
@@ -606,9 +605,12 @@
           isiDropdownGuru();
           isiFormPengaturan();
           pkRenderJadwalEditor();
+        } else {
+          setMsg('sup-status', '❌ Gagal memuat data guru: ' + (res?.message || ''), true);
         }
         pkLoadFromSheet();
-      }, function() {
+      }, function(errMsg) {
+        setMsg('sup-status', '❌ Koneksi sheet gagal: ' + errMsg, true);
         pkLoadFromSheet();
       });
     }
@@ -707,8 +709,8 @@
             <td style="text-align:center;">${r.predikat || '-'}</td>
             <td>${r.catatan || '-'}</td>
           </tr>`).join('');
-      }, () => {
-        tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;color:#b91c1c;">Gagal memuat laporan.</td></tr>';
+      }, (e) => {
+        tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;color:#b91c1c;">Gagal memuat laporan: ${e}</td></tr>`;
       });
     }
 

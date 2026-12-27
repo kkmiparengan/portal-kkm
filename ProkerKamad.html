@@ -35,51 +35,102 @@
     .split-layout { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 16px; align-items: start; }
     @media (max-width: 960px) { .split-layout { grid-template-columns: 1fr; } }
 
-    /* AREA CETAK A4 */
+    /* AREA CETAK A4 DENGAN MARGIN JILID KIRI LEBIH LEBAR (28mm) */
+    @page {
+      size: A4 portrait;
+      margin: 18mm 18mm 18mm 28mm;
+    }
     .print-sheet {
       background: #fff;
       width: 210mm;
       min-height: 297mm;
       margin: 0 auto 18px;
-      padding: 18mm 20mm 18mm 22mm;
+      padding: 18mm 18mm 18mm 28mm;
       box-shadow: 0 2px 10px rgba(0,0,0,0.08);
       page-break-after: always;
       font-family: 'Times New Roman', Times, serif;
-      font-size: 12pt;
-      line-height: 1.5;
+      font-size: 11.5pt;
+      line-height: 1.48;
       color: #000;
       position: relative;
     }
+    .print-sheet:last-child { page-break-after: auto; }
     .print-sheet * { font-family: 'Times New Roman', Times, serif; }
-    .print-sheet p { text-align: justify; margin: 6px 0 8px; }
-    .print-sheet ol, .print-sheet ul { margin: 4px 0 8px 20px; padding: 0; }
-    .print-sheet li { margin-bottom: 4px; text-align: justify; }
-    .cover { text-align: center; display: flex; flex-direction: column; justify-content: space-between; min-height: 255mm; border: 3px double #0f766e; padding: 18mm 12mm; }
-    .cover img { width: 110px; height: 110px; object-fit: contain; margin: 18px auto; }
-    .cover h1 { font-size: 22pt; letter-spacing: 0.5px; margin: 8px 0; line-height: 1.3; }
-    .cover h2 { font-size: 16pt; margin: 4px 0; }
-    .cover h3 { font-size: 13pt; margin: 4px 0; font-weight: bold; }
-    .kop { border-bottom: 3px double #000; padding-bottom: 8px; margin-bottom: 16px; display: flex; align-items: center; gap: 12px; text-align: center; }
-    .kop img { width: 64px; height: 64px; object-fit: contain; }
-    .kop-text { flex: 1; }
-    .kop-text h4, .kop-text h3, .kop-text p { margin: 1px 0; text-align: center; }
-    .kop-text h3 { font-size: 14pt; }
-    .kop-text h4 { font-size: 11pt; }
+    .print-sheet p { text-align: justify; margin: 5px 0 8px; }
+    .print-sheet ol, .print-sheet ul { margin: 4px 0 8px 22px; padding: 0; }
+    .print-sheet li { margin-bottom: 3px; text-align: justify; }
+
+    /* COVER FULL SATU HALAMAN PROPORSIONAL */
+    .print-sheet.cover-sheet {
+      padding: 16mm 18mm 16mm 26mm;
+      display: flex;
+      align-items: stretch;
+      justify-content: center;
+    }
+    .cover-frame {
+      width: 100%;
+      min-height: 263mm;
+      border: 4px double #0f766e;
+      padding: 18mm 14mm;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .cover-top h3 { font-size: 13.5pt; margin: 0 0 8px; font-weight: bold; letter-spacing: 0.4px; line-height: 1.35; text-transform: uppercase; }
+    .cover-top hr { border: none; border-top: 2px solid #0f766e; width: 70%; margin: 10px auto 22px; }
+    .cover-top h1 { font-size: 24pt; letter-spacing: 0.8px; margin: 0 0 10px; line-height: 1.3; font-weight: bold; }
+    .cover-top h2 { font-size: 15pt; margin: 6px 0 0; font-weight: bold; }
+    .cover-logo img { width: 175px; height: 175px; object-fit: contain; display: block; margin: 0 auto; }
+    .cover-bottom h2 { font-size: 17pt; margin: 0 0 6px; font-weight: bold; letter-spacing: 0.5px; }
+    .cover-bottom p { font-size: 11pt; margin: 2px 0; text-align: center !important; }
+
+    /* KOP & HEADING */
+    .kop { border-bottom: 3px double #000; padding-bottom: 8px; margin-bottom: 16px; display: flex; align-items: center; gap: 12px; page-break-inside: avoid; }
+    .kop img { width: 66px; height: 66px; object-fit: contain; flex-shrink: 0; }
+    .kop-text { flex: 1; text-align: center; }
+    .kop-text h4, .kop-text h3, .kop-text p { margin: 1px 0; text-align: center !important; }
+    .kop-text h3 { font-size: 14pt; font-weight: bold; }
+    .kop-text h4 { font-size: 11pt; font-weight: bold; }
     .kop-text p { font-size: 9.5pt; }
-    h2.bab { text-align: center; font-size: 14pt; margin: 0 0 14px; text-transform: uppercase; line-height: 1.35; }
-    h3.sub { font-size: 12pt; margin: 14px 0 6px; font-weight: bold; }
-    h4.sub2 { font-size: 11.5pt; margin: 10px 0 4px; font-weight: bold; }
-    .ttd-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 28px; text-align: center; }
-    .doc-table { width: 100%; border-collapse: collapse; font-size: 10.5pt; margin: 8px 0 12px; }
+    h2.bab { text-align: center; font-size: 13.5pt; margin: 4px 0 14px; text-transform: uppercase; line-height: 1.35; font-weight: bold; page-break-after: avoid; }
+    h3.sub { font-size: 12pt; margin: 12px 0 6px; font-weight: bold; page-break-after: avoid; }
+    h4.sub2 { font-size: 11.5pt; margin: 10px 0 4px; font-weight: bold; page-break-after: avoid; }
+
+    /* TABEL & TTD */
+    .ttd-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; margin-top: 28px; text-align: center; page-break-inside: avoid; }
+    .doc-table { width: 100%; border-collapse: collapse; font-size: 10pt; margin: 8px 0 12px; }
     .doc-table th, .doc-table td { border: 1px solid #000; padding: 5px 7px; vertical-align: top; }
     .doc-table th { background: #e2e8f0; text-align: center; font-weight: bold; }
-    .page-foot { position: absolute; bottom: 10mm; left: 22mm; right: 20mm; text-align: center; font-size: 10pt; color: #334155; }
+    .doc-table tr { page-break-inside: avoid; }
+    .bio-table { width: 100%; border-collapse: collapse; font-size: 11.5pt; margin: 12px 0; }
+    .bio-table td { padding: 7px 6px; vertical-align: top; border-bottom: 1px dotted #94a3b8; }
+    .bio-table td.lbl { width: 38%; font-weight: bold; }
+    .bio-table td.sep { width: 3%; text-align: center; }
+    .page-foot { position: absolute; bottom: 10mm; left: 28mm; right: 18mm; text-align: center; font-size: 10pt; color: #334155; }
 
     @media print {
-      body { background: #fff; }
+      body { background: #fff; margin: 0; }
       .no-print { display: none !important; }
       .container { max-width: none; margin: 0; padding: 0; }
-      .print-sheet { box-shadow: none; margin: 0; width: auto; min-height: 297mm; padding: 14mm 16mm 14mm 18mm; page-break-after: always; }
+      .print-sheet {
+        box-shadow: none;
+        margin: 0;
+        width: auto;
+        min-height: auto;
+        padding: 0;
+        page-break-after: always;
+      }
+      .print-sheet.cover-sheet {
+        padding: 0;
+        min-height: 260mm;
+      }
+      .cover-frame {
+        min-height: 258mm;
+        height: 258mm;
+      }
+      .page-foot { position: static; margin-top: 16px; }
     }
   </style>
 </head>
@@ -95,7 +146,7 @@
     <div class="tabs no-print">
       <button class="btn btn-primary" onclick="switchTab('builder')">1. Edit Data, Program &amp; Live Prompt</button>
       <button class="btn btn-outline" onclick="switchTab('json')">2. Paste JSON Gemini</button>
-      <button class="btn btn-primary" onclick="switchTab('preview'); renderDocument();">3. Pratinjau &amp; Cetak A4 (~20 Hal)</button>
+      <button class="btn btn-primary" onclick="switchTab('preview'); renderDocument();">3. Pratinjau &amp; Cetak A4</button>
       <button class="btn btn-outline" onclick="loadBundle()">🔄 Tarik Ulang Data Sheet</button>
       <button class="btn btn-outline" onclick="simpanKeSheet()">💾 Simpan ke Sheet</button>
       <button class="btn btn-outline" onclick="window.print()">🖨️ Cetak / PDF</button>
@@ -104,7 +155,6 @@
     <!-- TAB 1: SPLIT LAYOUT (EDITOR KIRI + LIVE PROMPT KANAN) -->
     <div id="tabBuilder" class="no-print">
       <div class="split-layout">
-        <!-- KIRI: DATA LEMBAGA + DAFTAR PROGRAM -->
         <div>
           <div class="card">
             <div class="step-title">Data Lembaga <span class="badge-live">Auto-sync Prompt</span></div>
@@ -138,7 +188,7 @@
 
           <div class="card">
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:8px;">
-              <div class="step-title" style="margin:0;">Daftar Program &amp; Agenda (32 Item) <span class="badge-live">Live</span></div>
+              <div class="step-title" style="margin:0;">Daftar Program &amp; Agenda (33 Item) <span class="badge-live">Live</span></div>
               <div style="display:flex; gap:6px; flex-wrap:wrap;">
                 <button class="btn btn-outline btn-sm" onclick="toggleAllAgenda(true)">✔ Pilih Semua</button>
                 <button class="btn btn-outline btn-sm" onclick="toggleAllAgenda(false)">☐ Kosongkan</button>
@@ -160,7 +210,6 @@
           </div>
         </div>
 
-        <!-- KANAN: LIVE PROMPT GEMINI -->
         <div class="card" style="position:sticky; top:14px;">
           <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
             <div class="step-title" style="margin:0;">Live Prompt untuk Gemini</div>
@@ -233,7 +282,6 @@
     let BUNDLE = null;
     let PROKER_JSON = null;
     let AGENDA_LIST = [
-      // 1. Kurikulum & Pembelajaran
       { aktif: true, nama: 'Penyusunan & Reviu Dokumen KOM / Kurikulum Merdeka', ket: 'KMA 450/2024' },
       { aktif: true, nama: 'Integrasi Kurikulum Berbasis Cinta (KBC)', ket: 'Kurikulum' },
       { aktif: true, nama: 'Pelaksanaan Proyek P5RA (Pancasila & Rahmatan lil Alamin)', ket: 'Kurikulum' },
@@ -244,38 +292,37 @@
       { aktif: true, nama: 'Pelaksanaan Asesmen Madrasah (AM) Kelas 6 MI', ket: 'Asesmen' },
       { aktif: true, nama: 'Pengolahan & Input Nilai Rapor Digital Madrasah (RDM)', ket: 'Kurikulum' },
       { aktif: true, nama: 'Supervisi Akademik & Tindak Lanjut Pembinaan Guru', ket: 'Supervisi' },
-      // 2. Administrasi & Manajemen
       { aktif: true, nama: 'Rapat Pembagian Tugas (Tupoksi) & Sosialisasi Tata Tertib', ket: 'Manajemen' },
       { aktif: true, nama: 'Rapat Koordinasi & Pembinaan Bulanan PTK', ket: 'Manajemen' },
       { aktif: true, nama: 'Pemutakhiran Data EMIS, SIMPATIKA & VERVAL PD', ket: 'Administrasi' },
       { aktif: true, nama: 'Pelaksanaan Evaluasi Diri Madrasah (EDM) Tahunan', ket: 'Manajemen' },
       { aktif: true, nama: 'Penataan Arsip Persuratan & Dokumentasi Digital', ket: 'Administrasi' },
-      // 3. Organisasi & Kelembagaan
       { aktif: true, nama: 'Penyusunan & Pengesahan Program Kerja Kamad / Wakamad', ket: 'Kelembagaan' },
       { aktif: true, nama: 'Koordinasi Berkala dengan Pengurus Yayasan', ket: 'Kelembagaan' },
       { aktif: true, nama: 'Keaktifan Forum KKM / K3MI Tingkat Kecamatan', ket: 'Kelembagaan' },
-      // 4. Sarana & Prasarana
       { aktif: true, nama: 'Pemeliharaan Gedung, Ruang Kelas, Mushola & Sanitasi', ket: 'Sarpras' },
       { aktif: true, nama: 'Perbaikan & Pengadaan Perabot Belajar (Meja/Kursi)', ket: 'Sarpras' },
       { aktif: true, nama: 'Perawatan Komputer, Printer, Proyektor & Internet', ket: 'Sarpras' },
       { aktif: true, nama: 'Penataan Ruang Perpustakaan, UKS & Cuci Tangan (CTPS)', ket: 'Sarpras' },
-      // 5. Ketenagaan (PTK)
       { aktif: true, nama: 'In House Training (IHT) Kurikulum Merdeka & KBC', ket: 'PTK' },
       { aktif: true, nama: 'Kegiatan Rutin KKG & Pelatihan Mandiri Guru', ket: 'PTK' },
       { aktif: true, nama: 'Pelaksanaan Penilaian Kinerja Guru (PKG) Tahunan', ket: 'PTK' },
-      // 6. Pembiayaan & Pendanaan
       { aktif: true, nama: 'Penyusunan & Pengesahan Anggaran e-RKAM', ket: 'Pembiayaan' },
       { aktif: true, nama: 'Pengelolaan & LPJ Dana BOS / BOP Secara Transparan', ket: 'Pembiayaan' },
-      // 7. Peserta Didik
       { aktif: true, nama: 'Pelaksanaan PPDB & MATSAMA Ramah Anak', ket: 'Kesiswaan' },
       { aktif: true, nama: 'Ekstrakurikuler Pramuka, BTQ/Tahfidz, Seni & Olahraga', ket: 'Kesiswaan' },
       { aktif: true, nama: 'Pembiasaan Sholat Dhuha, Doa Bersama & Infaq Jumat', ket: 'Keagamaan' },
-      // 8. Peran Serta Masyarakat & Komite
       { aktif: true, nama: 'Rapat Pleno Komite & Pertemuan Wali Murid / Parenting', ket: 'Humas' },
       { aktif: true, nama: 'Kerja Sama Layanan Kesehatan & BIAS dengan Puskesmas', ket: 'Humas' },
-      // 9. Lingkungan, Budaya Madrasah & KBC
       { aktif: true, nama: 'Madrasah BERSERI, Jumat Bersih, Budaya 5S & Anti-Bullying', ket: 'Budaya/KBC' }
     ];
+
+    function formatTanggalIndo(isoStr) {
+      if (!isoStr || !/^\d{4}-\d{2}-\d{2}$/.test(isoStr)) return isoStr || '........................';
+      const bulan = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+      const [y, m, d] = isoStr.split('-');
+      return `${parseInt(d, 10)} ${bulan[parseInt(m, 10) - 1] || m} ${y}`;
+    }
 
     function showStatus(msg, isErr) {
       const el = document.getElementById('statusBox');
@@ -490,49 +537,94 @@
         return;
       }
 
+      const tglIndo = formatTanggalIndo(d.tanggalPengesahan);
+      const jmlGuru = (BUNDLE && BUNDLE.lampiran && BUNDLE.lampiran.guruList) ? BUNDLE.lampiran.guruList.length : '-';
+      const jmlSiswa = (BUNDLE && BUNDLE.lampiran && BUNDLE.lampiran.totalSiswa) ? BUNDLE.lampiran.totalSiswa : '-';
+
       document.getElementById('tabPreview').innerHTML = `
-        <div class="print-sheet cover">
-          <div>
-            <h3>${esc(d.yayasan)}</h3>
-            <hr style="border:1px solid #0f766e; width:60%; margin:12px auto;" />
-            <h1>PROGRAM KERJA<br/>KEPALA MADRASAH</h1>
-            <h2 style="margin-top:8px;">TAHUN PELAJARAN ${esc(d.tahunPelajaran)}</h2>
-          </div>
-          <div>${d.logoUrl ? `<img src="${d.logoUrl}" alt="Logo" />` : ''}</div>
-          <div>
-            <h2>${esc(d.namaMadrasah)}</h2>
-            <p style="text-align:center;">NSM: ${esc(d.nsm || '-')} &nbsp;|&nbsp; NPSN: ${esc(d.npsn || '-')}</p>
-            <p style="text-align:center;">${esc(d.alamat || '-')}</p>
+        <!-- COVER FULL A4 -->
+        <div class="print-sheet cover-sheet">
+          <div class="cover-frame">
+            <div class="cover-top">
+              <h3>${esc(d.yayasan)}</h3>
+              <hr />
+              <h1>PROGRAM KERJA<br/>KEPALA MADRASAH</h1>
+              <h2>TAHUN PELAJARAN ${esc(d.tahunPelajaran)}</h2>
+            </div>
+            <div class="cover-logo">
+              ${d.logoUrl ? `<img src="${d.logoUrl}" alt="Logo Madrasah" />` : ''}
+            </div>
+            <div class="cover-bottom">
+              <h2>${esc(d.namaMadrasah)}</h2>
+              <p>NSM: ${esc(d.nsm || '-')} &nbsp;|&nbsp; NPSN: ${esc(d.npsn || '-')}</p>
+              <p>${esc(d.alamat || '-')}</p>
+            </div>
           </div>
         </div>
 
+        <!-- LEMBAR PENGESAHAN -->
         <div class="print-sheet">
           ${kopHtml(d)}
           <h2 class="bab">LEMBAR PENGESAHAN</h2>
-          <p>Program / Rencana Kerja Kepala Madrasah Ibtidaiyah (MI) <b>${esc(d.namaMadrasah)}</b> Tahun Pelajaran <b>${esc(d.tahunPelajaran)}</b> telah diperiksa, dibahas bersama dewan guru dan komite madrasah, serta disahkan untuk dilaksanakan sebagaimana mestinya.</p>
-          <p style="text-align:right; margin-top:24px;">${esc(d.kota)}, ${esc(d.tanggalPengesahan || '................')}</p>
+          <p>Program / Rencana Kerja Kepala Madrasah Ibtidaiyah (MI) <b>${esc(d.namaMadrasah)}</b> Tahun Pelajaran <b>${esc(d.tahunPelajaran)}</b> telah diperiksa, dibahas bersama dewan guru, komite madrasah, serta pengurus yayasan, dan disahkan untuk dilaksanakan sebagaimana mestinya sebagai pedoman operasional penyelenggaraan pendidikan selama satu tahun pelajaran.</p>
+          <p style="text-align:right; margin-top:34px;">${esc(d.kota)}, ${esc(tglIndo)}</p>
           <div class="ttd-grid">
-            <div>Ketua Komite Madrasah<br/><br/><br/><br/><b><u>${esc(d.ketuaKomite || '........................')}</u></b></div>
-            <div>Kepala Madrasah<br/><br/><br/><br/><b><u>${esc(d.kepalaMadrasah || '........................')}</u></b><br/>NIP. ${esc(d.nipKepala || '-')}</div>
+            <div>
+              Ketua Komite Madrasah<br/><br/><br/><br/><br/>
+              <b><u>${esc(d.ketuaKomite || '........................')}</u></b>
+            </div>
+            <div>
+              Kepala Madrasah<br/><br/><br/><br/><br/>
+              <b><u>${esc(d.kepalaMadrasah || '........................')}</u></b><br/>
+              NIP. ${esc(d.nipKepala || '-')}
+            </div>
           </div>
-          <div style="text-align:center; margin-top:44px;">
-            Mengetahui / Mengesahkan,<br/>Pengawas Madrasah<br/><br/><br/><br/>
-            <b><u>${esc(d.namaPengawas || '........................')}</u></b><br/>NIP. ${esc(d.nipPengawas || '-')}
+          <div style="text-align:center; margin-top:56px; page-break-inside:avoid;">
+            Mengetahui / Mengesahkan,<br/>Pengawas Madrasah<br/><br/><br/><br/><br/>
+            <b><u>${esc(d.namaPengawas || '........................')}</u></b><br/>
+            NIP. ${esc(d.nipPengawas || '-')}
           </div>
           <div class="page-foot">ii</div>
         </div>
 
+        <!-- BIODATA / IDENTITAS LEMBAGA -->
+        <div class="print-sheet">
+          ${kopHtml(d)}
+          <h2 class="bab">IDENTITAS / BIODATA LEMBAGA</h2>
+          <table class="bio-table">
+            <tr><td class="lbl">Nama Madrasah</td><td class="sep">:</td><td><b>${esc(d.namaMadrasah)}</b></td></tr>
+            <tr><td class="lbl">Nama Yayasan / Penyelenggara</td><td class="sep">:</td><td>${esc(d.yayasan)}</td></tr>
+            <tr><td class="lbl">NSM (Nomor Statistik Madrasah)</td><td class="sep">:</td><td>${esc(d.nsm || '-')}</td></tr>
+            <tr><td class="lbl">NPSN</td><td class="sep">:</td><td>${esc(d.npsn || '-')}</td></tr>
+            <tr><td class="lbl">Tahun Berdiri</td><td class="sep">:</td><td>${esc(d.tahunBerdiri || '-')}</td></tr>
+            <tr><td class="lbl">Alamat Lengkap</td><td class="sep">:</td><td>${esc(d.alamat || '-')}</td></tr>
+            <tr><td class="lbl">Kabupaten / Kota</td><td class="sep">:</td><td>${esc(d.kota || '-')}</td></tr>
+            <tr><td class="lbl">Tahun Pelajaran</td><td class="sep">:</td><td>${esc(d.tahunPelajaran)}</td></tr>
+            <tr><td class="lbl">Nama Kepala Madrasah</td><td class="sep">:</td><td>${esc(d.kepalaMadrasah || '-')}</td></tr>
+            <tr><td class="lbl">NIP Kepala Madrasah</td><td class="sep">:</td><td>${esc(d.nipKepala || '-')}</td></tr>
+            <tr><td class="lbl">Ketua Komite Madrasah</td><td class="sep">:</td><td>${esc(d.ketuaKomite || '-')}</td></tr>
+            <tr><td class="lbl">Pengawas Madrasah</td><td class="sep">:</td><td>${esc(d.namaPengawas || '-')}</td></tr>
+            <tr><td class="lbl">NIP Pengawas</td><td class="sep">:</td><td>${esc(d.nipPengawas || '-')}</td></tr>
+            <tr><td class="lbl">Jumlah Guru / PTK</td><td class="sep">:</td><td>${esc(jmlGuru)} orang</td></tr>
+            <tr><td class="lbl">Jumlah Peserta Didik Aktif</td><td class="sep">:</td><td>${esc(jmlSiswa)} siswa</td></tr>
+            <tr><td class="lbl">Visi Madrasah</td><td class="sep">:</td><td style="text-align:justify;">${esc(d.visi || '-')}</td></tr>
+          </table>
+          <div class="page-foot">iii</div>
+        </div>
+
+        <!-- KATA PENGANTAR -->
         <div class="print-sheet">
           ${kopHtml(d)}
           <h2 class="bab">KATA PENGANTAR</h2>
           ${(j.kata_pengantar || []).map(p => `<p>${esc(p)}</p>`).join('')}
-          <div style="width:45%; margin-left:auto; text-align:center; margin-top:32px;">
-            ${esc(d.kota)}, ${esc(d.tanggalPengesahan || '................')}<br/>Penyusun / Kepala Madrasah<br/><br/><br/><br/>
+          <div style="width:48%; margin-left:auto; text-align:center; margin-top:34px; page-break-inside:avoid;">
+            ${esc(d.kota)}, ${esc(tglIndo)}<br/>Penyusun / Kepala Madrasah<br/><br/><br/><br/>
             <b><u>${esc(d.kepalaMadrasah || '........................')}</u></b><br/>NIP. ${esc(d.nipKepala || '-')}
           </div>
-          <div class="page-foot">iii</div>
+          <div class="page-foot">iv</div>
         </div>
 
+        <!-- BAB I -->
         <div class="print-sheet">
           ${kopHtml(d)}
           <h2 class="bab">BAB I<br/>PENDAHULUAN</h2>
@@ -547,12 +639,13 @@
           <ol>${((j.bab1 && j.bab1.landasan_hukum) || []).map(p => `<li>${esc(p)}</li>`).join('')}</ol>
         </div>
 
+        <!-- BAB II -->
         <div class="print-sheet">
           ${kopHtml(d)}
           <h2 class="bab">BAB II<br/>VISI, MISI DAN TUJUAN MADRASAH</h2>
           <h3 class="sub">A. Visi Madrasah</h3>
           <p>${esc((j.bab2 && j.bab2.pengantar_visi) || '')}</p>
-          <p style="text-align:center; font-style:italic; font-weight:bold; font-size:13pt; margin:12px 18px;">“${esc((j.bab2 && j.bab2.visi) || d.visi)}”</p>
+          <p style="text-align:center; font-style:italic; font-weight:bold; font-size:12.5pt; margin:12px 16px;">“${esc((j.bab2 && j.bab2.visi) || d.visi)}”</p>
           <h4 class="sub2">Indikator Visi:</h4>
           <ol>${((j.bab2 && j.bab2.indikator_visi) || []).map(p => `<li>${esc(p)}</li>`).join('')}</ol>
           <h3 class="sub">B. Misi Madrasah</h3>
@@ -561,6 +654,7 @@
           <ol>${((j.bab2 && j.bab2.tujuan_madrasah) || []).map(p => `<li>${esc(p)}</li>`).join('')}</ol>
         </div>
 
+        <!-- BAB III -->
         <div class="print-sheet">${kopHtml(d)}<h2 class="bab">BAB III<br/>PROGRAM KERJA KEPALA MADRASAH</h2><h3 class="sub">A. Sasaran</h3>${renderKategoriSection(j.bab3 && j.bab3.sasaran)}</div>
         <div class="print-sheet">${kopHtml(d)}<h3 class="sub">B. Program</h3>${renderKategoriSection(j.bab3 && j.bab3.program)}</div>
         <div class="print-sheet">${kopHtml(d)}<h3 class="sub">C. Indikator Keberhasilan</h3>${renderKategoriSection(j.bab3 && j.bab3.indikator_keberhasilan)}</div>
@@ -570,7 +664,7 @@
           ${kopHtml(d)}
           <h3 class="sub">E. Tabel Jadwal Kegiatan</h3>
           <table class="doc-table">
-            <thead><tr><th style="width:36px;">NO</th><th>SASARAN</th><th>PROGRAM / KEGIATAN</th><th style="width:62px;">SMT 1</th><th style="width:62px;">SMT 2</th></tr></thead>
+            <thead><tr><th style="width:34px;">NO</th><th style="width:155px;">SASARAN</th><th>PROGRAM / KEGIATAN</th><th style="width:52px;">SMT 1</th><th style="width:52px;">SMT 2</th></tr></thead>
             <tbody>
               ${((j.bab3 && j.bab3.jadwal_kegiatan) || []).map((r, i) => `
                 <tr><td style="text-align:center;">${i + 1}</td><td>${esc(r.sasaran)}</td><td>${esc(r.program)}</td><td style="text-align:center;">${r.smt1 ? '√' : ''}</td><td style="text-align:center;">${r.smt2 ? '√' : ''}</td></tr>
@@ -583,7 +677,7 @@
           ${kopHtml(d)}
           <h3 class="sub">F. Tabel Penanggung Jawab Program</h3>
           <table class="doc-table">
-            <thead><tr><th style="width:36px;">NO</th><th>PROGRAM</th><th style="width:220px;">PENANGGUNG JAWAB</th></tr></thead>
+            <thead><tr><th style="width:34px;">NO</th><th>PROGRAM</th><th style="width:205px;">PENANGGUNG JAWAB</th></tr></thead>
             <tbody>
               ${((j.bab3 && j.bab3.penanggung_jawab) || []).map((r, i) => `
                 <tr><td style="text-align:center;">${i + 1}</td><td>${esc(r.program)}</td><td>${esc(r.pj)}</td></tr>
@@ -592,6 +686,7 @@
           </table>
         </div>
 
+        <!-- BAB IV -->
         <div class="print-sheet">
           ${kopHtml(d)}
           <h2 class="bab">BAB IV<br/>PENUTUP</h2>
@@ -599,8 +694,8 @@
           ${((j.bab4 && j.bab4.simpulan) || []).map(p => `<p>${esc(p)}</p>`).join('')}
           <h3 class="sub">B. Saran</h3>
           ${((j.bab4 && j.bab4.saran) || []).map(p => `<p>${esc(p)}</p>`).join('')}
-          <div style="width:45%; margin-left:auto; text-align:center; margin-top:42px;">
-            ${esc(d.kota)}, ${esc(d.tanggalPengesahan || '................')}<br/>Kepala Madrasah<br/><br/><br/><br/>
+          <div style="width:48%; margin-left:auto; text-align:center; margin-top:44px; page-break-inside:avoid;">
+            ${esc(d.kota)}, ${esc(tglIndo)}<br/>Kepala Madrasah<br/><br/><br/><br/>
             <b><u>${esc(d.kepalaMadrasah || '........................')}</u></b><br/>NIP. ${esc(d.nipKepala || '-')}
           </div>
         </div>

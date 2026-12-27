@@ -4,249 +4,310 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>SOP Madrasah Builder (MI) - Portal KKM</title>
+  <link rel="preconnect" href="[https://fonts.googleapis.com](https://fonts.googleapis.com)">
+  <link rel="preconnect" href="[https://fonts.gstatic.com](https://fonts.gstatic.com)" crossorigin>
+  <link href="[https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap](https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap)" rel="stylesheet">
   <script src="js/api.js"></script>
   <style>
     :root {
-      --primary: #0f766e;
-      --primary-dark: #115e59;
       --bg: #f1f5f9;
-      --card: #ffffff;
-      --text: #0f172a;
-      --muted: #475569;
-      --border: #cbd5e1;
-      --danger: #dc2626;
+      --surface: #ffffff;
+      --surface-soft: #f8fafc;
+      --ink: #0f172a;
+      --muted: #64748b;
+      --line: #e2e8f0;
+      --primary: #0e7a5f;
+      --primary-dark: #095c47;
+      --primary-soft: #e6f4ef;
       --accent: #0284c7;
+      --accent-soft: #e0f2fe;
+      --danger: #dc2626;
+      --danger-soft: #fee2e2;
+      --radius-lg: 14px;
+      --radius-md: 10px;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.08);
     }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: 'Segoe UI', Arial, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.5;
+
+    * { box-sizing: border-box; font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--ink); min-height: 100vh; }
+
+    /* Loading Overlay */
+    .loading-overlay {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.35); backdrop-filter: blur(3px);
+      display: none; align-items: center; justify-content: center; z-index: 200;
     }
+    .loading-overlay.show { display: flex; }
+    .loading-box {
+      background: #fff; padding: 16px 24px; border-radius: 12px; display: flex; align-items: center; gap: 14px;
+      box-shadow: var(--shadow-md);
+    }
+    .spinner {
+      width: 22px; height: 22px; border: 3px solid #cceae0; border-top-color: var(--primary);
+      border-radius: 50%; animation: spin .7s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Topbar Modern */
     .topbar {
-      background: var(--primary);
-      color: #fff;
-      padding: 12px 20px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 10px;
+      background: linear-gradient(95deg, #095c47 0%, #0e7a5f 60%, #109473 100%);
+      color: #fff; position: sticky; top: 0; z-index: 50;
+      box-shadow: 0 2px 12px rgba(9, 92, 71, 0.22);
     }
-    .topbar h1 { margin: 0; font-size: 18px; }
-    .topbar .nav-actions { display: flex; gap: 8px; align-items: center; }
-    .topbar a {
-      color: #fff;
-      text-decoration: none;
-      background: rgba(255,255,255,0.18);
-      padding: 6px 12px;
-      border-radius: 6px;
-      font-size: 13px;
-      font-weight: 600;
+    .topbar-inner {
+      max-width: 1240px; margin: 0 auto; padding: 12px 20px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
     }
-    .container {
-      max-width: 1120px;
-      margin: 18px auto;
-      padding: 0 14px 40px;
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-icon {
+      width: 38px; height: 38px; border-radius: 10px; background: rgba(255,255,255,0.18);
+      display: grid; place-items: center; font-size: 18px;
     }
+    .brand h1 { margin: 0; font-size: 17px; font-weight: 700; letter-spacing: -0.01em; }
+    .brand small { display: block; font-size: 11.5px; opacity: 0.88; font-weight: 500; }
+    .top-actions { display: flex; gap: 8px; align-items: center; }
+    .nav-btn {
+      color: #fff; text-decoration: none; background: rgba(255,255,255,0.16);
+      border: 1px solid rgba(255,255,255,0.22); padding: 7px 14px; border-radius: 8px;
+      font-size: 13px; font-weight: 600; cursor: pointer; transition: .15s ease;
+    }
+    .nav-btn:hover { background: rgba(255,255,255,0.26); }
+
+    /* Container */
+    .container { max-width: 1240px; margin: 20px auto; padding: 0 18px 50px; }
+
+    /* Stepper Interaktif */
+    .stepper {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 18px;
+    }
+    .step-tab {
+      background: var(--surface); border: 1.5px solid var(--line); border-radius: var(--radius-md);
+      padding: 12px 14px; cursor: pointer; display: flex; align-items: center; gap: 11px;
+      transition: all .18s ease; text-align: left;
+    }
+    .step-tab:hover { border-color: #99d5c3; background: var(--surface-soft); }
+    .step-tab.active {
+      border-color: var(--primary); background: var(--primary-soft);
+      box-shadow: 0 4px 12px rgba(14, 122, 95, 0.12);
+    }
+    .step-num {
+      width: 30px; height: 30px; border-radius: 8px; background: var(--line); color: var(--muted);
+      display: grid; place-items: center; font-weight: 800; font-size: 13px; flex-shrink: 0;
+    }
+    .step-tab.active .step-num { background: var(--primary); color: #fff; }
+    .step-info b { display: block; font-size: 13px; color: var(--ink); }
+    .step-info span { display: block; font-size: 11.5px; color: var(--muted); }
+
+    /* Panel / Card */
     .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 16px 18px;
-      margin-bottom: 16px;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+      background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg);
+      padding: 22px 24px; margin-bottom: 18px; box-shadow: var(--shadow-sm);
     }
-    .card h2 {
-      margin: 0 0 10px;
-      font-size: 16px;
-      color: var(--primary-dark);
-      border-bottom: 1px solid #e2e8f0;
-      padding-bottom: 6px;
+    .card-panel { display: none; animation: fadeIn .2s ease; }
+    .card-panel.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    .card-head {
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 12px;
+      border-bottom: 1px solid var(--line); padding-bottom: 12px; margin-bottom: 18px; flex-wrap: wrap;
     }
-    .grid-2 {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-      gap: 12px;
-    }
+    .card-head h2 { margin: 0; font-size: 17px; font-weight: 700; color: var(--primary-dark); }
+    .card-head p { margin: 4px 0 0; font-size: 13px; color: var(--muted); }
+
+    /* Form Grid */
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; }
     .field label {
-      display: block;
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--muted);
-      margin-bottom: 4px;
+      display: block; font-size: 12px; font-weight: 700; color: #334155; margin-bottom: 5px;
     }
-    .field input, .field textarea, .field select {
-      width: 100%;
-      padding: 8px 10px;
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      font-family: inherit;
-      font-size: 13px;
+    .field input, .field select, .field textarea {
+      width: 100%; padding: 9px 12px; border: 1.5px solid var(--line); border-radius: 9px;
+      font-size: 13.5px; background: var(--surface); color: var(--ink); transition: .15s;
+    }
+    .field input:focus, .field select:focus, .field textarea:focus {
+      outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(14, 122, 95, 0.14);
     }
     textarea.mono {
-      font-family: Consolas, Monaco, monospace;
-      font-size: 12px;
-      line-height: 1.45;
-      min-height: 210px;
-      resize: vertical;
-      background: #f8fafc;
+      width: 100%; font-family: 'Cascadia Code', Consolas, Monaco, monospace; font-size: 12.2px;
+      line-height: 1.55; min-height: 290px; padding: 14px; border-radius: 10px;
+      border: 1.5px solid var(--line); background: #0f172a; color: #e2e8f0; resize: vertical;
     }
-    .btn-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 10px;
+    textarea.mono.light {
+      background: #f8fafc; color: #0f172a; min-height: 240px;
     }
-    button {
-      cursor: pointer;
-      border: none;
-      border-radius: 6px;
-      padding: 9px 14px;
-      font-size: 13px;
-      font-weight: 600;
-      background: var(--primary);
-      color: #fff;
+
+    /* Buttons */
+    .btn-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; align-items: center; }
+    button.btn {
+      cursor: pointer; border: none; border-radius: 9px; padding: 10px 18px;
+      font-size: 13.5px; font-weight: 700; background: var(--primary); color: #fff;
+      display: inline-flex; align-items: center; gap: 7px; transition: all .15s ease;
     }
-    button:hover { background: var(--primary-dark); }
-    button.secondary { background: #334155; }
-    button.info { background: var(--accent); }
-    button.danger { background: var(--danger); }
+    button.btn:hover { background: var(--primary-dark); transform: translateY(-1px); }
+    button.btn-info { background: var(--accent); }
+    button.btn-info:hover { background: #0369a1; }
+    button.btn-dark { background: #1e293b; }
+    button.btn-dark:hover { background: #0f172a; }
+    button.btn-outline { background: #fff; color: var(--ink); border: 1.5px solid var(--line); }
+    button.btn-outline:hover { background: var(--surface-soft); border-color: #cbd5e1; }
+    button.btn-danger { background: var(--danger); }
+    button.btn-sm { padding: 6px 11px; font-size: 12px; border-radius: 7px; }
+
+    /* Stat Pills */
+    .stats-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-bottom: 16px; }
+    .stat-card {
+      background: var(--surface-soft); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px;
+    }
+    .stat-card small { display: block; font-size: 11.5px; font-weight: 600; color: var(--muted); }
+    .stat-card b { display: block; font-size: 18px; margin-top: 2px; color: var(--primary-dark); }
+
+    /* Upload Dropzone */
+    .dropzone {
+      border: 2px dashed #cbd5e1; border-radius: 12px; padding: 14px 16px;
+      background: var(--surface-soft); display: flex; justify-content: space-between;
+      align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 12px;
+    }
+    .dropzone span { font-size: 13px; color: var(--muted); }
+
+    /* History Table */
+    .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; }
+    table.hist { width: 100%; border-collapse: collapse; font-size: 13px; }
+    table.hist th, table.hist td { padding: 10px 12px; border-bottom: 1px solid var(--line); text-align: left; }
+    table.hist th { background: #f1f5f9; font-weight: 700; font-size: 12px; color: #334155; }
+    table.hist tr:last-child td { border-bottom: none; }
     .badge {
-      display: inline-block;
-      background: #ccfbf1;
-      color: #115e59;
-      padding: 3px 8px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 600;
+      display: inline-block; background: var(--primary-soft); color: var(--primary-dark);
+      padding: 3px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 700;
     }
-    .status {
-      font-size: 13px;
-      margin-top: 8px;
-      padding: 8px 12px;
-      border-radius: 6px;
-      background: #e2e8f0;
-      display: none;
-    }
-    .status.show { display: block; }
-    .status.ok { background: #dcfce7; color: #166534; }
-    .status.err { background: #fee2e2; color: #991b1b; }
 
-    table.hist {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 13px;
+    /* Toast */
+    .toast {
+      position: fixed; bottom: 24px; right: 24px; padding: 12px 18px; border-radius: 10px;
+      font-size: 13.5px; font-weight: 600; color: #fff; background: #0f172a;
+      box-shadow: var(--shadow-md); z-index: 300; display: none; max-width: 380px;
     }
-    table.hist th, table.hist td {
-      border: 1px solid var(--border);
-      padding: 7px 9px;
-      text-align: left;
-    }
-    table.hist th { background: #e2e8f0; }
+    .toast.ok { background: var(--primary-dark); }
+    .toast.err { background: var(--danger); }
 
-    /* =================== AREA CETAK PDF (~20 LEMBAR) =================== */
+    /* Alert Info Box */
+    .callout {
+      background: var(--accent-soft); border: 1px solid #bae6fd; color: #0c4a6e;
+      padding: 12px 14px; border-radius: 10px; font-size: 12.8px; margin-bottom: 14px;
+    }
+
+    /* =================== AREA CETAK PDF (A4 REALISTIS) =================== */
     #printArea {
-      background: #fff;
-      padding: 20px;
-      border: 1px solid var(--border);
-      border-radius: 8px;
+      background: #cbd5e1; padding: 24px; border-radius: 12px;
+      display: flex; flex-direction: column; align-items: center; gap: 22px;
     }
     .print-page {
-      width: 100%;
-      min-height: 255mm;
-      padding: 12mm 14mm;
-      margin-bottom: 18px;
-      background: #fff;
-      border: 1px dashed #cbd5e1;
-      page-break-after: always;
-      break-after: page;
-      position: relative;
-      color: #000;
+      width: 210mm; min-height: 297mm; padding: 14mm 15mm; background: #fff;
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.22);
+      page-break-after: always; break-after: page; position: relative; color: #000;
     }
-    .print-page:last-child {
-      page-break-after: auto;
-      break-after: auto;
-    }
+    .print-page:last-child { page-break-after: auto; break-after: auto; }
     .kop {
-      display: flex;
-      align-items: center;
-      border-bottom: 3px double #000;
-      padding-bottom: 8px;
-      margin-bottom: 14px;
-      gap: 14px;
+      display: flex; align-items: center; border-bottom: 3px double #000;
+      padding-bottom: 8px; margin-bottom: 14px; gap: 14px;
     }
-    .kop img {
-      width: 68px;
-      height: 68px;
-      object-fit: contain;
-    }
+    .kop img { width: 68px; height: 68px; object-fit: contain; }
     .kop-text { flex: 1; text-align: center; }
-    .kop-text .yayasan { font-size: 13px; font-weight: 700; text-transform: uppercase; }
-    .kop-text .madrasah { font-size: 18px; font-weight: 800; text-transform: uppercase; margin: 2px 0; }
-    .kop-text .meta { font-size: 11px; }
-    .cover-box { text-align: center; margin-top: 32mm; }
-    .cover-box h1 { font-size: 26px; margin: 14px 0 8px; text-transform: uppercase; }
-    .cover-box h2 { font-size: 18px; font-weight: 600; margin: 0 0 24px; }
+    .kop-text .yayasan { font-size: 12.5px; font-weight: 700; text-transform: uppercase; }
+    .kop-text .madrasah { font-size: 17.5px; font-weight: 800; text-transform: uppercase; margin: 2px 0; }
+    .kop-text .meta { font-size: 10.5px; }
+    .cover-box { text-align: center; margin-top: 38mm; }
+    .cover-box h1 { font-size: 25px; margin: 14px 0 8px; text-transform: uppercase; }
+    .cover-box h2 { font-size: 18px; font-weight: 700; margin: 0 0 24px; }
     .sop-meta-table, .sop-step-table, .toc-table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 11.5px;
-      margin-bottom: 12px;
+      width: 100%; border-collapse: collapse; font-size: 11px; margin-bottom: 12px;
     }
     .sop-meta-table th, .sop-meta-table td,
     .sop-step-table th, .sop-step-table td,
     .toc-table th, .toc-table td {
-      border: 1px solid #000;
-      padding: 5px 7px;
-      vertical-align: top;
+      border: 1px solid #000; padding: 5px 7px; vertical-align: top;
     }
-    .sop-meta-table th, .sop-step-table th, .toc-table th {
-      background: #f1f5f9;
-      text-align: left;
-    }
-    .ttd-wrap {
-      display: flex;
-      justify-content: space-between;
-      margin-top: 26px;
-      font-size: 12px;
-    }
+    .sop-meta-table th, .sop-step-table th, .toc-table th { background: #f1f5f9; text-align: left; }
+    .ttd-wrap { display: flex; justify-content: space-between; margin-top: 26px; font-size: 11.5px; }
     .ttd-box { width: 44%; text-align: center; }
-    .ttd-space { height: 64px; }
+    .ttd-space { height: 60px; }
 
+    @media (max-width: 900px) {
+      .stepper { grid-template-columns: repeat(2, 1fr); }
+      .print-page { width: 100%; min-height: auto; padding: 14px; }
+      #printArea { padding: 10px; }
+    }
     @media print {
       body { background: #fff; }
       .no-print { display: none !important; }
       .container { max-width: none; margin: 0; padding: 0; }
-      #printArea { border: none; padding: 0; }
+      .card-panel { display: block !important; }
+      #printArea { background: #fff; padding: 0; display: block; border-radius: 0; }
       .print-page {
-        border: none;
-        margin: 0;
-        padding: 10mm 12mm;
-        min-height: auto;
+        width: auto; min-height: auto; margin: 0; padding: 10mm 12mm;
+        box-shadow: none; border: none;
       }
-      @page {
-        size: A4 portrait;
-        margin: 8mm;
-      }
+      @page { size: A4 portrait; margin: 6mm; }
     }
   </style>
 </head>
 <body>
-  <div class="topbar no-print">
-    <h1>SOP Madrasah Builder &amp; JSON-to-PDF Converter (MI)</h1>
-    <div class="nav-actions">
-      <a href="index.html">← Beranda</a>
+  <div id="loadingOverlay" class="loading-overlay no-print">
+    <div class="loading-box">
+      <div class="spinner"></div>
+      <div>
+        <div style="font-weight:700;font-size:13.5px;" id="loadingTitle">Memuat...</div>
+        <div style="font-size:12px;color:var(--muted);" id="loadingSub">Menghubungi server madrasah</div>
+      </div>
     </div>
   </div>
 
-  <div class="container">
-    <!-- 1. IDENTITAS LEMBAGA -->
-    <div class="card no-print">
-      <h2>1. Data Lembaga (Otomatis dari Profil Madrasah)</h2>
-      <div class="grid-2">
+  <header class="topbar no-print">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-icon">📘</div>
+        <div>
+          <h1>SOP Madrasah Builder</h1>
+          <small>Generator Prompt Konsultan MI &amp; Konverter JSON ke PDF (~20 Lembar)</small>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button type="button" class="nav-btn" onclick="window.print()">🖨️ Cetak / PDF</button>
+        <a href="index.html" class="nav-btn">← Beranda</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Stepper Navigasi -->
+    <nav class="stepper no-print" aria-label="Tahapan Pembuatan SOP">
+      <button type="button" class="step-tab active" data-step="1" onclick="goStep(1)">
+        <div class="step-num">1</div>
+        <div class="step-info"><b>Data Lembaga</b><span>Otomatis dari profil</span></div>
+      </button>
+      <button type="button" class="step-tab" data-step="2" onclick="goStep(2)">
+        <div class="step-num">2</div>
+        <div class="step-info"><b>Prompt Gemini</b><span>Rinci &amp; wajib JSON</span></div>
+      </button>
+      <button type="button" class="step-tab" data-step="3" onclick="goStep(3)">
+        <div class="step-num">3</div>
+        <div class="step-info"><b>Input JSON</b><span>Validasi &amp; simpan</span></div>
+      </button>
+      <button type="button" class="step-tab" data-step="4" onclick="goStep(4)">
+        <div class="step-num">4</div>
+        <div class="step-info"><b>Preview &amp; Riwayat</b><span>Siap cetak A4</span></div>
+      </button>
+    </nav>
+
+    <!-- LANGKAH 1: DATA LEMBAGA -->
+    <section id="step-1" class="card card-panel active no-print">
+      <div class="card-head">
+        <div>
+          <h2>1. Identitas Lembaga &amp; Pengaturan Dokumen</h2>
+          <p>Data diambil otomatis dari Profil Madrasah Anda. Anda tetap dapat menyesuaikan nomor dokumen atau target jumlah SOP.</p>
+        </div>
+        <button type="button" class="btn btn-outline btn-sm" onclick="loadDataFromServer()">↻ Muat Ulang Server</button>
+      </div>
+
+      <div class="grid-3">
         <div class="field"><label>Nama Yayasan</label><input id="idYayasan" type="text" /></div>
         <div class="field"><label>Nama Madrasah (MI)</label><input id="idNamaMadrasah" type="text" /></div>
         <div class="field"><label>NSM</label><input id="idNsm" type="text" /></div>
@@ -256,72 +317,116 @@
         <div class="field"><label>Kepala Madrasah</label><input id="idKepala" type="text" /></div>
         <div class="field"><label>NIP / NPK / NUPTK Kepala</label><input id="idNipKepala" type="text" /></div>
         <div class="field"><label>Tahun Pelajaran</label><input id="idTp" type="text" value="2026/2027" /></div>
-        <div class="field"><label>Nomor Dokumen SOP</label><input id="idNomorDok" type="text" placeholder="mis. 001/SOP/MI/2026" /></div>
+        <div class="field"><label>Nomor Dokumen Induk SOP</label><input id="idNomorDok" type="text" placeholder="mis. 001/SOP/MI/2026" /></div>
         <div class="field"><label>Tanggal Pengesahan</label><input id="idTglSah" type="date" /></div>
-        <div class="field"><label>Target Jumlah SOP (~1 SOP/lembar)</label><input id="idJumlahSop" type="number" value="18" min="5" max="35" /></div>
+        <div class="field"><label>Target Jumlah SOP (ideal 17–18)</label><input id="idJumlahSop" type="number" value="17" min="5" max="30" /></div>
       </div>
-      <div class="btn-row">
-        <button type="button" onclick="loadDataFromServer()">Muat Ulang Profil dari Server</button>
-        <button type="button" class="info" onclick="buildGeminiPrompt()">Buat Prompt untuk Gemini</button>
-      </div>
-      <div id="statusMsg" class="status"></div>
-    </div>
 
-    <!-- 2. PROMPT GEMINI -->
-    <div class="card no-print">
-      <h2>2. Prompt Pembuatan SOP Madrasah MI (Salin ke Gemini)</h2>
-      <p style="font-size:12.5px; color:#475569; margin-top:0;">
-        Target <b>~20 lembar siap cetak</b>: 1 Cover + 1 Lembar Pengesahan + 1 Daftar Isi + sekitar <b>17–18 lembar SOP</b> (1 SOP per halaman).
-      </p>
+      <div class="btn-row">
+        <button type="button" class="btn" onclick="buildGeminiPrompt(); goStep(2);">Lanjut ke Prompt Gemini →</button>
+      </div>
+    </section>
+
+    <!-- LANGKAH 2: PROMPT GEMINI -->
+    <section id="step-2" class="card card-panel no-print">
+      <div class="card-head">
+        <div>
+          <h2>2. Prompt Konsultan Mutu MI (Wajib Keluaran JSON)</h2>
+          <p>Prompt ini sudah memerintahkan Gemini berperan sebagai Konsultan Penjaminan Mutu MI dan <b>hanya mengeluarkan JSON murni</b>.</p>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-info btn-sm" onclick="buildGeminiPrompt()">↻ Refresh Prompt</button>
+          <button type="button" class="btn btn-sm" onclick="copyPrompt()">📋 Salin Prompt</button>
+          <button type="button" class="btn btn-dark btn-sm" onclick="window.open('[https://gemini.google.com](https://gemini.google.com)', '_blank')">Buka Gemini ↗</button>
+        </div>
+      </div>
+
+      <div class="callout">
+        <b>Cara pakai:</b> Klik <b>Salin Prompt</b> → Buka Gemini → Tempel &amp; kirim → Salin seluruh blok JSON yang dihasilkan Gemini → Lanjut ke <b>Langkah 3</b>.
+      </div>
+
       <textarea id="promptBox" class="mono" readonly></textarea>
-      <div class="btn-row">
-        <button type="button" onclick="copyPrompt()">Salin Prompt ke Clipboard</button>
-        <button type="button" class="secondary" onclick="window.open('https://gemini.google.com', '_blank')">Buka Gemini ↗</button>
-      </div>
-    </div>
 
-    <!-- 3. INPUT JSON -->
-    <div class="card no-print">
-      <h2>3. Masukkan JSON Hasil Gemini (Tempel atau Upload File .json)</h2>
-      <textarea id="jsonInput" class="mono" placeholder='Tempel JSON hasil dari Gemini di sini...'></textarea>
-      <div class="btn-row">
+      <div class="btn-row" style="justify-content:space-between;">
+        <button type="button" class="btn btn-outline" onclick="goStep(1)">← Kembali</button>
+        <button type="button" class="btn" onclick="goStep(3)">Lanjut Tempel JSON →</button>
+      </div>
+    </section>
+
+    <!-- LANGKAH 3: INPUT & VALIDASI JSON -->
+    <section id="step-3" class="card card-panel no-print">
+      <div class="card-head">
+        <div>
+          <h2>3. Tempel atau Upload JSON Hasil Gemini</h2>
+          <p>Sistem akan otomatis membersihkan tanda backtick (<code>```json</code>) jika terbawa saat Anda menyalin dari Gemini.</p>
+        </div>
+      </div>
+
+      <div class="stats-row">
+        <div class="stat-card"><small>Status JSON</small><b id="statStatus">Menunggu</b></div>
+        <div class="stat-card"><small>Jumlah SOP Terdeteksi</small><b id="statJumlahSop">0 SOP</b></div>
+        <div class="stat-card"><small>Estimasi Halaman Cetak</small><b id="statEstimasiHal">0 Hal.</b></div>
+      </div>
+
+      <div class="dropzone">
+        <span>Atau pilih file <b>.json / .txt</b> dari komputer Anda:</span>
         <input type="file" id="jsonFile" accept=".json,.txt" onchange="handleJsonFile(event)" />
-        <button type="button" class="info" onclick="renderPreviewFromInput()">Preview SOP Siap Cetak</button>
-        <button type="button" onclick="saveSopToServer()">Simpan ke Google Sheet</button>
-        <button type="button" class="secondary" onclick="window.print()">Cetak / Simpan PDF</button>
       </div>
-    </div>
 
-    <!-- 4. RIWAYAT TERSIMPAN -->
-    <div class="card no-print">
-      <h2>4. Riwayat Dokumen SOP Tersimpan</h2>
-      <table class="hist">
-        <thead>
-          <tr>
-            <th>ID</th>
-            <th>Tahun Pelajaran</th>
-            <th>Nomor Dokumen</th>
-            <th>Judul</th>
-            <th>Jumlah SOP</th>
-            <th>Aksi</th>
-          </tr>
-        </thead>
-        <tbody id="histBody">
-          <tr><td colspan="6" style="text-align:center;color:#64748b;">Belum ada data dimuat.</td></tr>
-        </tbody>
-      </table>
-    </div>
+      <textarea id="jsonInput" class="mono light" oninput="liveValidateJson()" placeholder='Tempel JSON murni dari Gemini di sini, contoh: { "meta": { ... }, "daftar_sop": [ ... ] }'></textarea>
 
-    <!-- 5. AREA PREVIEW / CETAK PDF -->
-    <div id="printArea">
-      <div style="text-align:center; color:#64748b; padding:30px 10px;" class="no-print">
-        Pratinjau dokumen SOP (~20 lembar) akan muncul di sini setelah Anda menekan <b>Preview SOP Siap Cetak</b>.
+      <div class="btn-row" style="justify-content:space-between;">
+        <button type="button" class="btn btn-outline" onclick="goStep(2)">← Kembali</button>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-outline" onclick="saveSopToServer()">💾 Simpan ke Google Sheet</button>
+          <button type="button" class="btn" onclick="renderPreviewFromInput(); goStep(4);">Preview Dokumen A4 →</button>
+        </div>
       </div>
-    </div>
-  </div>
+    </section>
+
+    <!-- LANGKAH 4: PREVIEW A4 & RIWAYAT -->
+    <section id="step-4" class="card-panel active" style="display:none;">
+      <div class="card no-print">
+        <div class="card-head">
+          <div>
+            <h2>4. Riwayat Dokumen SOP Tersimpan</h2>
+            <p>Klik <b>Buka</b> untuk memuat kembali dokumen ke pratinjau A4 di bawah.</p>
+          </div>
+          <div style="display:flex;gap:8px;">
+            <button type="button" class="btn btn-outline btn-sm" onclick="goStep(3)">← Edit JSON</button>
+            <button type="button" class="btn btn-dark btn-sm" onclick="window.print()">🖨️ Cetak / Simpan PDF</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="hist">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Tahun Pelajaran</th>
+                <th>Nomor Dokumen</th>
+                <th>Judul</th>
+                <th>Jumlah SOP</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="histBody">
+              <tr><td colspan="6" style="text-align:center;color:var(--muted);">Belum ada dokumen tersimpan.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="printArea">
+        <div style="background:#fff;padding:40px 24px;border-radius:12px;text-align:center;color:var(--muted);" class="no-print">
+          Belum ada pratinjau dokumen. Silakan tempel JSON di <b>Langkah 3</b> lalu klik <b>Preview Dokumen A4</b>.
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast no-print"></div>
 
   <script>
-    // Sama persis dengan absensi.html: gunakan helper bawaan dari js/api.js
     wajibLogin();
     const ACTIVE_TENANT_ID = getTenantId();
 
@@ -329,19 +434,47 @@
     let currentSopList = [];
     let currentIdSop = '';
 
-    function showStatus(msg, isError) {
-      const el = document.getElementById('statusMsg');
+    function setLoading(show, title, sub) {
+      const el = document.getElementById('loadingOverlay');
+      if (title) document.getElementById('loadingTitle').textContent = title;
+      if (sub) document.getElementById('loadingSub').textContent = sub;
+      el.classList.toggle('show', !!show);
+    }
+
+    function showToast(msg, type) {
+      const el = document.getElementById('toast');
       el.textContent = msg;
-      el.className = 'status show ' + (isError ? 'err' : 'ok');
+      el.className = 'toast ' + (type || 'ok');
+      el.style.display = 'block';
+      clearTimeout(window.__sopToast);
+      window.__sopToast = setTimeout(() => { el.style.display = 'none'; }, 3600);
+    }
+
+    function goStep(stepNum) {
+      document.querySelectorAll('.step-tab').forEach(btn => {
+        btn.classList.toggle('active', Number(btn.dataset.step) === stepNum);
+      });
+      for (let i = 1; i <= 4; i++) {
+        const panel = document.getElementById('step-' + i);
+        if (!panel) continue;
+        if (i === 4) {
+          panel.style.display = (i === stepNum) ? 'block' : 'none';
+        } else {
+          panel.classList.toggle('active', i === stepNum);
+        }
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     function loadDataFromServer() {
       if (!ACTIVE_TENANT_ID) {
-        showStatus('Sesi lembaga tidak ditemukan. Silakan kembali ke Beranda untuk login.', true);
+        showToast('Sesi lembaga tidak ditemukan. Kembali ke Beranda untuk login.', 'err');
         return;
       }
+      setLoading(true, 'Memuat Profil Madrasah...', 'Mengambil data lembaga & riwayat SOP');
       callBackend('getSopMadrasahData', [])
         .then(function (data) {
+          setLoading(false);
           const safe = data || {};
           const idn = safe.identitas || {};
 
@@ -363,10 +496,11 @@
           currentSopList = Array.isArray(safe.riwayat) ? safe.riwayat : [];
           renderHistory();
           buildGeminiPrompt();
-          showStatus('Profil madrasah dan riwayat SOP berhasil dimuat.', false);
+          showToast('Profil madrasah berhasil dimuat.', 'ok');
         })
         .catch(function (err) {
-          showStatus('Gagal memuat data: ' + (err && err.message ? err.message : err), true);
+          setLoading(false);
+          showToast('Gagal memuat data: ' + (err && err.message ? err.message : err), 'err');
         });
     }
 
@@ -383,53 +517,88 @@
         tahunPelajaran: document.getElementById('idTp').value.trim() || '2026/2027',
         nomorDokumen: document.getElementById('idNomorDok').value.trim() || '001/SOP/MI/2026',
         tanggalPengesahan: document.getElementById('idTglSah').value || new Date().toISOString().slice(0, 10),
-        jumlahSop: Math.max(5, Math.min(35, Number(document.getElementById('idJumlahSop').value) || 18))
+        jumlahSop: Math.max(5, Math.min(30, Number(document.getElementById('idJumlahSop').value) || 17))
       };
     }
 
     function buildGeminiPrompt() {
       const idn = getFormIdentitas();
+      const daftarRekomendasi = [
+        'SOP-01 [Kurikulum] Penyusunan & Review Kurikulum Operasional Madrasah (KOM)',
+        'SOP-02 [Kurikulum] Pelaksanaan Kegiatan Belajar Mengajar (KBM) Harian Kelas 1 MI s.d. 6 MI',
+        'SOP-03 [Kurikulum] Supervisi Akademik & Pembinaan Guru oleh Kepala Madrasah',
+        'SOP-04 [Kurikulum] Penilaian Harian, PTS/STS, PAS/SAS & Input Rapor Digital Madrasah (RDM)',
+        'SOP-05 [Kurikulum] Pelaksanaan Asesmen Madrasah (AM) Kelas 6 MI',
+        'SOP-06 [Kurikulum] Program Remedial dan Pengayaan Peserta Didik',
+        'SOP-07 [Kesiswaan] Penerimaan Peserta Didik Baru (PPDB) MI',
+        'SOP-08 [Kesiswaan] Pencatatan Kehadiran/Absensi Siswa & Tindak Lanjut Ketidakhadiran',
+        'SOP-09 [Kesiswaan] Mutasi Masuk & Mutasi Keluar Peserta Didik (EMIS)',
+        'SOP-10 [Kesiswaan] Tata Tertib, Kedisiplinan & Penanganan Perundungan (Madrasah Ramah Anak)',
+        'SOP-11 [Kesiswaan] Kegiatan Ekstrakurikuler & Projek P5RA',
+        'SOP-12 [PTK] Kehadiran, Izin, Cuti & Kedisiplinan Guru/Tendik',
+        'SOP-13 [PTK] Pembagian Tugas Mengajar & Penetapan Wali Kelas (SK)',
+        'SOP-14 [PTK] Pengembangan Keprofesian Berkelanjutan (KKG MI / PKG / Workshop)',
+        'SOP-15 [Keuangan] Perencanaan, Pengelolaan & Pelaporan Dana BOS / e-RKAM',
+        'SOP-16 [Sarpras] Inventarisasi, Pemeliharaan & Penghapusan Aset Madrasah',
+        'SOP-17 [Layanan] Pelayanan Perpustakaan & Peminjaman Buku Paket',
+        'SOP-18 [Layanan] Pelayanan Kesehatan (UKS), Surat-Menyurat/Arsip & Keamanan K3 Madrasah'
+      ].slice(0, idn.jumlahSop).join('\n');
+
       const prompt = [
-        `Buatkan dokumen Standar Operasional Prosedur (SOP) lengkap untuk jenjang MI (Madrasah Ibtidaiyah) Kelas 1 MI s.d. Kelas 6 MI sebanyak ${idn.jumlahSop} SOP (agar saat dicetak bersama Cover, Lembar Pengesahan, dan Daftar Isi menghasilkan sekitar 20 lembar A4 siap cetak).`,
+        `PERAN:`,
+        `Kamu adalah Konsultan Penjaminan Mutu, Tata Kelola, dan Akreditasi Madrasah Ibtidaiyah (MI) Kemenag RI terbaik yang sangat berpengalaman menyusun dokumen Standar Operasional Prosedur (SOP) resmi siap cetak sesuai regulasi Kementerian Agama & Kurikulum Merdeka.`,
         ``,
-        `DATA LEMBAGA:`,
-        `- Yayasan: ${idn.yayasan}`,
+        `TUGAS:`,
+        `Susun dokumen SOP Madrasah lengkap untuk jenjang MI (Madrasah Ibtidaiyah) Kelas 1 MI s.d. Kelas 6 MI sebanyak TEPAT ${idn.jumlahSop} SOP (agar saat dicetak dengan 1 Cover + 1 Lembar Pengesahan + 1 Daftar Isi menghasilkan sekitar ${idn.jumlahSop + 3} lembar A4 siap cetak).`,
+        ``,
+        `IDENTITAS LEMBAGA (WAJIB DIGUNAKAN):`,
+        `- Nama Yayasan: ${idn.yayasan}`,
         `- Nama Madrasah: ${idn.namaMadrasah}`,
         `- NSM: ${idn.nsm || '-'} | NPSN: ${idn.npsn || '-'}`,
         `- Alamat: ${idn.alamat || '-'}`,
         `- Kota/Kabupaten: ${idn.kota}`,
-        `- Kepala Madrasah: ${idn.kepalaMadrasah || '-'} (NIP/NPK: ${idn.nipKepala || '-'})`,
+        `- Kepala Madrasah: ${idn.kepalaMadrasah || '-'} (NIP/NPK/NUPTK: ${idn.nipKepala || '-'})`,
         `- Tahun Pelajaran: ${idn.tahunPelajaran}`,
         `- Nomor Dokumen Induk: ${idn.nomorDokumen}`,
+        `- Tanggal Pengesahan: ${idn.tanggalPengesahan}`,
         ``,
-        `CAKUPAN ${idn.jumlahSop} SOP (sesuaikan dengan regulasi Kemenag & Kurikulum Merdeka MI):`,
-        `1. Kurikulum & Pembelajaran: Penyusunan KOM, KBM Harian, Supervisi Akademik, Penilaian/RDM, Asesmen Madrasah (Kelas 6 MI), Remedial & Pengayaan.`,
-        `2. Kesiswaan: PPDB MI, Kehadiran/Absensi Siswa, Mutasi Siswa, Tata Tertib & Penanganan Perundungan (Ramah Anak), Ekstrakurikuler & P5RA.`,
-        `3. Pendidik & Tendik: Kehadiran Guru/Tendik, Pengembangan Keprofesian (KKG/PKG), Pembagian Tugas Mengajar.`,
-        `4. Sarpras, Keuangan & Layanan: Pengelolaan Dana BOS/e-RKAM, Peminjaman Buku Perpustakaan, Pelayanan UKS, Surat-Menyurat & Arsip, Keamanan/K3 Madrasah.`,
+        `DAFTAR ${idn.jumlahSop} SOP YANG WAJIB DIBUAT:`,
+        daftarRekomendasi,
         ``,
-        `FORMAT KELUARAN WAJIB: JSON MURNI (tanpa teks pengantar, tanpa markdown backticks) dengan struktur PERSIS seperti berikut:`,
+        `KUALITAS ISI SETIAP SOP:`,
+        `- Bahasa Indonesia baku, formal, operasional, dan spesifik untuk konteks MI (bukan SD).`,
+        `- Setiap SOP WAJIB memiliki 6 s.d. 8 langkah kerja berurutan yang jelas siapa pelaksananya, dokumen/output yang dihasilkan, dan estimasi waktunya.`,
+        `- Cantumkan dasar hukum yang relevan (UU Sisdiknas, regulasi Kemenag/KMA, Juknis BOS/RDM/PPDB/AM sesuai topik SOP).`,
+        `- Berikan kata_pengantar yang profesional dari Kepala Madrasah di bagian meta.`,
+        ``,
+        `ATURAN OUTPUT SANGAT PENTING (WAJIB DIPATUHI):`,
+        `1. Keluaran WAJIB berupa JSON MURNI yang valid (siap di-parse oleh JSON.parse()).`,
+        `2. DILARANG menulis teks pengantar, penjelasan, atau penutup apa pun sebelum atau sesudah JSON.`,
+        `3. DILARANG membungkus JSON dengan markdown code fence (\`\`\`json atau \`\`\`).`,
+        `4. Gunakan tanda kutip ganda (") untuk semua key dan string, dan pastikan TIDAK ada trailing comma di akhir array/objek.`,
+        ``,
+        `STRUKTUR JSON YANG WAJIB DIIKUTI:`,
         `{`,
         `  "meta": {`,
         `    "judul_dokumen": "STANDAR OPERASIONAL PROSEDUR (SOP) MADRASAH",`,
         `    "nomor_dokumen": "${idn.nomorDokumen}",`,
         `    "tahun_pelajaran": "${idn.tahunPelajaran}",`,
         `    "tanggal_pengesahan": "${idn.tanggalPengesahan}",`,
-        `    "kata_pengantar": "Paragraf singkat kata pengantar dari Kepala Madrasah."`,
+        `    "kata_pengantar": "Tulis kata pengantar resmi 2-3 kalimat dari Kepala Madrasah."`,
         `  },`,
         `  "daftar_sop": [`,
         `    {`,
         `      "kode": "SOP-01",`,
         `      "kategori": "Kurikulum & Pembelajaran",`,
         `      "judul": "SOP Penyusunan Kurikulum Operasional Madrasah (KOM)",`,
-        `      "tujuan": "Menjelaskan tujuan SOP secara ringkas dan operasional.",`,
-        `      "ruang_lingkup": "Berlaku bagi Kepala Madrasah, Tim Pengembang Kurikulum, dan Guru Kelas 1 MI s.d. Kelas 6 MI.",`,
-        `      "dasar_hukum": ["Regulasi Kemenag terkait"],`,
+        `      "tujuan": "Tujuan operasional SOP secara ringkas dan terukur.",`,
+        `      "ruang_lingkup": "Kepala Madrasah, Tim Pengembang Kurikulum, dan Guru Kelas 1 MI s.d. Kelas 6 MI.",`,
+        `      "dasar_hukum": ["Regulasi 1", "Regulasi 2"],`,
         `      "pelaksana": ["Kepala Madrasah", "Wakamad Kurikulum", "Guru"],`,
         `      "langkah": [`,
-        `        { "no": 1, "uraian": "Uraian langkah kerja", "pelaksana": "Kepala Madrasah", "dokumen": "SK Tim", "waktu": "1 hari" }`,
+        `        { "no": 1, "uraian": "Uraian langkah kerja operasional.", "pelaksana": "Kepala Madrasah", "dokumen": "SK Tim", "waktu": "1 hari" }`,
         `      ],`,
-        `      "catatan": "Catatan kepatuhan atau tindak lanjut."`,
+        `      "catatan": "Catatan kepatuhan, evaluasi, atau tindak lanjut."`,
         `    }`,
         `  ]`,
         `}`
@@ -443,11 +612,11 @@
       if (!box.value) buildGeminiPrompt();
       try {
         await navigator.clipboard.writeText(box.value);
-        showStatus('Prompt berhasil disalin! Silakan tempel ke Gemini.', false);
+        showToast('Prompt konsultan MI berhasil disalin! Silakan tempel ke Gemini.', 'ok');
       } catch (e) {
         box.select();
         document.execCommand('copy');
-        showStatus('Prompt berhasil disalin.', false);
+        showToast('Prompt berhasil disalin.', 'ok');
       }
     }
 
@@ -457,28 +626,48 @@
       const reader = new FileReader();
       reader.onload = function (e) {
         document.getElementById('jsonInput').value = e.target.result || '';
-        renderPreviewFromInput();
+        liveValidateJson();
+        showToast('File JSON berhasil dibaca.', 'ok');
       };
       reader.readAsText(file, 'UTF-8');
     }
 
     function parseJsonInput() {
       const raw = document.getElementById('jsonInput').value.trim();
-      if (!raw) throw new Error('Kotak JSON masih kosong. Tempel JSON hasil Gemini atau upload file .json.');
-      const cleaned = raw.replace(/^```json\s*/i, '').replace(/```\s*$/i, '').trim();
+      if (!raw) throw new Error('Kotak JSON masih kosong.');
+      const cleaned = raw.replace(/^```json\s*/i, '').replace(/^```\s*/i, '').replace(/\s*```$/i, '').trim();
       const parsed = JSON.parse(cleaned);
       if (!parsed || !Array.isArray(parsed.daftar_sop) || parsed.daftar_sop.length === 0) {
-        throw new Error('Struktur JSON harus memiliki array "daftar_sop" yang tidak kosong.');
+        throw new Error('JSON harus memiliki array "daftar_sop" yang tidak kosong.');
       }
       return parsed;
     }
 
+    function liveValidateJson() {
+      const st = document.getElementById('statStatus');
+      const jml = document.getElementById('statJumlahSop');
+      const hal = document.getElementById('statEstimasiHal');
+      const raw = document.getElementById('jsonInput').value.trim();
+      if (!raw) {
+        st.textContent = 'Menunggu'; st.style.color = '#64748b';
+        jml.textContent = '0 SOP'; hal.textContent = '0 Hal.';
+        return;
+      }
+      try {
+        const parsed = parseJsonInput();
+        const n = parsed.daftar_sop.length;
+        st.textContent = 'Valid ✓'; st.style.color = '#0e7a5f';
+        jml.textContent = n + ' SOP';
+        hal.textContent = (n + 3) + ' Hal.';
+      } catch (e) {
+        st.textContent = 'Format Salah'; st.style.color = '#dc2626';
+        jml.textContent = '-'; hal.textContent = '-';
+      }
+    }
+
     function esc(str) {
       return String(str == null ? '' : str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     }
 
     function renderKop(idn) {
@@ -512,11 +701,11 @@
         <div class="print-page">
           ${renderKop(idn)}
           <div class="cover-box">
-            <div style="font-size:15px;font-weight:700;letter-spacing:1px;">DOKUMEN MUTU LEMBAGA</div>
+            <div style="font-size:14px;font-weight:700;letter-spacing:1.2px;">DOKUMEN MUTU LEMBAGA</div>
             <h1>${esc(judulDok)}</h1>
             <h2>${esc(idn.namaMadrasah)}</h2>
-            <p style="font-size:14px;">Nomor Dokumen: <b>${esc(nomorDok)}</b><br/>Tahun Pelajaran: <b>${esc(tp)}</b></p>
-            <p style="margin-top:45mm;font-size:13px;">${esc(idn.alamat || '')}<br/>${esc(idn.kota)}</p>
+            <p style="font-size:13.5px;">Nomor Dokumen: <b>${esc(nomorDok)}</b><br/>Tahun Pelajaran: <b>${esc(tp)}</b></p>
+            <p style="margin-top:55mm;font-size:12.5px;">${esc(idn.alamat || '')}<br/>${esc(idn.kota)}</p>
           </div>
         </div>
       `;
@@ -526,10 +715,10 @@
         <div class="print-page">
           ${renderKop(idn)}
           <h3 style="text-align:center;text-transform:uppercase;margin:8px 0 14px;">Lembar Pengesahan</h3>
-          <p style="text-align:justify;font-size:12.5px;">
+          <p style="text-align:justify;font-size:12.5px;line-height:1.6;">
             Dokumen <b>${esc(judulDok)}</b> Nomor <b>${esc(nomorDok)}</b> pada <b>${esc(idn.namaMadrasah)}</b> Tahun Pelajaran <b>${esc(tp)}</b> telah disusun dan disahkan untuk menjadi pedoman pelaksanaan tugas seluruh pendidik, tenaga kependidikan, dan warga madrasah.
           </p>
-          ${meta.kata_pengantar ? `<h4 style="margin:18px 0 6px;">Kata Pengantar</h4><p style="text-align:justify;font-size:12.5px;">${esc(meta.kata_pengantar)}</p>` : ''}
+          ${meta.kata_pengantar ? `<h4 style="margin:18px 0 6px;">Kata Pengantar</h4><p style="text-align:justify;font-size:12.5px;line-height:1.6;">${esc(meta.kata_pengantar)}</p>` : ''}
           <div class="ttd-wrap" style="margin-top:42px;">
             <div class="ttd-box">
               Mengetahui,<br/>Ketua Komite / Yayasan
@@ -550,10 +739,10 @@
       const tocRows = sopList.map((s, idx) => `
         <tr>
           <td style="text-align:center;width:36px;">${idx + 1}</td>
-          <td style="width:85px;">${esc(s.kode || 'SOP-' + String(idx + 1).padStart(2, '0'))}</td>
+          <td style="width:82px;">${esc(s.kode || 'SOP-' + String(idx + 1).padStart(2, '0'))}</td>
           <td>${esc(s.judul || '-')}</td>
           <td style="width:140px;">${esc(s.kategori || '-')}</td>
-          <td style="text-align:center;width:54px;">${idx + 4}</td>
+          <td style="text-align:center;width:48px;">${idx + 4}</td>
         </tr>
       `).join('');
 
@@ -575,16 +764,16 @@
         </div>
       `;
 
-      // 1 SOP per halaman
+      // 1 SOP per halaman A4
       sopList.forEach((s, idx) => {
         const kode = s.kode || ('SOP-' + String(idx + 1).padStart(2, '0'));
         const langkahRows = (Array.isArray(s.langkah) ? s.langkah : []).map((l, li) => `
           <tr>
-            <td style="text-align:center;width:32px;">${esc(l.no || (li + 1))}</td>
+            <td style="text-align:center;width:30px;">${esc(l.no || (li + 1))}</td>
             <td>${esc(l.uraian || '')}</td>
-            <td style="width:120px;">${esc(l.pelaksana || '')}</td>
+            <td style="width:118px;">${esc(l.pelaksana || '')}</td>
             <td style="width:110px;">${esc(l.dokumen || '-')}</td>
-            <td style="width:76px;">${esc(l.waktu || '-')}</td>
+            <td style="width:72px;">${esc(l.waktu || '-')}</td>
           </tr>
         `).join('');
 
@@ -599,9 +788,9 @@
             ${renderKop(idn)}
             <table class="sop-meta-table">
               <tr>
-                <th style="width:140px;">Kode SOP</th>
+                <th style="width:130px;">Kode SOP</th>
                 <td><b>${esc(kode)}</b></td>
-                <th style="width:130px;">Tanggal Efektif</th>
+                <th style="width:120px;">Tanggal Efektif</th>
                 <td>${esc(tglSah)}</td>
               </tr>
               <tr>
@@ -632,7 +821,7 @@
               </tr>
             </table>
 
-            <div style="font-weight:700;font-size:12px;margin:8px 0 4px;">Prosedur / Langkah Kerja:</div>
+            <div style="font-weight:700;font-size:11.5px;margin:8px 0 4px;">Prosedur / Langkah Kerja:</div>
             <table class="sop-step-table">
               <thead>
                 <tr>
@@ -648,9 +837,9 @@
               </tbody>
             </table>
 
-            ${s.catatan ? `<div style="font-size:11.5px;border:1px solid #000;padding:6px 8px;background:#f8fafc;"><b>Catatan / Kepatuhan:</b> ${esc(s.catatan)}</div>` : ''}
+            ${s.catatan ? `<div style="font-size:11px;border:1px solid #000;padding:6px 8px;background:#f8fafc;"><b>Catatan / Kepatuhan:</b> ${esc(s.catatan)}</div>` : ''}
 
-            <div class="ttd-wrap" style="margin-top:20px;">
+            <div class="ttd-wrap" style="margin-top:22px;">
               <div class="ttd-box"></div>
               <div class="ttd-box">
                 ${esc(idn.kota)}, ${esc(tglSah)}<br/>Kepala Madrasah
@@ -663,7 +852,7 @@
       });
 
       document.getElementById('printArea').innerHTML = html;
-      showStatus(`Preview siap! Total ${sopList.length + 3} halaman (siap cetak PDF).`, false);
+      showToast(`Preview siap! Total ${sopList.length + 3} halaman A4.`, 'ok');
     }
 
     function renderPreviewFromInput() {
@@ -671,7 +860,7 @@
         const parsed = parseJsonInput();
         renderPreview(parsed);
       } catch (err) {
-        showStatus(err.message, true);
+        showToast(err.message, 'err');
       }
     }
 
@@ -680,6 +869,7 @@
         const parsed = parseJsonInput();
         const idn = getFormIdentitas();
         const meta = parsed.meta || {};
+        setLoading(true, 'Menyimpan SOP...', 'Menulis dokumen ke Google Sheet');
         callBackend('saveSopMadrasahJson', [{
           idSop: currentIdSop,
           tahunPelajaran: meta.tahun_pelajaran || idn.tahunPelajaran,
@@ -689,34 +879,36 @@
           payload: parsed
         }])
           .then(function (res) {
+            setLoading(false);
             currentIdSop = (res && res.idSop) || '';
-            showStatus((res && res.message) || 'Tersimpan!', false);
+            showToast((res && res.message) || 'Berhasil disimpan!', 'ok');
             loadDataFromServer();
           })
           .catch(function (err) {
-            showStatus('Gagal menyimpan: ' + (err && err.message ? err.message : err), true);
+            setLoading(false);
+            showToast('Gagal menyimpan: ' + (err && err.message ? err.message : err), 'err');
           });
       } catch (err) {
-        showStatus('Gagal menyimpan: ' + err.message, true);
+        showToast(err.message, 'err');
       }
     }
 
     function renderHistory() {
       const tbody = document.getElementById('histBody');
       if (!currentSopList.length) {
-        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:#64748b;">Belum ada dokumen SOP tersimpan.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:var(--muted);">Belum ada dokumen tersimpan.</td></tr>';
         return;
       }
       tbody.innerHTML = currentSopList.map((item, i) => `
         <tr>
-          <td>${esc(item.idSop)}</td>
+          <td><b>${esc(item.idSop)}</b></td>
           <td>${esc(item.tahunPelajaran)}</td>
           <td>${esc(item.nomorDokumen)}</td>
           <td>${esc(item.judulDokumen)}</td>
           <td><span class="badge">${esc(item.jumlahSop)} SOP</span></td>
-          <td>
-            <button type="button" class="info" style="padding:4px 8px;font-size:12px;" onclick="loadHistoryItem(${i})">Buka</button>
-            <button type="button" class="danger" style="padding:4px 8px;font-size:12px;" onclick="deleteHistoryItem('${esc(item.idSop)}')">Hapus</button>
+          <td style="display:flex;gap:6px;">
+            <button type="button" class="btn btn-info btn-sm" onclick="loadHistoryItem(${i})">Buka</button>
+            <button type="button" class="btn btn-danger btn-sm" onclick="deleteHistoryItem('${esc(item.idSop)}')">Hapus</button>
           </td>
         </tr>
       `).join('');
@@ -727,20 +919,24 @@
       if (!item || !item.payload) return;
       currentIdSop = item.idSop;
       document.getElementById('jsonInput').value = JSON.stringify(item.payload, null, 2);
+      liveValidateJson();
       renderPreview(item.payload);
-      window.scrollTo({ top: document.getElementById('printArea').offsetTop - 20, behavior: 'smooth' });
+      document.getElementById('printArea').scrollIntoView({ behavior: 'smooth' });
     }
 
     function deleteHistoryItem(idSop) {
       if (!confirm('Hapus dokumen SOP ' + idSop + '?')) return;
+      setLoading(true, 'Menghapus...', idSop);
       callBackend('deleteSopMadrasahRecord', [idSop])
         .then(function (res) {
-          showStatus((res && res.message) || 'Terhapus.', false);
+          setLoading(false);
+          showToast((res && res.message) || 'Terhapus.', 'ok');
           if (currentIdSop === idSop) currentIdSop = '';
           loadDataFromServer();
         })
         .catch(function (err) {
-          showStatus('Gagal menghapus: ' + (err && err.message ? err.message : err), true);
+          setLoading(false);
+          showToast('Gagal menghapus: ' + (err && err.message ? err.message : err), 'err');
         });
     }
 

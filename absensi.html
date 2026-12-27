@@ -45,6 +45,72 @@
     .loading-title { font-size: 13.5px; font-weight: 700; color: var(--ink); }
     .loading-sub { font-size: 12px; color: var(--ink-muted); margin-top: 1px; }
 
+    /* MODAL PILIH KELAS (GAYA EMERALD KONSISTEN) */
+    .kelas-modal-overlay {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.52); backdrop-filter: blur(3px);
+      display: none; align-items: center; justify-content: center; z-index: 110; padding: 16px;
+    }
+    .kelas-modal-overlay.show { display: flex; }
+    .kelas-modal-card {
+      background: var(--surface); border-radius: 16px; max-width: 520px; width: 100%;
+      overflow: hidden; box-shadow: 0 24px 48px rgba(15, 23, 42, 0.24); border: 1px solid var(--line);
+      animation: modalPop 0.18s ease-out;
+    }
+    @keyframes modalPop {
+      from { opacity: 0; transform: scale(0.96) translateY(8px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .kelas-modal-header {
+      background: linear-gradient(135deg, #0b7258 0%, #0f8366 100%);
+      color: #ffffff; padding: 20px 24px; position: relative;
+    }
+    .kelas-modal-close {
+      position: absolute; top: 14px; right: 16px; width: 32px; height: 32px;
+      border-radius: 50%; border: none; background: transparent; color: #ffffff;
+      font-size: 22px; line-height: 1; cursor: pointer; display: grid; place-items: center;
+      transition: background 0.15s ease;
+    }
+    .kelas-modal-close:hover { background: rgba(255, 255, 255, 0.18); }
+    .kelas-modal-badge {
+      display: inline-block; padding: 3px 9px; border-radius: 6px;
+      background: rgba(255, 255, 255, 0.2); font-size: 10.5px; font-weight: 700;
+      letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 8px;
+    }
+    .kelas-modal-title { margin: 0; font-size: 18px; font-weight: 700; }
+    .kelas-modal-sub { margin: 4px 0 0; font-size: 12.5px; color: #d1fae5; }
+    .kelas-modal-body { padding: 18px 24px 22px; }
+    .kelas-modal-meta {
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: 11px; font-weight: 700; color: var(--ink-muted);
+      letter-spacing: 0.05em; text-transform: uppercase; margin-bottom: 12px;
+    }
+    .kelas-modal-date { color: var(--emerald-dark); text-transform: none; letter-spacing: 0; font-size: 12px; }
+    .kelas-modal-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+      gap: 10px; max-height: 280px; overflow-y: auto; padding-right: 2px;
+    }
+    .kelas-choice-btn {
+      background: var(--surface); border: 1.5px solid var(--grid); border-radius: 10px;
+      padding: 13px 12px; text-align: left; cursor: pointer; transition: all 0.14s ease;
+      display: flex; flex-direction: column; gap: 3px;
+    }
+    .kelas-choice-btn:hover {
+      border-color: var(--emerald); background: var(--emerald-soft); transform: translateY(-1px);
+    }
+    .kelas-choice-btn.active {
+      border-color: var(--emerald); background: var(--emerald-soft);
+      box-shadow: 0 0 0 2px rgba(14, 122, 95, 0.15);
+    }
+    .kelas-choice-name { font-size: 14px; font-weight: 700; color: var(--ink); }
+    .kelas-choice-wali {
+      font-size: 11px; color: var(--ink-muted);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .kelas-modal-footer {
+      margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line);
+      display: flex; justify-content: flex-end; gap: 8px;
+    }
+
     .top-header {
       background: linear-gradient(90deg, #0b7258 0%, #0f8366 100%);
       color: #ffffff; position: sticky; top: 0; z-index: 30;
@@ -231,6 +297,7 @@
       .report-kop { flex-direction: column; text-align: center; gap: 8px; }
       .signature-grid { grid-template-columns: 1fr; gap: 28px; }
       .student-bar-row { grid-template-columns: 115px 1fr 48px; }
+      .kelas-modal-grid { grid-template-columns: repeat(2, 1fr); }
 
       #sec-absensi .table-box { border: none; overflow: visible; background: transparent; }
       #sec-absensi table, #sec-absensi thead, #sec-absensi tbody { display: block; width: 100%; }
@@ -245,7 +312,7 @@
     }
 
     @media print {
-      .top-header, .no-print, .stats-strip, .loading-overlay { display: none !important; }
+      .top-header, .no-print, .stats-strip, .loading-overlay, .kelas-modal-overlay { display: none !important; }
       body { background: #fff; }
       .main { padding: 0; max-width: 100%; }
       .panel { border: none; box-shadow: none; padding: 0; }
@@ -265,6 +332,28 @@
       <div>
         <div class="loading-title" id="loadingTitle">Harap tunggu...</div>
         <div class="loading-sub" id="loadingSub">Sedang memproses data</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- POP-UP PILIH KELAS SAAT AWAL BUKA -->
+  <div id="modalPilihKelas" class="kelas-modal-overlay no-print" role="dialog" aria-modal="true" aria-labelledby="modalKelasTitle">
+    <div class="kelas-modal-card">
+      <div class="kelas-modal-header">
+        <button type="button" class="kelas-modal-close" onclick="closeKelasModal()" aria-label="Tutup">&times;</button>
+        <span class="kelas-modal-badge">Selamat Datang</span>
+        <h3 class="kelas-modal-title" id="modalKelasTitle">Pilih Rombongan Kelas</h3>
+        <p class="kelas-modal-sub">Silakan pilih kelas Anda untuk langsung membuka daftar absensi hari ini.</p>
+      </div>
+      <div class="kelas-modal-body">
+        <div class="kelas-modal-meta">
+          <span>Daftar Kelas Tersedia</span>
+          <span class="kelas-modal-date" id="modalKelasTanggal">-</span>
+        </div>
+        <div id="modalKelasGrid" class="kelas-modal-grid"></div>
+        <div class="kelas-modal-footer">
+          <button type="button" class="btn btn-outline" onclick="closeKelasModal()">Lewati</button>
+        </div>
       </div>
     </div>
   </div>
@@ -320,6 +409,7 @@
           <h2>Input Absensi Harian</h2>
           <p class="subtitle">Klik rombongan kelas berjejer di bawah untuk membuka absensi kelas tersebut.</p>
         </div>
+        <button type="button" class="btn btn-outline no-print" onclick="openKelasModal()">Pilih Kelas (Pop-up)</button>
       </div>
 
       <div class="toolbar-row no-print" style="justify-content:space-between; align-items:flex-end;">
@@ -598,6 +688,8 @@
     let CURRENT_ABS_ITEMS = [];
     let WALI_SK_MAP = {};
     let WALI_SHEET_MAP = {};
+    let KELAS_LIST_CACHE = [];
+    let KELAS_MODAL_SHOWN = false;
 
     const WALI_KELAS_MAP = {
       1: { label: 'Wali Kelas 1', nama: 'UMI NAIMAH, S.Pd.I', nip: '' },
@@ -641,6 +733,43 @@
       const mode = el ? el.value : getActiveLiburRutin();
       const lbl = document.getElementById('liburRutinLabel');
       if (lbl) lbl.innerHTML = '<b>' + esc(getLiburLabelText(mode)) + '</b>';
+    }
+
+    // === MODAL PILIH KELAS ===
+    function renderKelasModalGrid() {
+      const grid = document.getElementById('modalKelasGrid');
+      const dateLbl = document.getElementById('modalKelasTanggal');
+      if (dateLbl) {
+        const tglVal = (document.getElementById('absTanggal') || {}).value || getLocalTodayIso();
+        dateLbl.textContent = formatTanggalIndonesia(tglVal);
+      }
+      if (!grid) return;
+      const list = KELAS_LIST_CACHE || [];
+      grid.innerHTML = list.map(k => {
+        const wali = resolveWaliKelas(k);
+        const waliTxt = (wali && wali.nama) ? wali.nama : 'Buka absensi kelas';
+        const activeCls = (k === SELECTED_ABS_KELAS) ? 'active' : '';
+        return `
+          <button type="button" class="kelas-choice-btn ${activeCls}" onclick="chooseClassFromModal('${esc(k)}')">
+            <span class="kelas-choice-name">${esc(k)}</span>
+            <span class="kelas-choice-wali" title="${esc(waliTxt)}">${esc(waliTxt)}</span>
+          </button>`;
+      }).join('');
+    }
+    function openKelasModal() {
+      renderKelasModalGrid();
+      const m = document.getElementById('modalPilihKelas');
+      if (m) m.classList.add('show');
+    }
+    function closeKelasModal() {
+      const m = document.getElementById('modalPilihKelas');
+      if (m) m.classList.remove('show');
+    }
+    function chooseClassFromModal(kelas) {
+      closeKelasModal();
+      const absBtn = document.querySelector('.nav-pill-btn[onclick*="showTab(\'absensi\'"]');
+      showTab('absensi', absBtn);
+      selectAbsClass(kelas);
     }
 
     // Normalisasi kunci kelas mengikuti gs kkm_2.txt (normalizeKelasKey_)
@@ -737,6 +866,10 @@
             if (cached) WALI_SK_MAP = JSON.parse(cached) || {};
           }
         } catch (e) {}
+
+        // Refresh nama wali kelas di dalam modal jika modal sedang terbuka
+        const modalEl = document.getElementById('modalPilihKelas');
+        if (modalEl && modalEl.classList.contains('show')) renderKelasModalGrid();
 
         const rekapSec = document.getElementById('sec-rekap');
         const rekapKelasEl = document.getElementById('rekapKelas');
@@ -918,6 +1051,7 @@
           ? APP_STATE.classes.map(c => c.kelas)
           : ['Kelas 1 - 1-A', 'Kelas 2 - 2-A', 'Kelas 3 - 3-A', 'Kelas 4 - 4-A', 'Kelas 5 - 5-A', 'Kelas 6 - 6-A'];
 
+        KELAS_LIST_CACHE = classList;
         if (!SELECTED_ABS_KELAS || !classList.includes(SELECTED_ABS_KELAS)) SELECTED_ABS_KELAS = classList[0];
 
         const strip = document.getElementById('absClassStrip');
@@ -937,7 +1071,14 @@
         });
 
         renderLiburTable();
-        loadAttendance();
+
+        // Saat pertama dibuka, tampilkan pop-up pilih kelas dulu
+        if (!KELAS_MODAL_SHOWN) {
+          KELAS_MODAL_SHOWN = true;
+          openKelasModal();
+        } else {
+          loadAttendance();
+        }
       } catch (err) {
         showToast('Error tampilan: ' + err.message);
       }

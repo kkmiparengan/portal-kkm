@@ -1,2299 +1,926 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-  <base target="_top">
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Aplikasi Kuitansi & Nota BOS</title>
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-  <script src="js/api.js"></script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kuitansi & Nota BOS - Generator</title>
   <style>
     :root {
-      --primary: #0f766e;
-      --primary-dark: #115e59;
-      --bg-soft: #f1f5f9;
-      --border: #e2e8f0;
+      --primary: #1a73e8;
+      --primary-hover: #1557b0;
+      --success: #16a34a;
+      --danger: #dc2626;
+      --warning: #d97706;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #cbd5e1;
     }
+
+    * { box-sizing: border-box; }
     body {
-      background: var(--bg-soft);
-      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-      font-size: 0.9rem;
-      color: #1e293b;
+      margin: 0;
+      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 14px;
     }
-    .topbar {
-      background: linear-gradient(135deg, #0f766e, #0f172a);
+
+    /* Header & Navigasi Tab */
+    .app-header {
+      background: #0f172a;
       color: #fff;
       padding: 14px 20px;
-      box-shadow: 0 2px 10px rgba(0,0,0,0.12);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
     }
-    .nav-tabs .nav-link {
-      color: #475569;
-      font-weight: 600;
-      border: none;
-      border-bottom: 3px solid transparent;
-      padding: 10px 18px;
+    .app-header h1 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
     }
-    .nav-tabs .nav-link.active {
-      color: var(--primary);
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .tabs-bar {
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      padding: 8px 16px 0;
+    }
+    .tab-btn {
+      border: 1px solid transparent;
+      border-bottom: none;
       background: transparent;
-      border-bottom-color: var(--primary);
+      padding: 10px 16px;
+      cursor: pointer;
+      font-weight: 600;
+      color: var(--muted);
+      border-radius: 8px 8px 0 0;
+      transition: 0.2s;
+    }
+    .tab-btn:hover {
+      background: #f8fafc;
+      color: var(--text);
+    }
+    .tab-btn.active {
+      background: var(--bg);
+      color: var(--primary);
+      border-color: var(--border);
+      margin-bottom: -1px;
+    }
+
+    /* Container & Card */
+    .container {
+      max-width: 1280px;
+      margin: 16px auto;
+      padding: 0 16px 40px;
+    }
+    .tab-content {
+      display: none;
+    }
+    .tab-content.active {
+      display: block;
     }
     .card {
+      background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+      border-radius: 10px;
+      padding: 18px;
+      margin-bottom: 16px;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.04);
     }
-    .badge-kode {
-      display: inline-block;
-      background: #e0f2fe;
-      color: #0369a1;
-      font-family: monospace;
-      font-weight: 700;
-      padding: 2px 7px;
-      border-radius: 5px;
-      font-size: 0.78rem;
+    .card h2 {
+      margin: 0 0 12px;
+      font-size: 16px;
     }
-    .table th {
-      font-size: 0.78rem;
-      text-transform: uppercase;
-      letter-spacing: 0.03em;
+
+    /* Tombol */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+      text-decoration: none;
+      transition: 0.15s;
+    }
+    .btn:hover { background: #f8fafc; }
+    .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-success { background: var(--success); color: #fff; border-color: var(--success); }
+    .btn-danger { background: var(--danger); color: #fff; border-color: var(--danger); }
+    .btn-sm { padding: 5px 10px; font-size: 12px; }
+
+    /* Dropzone Upload */
+    .upload-box {
+      border: 2px dashed #94a3b8;
+      border-radius: 10px;
+      padding: 28px 20px;
+      text-align: center;
       background: #f8fafc;
+    }
+    .upload-box input[type="file"] {
+      margin: 12px auto;
+      display: block;
+    }
+
+    /* Form Grid */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+    }
+    .form-group label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .form-group input, .form-group select {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 13px;
+    }
+
+    /* Tabel */
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      background: #fff;
+    }
+    th, td {
+      border-bottom: 1px solid #e2e8f0;
+      padding: 8px 10px;
+      text-align: left;
+      vertical-align: middle;
+    }
+    th {
+      background: #f8fafc;
+      font-weight: 700;
+      color: #334155;
       white-space: nowrap;
     }
-    .kuitansi-sheet {
-      background: #fff;
-      border: 2px solid #1e293b;
-      padding: 24px 28px;
-      margin-bottom: 24px;
-      color: #000;
-      font-family: 'Times New Roman', serif;
-      page-break-inside: avoid;
-      page-break-after: always;
+    td input {
+      width: 100%;
+      padding: 5px 6px;
+      border: 1px solid #cbd5e1;
+      border-radius: 4px;
+      font-size: 12px;
     }
-    .kuitansi-sheet:last-child { page-break-after: auto; }
-    .nota-sheet {
-      background: #fff;
-      border: 2px solid #1e293b;
-      padding: 24px 28px;
-      margin-bottom: 24px;
-      color: #000;
-      font-family: 'Segoe UI', Arial, sans-serif;
-      page-break-inside: avoid;
-      page-break-after: always;
+    td input.input-error {
+      border-color: var(--danger);
+      background: #fef2f2;
     }
-    .nota-sheet:last-child { page-break-after: auto; }
+    .text-right { text-align: right; }
+    .text-center { text-align: center; }
 
-    .kuitansi-title {
-      font-size: 1.35rem;
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
       font-weight: 700;
-      letter-spacing: 2px;
-      text-decoration: underline;
+      white-space: nowrap;
     }
-    .terbilang-box {
-      background: #f1f5f9;
-      border: 1px solid #94a3b8;
-      padding: 6px 12px;
-      font-style: italic;
-      font-weight: 700;
-    }
-    .loading-overlay {
-      position: fixed;
-      inset: 0;
-      background: rgba(15, 23, 42, 0.55);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      z-index: 9999;
-    }
-    .loading-box {
+    .badge-info { background: #dbeafe; color: #1e40af; }
+    .badge-ok { background: #dcfce7; color: #166534; }
+    .badge-warn { background: #fef3c7; color: #92400e; }
+
+    /* Area Cetak Kuitansi & Nota */
+    .print-sheet {
       background: #fff;
-      padding: 22px 30px;
-      border-radius: 12px;
+      border: 1px solid #000;
+      padding: 18px 22px;
+      margin: 0 auto 12mm;
+      max-width: 210mm;
+      color: #000;
+      font-family: 'Times New Roman', Times, serif;
+      font-size: 13pt;
+    }
+    .print-sheet h3 {
       text-align: center;
-      min-width: 260px;
-      box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+      margin: 0 0 10px;
+      text-decoration: underline;
+      font-size: 15pt;
     }
-    @page {
-      size: A4 portrait;
-      margin: 15mm 15mm 15mm 25mm;
+    .print-row {
+      display: flex;
+      margin-bottom: 6px;
     }
+    .print-label {
+      width: 170px;
+      font-weight: bold;
+      flex-shrink: 0;
+    }
+    .print-value {
+      flex: 1;
+      border-bottom: 1px dotted #333;
+      padding-left: 6px;
+    }
+    .ttd-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      text-align: center;
+      margin-top: 24px;
+      gap: 10px;
+      font-size: 11pt;
+    }
+    .ttd-space { height: 55px; }
+
+    .alert {
+      padding: 10px 14px;
+      border-radius: 6px;
+      margin-bottom: 12px;
+      font-size: 13px;
+    }
+    .alert-info { background: #eff6ff; border: 1px solid #bfdbfe; color: #1e3a8a; }
+    .alert-ok { background: #f0fdf4; border: 1px solid #bbf7d0; color: #166534; }
+    .alert-warn { background: #fffbeb; border: 1px solid #fde68a; color: #92400e; }
+
     @media print {
-      body { background: #fff !important; margin: 0 !important; }
-      .no-print { display: none !important; }
-      .container-fluid { padding: 0 !important; }
-      .kuitansi-sheet, .nota-sheet {
-        border: 2px solid #000 !important;
-        margin: 0 0 12mm 0 !important;
-        padding: 20px 24px !important;
-        box-shadow: none !important;
+      body { background: #fff; }
+      .app-header, .tabs-bar, .no-print { display: none !important; }
+      .container { max-width: 100%; margin: 0; padding: 0; }
+      .print-sheet {
+        border: 1px solid #000;
+        margin: 0 !important;
+        page-break-after: always;
+        box-shadow: none;
+      }
+      .print-sheet:last-child {
+        page-break-after: auto;
       }
     }
   </style>
 </head>
 <body>
 
-<div id="loadingOverlay" class="loading-overlay no-print">
-  <div class="loading-box">
-    <div class="spinner-border text-success mb-2" role="status"></div>
-    <div id="loadingText" class="fw-semibold">Memuat data...</div>
-  </div>
-</div>
-
-<!-- HEADER -->
-<div class="topbar no-print">
-  <div class="container-fluid d-flex flex-wrap align-items-center justify-content-between gap-2">
+  <!-- Header -->
+  <header class="app-header">
     <div>
-      <h5 class="mb-0 fw-bold"><i class="bi bi-receipt-cutoff me-2"></i>Aplikasi Kuitansi & Nota BOS</h5>
-      <small class="opacity-75" id="headerSubtitle">Upload eRKAM CSV • Penataan Kuitansi • Pecah & Cetak Otomatis</small>
+      <h1>Kuitansi & Nota BOS</h1>
     </div>
-    <div class="d-flex gap-2">
-      <button type="button" onclick="navigatePage('beranda')" class="btn btn-sm btn-outline-light"><i class="bi bi-house-door me-1"></i>Beranda</button>
-      <button class="btn btn-sm btn-light" onclick="muatUlangData()"><i class="bi bi-arrow-clockwise me-1"></i>Refresh Data</button>
+    <div class="header-actions">
+      <a href="https://share.gemini.google/FN91NDz4BNkR"
+         target="_blank"
+         rel="noopener noreferrer"
+         class="btn btn-primary">
+        Buka Alat Bantu Konversi ↗
+      </a>
     </div>
-  </div>
-</div>
+  </header>
 
-<div class="container-fluid py-3">
-  <div id="alertContainer" class="no-print"></div>
+  <!-- Navigasi Tab -->
+  <nav class="tabs-bar">
+    <button type="button" class="tab-btn active" onclick="bukaTab('tab1', this)">1. Upload Data (CSV / JSON)</button>
+    <button type="button" class="tab-btn" onclick="bukaTab('tab2', this)">2. Penataan & Tanggal</button>
+    <button type="button" class="tab-btn" onclick="bukaTab('tab3', this)">3. Pengaturan Lembaga</button>
+    <button type="button" class="tab-btn" onclick="bukaTab('tab4', this)">4. Cetak Kuitansi & Nota</button>
+    <!-- Tab 5 disembunyikan sebagai cadangan -->
+    <button type="button" class="tab-btn" onclick="bukaTab('tab5', this)" style="display: none;">5. Panduan CSV</button>
+  </nav>
 
-  <!-- NAV TABS -->
-  <ul class="nav nav-tabs mb-3 bg-white rounded-3 px-2 shadow-sm no-print" id="mainTabs" role="tablist">
-    <li class="nav-item"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#tab-master" type="button"><i class="bi bi-file-earmark-spreadsheet me-1"></i>1. Upload & Master eRKAM</button></li>
-    <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-penataan" type="button"><i class="bi bi-layout-text-window-reverse me-1"></i>2. Penataan Kuitansi</button></li>
-    <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-cetak" type="button"><i class="bi bi-printer me-1"></i>3. Cetak Kuitansi & Nota</button></li>
-    <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-setting" type="button"><i class="bi bi-gear me-1"></i>4. Pengaturan</button></li>
-    <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-panduan" type="button"><i class="bi bi-book me-1"></i>5. Panduan CSV</button></li>
-  </ul>
+  <main class="container">
 
-  <div class="tab-content">
-
-    <!-- ================= TAB 1: UPLOAD CSV & MASTER eRKAM ================= -->
-    <div class="tab-pane fade show active" id="tab-master">
-      <div class="card mb-3">
-        <div class="card-header bg-white fw-bold d-flex flex-wrap justify-content-between align-items-center gap-2">
-          <span><i class="bi bi-cloud-arrow-up text-success me-1"></i>Upload File PDF / CSV eRKAM (Sebagai Bahan Kuitansi)</span>
-          <button class="btn btn-sm btn-outline-secondary" onclick="downloadTemplateErkam()"><i class="bi bi-download me-1"></i>Download Template CSV</button>
-        </div>
-        <div class="card-body">
-          <div class="row g-3 align-items-end">
-            <div class="col-md-5">
-              <label class="form-label fw-semibold small">Pilih File PDF / CSV / TXT eRKAM (langsung baca PDF otomatis)</label>
-              <input type="file" id="inputCsvErkam" class="form-control" accept=".pdf,.csv,.txt,application/pdf,text/csv,text/plain" onchange="handleFileUploadErkam(event)">
-            </div>
-            <div class="col-md-3">
-              <label class="form-label fw-semibold small">Mode Upload</label>
-              <select id="modeImportErkam" class="form-select">
-                <option value="replace">Ganti semua data lama (Replace)</option>
-                <option value="append">Tambahkan ke data lama (Append)</option>
-              </select>
-            </div>
-            <div class="col-md-4 d-flex gap-2">
-              <button id="btnImportErkam" class="btn btn-success flex-grow-1" onclick="prosesUploadErkam()" disabled>
-                <i class="bi bi-cloud-upload me-1"></i>Upload ke Google Sheet
-              </button>
-              <button class="btn btn-outline-danger" onclick="batalPreviewErkam()" title="Batal / Bersihkan">
-                <i class="bi bi-x-lg"></i>
-              </button>
-            </div>
-          </div>
-
-          <!-- PRATINJAU CSV -->
-          <div id="previewErkamBox" class="mt-3 d-none">
-            <div class="alert alert-info py-2 px-3 mb-2 d-flex flex-wrap justify-content-between align-items-center gap-2">
-              <div>
-                <i class="bi bi-eye me-1"></i>
-                Pratinjau: <strong id="prevCountErkam">0</strong> item ditemukan |
-                Tahap: <strong id="prevTahapErkam">-</strong> |
-                Total Anggaran: <strong id="prevTotalErkam">Rp 0</strong>
-              </div>
-              <small class="text-muted">Klik <strong>Upload ke Google Sheet</strong> untuk menyimpan sebagai bahan kuitansi.</small>
-            </div>
-            <div class="table-responsive" style="max-height: 280px; overflow-y: auto;">
-              <table class="table table-sm table-bordered table-hover mb-0 align-middle">
-                <thead class="sticky-top">
-                  <tr>
-                    <th>ID_Item</th>
-                    <th>Tahap</th>
-                    <th>Kode_Kegiatan</th>
-                    <th>Nama_Kegiatan</th>
-                    <th>Kategori_Akun</th>
-                    <th>Uraian_Barang</th>
-                    <th class="text-center">Vol</th>
-                    <th>Satuan</th>
-                    <th class="text-end">Harga_Satuan</th>
-                    <th class="text-end">Pajak</th>
-                    <th class="text-end">Jumlah_Anggaran</th>
-                    <th class="text-end">Sisa_Anggaran</th>
-                  </tr>
-                </thead>
-                <tbody id="tbodyPreviewErkam"></tbody>
-              </table>
-            </div>
-          </div>
-        </div>
-      </div>
-
+    <!-- TAB 1: UPLOAD CSV & JSON -->
+    <section id="tab1" class="tab-content active">
       <div class="card">
-        <div class="card-header bg-white d-flex flex-wrap justify-content-between align-items-center gap-2">
-          <span class="fw-bold"><i class="bi bi-table me-1"></i>Data Master Belanja BOS (Dari Google Sheet)</span>
-          <div class="d-flex flex-wrap gap-2 align-items-center">
-            <select id="filterMasterTahap" class="form-select form-select-sm" style="width:auto;" onchange="renderMaster()">
-              <option value="">Semua Tahap</option>
-            </select>
-            <input type="text" id="filterMasterCari" class="form-control form-control-sm" style="width:190px;" placeholder="Cari kegiatan / barang..." oninput="renderMaster()">
-            <button type="button" class="btn btn-sm btn-outline-primary" onclick="bukaModalMasterItem(-1)">
-              <i class="bi bi-plus-lg me-1"></i>Tambah Item
-            </button>
-            <button type="button" id="btnSimpanMaster" class="btn btn-sm btn-success" onclick="simpanPerubahanMasterKeSheet()">
-              <i class="bi bi-save me-1"></i>Simpan ke Sheet
-            </button>
-            <button type="button" class="btn btn-sm btn-outline-danger" onclick="hapusSemuaMasterBos()" title="Kosongkan seluruh data Master Belanja di Google Sheet">
-              <i class="bi bi-trash me-1"></i>Hapus Data
-            </button>
+        <h2>Upload File Belanja / eRKAM (CSV atau JSON)</h2>
+        <div class="upload-box">
+          <div style="font-weight: 700; font-size: 15px; margin-bottom: 4px;">
+            Pilih file <code>.csv</code> atau <code>.json</code>
           </div>
-        </div>
-        <div class="bg-light border-bottom px-3 py-2 d-flex flex-wrap justify-content-between align-items-center gap-2">
-          <div class="d-flex flex-wrap gap-2 align-items-center" id="masterSummaryTahapBox">
-            <span class="badge bg-white text-dark border px-3 py-2 fw-semibold">Tahap 1: <span id="sumMasterT1" class="text-primary">Rp 0</span> (<span id="cntMasterT1">0</span> item)</span>
-            <span class="badge bg-white text-dark border px-3 py-2 fw-semibold">Tahap 2: <span id="sumMasterT2" class="text-primary">Rp 0</span> (<span id="cntMasterT2">0</span> item)</span>
-            <span class="badge bg-success-subtle text-success border border-success-subtle px-3 py-2 fw-bold">Semua: <span id="sumMasterAll">Rp 0</span> (<span id="cntMasterAll">0</span> item)</span>
+          <div style="color: var(--muted); font-size: 12px;">
+            Sistem otomatis mengenali format file yang Anda unggah (mendukung struktur <code>erkam_siap_upload.json</code> &amp; CSV).
           </div>
-          <small class="text-muted" id="masterDirtyHint"></small>
-        </div>
-        <div class="card-body p-0">
-          <div class="table-responsive" style="max-height: 460px; overflow-y: auto;">
-            <table class="table table-sm table-bordered table-hover mb-0 align-middle">
-              <thead class="sticky-top">
-                <tr>
-                  <th>ID_Item</th>
-                  <th>Tahap</th>
-                  <th>Kode</th>
-                  <th>Nama Kegiatan</th>
-                  <th>Uraian Barang</th>
-                  <th class="text-center">Vol</th>
-                  <th>Satuan</th>
-                  <th class="text-end">Harga Satuan</th>
-                  <th class="text-end">Pajak</th>
-                  <th class="text-end">Total</th>
-                  <th class="text-center" style="width:92px;">Aksi</th>
-                </tr>
-              </thead>
-              <tbody id="tbodyMaster"></tbody>
-            </table>
-          </div>
-        </div>
-        <div class="card-footer bg-white d-flex flex-wrap justify-content-between small fw-semibold">
-          <span>Item Ditampilkan: <span id="masterCount">0</span></span>
-          <span>Total Ditampilkan: <span id="masterTotal" class="text-success">Rp 0</span></span>
-        </div>
-      </div>
-    </div>
-
-    <!-- ================= TAB 2: PENATAAN KUITANSI ================= -->
-    <div class="tab-pane fade" id="tab-penataan">
-      <div class="card mb-3">
-        <div class="card-body d-flex flex-wrap justify-content-between align-items-center gap-2">
-          <div>
-            <div class="fw-bold">Penataan & Penomoran Kuitansi Otomatis</div>
-            <small class="text-muted">Atur urutan kegiatan dengan tombol panah, atau pecah 1 kegiatan menjadi beberapa kuitansi.</small>
-          </div>
-          <div class="d-flex flex-wrap gap-2">
-            <button class="btn btn-sm btn-outline-primary" onclick="autoGenerateJadwal()"><i class="bi bi-magic me-1"></i>Tarik Otomatis dari Master eRKAM</button>
-            <button class="btn btn-sm btn-outline-secondary" onclick="autoNomorSemua()"><i class="bi bi-123 me-1"></i>Urutkan Nomor Kuitansi</button>
-            <button class="btn btn-sm btn-success" onclick="simpanPenataanKeSheet()"><i class="bi bi-save me-1"></i>Simpan Penataan ke Sheet</button>
-            <button class="btn btn-sm btn-outline-danger" onclick="resetPenataan()"><i class="bi bi-trash me-1"></i>Reset</button>
-          </div>
-        </div>
-        <div class="card-footer bg-light border-top py-2">
-          <!-- Baris 1: Tombol Filter Tahap Berderet + Cari + Rekap -->
-          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
-            <div class="d-flex flex-wrap align-items-center gap-2">
-              <span class="small fw-semibold text-muted"><i class="bi bi-funnel me-1"></i>Tahap:</span>
-              <div id="filterPenataanTahapBtns" class="btn-group btn-group-sm" role="group">
-                <button type="button" class="btn btn-primary active" onclick="setFilterPenataanTahap('')">Semua Tahap</button>
-              </div>
-              <input type="hidden" id="filterPenataanTahap" value="">
-              <input type="text" id="filterPenataanCari" class="form-control form-control-sm" style="width:210px;" placeholder="Cari kegiatan / no. kuitansi..." oninput="renderPenataan()">
-            </div>
-            <div class="d-flex flex-wrap align-items-center gap-2">
-              <span class="badge bg-white text-dark border px-3 py-2 fw-semibold">
-                Jumlah Kuitansi: <span id="rekapPenataanCount" class="text-primary">0</span>
-              </span>
-              <span class="badge bg-success-subtle text-success border border-success-subtle px-3 py-2 fw-bold fs-6">
-                Rekap Dana: <span id="rekapPenataanTotal">Rp 0</span>
-              </span>
-            </div>
-          </div>
-          <!-- Baris 2: Format Penomoran Kuitansi Otomatis -->
-          <div class="d-flex flex-wrap align-items-center gap-2 pt-2 border-top">
-            <span class="small fw-semibold text-muted"><i class="bi bi-123 me-1"></i>Format Nomor Otomatis:</span>
-            <input type="text" id="inputFormatNomorCepat" class="form-control form-control-sm" style="width:250px;" placeholder="Contoh: 001/BOS.MISB/08/2026" value="001/BOS.MISB/08/2026">
-            <div class="input-group input-group-sm" style="width:140px;">
-              <span class="input-group-text">Mulai</span>
-              <input type="number" id="inputMulaiNomor" class="form-control text-center" value="1" min="1">
-            </div>
-            <button type="button" class="btn btn-sm btn-primary" onclick="generateNomorDariContoh()">
-              <i class="bi bi-magic me-1"></i>Generate Otomatis
-            </button>
-            <small class="text-muted">Bulan (<code>08</code>) & Tahun (<code>2026</code>) otomatis diambil dari <strong>Tgl. Realisasi</strong>. Wajib isi Tgl. Nota & Realisasi.</small>
-          </div>
-        </div>
-      </div>
-
-      <div class="card">
-        <div class="card-body p-0">
-          <div class="table-responsive">
-            <table class="table table-sm table-bordered align-middle mb-0">
-              <thead>
-                <tr>
-                  <th class="text-center" style="width:76px;">Urut</th>
-                  <th style="width:90px;">Tahap</th>
-                  <th style="width:95px;">Kode</th>
-                  <th>Nama Kegiatan & Rincian Item</th>
-                  <th style="width:140px;">No. Kuitansi</th>
-                  <th style="width:140px;">Tgl. Nota</th>
-                  <th style="width:140px;">Tgl. Realisasi</th>
-                  <th style="width:160px;">Penerima / Toko</th>
-                  <th class="text-end" style="width:125px;">Total Rp</th>
-                  <th class="text-center" style="width:110px;">Aksi</th>
-                </tr>
-              </thead>
-              <tbody id="tbodyPenataan"></tbody>
-            </table>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- ================= TAB 3: CETAK KUITANSI ================= -->
-    <div class="tab-pane fade" id="tab-cetak">
-      <div class="card mb-3 no-print">
-        <div class="card-body d-flex flex-wrap justify-content-between align-items-center gap-2">
-          <div class="d-flex flex-wrap gap-3 align-items-center">
-            <div class="d-flex align-items-center gap-2">
-              <label class="small fw-semibold mb-0">Jenis Cetak:</label>
-              <select id="modeCetak" class="form-select form-select-sm" style="width:auto;" onchange="renderCetak()">
-                <option value="kuitansi">Kuitansi Saja</option>
-                <option value="nota">Nota Belanja Saja</option>
-                <option value="keduanya">Kuitansi + Nota Belanja</option>
-              </select>
-            </div>
-            <div class="d-flex align-items-center gap-2">
-              <label class="small fw-semibold mb-0">Filter Tahap:</label>
-              <select id="filterCetakTahap" class="form-select form-select-sm" style="width:auto;" onchange="populateFilterCetakNomor(); renderCetak()">
-                <option value="">Semua Tahap</option>
-              </select>
-            </div>
-            <div class="d-flex align-items-center gap-2">
-              <label class="small fw-semibold mb-0">Pilih Nomor:</label>
-              <select id="filterCetakNomor" class="form-select form-select-sm" style="width:auto; max-width:240px;" onchange="renderCetak()">
-                <option value="">Semua Nomor</option>
-              </select>
-            </div>
-          </div>
-          <button class="btn btn-primary" onclick="window.print()"><i class="bi bi-printer me-1"></i>Cetak Sekarang</button>
-        </div>
-      </div>
-      <div id="printArea"></div>
-    </div>
-
-    <!-- ================= TAB 4: PENGATURAN ================= -->
-    <div class="tab-pane fade" id="tab-setting">
-      <div class="card">
-        <div class="card-header bg-white fw-bold"><i class="bi bi-building me-1"></i>Profil Madrasah / Sekolah & Penandatangan</div>
-        <div class="card-body">
-          <div class="row g-3">
-            <div class="col-md-6"><label class="form-label small fw-semibold">Nama Sekolah / Madrasah</label><input id="set_nama_sekolah" class="form-control"></div>
-            <div class="col-md-3"><label class="form-label small fw-semibold">NPSN</label><input id="set_npsn" class="form-control"></div>
-            <div class="col-md-3"><label class="form-label small fw-semibold">Tahun Anggaran</label><input id="set_tahun_anggaran" class="form-control"></div>
-            <div class="col-md-12"><label class="form-label small fw-semibold">Alamat Sekolah</label><input id="set_alamat_sekolah" class="form-control"></div>
-            <div class="col-md-4"><label class="form-label small fw-semibold">Kecamatan</label><input id="set_kecamatan" class="form-control"></div>
-            <div class="col-md-4"><label class="form-label small fw-semibold">Kabupaten / Kota</label><input id="set_kabupaten" class="form-control"></div>
-            <div class="col-md-4"><label class="form-label small fw-semibold">Provinsi</label><input id="set_provinsi" class="form-control"></div>
-            <div class="col-md-6"><label class="form-label small fw-semibold">Nama Kepala Sekolah / Madrasah</label><input id="set_nama_kepsek" class="form-control"></div>
-            <div class="col-md-6"><label class="form-label small fw-semibold">NIP Kepala Sekolah</label><input id="set_nip_kepsek" class="form-control"></div>
-            <div class="col-md-6"><label class="form-label small fw-semibold">Nama Bendahara BOS</label><input id="set_nama_bendahara" class="form-control"></div>
-            <div class="col-md-6"><label class="form-label small fw-semibold">NIP Bendahara</label><input id="set_nip_bendahara" class="form-control"></div>
-          </div>
-          <div class="mt-3 text-end">
-            <button class="btn btn-success" onclick="simpanSetting()"><i class="bi bi-save me-1"></i>Simpan Pengaturan</button>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- ================= TAB 5: PANDUAN EKSTRAK PDF KE CSV ================= -->
-    <div class="tab-pane fade" id="tab-panduan">
-      <div class="card mb-3">
-        <div class="card-header bg-white fw-bold d-flex flex-wrap justify-content-between align-items-center gap-2">
-          <span><i class="bi bi-book text-primary me-1"></i>Panduan Ekstrak PDF eRKAM Menjadi CSV Siap Upload</span>
-          <a href="https://gemini.google.com" target="_blank" class="btn btn-sm btn-outline-primary">
-            <i class="bi bi-box-arrow-up-right me-1"></i>Buka Gemini
-          </a>
-        </div>
-        <div class="card-body">
-          <p class="text-muted small mb-3">
-            Ikuti 4 langkah mudah di bawah ini agar file PDF RKAM/eRKAM Anda berubah menjadi file <code>.csv</code> yang langsung cocok dengan aplikasi ini:
-          </p>
-          <ol class="mb-0" style="line-height: 1.7;">
-            <li><strong>Buka Gemini</strong> (klik tombol <em>Buka Gemini</em> di kanan atas), lalu <strong>upload file PDF RKAM/eRKAM</strong> Anda.</li>
-            <li>Klik tombol <strong>Salin Prompt</strong> di bawah ini, lalu tempel (<code>Ctrl + V</code>) ke kolom chat Gemini dan kirim.</li>
-            <li>Setelah Gemini selesai membuat file, klik <strong>Download</strong> file hasil ekstrak (baik berekstensi <code>.csv</code> maupun <code>.txt</code>—keduanya langsung bisa dibaca oleh aplikasi ini tanpa perlu ubah ekstensi).</li>
-            <li>Buka tab <strong>1. Upload &amp; Master eRKAM</strong> di aplikasi ini, pilih file <code>.csv</code> tadi, cek pratinjau, lalu klik <strong>Upload ke Google Sheet</strong>.</li>
-          </ol>
-        </div>
-      </div>
-
-      <div class="card mb-3">
-        <div class="card-header bg-white fw-bold d-flex flex-wrap justify-content-between align-items-center gap-2">
-          <span><i class="bi bi-chat-square-text text-success me-1"></i>Prompt Siap Pakai untuk Gemini</span>
-          <button type="button" class="btn btn-sm btn-success" onclick="salinPromptCsv()">
-            <i class="bi bi-clipboard me-1"></i>Salin Prompt
-          </button>
-        </div>
-        <div class="card-body">
-          <textarea id="textareaPromptCsv" class="form-control font-monospace small" rows="18" readonly style="background:#f8fafc;">Ekstrak seluruh item belanja dari file PDF eRKAM terlampir menjadi sebuah file unduhan berekstensi .csv (nama file: erkam_siap_upload.csv) dengan aturan ketat berikut:
-
-HEADER WAJIB (urutan kolom harus sama persis, pemisah titik koma ';'):
-ID_Item;Tahap;Kode_Kegiatan;Nama_Kegiatan;Kategori_Akun;Uraian_Barang;Volume;Satuan;Harga_Satuan;Pajak;Jumlah_Anggaran;Sisa_Anggaran
-
-ATURAN PENGAMBILAN DATA:
-1. Hanya ambil baris item belanja (yang memiliki tanda ">" dan ">>"). Jangan masukkan baris judul standar/kegiatan/sub-kegiatan, header tabel berulang, atau baris Sub Total.
-2. ID_Item: buat berurutan mulai dari RKAM-001, RKAM-002, RKAM-003, dst. tanpa reset saat berganti Tahap.
-3. Tahap: ikuti bagian tahap di PDF (misalnya "Tahap 1" atau "Tahap 2").
-4. Kode_Kegiatan: ambil kode sub-kegiatan 3 tingkat terdekat di atas item (contoh: 1.1.6, 2.2.2, 6.2.51), bukan kode induk 2 tingkat.
-5. Nama_Kegiatan: ambil nama sub-kegiatan tersebut dan hapus awalan huruf serta titiknya (contoh: "A.Pelaksanaan Tes..." menjadi "Pelaksanaan Tes...").
-6. Kategori_Akun: ambil teks setelah tanda ">" dan sebelum ">>". Gabungkan menjadi satu kalimat rapi tanpa enter jika terpotong baris/halaman.
-7. Uraian_Barang: ambil teks setelah tanda ">>". Gabungkan dengan benar jika terpotong ke halaman berikutnya.
-8. Volume & Satuan: pisahkan kolom Koefisien menjadi angka (Volume) dan satuannya (Satuan).
-9. Harga_Satuan, Pajak, Jumlah_Anggaran: tulis angka polos tanpa simbol "Rp", tanpa titik ribuan, dan tanpa spasi.
-10. Sisa_Anggaran: samakan nilainya dengan Jumlah_Anggaran.
-11. Waspadai anomali PDF eRKAM:
-    - Baris yang terpotong di pergantian halaman (misal ">> Fotocopy" atau ">> White Board" yang pindah ke halaman berikutnya).
-    - Kolom Koefisien (Volume & Satuan) dan kolom Harga yang sering tertukar posisinya di hasil baca PDF.
-
-VALIDASI WAJIB DENGAN PYTHON / CODE INTERPRETER:
-- Jangan menebak atau menjumlahkan secara manual di kepala. Gunakan Python/Code Interpreter untuk menyimpan seluruh baris data.
-- Lakukan pengecekan otomatis per baris:
-  Volume * Harga_Satuan + Pajak == Jumlah_Anggaran
-  Jika ada baris yang tidak cocok, perbaiki dulu dari PDF sampai 0 baris bermasalah.
-- Hitung SUM(Jumlah_Anggaran) untuk masing-masing Tahap (Tahap 1 dan Tahap 2), lalu bandingkan dengan angka "Sub Total" di akhir masing-masing Tahap pada PDF.
-- JANGAN berikan file CSV sebelum selisih setiap Tahap tepat Rp 0.
-
-OUTPUT:
-1. Buatkan langsung sebagai FILE UNDUHAN berekstensi .csv (encoding UTF-8, pemisah titik koma ';'), JANGAN hanya ditampilkan sebagai blok kode teks.
-2. Di bawah tautan unduhan file, tampilkan ringkasan verifikasi: jumlah item per Tahap, total Jumlah_Anggaran per Tahap, target Sub Total di PDF, dan selisihnya (harus Rp 0).</textarea>
-          <div class="alert alert-warning py-2 px-3 mt-3 mb-0 small">
-            <i class="bi bi-exclamation-triangle me-1"></i>
-            <strong>Tips jika hasil CSV terpotong:</strong> Karena PDF RKAM kadang panjang, jika Gemini berhenti di tengah jalan, cukup balas dengan kalimat:
-            <em>"Lanjutkan dari RKAM-xxx sampai selesai, jangan ulangi header"</em> lalu gabungkan hasilnya di Notepad.
-          </div>
-        </div>
-      </div>
-    </div>
-
-  </div>
-</div>
-
-<!-- MODAL PECAH KUITANSI -->
-<div class="modal fade" id="modalPecah" tabindex="-1" aria-hidden="true">
-  <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
-    <div class="modal-content">
-      <div class="modal-header bg-light">
-        <div>
-          <h6 class="modal-title fw-bold mb-0"><i class="bi bi-scissors text-primary me-1"></i>Pecah Kuitansi Kegiatan</h6>
-          <small class="text-muted" id="pecahSubTitle"></small>
-        </div>
-        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-      </div>
-      <div class="modal-body">
-        <div class="row g-2 mb-3">
-          <div class="col-md-6">
-            <label class="form-label small fw-semibold mb-1">Label Kuitansi Asal (Tetap)</label>
-            <input type="text" id="pecahLabelAsal" class="form-control form-control-sm" placeholder="Contoh: Pecahan 1 / Bagian A">
-          </div>
-          <div class="col-md-6">
-            <label class="form-label small fw-semibold mb-1">Label Kuitansi Baru (Pindahan)</label>
-            <input type="text" id="pecahLabelBaru" class="form-control form-control-sm" placeholder="Contoh: Pecahan 2 / Bagian B">
-          </div>
-        </div>
-
-        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
-          <span class="small fw-semibold">Atur <strong>volume</strong> yang tetap di kuitansi asal & yang <strong>dipindahkan ke kuitansi baru</strong>:</span>
-          <div class="d-flex gap-1">
-            <button type="button" class="btn btn-sm btn-outline-secondary py-0" onclick="pecahBagiRataOtomatis()">
-              <i class="bi bi-distribute-vertical me-1"></i>Bagi Rata Volume
-            </button>
-            <button type="button" class="btn btn-sm btn-outline-secondary py-0" onclick="pecahResetNol()">
-              <i class="bi bi-arrow-counterclockwise me-1"></i>Reset Pindah (0)
+          <input
+            type="file"
+            id="fileUploadData"
+            accept=".csv,.json,text/csv,application/json"
+            onchange="handleUploadCsvAtauJson(event)"
+          />
+          <div style="margin-top: 12px; display: flex; justify-content: center; gap: 8px; flex-wrap: wrap;">
+            <a href="https://share.gemini.google/FN91NDz4BNkR"
+               target="_blank"
+               rel="noopener noreferrer"
+               class="btn btn-primary">
+              Buka Alat Bantu Konversi PDF ke CSV/JSON ↗
+            </a>
+            <button type="button" class="btn" onclick="muatContohData()">
+              Muat Contoh Data
             </button>
           </div>
         </div>
 
-        <div class="table-responsive border rounded">
-          <table class="table table-sm table-hover align-middle mb-0">
-            <thead class="table-light">
+        <div id="uploadStatus" style="margin-top: 12px;"></div>
+        <div id="validationSummary" style="margin-top: 8px;"></div>
+      </div>
+
+      <div class="card" id="previewCard" style="display: none;">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 10px;">
+          <h2 style="margin: 0;">Pratinjau Data Upload (<span id="jumlahBarisPreview">0</span> item)</h2>
+          <div style="display: flex; gap: 8px;">
+            <button type="button" class="btn btn-success" onclick="gunakanDataKePenataan()">
+              Lanjutkan ke Tab 2 (Penataan) →
+            </button>
+            <button type="button" class="btn btn-danger btn-sm" onclick="bersihkanPreview()">
+              Hapus
+            </button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
               <tr>
-                <th class="text-center" style="width:42px;">Semua</th>
-                <th>Uraian Barang / Belanja</th>
-                <th class="text-center" style="width:90px;">Vol Total</th>
-                <th class="text-center" style="width:120px;">Tetap (Asal)</th>
-                <th class="text-center" style="width:120px;">Pindah (Baru)</th>
-                <th class="text-end" style="width:120px;">Total Rp</th>
+                <th>No</th>
+                <th>ID</th>
+                <th>Tahap</th>
+                <th>Kegiatan</th>
+                <th>Uraian Barang</th>
+                <th class="text-right">Vol</th>
+                <th>Satuan</th>
+                <th class="text-right">Harga Satuan</th>
+                <th class="text-right">Jumlah</th>
               </tr>
             </thead>
-            <tbody id="tbodyPecahItems"></tbody>
+            <tbody id="tbodyPreview"></tbody>
           </table>
         </div>
-        <div class="small text-muted mt-2">
-          <i class="bi bi-info-circle me-1"></i>Contoh: Jika <strong>Fotocopy 385 lembar</strong> ingin dipecah jadi 200 dan 185, cukup ketik <strong>200</strong> di kolom <em>Tetap (Asal)</em> atau <strong>185</strong> di kolom <em>Pindah (Baru)</em>.
+      </div>
+    </section>
+
+    <!-- TAB 2: PENATAAN & TANGGAL -->
+    <section id="tab2" class="tab-content">
+      <div class="card">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 12px;">
+          <h2 style="margin: 0;">Penataan Tanggal, Nomor Kuitansi & Rekanan</h2>
+          <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+            <input type="text" id="formatNomorAwal" value="001/BOS/2026" style="width: 160px; padding: 6px 8px; border: 1px solid var(--border); border-radius: 6px;" title="Contoh nomor awal" />
+            <button type="button" class="btn btn-primary btn-sm" onclick="autoNomorSemua()">
+              Generate Nomor Otomatis
+            </button>
+            <button type="button" class="btn btn-success btn-sm" onclick="simpanKeStorage()">
+              Simpan Data
+            </button>
+            <button type="button" class="btn btn-danger btn-sm" onclick="hapusSemuaData()">
+              Kosongkan Tabel
+            </button>
+          </div>
         </div>
 
-        <div class="row g-2 mt-3">
-          <div class="col-6">
-            <div class="p-2 rounded bg-light border text-center">
-              <div class="small text-muted">Sisa di Kuitansi Asal</div>
-              <div class="fw-bold text-primary" id="pecahSumAsal">Rp 0 (0 item)</div>
-            </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width: 40px;">No</th>
+                <th>Kegiatan & Uraian</th>
+                <th class="text-right">Total (Rp)</th>
+                <th style="width: 150px;">No. Kuitansi</th>
+                <th style="width: 140px;">Tgl. Nota</th>
+                <th style="width: 140px;">Tgl. Realisasi</th>
+                <th style="width: 150px;">Nama Toko / Rekanan</th>
+                <th style="width: 50px;" class="text-center">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="tbodyPenataan">
+              <tr><td colspan="8" class="text-center" style="color: var(--muted); padding: 20px;">Belum ada data. Silakan upload CSV/JSON di Tab 1.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: PENGATURAN LEMBAGA -->
+    <section id="tab3" class="tab-content">
+      <div class="card">
+        <h2>Pengaturan Identitas Lembaga & Pejabat</h2>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Nama Sekolah / Madrasah</label>
+            <input type="text" id="setNamaSekolah" placeholder="MI / MTs / SD ..." />
           </div>
-          <div class="col-6">
-            <div class="p-2 rounded bg-success-subtle border border-success-subtle text-center">
-              <div class="small text-muted">Masuk Kuitansi Baru</div>
-              <div class="fw-bold text-success" id="pecahSumBaru">Rp 0 (0 item)</div>
-            </div>
+          <div class="form-group">
+            <label>Tahun Anggaran</label>
+            <input type="text" id="setTahun" value="2026" />
+          </div>
+          <div class="form-group">
+            <label>Nama Kepala Sekolah / Madrasah</label>
+            <input type="text" id="setKepala" placeholder="Nama lengkap & gelar" />
+          </div>
+          <div class="form-group">
+            <label>NIP Kepala (kosongkan jika non-PNS)</label>
+            <input type="text" id="setNipKepala" />
+          </div>
+          <div class="form-group">
+            <label>Nama Bendahara BOS</label>
+            <input type="text" id="setBendahara" placeholder="Nama lengkap & gelar" />
+          </div>
+          <div class="form-group">
+            <label>NIP Bendahara</label>
+            <input type="text" id="setNipBendahara" />
+          </div>
+        </div>
+        <div style="margin-top: 14px;">
+          <button type="button" class="btn btn-primary" onclick="simpanSetting()">Simpan Pengaturan</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: CETAK KUITANSI & NOTA -->
+    <section id="tab4" class="tab-content">
+      <div class="card no-print">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
+          <h2 style="margin: 0;">Pratinjau & Cetak Kuitansi (A4)</h2>
+          <div style="display: flex; gap: 8px;">
+            <button type="button" class="btn" onclick="renderCetak()">Refresh Pratinjau</button>
+            <button type="button" class="btn btn-primary" onclick="window.print()">Cetak Semua (Print / PDF)</button>
           </div>
         </div>
       </div>
-      <div class="modal-footer bg-light py-2">
-        <button type="button" class="btn btn-sm btn-secondary" data-bs-dismiss="modal">Batal</button>
-        <button type="button" class="btn btn-sm btn-primary" onclick="konfirmasiPecahKuitansi()">
-          <i class="bi bi-check2-circle me-1"></i>Pecah Jadi 2 Kuitansi
-        </button>
+      <div id="areaCetak"></div>
+    </section>
+
+    <!-- TAB 5: PANDUAN CSV (DISEMBUNYIKAN SEBAGAI CADANGAN) -->
+    <section id="tab5" class="tab-content" style="display: none;">
+      <div class="card">
+        <h2>Panduan Format CSV (Cadangan)</h2>
+        <p>Kolom yang didukung: <code>ID_Item, Tahap, Kode_Kegiatan, Nama_Kegiatan, Kategori_Akun, Uraian_Barang, Volume, Satuan, Harga_Satuan, Pajak, Jumlah_Anggaran, Sisa_Anggaran</code>.</p>
       </div>
-    </div>
-  </div>
-</div>
+    </section>
 
-<!-- MODAL EDIT / TAMBAH ITEM MASTER -->
-<div class="modal fade" id="modalMasterItem" tabindex="-1" aria-hidden="true">
-  <div class="modal-dialog modal-lg modal-dialog-centered">
-    <div class="modal-content">
-      <div class="modal-header bg-light">
-        <h6 class="modal-title fw-bold mb-0" id="modalMasterTitle"><i class="bi bi-pencil-square text-primary me-1"></i>Edit Item Master Belanja</h6>
-        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-      </div>
-      <div class="modal-body">
-        <input type="hidden" id="editMasterIdx" value="-1">
-        <div class="row g-2">
-          <div class="col-md-4">
-            <label class="form-label small fw-semibold mb-1">ID Item</label>
-            <input type="text" id="m_id_item" class="form-control form-control-sm" placeholder="RKAM-001">
-          </div>
-          <div class="col-md-4">
-            <label class="form-label small fw-semibold mb-1">Tahap</label>
-            <input type="text" id="m_tahap" class="form-control form-control-sm" list="listTahapOpsi" placeholder="Tahap 1 / Tahap 2">
-            <datalist id="listTahapOpsi">
-              <option value="Tahap 1"></option>
-              <option value="Tahap 2"></option>
-            </datalist>
-          </div>
-          <div class="col-md-4">
-            <label class="form-label small fw-semibold mb-1">Kode Kegiatan</label>
-            <input type="text" id="m_kode" class="form-control form-control-sm" placeholder="contoh: 3.2.1">
-          </div>
-          <div class="col-md-12">
-            <label class="form-label small fw-semibold mb-1">Nama Kegiatan</label>
-            <input type="text" id="m_nama_kegiatan" class="form-control form-control-sm" placeholder="Nama sub-kegiatan">
-          </div>
-          <div class="col-md-12">
-            <label class="form-label small fw-semibold mb-1">Kategori Akun (opsional)</label>
-            <input type="text" id="m_kategori" class="form-control form-control-sm" placeholder="Kategori akun / rekening">
-          </div>
-          <div class="col-md-12">
-            <label class="form-label small fw-semibold mb-1">Uraian Barang</label>
-            <input type="text" id="m_uraian" class="form-control form-control-sm" placeholder="Nama barang / jasa">
-          </div>
-          <div class="col-md-3">
-            <label class="form-label small fw-semibold mb-1">Volume</label>
-            <input type="number" id="m_volume" class="form-control form-control-sm" step="any" min="0" oninput="hitungTotalModalMaster()">
-          </div>
-          <div class="col-md-3">
-            <label class="form-label small fw-semibold mb-1">Satuan</label>
-            <input type="text" id="m_satuan" class="form-control form-control-sm" placeholder="rim / buah / lembar">
-          </div>
-          <div class="col-md-3">
-            <label class="form-label small fw-semibold mb-1">Harga Satuan (Rp)</label>
-            <input type="number" id="m_harga" class="form-control form-control-sm" step="any" min="0" oninput="hitungTotalModalMaster()">
-          </div>
-          <div class="col-md-3">
-            <label class="form-label small fw-semibold mb-1">Pajak (Rp)</label>
-            <input type="number" id="m_pajak" class="form-control form-control-sm" step="any" min="0" value="0" oninput="hitungTotalModalMaster()">
-          </div>
-          <div class="col-md-12 mt-2">
-            <div class="p-2 rounded bg-success-subtle border border-success-subtle d-flex justify-content-between align-items-center">
-              <span class="small fw-semibold text-dark">Total Anggaran (otomatis: Volume × Harga Satuan + Pajak):</span>
-              <span class="fw-bold text-success fs-6" id="m_total_preview">Rp 0</span>
-            </div>
-          </div>
-        </div>
-      </div>
-      <div class="modal-footer bg-light py-2">
-        <button type="button" class="btn btn-sm btn-secondary" data-bs-dismiss="modal">Batal</button>
-        <button type="button" class="btn btn-sm btn-primary" onclick="simpanModalMasterItem()">
-          <i class="bi bi-check2-circle me-1"></i>Terapkan Perubahan
-        </button>
-      </div>
-    </div>
-  </div>
-</div>
+  </main>
 
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-<script>
-wajibLogin();
-const ACTIVE_TENANT_ID = getTenantId();
-
-function navigatePage(pageKey) {
-  if (!pageKey || pageKey === 'beranda' || pageKey === 'index') {
-    window.location.href = 'index.html';
-  } else {
-    window.location.href = pageKey + '.html';
-  }
-}
-
-let STATE = {
-  setting: {},
-  masterBelanja: [],
-  jadwalKegiatan: []
-};
-let PARSED_ERKAM_ITEMS = [];
-let PECAH_INDEX = -1;
-let PECAH_ITEMS = [];
-let modalPecahInstance = null;
-let modalMasterInstance = null;
-let MASTER_DIRTY = false;
-
-// ================= UTILITAS =================
-function showLoading(text) {
-  document.getElementById('loadingText').textContent = text || 'Memproses...';
-  document.getElementById('loadingOverlay').style.display = 'flex';
-}
-function hideLoading() {
-  document.getElementById('loadingOverlay').style.display = 'none';
-}
-function showAlert(msg, type = 'success') {
-  const box = document.getElementById('alertContainer');
-  const el = document.createElement('div');
-  el.className = `alert alert-${type} alert-dismissible fade show py-2 px-3 shadow-sm`;
-  el.innerHTML = `${escapeHtml(msg)}<button type="button" class="btn-close py-2" data-bs-dismiss="alert"></button>`;
-  box.innerHTML = '';
-  box.appendChild(el);
-}
-function escapeHtml(s) {
-  return String(s ?? '')
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
-}
-function formatRupiah(n) {
-  const num = Math.round(Number(n) || 0);
-  return 'Rp ' + num.toLocaleString('id-ID');
-}
-function formatTglIndo(iso) {
-  if (!iso) return '....................';
-  const parts = String(iso).split('-');
-  if (parts.length !== 3) return iso;
-  const bln = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
-  return `${Number(parts[2])} ${bln[Number(parts[1]) - 1] || parts[1]} ${parts[0]}`;
-}
-function terbilang(n) {
-  n = Math.floor(Math.abs(Number(n) || 0));
-  if (n === 0) return 'Nol';
-  const satuan = ['', 'Satu', 'Dua', 'Tiga', 'Empat', 'Lima', 'Enam', 'Tujuh', 'Delapan', 'Sembilan', 'Sepuluh', 'Sebelas'];
-  function conv(x) {
-    if (x < 12) return satuan[x];
-    if (x < 20) return conv(x - 10) + ' Belas';
-    if (x < 100) return conv(Math.floor(x / 10)) + ' Puluh ' + conv(x % 10);
-    if (x < 200) return 'Seratus ' + conv(x - 100);
-    if (x < 1000) return conv(Math.floor(x / 100)) + ' Ratus ' + conv(x % 100);
-    if (x < 2000) return 'Seribu ' + conv(x - 1000);
-    if (x < 1000000) return conv(Math.floor(x / 1000)) + ' Ribu ' + conv(x % 1000);
-    if (x < 1000000000) return conv(Math.floor(x / 1000000)) + ' Juta ' + conv(x % 1000000);
-    return conv(Math.floor(x / 1000000000)) + ' Miliar ' + conv(x % 1000000000);
-  }
-  return conv(n).replace(/\s+/g, ' ').trim();
-}
-
-// ================= INIT =================
-window.addEventListener('DOMContentLoaded', muatUlangData);
-
-function muatUlangData() {
-  showLoading('Memuat data dari Google Sheet...');
-  callBackend('getInitialData', [])
-    .then(res => {
-      hideLoading();
-      if (!res || !res.success) {
-        showAlert(res ? res.message : 'Gagal memuat data awal.', 'danger');
-        return;
-      }
-      STATE.setting = res.setting || {};
-      STATE.masterBelanja = res.masterBelanja || [];
-      STATE.jadwalKegiatan = res.jadwalKegiatan || [];
-      isiFormSetting();
-      populateFilters();
-      renderMaster();
-      renderPenataan();
-      renderCetak();
-    })
-    .catch(err => {
-      hideLoading();
-      showAlert('Error koneksi: ' + (err && err.message ? err.message : err), 'danger');
-    });
-}
-
-function populateFilters() {
-  const tahaps = [...new Set([
-    ...STATE.masterBelanja.map(x => x.Tahap),
-    ...STATE.jadwalKegiatan.map(x => x.Tahap)
-  ].filter(Boolean))].sort();
-  ['filterMasterTahap', 'filterCetakTahap'].forEach(id => {
-    const el = document.getElementById(id);
-    if (!el) return;
-    const prev = el.value;
-    el.innerHTML = '<option value="">Semua Tahap</option>' +
-      tahaps.map(t => `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`).join('');
-    el.value = tahaps.includes(prev) ? prev : '';
-  });
-  populateFilterCetakNomor();
-
-  // Render tombol filter Tahap berderet di Tab 2
-  const hiddenTahap = document.getElementById('filterPenataanTahap');
-  const prevTahap = hiddenTahap ? hiddenTahap.value : '';
-  const activeTahap = tahaps.includes(prevTahap) ? prevTahap : '';
-  if (hiddenTahap) hiddenTahap.value = activeTahap;
-
-  const btnBox = document.getElementById('filterPenataanTahapBtns');
-  if (btnBox) {
-    const btns = [''].concat(tahaps).map(t => {
-      const label = t || 'Semua Tahap';
-      const isAct = (t === activeTahap);
-      const cls = isAct ? 'btn btn-primary active' : 'btn btn-outline-primary';
-      const safeT = t.replace(/'/g, "\\'");
-      return `<button type="button" class="${cls}" onclick="setFilterPenataanTahap('${safeT}')">${escapeHtml(label)}</button>`;
-    });
-    btnBox.innerHTML = btns.join('');
-  }
-}
-
-// ================= UPLOAD CSV eRKAM =================
-function parseCsvLine(line, delimiter) {
-  const result = [];
-  let current = '';
-  let inQuotes = false;
-  for (let i = 0; i < line.length; i++) {
-    const ch = line[i];
-    if (ch === '"') {
-      if (inQuotes && line[i + 1] === '"') {
-        current += '"';
-        i++;
-      } else {
-        inQuotes = !inQuotes;
-      }
-    } else if (ch === delimiter && !inQuotes) {
-      result.push(current.trim());
-      current = '';
-    } else {
-      current += ch;
-    }
-  }
-  result.push(current.trim());
-  return result;
-}
-
-function toNum(val) {
-  if (val === null || val === undefined || val === '') return 0;
-  let s = String(val).replace(/[^\d.,-]/g, '').trim();
-  if (!s) return 0;
-  if (s.includes(',') && s.includes('.')) {
-    s = s.replace(/\./g, '').replace(',', '.');
-  } else if (s.includes(',') && !s.includes('.')) {
-    s = s.replace(',', '.');
-  }
-  const n = parseFloat(s);
-  return isNaN(n) ? 0 : n;
-}
-
-
-// ================= UPLOAD PDF / CSV eRKAM =================
-function handleFileUploadErkam(event) {
-  const file = event.target.files[0];
-  if (!file) return;
-  const nameLower = (file.name || '').toLowerCase();
-  if (file.type === 'application/pdf' || nameLower.endsWith('.pdf')) {
-    previewPdfErkam(file);
-  } else {
-    previewCsvErkam(event);
-  }
-}
-
-async function previewPdfErkam(file) {
-  if (typeof pdfjsLib === 'undefined') {
-    showAlert('Library pembaca PDF (pdf.js) belum termuat. Pastikan koneksi internet aktif lalu refresh halaman.', 'danger');
-    return;
-  }
-  showLoading('Membaca & mengekstrak file PDF eRKAM...');
-  try {
-    pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-    const arrayBuffer = await file.arrayBuffer();
-    const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
-
-    let allLines = [];
-    for (let p = 1; p <= pdf.numPages; p++) {
-      const page = await pdf.getPage(p);
-      const content = await page.getTextContent();
-      const rows = [];
-      for (const item of content.items) {
-        const str = (item.str || '').trim();
-        if (!str) continue;
-        const y = Math.round(item.transform[5]);
-        const x = item.transform[4];
-        let row = rows.find(r => Math.abs(r.y - y) <= 5);
-        if (!row) {
-          row = { y, items: [] };
-          rows.push(row);
-        }
-        row.items.push({ x, str });
-      }
-      rows.sort((a, b) => b.y - a.y);
-      for (const r of rows) {
-        r.items.sort((a, b) => a.x - b.x);
-        const lineText = r.items.map(i => i.str).join(' ').replace(/\s+/g, ' ').trim();
-        if (lineText) allLines.push(lineText);
-      }
-    }
-
-    const parsed = parseErkamLinesToItems(allLines);
-    hideLoading();
-
-    if (parsed.length === 0) {
-      showAlert('Tidak ditemukan item belanja pada PDF tersebut. Pastikan file adalah PDF RKAM/eRKAM berbasis teks, atau gunakan file CSV.', 'warning');
-      return;
-    }
-
-    PARSED_ERKAM_ITEMS = parsed;
-    renderPreviewErkam();
-
-    const perTahap = {};
-    parsed.forEach(it => {
-      perTahap[it.Tahap] = (perTahap[it.Tahap] || 0) + (Number(it.Jumlah_Total) || 0);
-    });
-    const infoTahap = Object.keys(perTahap).map(t => `${t}: ${formatRupiah(perTahap[t])}`).join(' | ');
-    showAlert(`Berhasil mengekstrak ${parsed.length} item dari PDF! (${infoTahap}).`);
-  } catch (err) {
-    hideLoading();
-    showAlert('Gagal membaca PDF: ' + err.message, 'danger');
-  }
-}
-
-function parseErkamLinesToItems(lines) {
-  const items = [];
-  let currentTahap = 'Tahap 1';
-  let currentKode = '';
-  let currentNamaKeg = '';
-  let counter = 1;
-  let pendingUraian = '';
-  let pendingNum = null;
-
-  const isSkip = (l) => {
-    const low = l.toLowerCase();
-    return (
-      low.startsWith('rencana kegiatan') ||
-      low.startsWith('tahun anggaran') ||
-      low.startsWith('madrasah/pps') ||
-      low.startsWith('nsm') ||
-      low.startsWith('kecamatan') ||
-      low.startsWith('kabupaten') ||
-      low.startsWith('provinsi') ||
-      low.startsWith('mengetahui') ||
-      low.startsWith('ketua komite') ||
-      low.startsWith('kepala madrasah') ||
-      low.includes('sub total') ||
-      /^no\s+no\s+kode/i.test(l) ||
-      /^1\s+2\s+3\s+4/.test(l)
-    );
-  };
-
-  const cleanUraian = (u) => {
-    return (u || '')
-      .replace(/^.*>>\s*/, '')
-      .replace(/[|>]/g, '')
-      .replace(/\s*-\s*$/, '')
-      .replace(/\s+/g, ' ')
-      .trim();
-  };
-
-  const pushItem = (uraian, num) => {
-    const u = cleanUraian(uraian);
-    if (!u || !num) return;
-    items.push({
-      ID_Item: `RKAM-${String(counter++).padStart(3, '0')}`,
-      Tahap: currentTahap,
-      Kode_Kegiatan: currentKode,
-      Nama_Kegiatan: currentNamaKeg,
-      Kode_Rekening: '',
-      Nama_Rekening: '',
-      Uraian_Belanja: u,
-      Volume: num.vol,
-      Satuan: num.satuan,
-      Harga_Satuan: num.harga,
-      Pajak: num.pajak,
-      Jumlah_Total: num.jumlah,
-      Sisa_Anggaran: num.jumlah,
-      No_BKU: '',
-      Tanggal_BKU: ''
-    });
-  };
-
-  // Pola 1: [Volume] [Satuan] [Harga] [Pajak] [Jumlah]
-  const reNumNormal = /(\d+(?:[.,]\d+)?)\s+([a-zA-Z]{2,15})\s+([\d.]+)\s+(\d+)\s+([\d.]+)/i;
-  // Pola 2 (terbalik): [Harga] [Volume] [Satuan] [Pajak] [Jumlah]
-  const reNumReversed = /([\d.]+)\s+(\d+(?:[.,]\d+)?)\s+([a-zA-Z]{2,15})\s+(\d+)\s+([\d.]+)/i;
-
-  const extractNum = (text) => {
-    const m1 = text.match(reNumNormal);
-    if (m1) {
-      const vol = parseFloat(m1[1].replace(',', '.')) || 0;
-      const harga = parseInt(m1[3].replace(/\./g, ''), 10) || 0;
-      const pajak = parseInt(m1[4].replace(/\./g, ''), 10) || 0;
-      const jumlahRaw = parseInt(m1[5].replace(/\./g, ''), 10) || 0;
-      return {
-        index: m1.index,
-        vol,
-        satuan: m1[2],
-        harga,
-        pajak,
-        jumlah: jumlahRaw || Math.round(vol * harga + pajak)
-      };
-    }
-    const m2 = text.match(reNumReversed);
-    if (m2) {
-      const harga = parseInt(m2[1].replace(/\./g, ''), 10) || 0;
-      const vol = parseFloat(m2[2].replace(',', '.')) || 0;
-      const pajak = parseInt(m2[4].replace(/\./g, ''), 10) || 0;
-      const jumlahRaw = parseInt(m2[5].replace(/\./g, ''), 10) || 0;
-      return {
-        index: m2.index,
-        vol,
-        satuan: m2[3],
-        harga,
-        pajak,
-        jumlah: jumlahRaw || Math.round(vol * harga + pajak)
-      };
-    }
-    return null;
-  };
-
-  for (let i = 0; i < lines.length; i++) {
-    const line = lines[i].replace(/\|/g, ' ').replace(/\s+/g, ' ').trim();
-    if (!line || isSkip(line)) continue;
-
-    // Deteksi Tahap
-    const mTahap = line.match(/BOS\s*Tahap\s*(\d+)/i);
-    if (mTahap) {
-      currentTahap = 'Tahap ' + mTahap[1];
-      pendingUraian = '';
-      pendingNum = null;
-      continue;
-    }
-
-    // Deteksi Sub Kegiatan (kode 3 tingkat, misal 3.2.1)
-    const mSub = line.match(/(?:^\d+\s+)?(\d+\.\d+\.\d+)\s+([A-Z]\.)?(.+)/);
-    if (mSub && !line.includes('>>')) {
-      currentKode = mSub[1].trim();
-      currentNamaKeg = mSub[3].replace(/\s+[\d.,]+/g, '').replace(/\s+/g, ' ').trim();
-      pendingUraian = '';
-      pendingNum = null;
-      continue;
-    }
-
-    const numObj = extractNum(line);
-    const hasUraian = line.includes('>>');
-
-    // Kasus 1: Baris lengkap (uraian + angka dalam 1 baris)
-    if (hasUraian && numObj) {
-      const uraianPart = line.slice(0, numObj.index);
-      pushItem(uraianPart, numObj);
-      pendingUraian = '';
-      pendingNum = null;
-      continue;
-    }
-
-    // Kasus 2: Hanya uraian (>> ...)
-    if (hasUraian && !numObj) {
-      const u = cleanUraian(line);
-      if (pendingNum) {
-        pushItem(u, pendingNum);
-        pendingNum = null;
-        pendingUraian = '';
-      } else {
-        pendingUraian = u;
-      }
-      continue;
-    }
-
-    // Kasus 3: Hanya angka (Volume Satuan Harga Pajak Jumlah ATAU Harga Volume Satuan Pajak Jumlah)
-    if (!hasUraian && numObj) {
-      if (pendingUraian) {
-        pushItem(pendingUraian, numObj);
-        pendingUraian = '';
-        pendingNum = null;
-      } else {
-        pendingNum = numObj;
-      }
-      continue;
-    }
-  }
-
-  return items;
-}
-
-function previewCsvErkam(event) {
-  const file = event.target.files[0];
-  if (!file) return;
-
-  const reader = new FileReader();
-  reader.onload = function(e) {
-    const raw = (e.target.result || '').replace(/^\uFEFF/, '');
-    const lines = raw.split(/\r?\n/).filter(l => l.trim() !== '');
-    if (lines.length < 2) {
-      showAlert('File CSV kosong atau tidak memiliki baris data.', 'warning');
-      return;
-    }
-
-    const firstLine = lines[0];
-    const delimiter = (firstLine.split(';').length >= firstLine.split(',').length) ? ';' : ',';
-    const headers = parseCsvLine(firstLine, delimiter).map(h => h.toLowerCase().trim());
-
-    const colIdx = (names) => {
-      for (const n of names) {
-        const idx = headers.indexOf(n.toLowerCase());
-        if (idx !== -1) return idx;
-      }
-      return -1;
+  <script>
+    // State aplikasi
+    let previewItems = [];
+    let dataItems = [];
+    let settingLembaga = {
+      namaSekolah: 'Nama Lembaga',
+      tahun: '2026',
+      kepala: 'Kepala Sekolah/Madrasah',
+      nipKepala: '-',
+      bendahara: 'Bendahara BOS',
+      nipBendahara: '-'
     };
 
-    const iId = colIdx(['id_item']);
-    const iTahap = colIdx(['tahap']);
-    const iKode = colIdx(['kode_kegiatan']);
-    const iNamaKeg = colIdx(['nama_kegiatan']);
-    const iKategori = colIdx(['kategori_akun', 'nama_rekening']);
-    const iUraian = colIdx(['uraian_barang', 'uraian_belanja']);
-    const iVol = colIdx(['volume']);
-    const iSatuan = colIdx(['satuan']);
-    const iHarga = colIdx(['harga_satuan']);
-    const iPajak = colIdx(['pajak']);
-    const iJumlah = colIdx(['jumlah_anggaran', 'jumlah_total']);
-    const iSisa = colIdx(['sisa_anggaran']);
+    const STORAGE_KEY_ITEMS = 'bos_kuitansi_items_v2';
+    const STORAGE_KEY_SETTING = 'bos_kuitansi_setting_v2';
 
-    if (iNamaKeg === -1 || iUraian === -1) {
-      showAlert('Header CSV tidak cocok. Pastikan ada kolom Nama_Kegiatan dan Uraian_Barang.', 'danger');
-      return;
+    // Inisialisasi saat halaman dimuat
+    window.addEventListener('DOMContentLoaded', () => {
+      muatDariStorage();
+      isiFormSetting();
+      renderPenataan();
+    });
+
+    function bukaTab(tabId, btn) {
+      document.querySelectorAll('.tab-content').forEach(el => {
+        el.classList.remove('active');
+        if (el.id !== 'tab5') el.style.display = '';
+      });
+      document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+
+      const target = document.getElementById(tabId);
+      if (target) {
+        target.classList.add('active');
+        if (tabId === 'tab5') target.style.display = 'block';
+      }
+      if (btn) btn.classList.add('active');
+
+      if (tabId === 'tab4') renderCetak();
     }
 
-    const parsed = [];
-    for (let i = 1; i < lines.length; i++) {
-      const cols = parseCsvLine(lines[i], delimiter);
-      if (cols.length < 3) continue;
+    // === 1. UPLOAD OTOMATIS CSV & JSON ===
+    function handleUploadCsvAtauJson(event) {
+      const file = event.target.files[0];
+      if (!file) return;
 
-      const vol = toNum(iVol !== -1 ? cols[iVol] : 0);
-      const harga = toNum(iHarga !== -1 ? cols[iHarga] : 0);
-      const pajak = toNum(iPajak !== -1 ? cols[iPajak] : 0);
-      const jumlahRaw = iJumlah !== -1 ? toNum(cols[iJumlah]) : 0;
-      const jumlah = jumlahRaw > 0 ? jumlahRaw : (vol * harga + pajak);
-      const sisaRaw = iSisa !== -1 ? toNum(cols[iSisa]) : 0;
-      const sisa = (iSisa !== -1 && cols[iSisa] !== '') ? sisaRaw : jumlah;
+      const namaFile = file.name.toLowerCase();
+      const statusEl = document.getElementById('uploadStatus');
+      const valEl = document.getElementById('validationSummary');
+      valEl.innerHTML = '';
 
-      parsed.push({
-        ID_Item: (iId !== -1 && cols[iId]) ? cols[iId] : `RKAM-${String(i).padStart(3, '0')}`,
-        Tahap: (iTahap !== -1 && cols[iTahap]) ? cols[iTahap] : 'Tahap 1',
-        Kode_Kegiatan: (iKode !== -1 && cols[iKode]) ? cols[iKode] : '',
-        Nama_Kegiatan: cols[iNamaKeg] || '',
-        Kode_Rekening: '',
-        Nama_Rekening: (iKategori !== -1 && cols[iKategori]) ? cols[iKategori] : '',
-        Uraian_Belanja: cols[iUraian] || '',
-        Volume: vol,
-        Satuan: (iSatuan !== -1 && cols[iSatuan]) ? cols[iSatuan] : '',
-        Harga_Satuan: harga,
-        Pajak: pajak,
-        Jumlah_Total: jumlah,
-        Sisa_Anggaran: sisa,
-        No_BKU: '',
-        Tanggal_BKU: ''
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const isi = e.target.result;
+        try {
+          let rawRows = [];
+          let jsonValidation = null;
+
+          if (namaFile.endsWith('.json')) {
+            const parsed = JSON.parse(isi);
+            rawRows = Array.isArray(parsed) ? parsed : (parsed.items || parsed.data || parsed.rows || []);
+            if (parsed && !Array.isArray(parsed) && parsed.validation) {
+              jsonValidation = parsed.validation;
+            }
+            if (!Array.isArray(rawRows) || rawRows.length === 0) {
+              throw new Error('File JSON valid, tetapi data array items kosong atau tidak ditemukan.');
+            }
+          } else if (namaFile.endsWith('.csv')) {
+            rawRows = parseCsv(isi);
+            if (rawRows.length === 0) {
+              throw new Error('File CSV kosong atau tidak memiliki baris data.');
+            }
+          } else {
+            throw new Error('Format file tidak didukung. Gunakan file .csv atau .json.');
+          }
+
+          previewItems = rawRows.map((row, idx) => normalisasiItem(row, idx));
+          tampilkanPreview();
+          statusEl.innerHTML = `<div class="alert alert-ok">Berhasil membaca <b>${previewItems.length}</b> item dari file <b>${escapeHtml(file.name)}</b>.</div>`;
+
+          if (jsonValidation && Array.isArray(jsonValidation.stages)) {
+            const badges = jsonValidation.stages.map(s => {
+              const cls = s.isMatch ? 'badge-ok' : 'badge-warn';
+              const icon = s.isMatch ? 'Cocok' : 'Selisih ' + formatRupiah(s.diff);
+              return `<span class="badge ${cls}" style="margin-right:6px;">${escapeHtml(s.stage)}: ${s.itemCount} item — Rp ${formatRupiah(s.extractedTotal)} (${icon})</span>`;
+            }).join('');
+            valEl.innerHTML = `<div class="alert alert-info"><b>Validasi JSON:</b> ${badges}</div>`;
+          }
+        } catch (err) {
+          statusEl.innerHTML = `<div class="alert" style="background:#fef2f2;border:1px solid #fecaca;color:#991b1b;">Gagal membaca file: ${escapeHtml(err.message)}</div>`;
+        }
+      };
+
+      reader.readAsText(file, 'UTF-8');
+    }
+
+    function parseCsv(text) {
+      const lines = text.split(/
+?
+/).filter(l => l.trim() !== '');
+      if (lines.length < 2) return [];
+
+      const delimiter = lines[0].includes(';') ? ';' : ',';
+      const splitLine = (line) => {
+        const result = [];
+        let current = '';
+        let inQuotes = false;
+        for (let i = 0; i < line.length; i++) {
+          const ch = line[i];
+          if (ch === '"') {
+            inQuotes = !inQuotes;
+          } else if (ch === delimiter && !inQuotes) {
+            result.push(current.trim());
+            current = '';
+          } else {
+            current += ch;
+          }
+        }
+        result.push(current.trim());
+        return result.map(v => v.replace(/^"|"$/g, '').trim());
+      };
+
+      const headers = splitLine(lines[0]);
+      return lines.slice(1).map(line => {
+        const cols = splitLine(line);
+        const obj = {};
+        headers.forEach((h, i) => { obj[h] = cols[i] ?? ''; });
+        return obj;
       });
     }
 
-    PARSED_ERKAM_ITEMS = parsed;
-    renderPreviewErkam();
-  };
-  reader.readAsText(file, 'UTF-8');
-}
+    function normalisasiItem(row, idx) {
+      const getVal = (keys, fallback = '') => {
+        for (const k of keys) {
+          const found = Object.keys(row).find(
+            rk => rk.toLowerCase().replace(/[\s_-]/g, '') === k.toLowerCase().replace(/[\s_-]/g, '')
+          );
+          if (found !== undefined && row[found] !== '' && row[found] !== null) return row[found];
+        }
+        return fallback;
+      };
 
-function renderPreviewErkam() {
-  const box = document.getElementById('previewErkamBox');
-  const tbody = document.getElementById('tbodyPreviewErkam');
-  const btn = document.getElementById('btnImportErkam');
+      const tahapRaw = String(getVal(['Tahap', 'BOS_Tahap'], 'Tahap 1')).trim();
+      const tahapLabel = tahapRaw.toLowerCase().includes('tahap') ? tahapRaw : `Tahap ${tahapRaw}`;
 
-  if (PARSED_ERKAM_ITEMS.length === 0) {
-    box.classList.add('d-none');
-    btn.disabled = true;
-    return;
-  }
+      const vol = parseAngka(getVal(['Volume', 'Vol', 'Qty', 'Jumlah_Item'], 1)) || 1;
+      const harga = parseAngka(getVal(['Harga_Satuan', 'Harga', 'HargaSatuan', 'Tarif'], 0));
+      const pajak = parseAngka(getVal(['Pajak', 'Tax'], 0));
+      const jumlahRaw = parseAngka(getVal(['Jumlah_Anggaran', 'Sisa_Anggaran', 'Jumlah', 'Total', 'Subtotal'], 0));
+      const jumlah = jumlahRaw > 0 ? jumlahRaw : (vol * harga) + pajak;
 
-  const total = PARSED_ERKAM_ITEMS.reduce((s, it) => s + (Number(it.Jumlah_Total) || 0), 0);
-  const tahaps = [...new Set(PARSED_ERKAM_ITEMS.map(x => x.Tahap).filter(Boolean))].join(', ');
-
-  document.getElementById('prevCountErkam').textContent = PARSED_ERKAM_ITEMS.length;
-  document.getElementById('prevTahapErkam').textContent = tahaps || '-';
-  document.getElementById('prevTotalErkam').textContent = formatRupiah(total);
-
-  tbody.innerHTML = PARSED_ERKAM_ITEMS.map(it => `
-    <tr>
-      <td>${escapeHtml(it.ID_Item)}</td>
-      <td>${escapeHtml(it.Tahap)}</td>
-      <td><span class="badge-kode">${escapeHtml(it.Kode_Kegiatan)}</span></td>
-      <td>${escapeHtml(it.Nama_Kegiatan)}</td>
-      <td class="small text-muted">${escapeHtml(it.Nama_Rekening)}</td>
-      <td>${escapeHtml(it.Uraian_Belanja)}</td>
-      <td class="text-center">${it.Volume}</td>
-      <td>${escapeHtml(it.Satuan)}</td>
-      <td class="text-end">${formatRupiah(it.Harga_Satuan)}</td>
-      <td class="text-end">${formatRupiah(it.Pajak)}</td>
-      <td class="text-end fw-semibold">${formatRupiah(it.Jumlah_Total)}</td>
-      <td class="text-end">${formatRupiah(it.Sisa_Anggaran)}</td>
-    </tr>
-  `).join('');
-
-  box.classList.remove('d-none');
-  btn.disabled = false;
-}
-
-function batalPreviewErkam() {
-  PARSED_ERKAM_ITEMS = [];
-  document.getElementById('inputCsvErkam').value = '';
-  document.getElementById('previewErkamBox').classList.add('d-none');
-  document.getElementById('btnImportErkam').disabled = true;
-}
-
-function prosesUploadErkam() {
-  if (PARSED_ERKAM_ITEMS.length === 0) return;
-  const replaceAll = document.getElementById('modeImportErkam').value === 'replace';
-  const msg = replaceAll
-    ? `Ganti seluruh data Master Belanja BOS dengan ${PARSED_ERKAM_ITEMS.length} item baru dari CSV?`
-    : `Tambahkan ${PARSED_ERKAM_ITEMS.length} item dari CSV ke Master Belanja BOS?`;
-
-  if (!confirm(msg)) return;
-
-  showLoading(`Mengupload ${PARSED_ERKAM_ITEMS.length} item eRKAM...`);
-  callBackend('importMasterBelanjaBos', [PARSED_ERKAM_ITEMS, replaceAll])
-    .then(res => {
-      hideLoading();
-      if (!res || !res.success) {
-        showAlert(res ? res.message : 'Gagal upload CSV.', 'danger');
-        return;
-      }
-      if (res.data) {
-        STATE.masterBelanja = res.data.masterBelanja || [];
-        STATE.jadwalKegiatan = res.data.jadwalKegiatan || STATE.jadwalKegiatan;
-      }
-      batalPreviewErkam();
-      populateFilters();
-      renderMaster();
-      renderPenataan();
-      renderCetak();
-      showAlert(res.message || 'Data eRKAM berhasil diupload!');
-    })
-    .catch(err => {
-      hideLoading();
-      showAlert('Error upload: ' + (err && err.message ? err.message : err), 'danger');
-    });
-}
-
-function downloadTemplateErkam() {
-  const header = 'ID_Item;Tahap;Kode_Kegiatan;Nama_Kegiatan;Kategori_Akun;Uraian_Barang;Volume;Satuan;Harga_Satuan;Pajak;Jumlah_Anggaran;Sisa_Anggaran';
-  const contoh = 'RKAM-001;Tahap 1;1.1.6;Pelaksanaan Tes Pengembangan Mutu Dimensi Sikap;Kebutuhan Sekolah/Kebutuhan Sekolah Lainnya/Cetak dan Penggandaan;Fotocopy;56;lembar;300;0;16800;16800';
-  const blob = new Blob([header + '\n' + contoh + '\n'], { type: 'text/csv;charset=utf-8;' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = 'template_erkam.csv';
-  a.click();
-  URL.revokeObjectURL(url);
-}
-
-// ================= RENDER TAB 1: MASTER =================
-function renderMaster() {
-  const tahap = document.getElementById('filterMasterTahap').value;
-  const cari = (document.getElementById('filterMasterCari').value || '').toLowerCase();
-
-  // Hitung ringkasan Tahap 1, Tahap 2, dan Semua dari seluruh Master Belanja
-  let sumT1 = 0, cntT1 = 0, sumT2 = 0, cntT2 = 0, sumAll = 0, cntAll = 0;
-  STATE.masterBelanja.forEach(it => {
-    const val = Number(it.Jumlah_Total) || 0;
-    sumAll += val;
-    cntAll++;
-    const tLow = String(it.Tahap || '').toLowerCase().trim();
-    if (tLow === 'tahap 1' || tLow === '1' || tLow === 'i') { sumT1 += val; cntT1++; }
-    else if (tLow === 'tahap 2' || tLow === '2' || tLow === 'ii') { sumT2 += val; cntT2++; }
-  });
-  if (document.getElementById('sumMasterT1')) document.getElementById('sumMasterT1').textContent = formatRupiah(sumT1);
-  if (document.getElementById('cntMasterT1')) document.getElementById('cntMasterT1').textContent = cntT1;
-  if (document.getElementById('sumMasterT2')) document.getElementById('sumMasterT2').textContent = formatRupiah(sumT2);
-  if (document.getElementById('cntMasterT2')) document.getElementById('cntMasterT2').textContent = cntT2;
-  if (document.getElementById('sumMasterAll')) document.getElementById('sumMasterAll').textContent = formatRupiah(sumAll);
-  if (document.getElementById('cntMasterAll')) document.getElementById('cntMasterAll').textContent = cntAll;
-
-  const dirtyHint = document.getElementById('masterDirtyHint');
-  if (dirtyHint) {
-    dirtyHint.innerHTML = MASTER_DIRTY
-      ? '<span class="text-danger fw-semibold"><i class="bi bi-exclamation-circle me-1"></i>Ada perubahan belum disimpan — klik "Simpan ke Sheet"</span>'
-      : '';
-  }
-
-  const filtered = [];
-  STATE.masterBelanja.forEach((it, idx) => {
-    if (tahap && it.Tahap !== tahap) return;
-    if (cari) {
-      const hay = `${it.ID_Item} ${it.Kode_Kegiatan} ${it.Nama_Kegiatan} ${it.Uraian_Belanja}`.toLowerCase();
-      if (!hay.includes(cari)) return;
-    }
-    filtered.push({ it, idx });
-  });
-
-  const tbody = document.getElementById('tbodyMaster');
-  if (filtered.length === 0) {
-    tbody.innerHTML = '<tr><td colspan="11" class="text-center text-muted py-4">Belum ada data master belanja. Silakan upload file CSV eRKAM di atas.</td></tr>';
-  } else {
-    tbody.innerHTML = filtered.map(({ it, idx }) => `
-      <tr>
-        <td>${escapeHtml(it.ID_Item)}</td>
-        <td>${escapeHtml(it.Tahap)}</td>
-        <td><span class="badge-kode">${escapeHtml(it.Kode_Kegiatan)}</span></td>
-        <td>${escapeHtml(it.Nama_Kegiatan)}</td>
-        <td>${escapeHtml(it.Uraian_Belanja)}</td>
-        <td class="text-center">${it.Volume}</td>
-        <td>${escapeHtml(it.Satuan)}</td>
-        <td class="text-end">${formatRupiah(it.Harga_Satuan)}</td>
-        <td class="text-end">${formatRupiah(it.Pajak)}</td>
-        <td class="text-end fw-semibold">${formatRupiah(it.Jumlah_Total)}</td>
-        <td class="text-center">
-          <div class="btn-group btn-group-sm">
-            <button type="button" class="btn btn-outline-primary py-0 px-1" onclick="bukaModalMasterItem(${idx})" title="Edit Item"><i class="bi bi-pencil"></i></button>
-            <button type="button" class="btn btn-outline-danger py-0 px-1" onclick="hapusMasterItem(${idx})" title="Hapus Item"><i class="bi bi-trash"></i></button>
-          </div>
-        </td>
-      </tr>
-    `).join('');
-  }
-
-  const total = filtered.reduce((s, x) => s + (Number(x.it.Jumlah_Total) || 0), 0);
-  document.getElementById('masterCount').textContent = filtered.length;
-  document.getElementById('masterTotal').textContent = formatRupiah(total);
-}
-
-function bukaModalMasterItem(idx) {
-  document.getElementById('editMasterIdx').value = idx;
-  const titleEl = document.getElementById('modalMasterTitle');
-  if (idx === -1) {
-    titleEl.innerHTML = '<i class="bi bi-plus-circle text-success me-1"></i>Tambah Item Master Belanja';
-    const nextNum = STATE.masterBelanja.length + 1;
-    document.getElementById('m_id_item').value = `RKAM-${String(nextNum).padStart(3, '0')}`;
-    document.getElementById('m_tahap').value = document.getElementById('filterMasterTahap').value || 'Tahap 1';
-    document.getElementById('m_kode').value = '';
-    document.getElementById('m_nama_kegiatan').value = '';
-    document.getElementById('m_kategori').value = '';
-    document.getElementById('m_uraian').value = '';
-    document.getElementById('m_volume').value = 1;
-    document.getElementById('m_satuan').value = '';
-    document.getElementById('m_harga').value = 0;
-    document.getElementById('m_pajak').value = 0;
-  } else {
-    const it = STATE.masterBelanja[idx];
-    if (!it) return;
-    titleEl.innerHTML = '<i class="bi bi-pencil-square text-primary me-1"></i>Edit Item Master Belanja';
-    document.getElementById('m_id_item').value = it.ID_Item || '';
-    document.getElementById('m_tahap').value = it.Tahap || 'Tahap 1';
-    document.getElementById('m_kode').value = it.Kode_Kegiatan || '';
-    document.getElementById('m_nama_kegiatan').value = it.Nama_Kegiatan || '';
-    document.getElementById('m_kategori').value = it.Nama_Rekening || '';
-    document.getElementById('m_uraian').value = it.Uraian_Belanja || '';
-    document.getElementById('m_volume').value = it.Volume || 0;
-    document.getElementById('m_satuan').value = it.Satuan || '';
-    document.getElementById('m_harga').value = it.Harga_Satuan || 0;
-    document.getElementById('m_pajak').value = it.Pajak || 0;
-  }
-  hitungTotalModalMaster();
-  if (!modalMasterInstance) {
-    modalMasterInstance = new bootstrap.Modal(document.getElementById('modalMasterItem'));
-  }
-  modalMasterInstance.show();
-}
-
-function hitungTotalModalMaster() {
-  const vol = parseFloat(document.getElementById('m_volume').value) || 0;
-  const harga = parseFloat(document.getElementById('m_harga').value) || 0;
-  const pajak = parseFloat(document.getElementById('m_pajak').value) || 0;
-  const total = Math.round(vol * harga + pajak);
-  document.getElementById('m_total_preview').textContent = formatRupiah(total);
-}
-
-function simpanModalMasterItem() {
-  const idx = parseInt(document.getElementById('editMasterIdx').value, 10);
-  const idItem = document.getElementById('m_id_item').value.trim();
-  const tahap = document.getElementById('m_tahap').value.trim() || 'Tahap 1';
-  const kode = document.getElementById('m_kode').value.trim();
-  const namaKeg = document.getElementById('m_nama_kegiatan').value.trim();
-  const kategori = document.getElementById('m_kategori').value.trim();
-  const uraian = document.getElementById('m_uraian').value.trim();
-  const vol = parseFloat(document.getElementById('m_volume').value) || 0;
-  const satuan = document.getElementById('m_satuan').value.trim();
-  const harga = parseFloat(document.getElementById('m_harga').value) || 0;
-  const pajak = parseFloat(document.getElementById('m_pajak').value) || 0;
-  const total = Math.round(vol * harga + pajak);
-
-  if (!namaKeg || !uraian) {
-    showAlert('Nama Kegiatan dan Uraian Barang wajib diisi.', 'warning');
-    return;
-  }
-
-  const obj = {
-    ID_Item: idItem || `RKAM-${String(STATE.masterBelanja.length + 1).padStart(3, '0')}`,
-    Tahap: tahap,
-    Kode_Kegiatan: kode,
-    Nama_Kegiatan: namaKeg,
-    Kode_Rekening: '',
-    Nama_Rekening: kategori,
-    Uraian_Belanja: uraian,
-    Volume: vol,
-    Satuan: satuan,
-    Harga_Satuan: harga,
-    Pajak: pajak,
-    Jumlah_Total: total,
-    Sisa_Anggaran: total,
-    No_BKU: '',
-    Tanggal_BKU: ''
-  };
-
-  if (idx === -1) {
-    STATE.masterBelanja.push(obj);
-  } else {
-    STATE.masterBelanja[idx] = { ...STATE.masterBelanja[idx], ...obj };
-  }
-
-  MASTER_DIRTY = true;
-  if (modalMasterInstance) modalMasterInstance.hide();
-  populateFilters();
-  renderMaster();
-  showAlert('Perubahan item diterapkan. Jangan lupa klik "Simpan ke Sheet" di kanan atas tabel Master.');
-}
-
-function hapusMasterItem(idx) {
-  const it = STATE.masterBelanja[idx];
-  if (!it) return;
-  if (!confirm(`Hapus item "${it.Uraian_Belanja}" (${it.ID_Item}) dari Master Belanja?`)) return;
-  STATE.masterBelanja.splice(idx, 1);
-  MASTER_DIRTY = true;
-  populateFilters();
-  renderMaster();
-  showAlert('Item dihapus dari daftar sementara. Klik "Simpan ke Sheet" untuk menyimpan permanen.');
-}
-
-function simpanPerubahanMasterKeSheet() {
-  if (STATE.masterBelanja.length === 0) {
-    showAlert('Tidak ada data master untuk disimpan.', 'warning');
-    return;
-  }
-  showLoading('Menyimpan perubahan Master Belanja ke Google Sheet...');
-  callBackend('importMasterBelanjaBos', [STATE.masterBelanja, true])
-    .then(res => {
-      hideLoading();
-      if (!res || !res.success) {
-        showAlert(res ? res.message : 'Gagal menyimpan Master Belanja.', 'danger');
-        return;
-      }
-      MASTER_DIRTY = false;
-      if (res.data && res.data.masterBelanja) {
-        STATE.masterBelanja = res.data.masterBelanja;
-      }
-      populateFilters();
-      renderMaster();
-      renderPenataan();
-      renderCetak();
-      showAlert('Perubahan Master Belanja berhasil disimpan ke server! Sekarang siap ditarik ke Tab 2 (Penataan Kuitansi).');
-    })
-    .catch(err => {
-      hideLoading();
-      showAlert('Error simpan: ' + (err && err.message ? err.message : err), 'danger');
-    });
-}
-
-function hapusSemuaMasterBos() {
-  if (STATE.masterBelanja.length === 0) {
-    showAlert('Data Master Belanja sudah kosong.', 'info');
-    return;
-  }
-  const konf1 = confirm(`PERINGATAN!\nAnda akan menghapus SEMUA (${STATE.masterBelanja.length} item) data Master Belanja BOS di Google Sheet.\n\nLanjutkan?`);
-  if (!konf1) return;
-  const konf2 = confirm('Konfirmasi terakhir: Data Master yang dihapus tidak dapat dikembalikan kecuali upload ulang CSV/PDF.\n\nYakin ingin mengosongkan seluruh data?');
-  if (!konf2) return;
-
-  showLoading('Menghapus seluruh data Master Belanja...');
-  callBackend('importMasterBelanjaBos', [[], true])
-    .then(res => {
-      hideLoading();
-      if (!res || !res.success) {
-        showAlert(res ? res.message : 'Gagal menghapus data Master.', 'danger');
-        return;
-      }
-      STATE.masterBelanja = [];
-      MASTER_DIRTY = false;
-      populateFilters();
-      renderMaster();
-      renderPenataan();
-      renderCetak();
-      showAlert('Seluruh data Master Belanja berhasil dihapus dari server.', 'warning');
-    })
-    .catch(err => {
-      hideLoading();
-      showAlert('Error hapus data: ' + (err && err.message ? err.message : err), 'danger');
-    });
-}
-
-// ================= TAB 2: PENATAAN (GESER & PECAH KUITANSI) =================
-function autoGenerateJadwal() {
-  if (STATE.masterBelanja.length === 0) {
-    showAlert('Upload CSV eRKAM terlebih dahulu di Tab 1.', 'warning');
-    return;
-  }
-  const groups = {};
-  STATE.masterBelanja.forEach(it => {
-    const key = `${it.Tahap}||${it.Kode_Kegiatan}||${it.Nama_Kegiatan}`;
-    if (!groups[key]) {
-      groups[key] = {
-        Tahap: it.Tahap,
-        Kode_Kegiatan: it.Kode_Kegiatan,
-        Nama_Kegiatan: it.Nama_Kegiatan,
-        assignedItems: []
+      return {
+        id: String(getVal(['ID_Item', 'ID'], 'RKAM-' + String(idx + 1).padStart(3, '0'))),
+        tahap: tahapLabel,
+        kodeKegiatan: String(getVal(['Kode_Kegiatan', 'Kode'], '')),
+        kegiatan: String(getVal(['Nama_Kegiatan', 'Kegiatan', 'Komponen'], '-')),
+        kategoriAkun: String(getVal(['Kategori_Akun', 'Kategori', 'Akun'], '')),
+        uraian: String(getVal(['Uraian_Barang', 'Uraian', 'Uraian_Belanja', 'Nama_Barang', 'Deskripsi'], '-')),
+        volume: vol,
+        satuan: String(getVal(['Satuan', 'Unit'], 'Paket')),
+        hargaSatuan: harga || (vol > 0 ? Math.round(jumlah / vol) : 0),
+        pajak: pajak,
+        jumlah: jumlah,
+        sisaAnggaran: parseAngka(getVal(['Sisa_Anggaran', 'Jumlah_Anggaran'], jumlah)),
+        noKuitansi: String(getVal(['No_Kuitansi', 'Nomor_Kuitansi', 'Nomor'], '')),
+        tglNota: String(getVal(['Tanggal_Nota', 'Tgl_Nota'], '')),
+        tglRealisasi: String(getVal(['Tanggal_Realisasi', 'Tgl_Realisasi', 'Tanggal'], '')),
+        rekanan: String(getVal(['Rekanan', 'Toko', 'Penyedia'], ''))
       };
     }
-    groups[key].assignedItems.push(it.ID_Item);
-  });
 
-  STATE.jadwalKegiatan = Object.values(groups).map((g, idx) => ({
-    ID_Kuitansi: `KWT-${String(idx + 1).padStart(3, '0')}`,
-    Tahap: g.Tahap,
-    Kode_Kegiatan: g.Kode_Kegiatan,
-    Nama_Kegiatan: g.Nama_Kegiatan,
-    Label_Pecahan: '',
-    Urutan: idx + 1,
-    Tanggal_Nota: '',
-    Tanggal_Realisasi: '',
-    No_Kuitansi: '',
-    Penerima_Uang: '',
-    assignedItems: g.assignedItems
-  }));
-
-  autoNomorSemua(true);
-  showAlert(`Berhasil membentuk ${STATE.jadwalKegiatan.length} kuitansi dari Master eRKAM. Silakan cek & Simpan.`);
-}
-
-function setFilterPenataanTahap(tahap) {
-  const hiddenTahap = document.getElementById('filterPenataanTahap');
-  if (hiddenTahap) hiddenTahap.value = tahap;
-  const btnBox = document.getElementById('filterPenataanTahapBtns');
-  if (btnBox) {
-    btnBox.querySelectorAll('button').forEach(btn => {
-      const txt = btn.textContent.trim();
-      const match = (tahap === '' && txt === 'Semua Tahap') || (tahap !== '' && txt === tahap);
-      btn.className = match ? 'btn btn-primary active' : 'btn btn-outline-primary';
-    });
-  }
-  renderPenataan();
-}
-
-function generateNomorDariContoh() {
-  const contoh = (document.getElementById('inputFormatNomorCepat')?.value || '').trim();
-  const mulai = Math.max(1, parseInt(document.getElementById('inputMulaiNomor')?.value, 10) || 1);
-
-  if (!contoh) {
-    showAlert('Masukkan contoh format nomor kuitansi terlebih dahulu (contoh: 001/BOS.MISB/08/2026).', 'warning');
-    return;
-  }
-
-  // Ambil baris yang sedang tampil (sesuai filter Tahap / pencarian)
-  const filterTahap = (document.getElementById('filterPenataanTahap')?.value || '').trim();
-  const filterCari = (document.getElementById('filterPenataanCari')?.value || '').toLowerCase().trim();
-
-  const targetRows = [];
-  STATE.jadwalKegiatan.forEach(k => {
-    if (filterTahap && k.Tahap !== filterTahap) return;
-    if (filterCari) {
-      const hay = `${k.Kode_Kegiatan} ${k.Nama_Kegiatan} ${k.Label_Pecahan} ${k.No_Kuitansi} ${k.Penerima_Uang}`.toLowerCase();
-      if (!hay.includes(filterCari)) return;
+    function parseAngka(val) {
+      if (typeof val === 'number') return isNaN(val) ? 0 : val;
+      const clean = String(val || '').replace(/[^\d,-]/g, '').replace(',', '.');
+      const num = parseFloat(clean);
+      return isNaN(num) ? 0 : num;
     }
-    targetRows.push(k);
-  });
 
-  if (targetRows.length === 0) {
-    showAlert('Tidak ada kuitansi yang tampil untuk di-generate.', 'warning');
-    return;
-  }
+    function muatContohData() {
+      previewItems = [
+        normalisasiItem({
+          ID_Item: 'RKAM-001',
+          Tahap: 'Tahap 1',
+          Kode_Kegiatan: '1.1.6',
+          Nama_Kegiatan: 'Pelaksanaan Tes Pengembangan Mutu Dimensi Sikap',
+          Uraian_Barang: 'Fotocopy',
+          Volume: 56,
+          Satuan: 'lembar',
+          Harga_Satuan: 300,
+          Pajak: 0,
+          Jumlah_Anggaran: 16800,
+          Sisa_Anggaran: 16800
+        }, 0),
+        normalisasiItem({
+          ID_Item: 'RKAM-002',
+          Tahap: 'Tahap 1',
+          Kode_Kegiatan: '1.1.6',
+          Nama_Kegiatan: 'Pelaksanaan Tes Pengembangan Mutu Dimensi Sikap',
+          Uraian_Barang: 'Buku Bergaris',
+          Volume: 3,
+          Satuan: 'pak',
+          Harga_Satuan: 47000,
+          Pajak: 0,
+          Jumlah_Anggaran: 141000,
+          Sisa_Anggaran: 141000
+        }, 1)
+      ];
+      tampilkanPreview();
+      document.getElementById('uploadStatus').innerHTML = `<div class="alert alert-info">Contoh data dimuat. Klik <b>Lanjutkan ke Tab 2</b> untuk mencoba penataan.</div>`;
+    }
 
-  // Pola parsing: pisah berdasarkan / atau - sehingga bisa mengganti Urut, Bulan (2 digit), dan Tahun (4 digit)
-  const parts = contoh.split(/([\/\-])/);
-  let urutIdx = -1;
-  let padLen = 3;
-  let bulanIdx = -1;
-  let tahunIdx = -1;
+    function tampilkanPreview() {
+      const card = document.getElementById('previewCard');
+      const tbody = document.getElementById('tbodyPreview');
+      document.getElementById('jumlahBarisPreview').textContent = previewItems.length;
+      card.style.display = previewItems.length ? 'block' : 'none';
 
-  for (let i = 0; i < parts.length; i++) {
-    const p = parts[i];
-    if (/^\d+$/.test(p)) {
-      if (urutIdx === -1) {
-        urutIdx = i;
-        padLen = p.length;
-      } else if (p.length === 4 && tahunIdx === -1) {
-        tahunIdx = i;
-      } else if (p.length === 2 && bulanIdx === -1) {
-        bulanIdx = i;
+      tbody.innerHTML = previewItems.map((it, i) => `
+        <tr>
+          <td>${i + 1}</td>
+          <td><code>${escapeHtml(it.id)}</code></td>
+          <td><span class="badge badge-info">${escapeHtml(it.tahap)}</span></td>
+          <td>${it.kodeKegiatan ? `<b>${escapeHtml(it.kodeKegiatan)}</b> - ` : ''}${escapeHtml(it.kegiatan)}</td>
+          <td>${escapeHtml(it.uraian)}</td>
+          <td class="text-right">${it.volume}</td>
+          <td>${escapeHtml(it.satuan)}</td>
+          <td class="text-right">${formatRupiah(it.hargaSatuan)}</td>
+          <td class="text-right"><b>${formatRupiah(it.jumlah)}</b></td>
+        </tr>
+      `).join('');
+    }
+
+    function bersihkanPreview() {
+      previewItems = [];
+      document.getElementById('fileUploadData').value = '';
+      document.getElementById('previewCard').style.display = 'none';
+      document.getElementById('uploadStatus').innerHTML = '';
+      document.getElementById('validationSummary').innerHTML = '';
+    }
+
+    function gunakanDataKePenataan() {
+      if (previewItems.length === 0) return;
+      dataItems = [...dataItems, ...previewItems];
+      simpanKeStorage();
+      bersihkanPreview();
+      renderPenataan();
+      const tab2Btn = document.querySelectorAll('.tab-btn')[1];
+      bukaTab('tab2', tab2Btn);
+    }
+
+    // === 2. PENATAAN & TANGGAL ===
+    function renderPenataan() {
+      const tbody = document.getElementById('tbodyPenataan');
+      if (dataItems.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="8" class="text-center" style="color: var(--muted); padding: 20px;">Belum ada data. Silakan upload CSV/JSON di Tab 1.</td></tr>`;
+        return;
       }
-    }
-  }
 
-  let counter = mulai;
-  let berhasil = 0;
-  let berhentiDi = null;
-
-  for (let idx = 0; idx < targetRows.length; idx++) {
-    const k = targetRows[idx];
-    // Jika belum pernah digenerate / sudah berhenti di baris sebelumnya, kosongkan nomor kuitansi
-    if (berhentiDi !== null) {
-      k.No_Kuitansi = '';
-      continue;
-    }
-    // Berhenti generate pada kegiatan pertama yang belum ada Tgl. Nota atau Tgl. Realisasi
-    if (!k.Tanggal_Nota || !k.Tanggal_Realisasi) {
-      k.No_Kuitansi = '';
-      berhentiDi = `No. Urut ${k.Urutan || (idx + 1)} (${k.Nama_Kegiatan})`;
-      continue;
-    }
-
-    const tglParts = String(k.Tanggal_Realisasi).split('-'); // yyyy-mm-dd
-    const thnReal = tglParts[0] || '';
-    const blnReal = tglParts[1] || '';
-
-    const rowParts = [...parts];
-    if (urutIdx !== -1) {
-      rowParts[urutIdx] = String(counter).padStart(padLen, '0');
-    }
-    if (bulanIdx !== -1 && blnReal) {
-      rowParts[bulanIdx] = blnReal.padStart(2, '0');
-    }
-    if (tahunIdx !== -1 && thnReal) {
-      rowParts[tahunIdx] = thnReal;
+      tbody.innerHTML = dataItems.map((it, i) => `
+        <tr>
+          <td>${i + 1}</td>
+          <td>
+            <div style="font-size:11px; color:var(--muted);">
+              <span class="badge badge-info" style="font-size:10px; margin-right:4px;">${escapeHtml(it.tahap)}</span>
+              ${it.kodeKegiatan ? `<b>${escapeHtml(it.kodeKegiatan)}</b> - ` : ''}${escapeHtml(it.kegiatan)}
+            </div>
+            <div style="font-weight:600; margin-top:2px;">${escapeHtml(it.uraian)} (${it.volume} ${escapeHtml(it.satuan)})</div>
+          </td>
+          <td class="text-right"><b>${formatRupiah(it.jumlah)}</b></td>
+          <td><input type="text" value="${escapeHtml(it.noKuitansi)}" onchange="updateItem(${i}, 'noKuitansi', this.value)" placeholder="001/BOS/2026" /></td>
+          <td><input type="date" class="${!it.tglNota ? 'input-error' : ''}" value="${escapeHtml(it.tglNota)}" onchange="updateItem(${i}, 'tglNota', this.value); this.classList.toggle('input-error', !this.value);" /></td>
+          <td><input type="date" class="${!it.tglRealisasi ? 'input-error' : ''}" value="${escapeHtml(it.tglRealisasi)}" onchange="updateItem(${i}, 'tglRealisasi', this.value); this.classList.toggle('input-error', !this.value);" /></td>
+          <td><input type="text" value="${escapeHtml(it.rekanan)}" onchange="updateItem(${i}, 'rekanan', this.value)" placeholder="Nama Toko" /></td>
+          <td class="text-center">
+            <button type="button" class="btn btn-danger btn-sm" onclick="hapusItem(${i})" title="Hapus">✕</button>
+          </td>
+        </tr>
+      `).join('');
     }
 
-    k.No_Kuitansi = (urutIdx !== -1)
-      ? rowParts.join('')
-      : `${contoh}-${String(counter).padStart(3, '0')}`;
-    counter++;
-    berhasil++;
-  }
-
-  renderPenataan();
-  renderCetak();
-
-  if (berhentiDi) {
-    if (berhasil > 0) {
-      showAlert(
-        `Berhasil generate ${berhasil} nomor kuitansi. Berhenti di ${berhentiDi} karena Tgl. Nota atau Tgl. Realisasi belum diisi. Lengkapi tanggalnya lalu klik Generate lagi. Jangan lupa klik "Simpan Penataan ke Sheet".`,
-        'warning'
-      );
-    } else {
-      showAlert(
-        `Generate berhenti di ${berhentiDi} karena Tgl. Nota atau Tgl. Realisasi belum diisi. Silakan lengkapi tanggalnya terlebih dahulu.`,
-        'warning'
-      );
+    function updateItem(idx, field, val) {
+      if (!dataItems[idx]) return;
+      dataItems[idx][field] = val;
+      simpanKeStorage();
     }
-  } else {
-    showAlert(`Berhasil generate otomatis ${berhasil} nomor kuitansi (bulan & tahun diambil dari Tgl. Realisasi). Jangan lupa klik "Simpan Penataan ke Sheet".`);
-  }
-}
 
-function autoNomorSemua(forceSimple = false) {
-  // Jika dipanggil dari tombol "Urutkan Nomor Kuitansi", gunakan validasi & format dari Generate Otomatis
-  if (!forceSimple) {
-    generateNomorDariContoh();
-    return;
-  }
-  STATE.jadwalKegiatan.forEach((k, idx) => {
-    k.Urutan = idx + 1;
-    if (!k.Tanggal_Nota || !k.Tanggal_Realisasi) {
-      k.No_Kuitansi = '';
+    function hapusItem(idx) {
+      if (!confirm('Hapus item ini?')) return;
+      dataItems.splice(idx, 1);
+      simpanKeStorage();
+      renderPenataan();
     }
-  });
-  renderPenataan();
-  renderCetak();
-}
 
-function getItemsForKuitansi(k) {
-  const assigned = Array.isArray(k.assignedItems) ? k.assignedItems : [];
-  if (assigned.length > 0) {
-    const out = [];
-    assigned.forEach(entry => {
-      if (typeof entry === 'string') {
-        const m = STATE.masterBelanja.find(x => x.ID_Item === entry);
-        if (m) out.push({ ...m });
-      } else if (entry && typeof entry === 'object') {
-        const id = entry.id || entry.ID_Item;
-        const m = STATE.masterBelanja.find(x => x.ID_Item === id);
-        if (!m) return;
-        const masterVol = Number(m.Volume) || 0;
-        const vol = (entry.vol !== undefined && entry.vol !== null) ? Number(entry.vol) : masterVol;
-        if (vol <= 0) return;
-        const ratio = masterVol > 0 ? (vol / masterVol) : 1;
-        const pajak = Math.round((Number(m.Pajak) || 0) * ratio);
-        const hrg = Number(m.Harga_Satuan) || 0;
-        const tot = (hrg > 0)
-          ? Math.round(vol * hrg + pajak)
-          : Math.round((Number(m.Jumlah_Total) || 0) * ratio);
-        out.push({
-          ...m,
-          Volume: vol,
-          Pajak: pajak,
-          Jumlah_Total: tot
-        });
+    function hapusSemuaData() {
+      if (dataItems.length === 0) return;
+      if (!confirm('Kosongkan semua data di tabel penataan?')) return;
+      dataItems = [];
+      simpanKeStorage();
+      renderPenataan();
+    }
+
+    function autoNomorSemua() {
+      const pola = document.getElementById('formatNomorAwal').value.trim() || '001/BOS/2026';
+      const match = pola.match(/^(\d+)(.*)$/);
+      if (!match) {
+        alert('Format nomor awal harus diawali angka, misalnya: 001/BOS/2026');
+        return;
       }
-    });
-    return out;
-  }
-  return STATE.masterBelanja.filter(m =>
-    m.Tahap === k.Tahap && m.Kode_Kegiatan === k.Kode_Kegiatan && m.Nama_Kegiatan === k.Nama_Kegiatan
-  ).map(m => ({ ...m }));
-}
+      let startNum = parseInt(match[1], 10);
+      const padLen = match[1].length;
+      const suffix = match[2];
 
-function renderPenataan() {
-  const tbody = document.getElementById('tbodyPenataan');
-  const filterTahap = (document.getElementById('filterPenataanTahap')?.value || '').trim();
-  const filterCari = (document.getElementById('filterPenataanCari')?.value || '').toLowerCase().trim();
-
-  if (STATE.jadwalKegiatan.length === 0) {
-    tbody.innerHTML = '<tr><td colspan="10" class="text-center text-muted py-4">Belum ada penataan kuitansi. Klik <strong>Tarik Otomatis dari Master eRKAM</strong>.</td></tr>';
-    if (document.getElementById('rekapPenataanCount')) document.getElementById('rekapPenataanCount').textContent = '0';
-    if (document.getElementById('rekapPenataanTotal')) document.getElementById('rekapPenataanTotal').textContent = 'Rp 0';
-    return;
-  }
-
-  const visibleRows = [];
-  let rekapTotal = 0;
-  STATE.jadwalKegiatan.forEach((k, idx) => {
-    if (filterTahap && k.Tahap !== filterTahap) return;
-    if (filterCari) {
-      const hay = `${k.Kode_Kegiatan} ${k.Nama_Kegiatan} ${k.Label_Pecahan} ${k.No_Kuitansi} ${k.Penerima_Uang}`.toLowerCase();
-      if (!hay.includes(filterCari)) return;
+      dataItems.forEach((it, i) => {
+        const numStr = String(startNum + i).padStart(padLen, '0');
+        it.noKuitansi = numStr + suffix;
+      });
+      simpanKeStorage();
+      renderPenataan();
     }
-    const items = getItemsForKuitansi(k);
-    const total = items.reduce((s, it) => s + (Number(it.Jumlah_Total) || 0), 0);
-    rekapTotal += total;
-    visibleRows.push({ k, idx, items, total });
-  });
 
-  if (document.getElementById('rekapPenataanCount')) document.getElementById('rekapPenataanCount').textContent = visibleRows.length;
-  if (document.getElementById('rekapPenataanTotal')) document.getElementById('rekapPenataanTotal').textContent = formatRupiah(rekapTotal);
+    // === 3. PENGATURAN LEMBAGA ===
+    function isiFormSetting() {
+      document.getElementById('setNamaSekolah').value = settingLembaga.namaSekolah || '';
+      document.getElementById('setTahun').value = settingLembaga.tahun || '2026';
+      document.getElementById('setKepala').value = settingLembaga.kepala || '';
+      document.getElementById('setNipKepala').value = settingLembaga.nipKepala || '';
+      document.getElementById('setBendahara').value = settingLembaga.bendahara || '';
+      document.getElementById('setNipBendahara').value = settingLembaga.nipBendahara || '';
+    }
 
-  if (visibleRows.length === 0) {
-    tbody.innerHTML = '<tr><td colspan="10" class="text-center text-muted py-4">Tidak ada kuitansi yang cocok dengan filter.</td></tr>';
-    return;
-  }
+    function simpanSetting() {
+      settingLembaga = {
+        namaSekolah: document.getElementById('setNamaSekolah').value.trim(),
+        tahun: document.getElementById('setTahun').value.trim(),
+        kepala: document.getElementById('setKepala').value.trim(),
+        nipKepala: document.getElementById('setNipKepala').value.trim(),
+        bendahara: document.getElementById('setBendahara').value.trim(),
+        nipBendahara: document.getElementById('setNipBendahara').value.trim()
+      };
+      localStorage.setItem(STORAGE_KEY_SETTING, JSON.stringify(settingLembaga));
+      alert('Pengaturan lembaga berhasil disimpan.');
+    }
 
-  tbody.innerHTML = visibleRows.map(({ k, idx, items, total }) => {
-    const isFirst = idx === 0;
-    const isLast = idx === STATE.jadwalKegiatan.length - 1;
-    const bisaPecah = items.length >= 2 || items.some(it => (Number(it.Volume) || 0) > 1);
-    const labelBadge = k.Label_Pecahan
-      ? `<span class="badge bg-warning-subtle text-dark border ms-1">${escapeHtml(k.Label_Pecahan)}</span>`
-      : '';
+    // === 4. CETAK KUITANSI ===
+    function renderCetak() {
+      const container = document.getElementById('areaCetak');
+      if (dataItems.length === 0) {
+        container.innerHTML = `<div class="card text-center" style="color:var(--muted);">Belum ada data untuk dicetak.</div>`;
+        return;
+      }
 
-    return `
-      <tr>
-        <td class="text-center">
-          <div class="d-flex flex-column align-items-center gap-1">
-            <span class="fw-bold small">${k.Urutan || (idx + 1)}</span>
-            <div class="btn-group btn-group-sm">
-              <button type="button" class="btn btn-outline-secondary py-0 px-1" onclick="geserKegiatan(${idx}, -1)" ${isFirst ? 'disabled' : ''} title="Geser ke Atas">
-                <i class="bi bi-arrow-up"></i>
-              </button>
-              <button type="button" class="btn btn-outline-secondary py-0 px-1" onclick="geserKegiatan(${idx}, 1)" ${isLast ? 'disabled' : ''} title="Geser ke Bawah">
-                <i class="bi bi-arrow-down"></i>
-              </button>
+      container.innerHTML = dataItems.map(it => `
+        <div class="print-sheet">
+          <h3>KUITANSI PEMBAYARAN</h3>
+          <div style="text-align:right; font-size:11pt; margin-bottom:10px;">
+            <b>No. Bukti:</b> ${escapeHtml(it.noKuitansi || '-')} &nbsp;|&nbsp;
+            <b>Tahun Anggaran:</b> ${escapeHtml(settingLembaga.tahun || '2026')} &nbsp;|&nbsp;
+            <b>${escapeHtml(it.tahap)}</b>
+          </div>
+          <div class="print-row">
+            <div class="print-label">Sudah terima dari</div>
+            <div class="print-value">Bendahara BOS ${escapeHtml(settingLembaga.namaSekolah)}</div>
+          </div>
+          <div class="print-row">
+            <div class="print-label">Uang sejumlah</div>
+            <div class="print-value"><i>${escapeHtml(terbilang(it.jumlah))} Rupiah</i></div>
+          </div>
+          <div class="print-row">
+            <div class="print-label">Untuk pembayaran</div>
+            <div class="print-value">${escapeHtml(it.uraian)} (${it.volume} ${escapeHtml(it.satuan)}) — Kegiatan: ${it.kodeKegiatan ? escapeHtml(it.kodeKegiatan) + ' ' : ''}${escapeHtml(it.kegiatan)}</div>
+          </div>
+          <div style="margin:14px 0; padding:6px 12px; border:1px solid #000; display:inline-block; font-weight:bold; font-size:14pt;">
+            Rp ${formatRupiah(it.jumlah)},-
+          </div>
+          <div class="ttd-grid">
+            <div>
+              Mengetahui/Menyetujui<br/>Kepala Sekolah/Madrasah
+              <div class="ttd-space"></div>
+              <b><u>${escapeHtml(settingLembaga.kepala)}</u></b><br/>
+              NIP. ${escapeHtml(settingLembaga.nipKepala || '-')}
+            </div>
+            <div>
+              Lunas Dibayar<br/>Bendahara BOS
+              <div class="ttd-space"></div>
+              <b><u>${escapeHtml(settingLembaga.bendahara)}</u></b><br/>
+              NIP. ${escapeHtml(settingLembaga.nipBendahara || '-')}
+            </div>
+            <div>
+              ${escapeHtml(formatTanggalIndo(it.tglRealisasi || it.tglNota))}<br/>Penerima / Rekanan
+              <div class="ttd-space"></div>
+              <b><u>${escapeHtml(it.rekanan || '..............................')}</u></b>
             </div>
           </div>
-        </td>
-        <td>${escapeHtml(k.Tahap)}</td>
-        <td><span class="badge-kode">${escapeHtml(k.Kode_Kegiatan)}</span></td>
-        <td>
-          <div class="fw-semibold">${escapeHtml(k.Nama_Kegiatan)}${labelBadge}</div>
-          <div class="small text-muted">${items.length} item belanja</div>
-        </td>
-        <td><input class="form-control form-control-sm" value="${escapeHtml(k.No_Kuitansi)}" onchange="STATE.jadwalKegiatan[${idx}].No_Kuitansi=this.value;renderCetak();"></td>
-        <td><input type="date" class="form-control form-control-sm" value="${escapeHtml(k.Tanggal_Nota)}" onchange="STATE.jadwalKegiatan[${idx}].Tanggal_Nota=this.value;renderCetak();"></td>
-        <td><input type="date" class="form-control form-control-sm" value="${escapeHtml(k.Tanggal_Realisasi)}" onchange="STATE.jadwalKegiatan[${idx}].Tanggal_Realisasi=this.value;renderCetak();"></td>
-        <td><input class="form-control form-control-sm" placeholder="Nama Toko/Penerima" value="${escapeHtml(k.Penerima_Uang)}" onchange="STATE.jadwalKegiatan[${idx}].Penerima_Uang=this.value;renderCetak();"></td>
-        <td class="text-end fw-bold text-success">${formatRupiah(total)}</td>
-        <td class="text-center">
-          <div class="d-flex flex-column gap-1">
-            <button type="button" class="btn btn-sm btn-outline-primary py-0" onclick="bukaModalPecah(${idx})" ${bisaPecah ? '' : 'disabled'} title="${bisaPecah ? 'Pecah item / volume jadi 2 kuitansi' : 'Minimal 2 item atau volume > 1 untuk dipecah'}">
-              <i class="bi bi-scissors me-1"></i>Pecah
-            </button>
-            ${k.Label_Pecahan ? `<button type="button" class="btn btn-sm btn-outline-secondary py-0" onclick="gabungKegiatanSama(${idx})" title="Gabungkan kembali kegiatan ini"><i class="bi bi-union me-1"></i>Gabung</button>` : ''}
-          </div>
-        </td>
-      </tr>
-    `;
-  }).join('');
-}
-
-function geserKegiatan(idx, arah) {
-  const target = idx + arah;
-  if (target < 0 || target >= STATE.jadwalKegiatan.length) return;
-  const temp = STATE.jadwalKegiatan[idx];
-  STATE.jadwalKegiatan[idx] = STATE.jadwalKegiatan[target];
-  STATE.jadwalKegiatan[target] = temp;
-  STATE.jadwalKegiatan.forEach((k, i) => { k.Urutan = i + 1; });
-  renderPenataan();
-  renderCetak();
-}
-
-function bukaModalPecah(idx) {
-  const k = STATE.jadwalKegiatan[idx];
-  if (!k) return;
-  const items = getItemsForKuitansi(k);
-  const bisaPecah = items.length >= 2 || items.some(it => (Number(it.Volume) || 0) > 1);
-  if (!bisaPecah) {
-    showAlert('Minimal harus ada 2 item belanja atau volume > 1 untuk dipecah.', 'warning');
-    return;
-  }
-
-  PECAH_INDEX = idx;
-  PECAH_ITEMS = items.map(it => ({ ...it }));
-
-  document.getElementById('pecahSubTitle').textContent = `${k.Kode_Kegiatan} — ${k.Nama_Kegiatan} (${items.length} item)`;
-  document.getElementById('pecahLabelAsal').value = k.Label_Pecahan || 'Pecahan 1';
-  document.getElementById('pecahLabelBaru').value = 'Pecahan 2';
-
-  const tbody = document.getElementById('tbodyPecahItems');
-  tbody.innerHTML = PECAH_ITEMS.map((it, i) => {
-    const vol = Number(it.Volume) || 0;
-    return `
-    <tr>
-      <td class="text-center">
-        <input type="checkbox" class="form-check-input chk-pecah" id="chkPecah_${i}" data-idx="${i}" onchange="togglePindahSemua(${i}, this.checked)" title="Pindahkan seluruh volume">
-      </td>
-      <td>
-        <div class="fw-semibold">${escapeHtml(it.Uraian_Belanja)}</div>
-        <div class="small text-muted">${escapeHtml(it.ID_Item)} • ${formatRupiah(it.Harga_Satuan)} / ${escapeHtml(it.Satuan)}</div>
-      </td>
-      <td class="text-center fw-semibold">${vol} ${escapeHtml(it.Satuan)}</td>
-      <td>
-        <input type="number" class="form-control form-control-sm text-center" id="volAsal_${i}" min="0" max="${vol}" step="any" value="${vol}" oninput="ubahVolAsal(${i}, this.value)">
-      </td>
-      <td>
-        <input type="number" class="form-control form-control-sm text-center" id="volBaru_${i}" min="0" max="${vol}" step="any" value="0" oninput="ubahVolBaru(${i}, this.value)">
-      </td>
-      <td class="text-end fw-semibold">${formatRupiah(it.Jumlah_Total)}</td>
-    </tr>`;
-  }).join('');
-
-  pecahResetNol();
-
-  if (!modalPecahInstance) {
-    modalPecahInstance = new bootstrap.Modal(document.getElementById('modalPecah'));
-  }
-  modalPecahInstance.show();
-}
-
-function togglePindahSemua(i, checked) {
-  const maxVol = Number(PECAH_ITEMS[i].Volume) || 0;
-  const vAsal = checked ? 0 : maxVol;
-  const vBaru = checked ? maxVol : 0;
-  document.getElementById(`volAsal_${i}`).value = vAsal;
-  document.getElementById(`volBaru_${i}`).value = vBaru;
-  hitungPreviewPecah();
-}
-
-function ubahVolAsal(i, val) {
-  const maxVol = Number(PECAH_ITEMS[i].Volume) || 0;
-  let vAsal = parseFloat(val);
-  if (isNaN(vAsal) || vAsal < 0) vAsal = 0;
-  if (vAsal > maxVol) vAsal = maxVol;
-  const vBaru = Math.round((maxVol - vAsal) * 1000) / 1000;
-  document.getElementById(`volBaru_${i}`).value = vBaru;
-  document.getElementById(`chkPecah_${i}`).checked = (vBaru >= maxVol && maxVol > 0);
-  hitungPreviewPecah();
-}
-
-function ubahVolBaru(i, val) {
-  const maxVol = Number(PECAH_ITEMS[i].Volume) || 0;
-  let vBaru = parseFloat(val);
-  if (isNaN(vBaru) || vBaru < 0) vBaru = 0;
-  if (vBaru > maxVol) vBaru = maxVol;
-  const vAsal = Math.round((maxVol - vBaru) * 1000) / 1000;
-  document.getElementById(`volAsal_${i}`).value = vAsal;
-  document.getElementById(`chkPecah_${i}`).checked = (vBaru >= maxVol && maxVol > 0);
-  hitungPreviewPecah();
-}
-
-function pecahResetNol() {
-  PECAH_ITEMS.forEach((it, i) => {
-    const vol = Number(it.Volume) || 0;
-    document.getElementById(`volAsal_${i}`).value = vol;
-    document.getElementById(`volBaru_${i}`).value = 0;
-    document.getElementById(`chkPecah_${i}`).checked = false;
-  });
-  hitungPreviewPecah();
-}
-
-function pecahBagiRataOtomatis() {
-  PECAH_ITEMS.forEach((it, i) => {
-    const vol = Number(it.Volume) || 0;
-    const vAsal = Math.ceil(vol / 2);
-    const vBaru = Math.max(0, Math.round((vol - vAsal) * 1000) / 1000);
-    document.getElementById(`volAsal_${i}`).value = vAsal;
-    document.getElementById(`volBaru_${i}`).value = vBaru;
-    document.getElementById(`chkPecah_${i}`).checked = (vBaru >= vol && vol > 0);
-  });
-  hitungPreviewPecah();
-}
-
-function hitungNominalPecahan(it, vol) {
-  const maxVol = Number(it.Volume) || 0;
-  if (vol <= 0 || maxVol <= 0) return 0;
-  const ratio = vol / maxVol;
-  const pajak = Math.round((Number(it.Pajak) || 0) * ratio);
-  const hrg = Number(it.Harga_Satuan) || 0;
-  if (hrg > 0) return Math.round(vol * hrg + pajak);
-  return Math.round((Number(it.Jumlah_Total) || 0) * ratio);
-}
-
-function hitungPreviewPecah() {
-  let sumAsal = 0, cntAsal = 0, sumBaru = 0, cntBaru = 0;
-  PECAH_ITEMS.forEach((it, i) => {
-    const vAsal = parseFloat(document.getElementById(`volAsal_${i}`).value) || 0;
-    const vBaru = parseFloat(document.getElementById(`volBaru_${i}`).value) || 0;
-    if (vAsal > 0) {
-      sumAsal += hitungNominalPecahan(it, vAsal);
-      cntAsal++;
-    }
-    if (vBaru > 0) {
-      sumBaru += hitungNominalPecahan(it, vBaru);
-      cntBaru++;
-    }
-  });
-  document.getElementById('pecahSumAsal').textContent = `${formatRupiah(sumAsal)} (${cntAsal} item)`;
-  document.getElementById('pecahSumBaru').textContent = `${formatRupiah(sumBaru)} (${cntBaru} item)`;
-}
-
-function konfirmasiPecahKuitansi() {
-  const k = STATE.jadwalKegiatan[PECAH_INDEX];
-  if (!k) return;
-
-  const assignedAsal = [];
-  const assignedBaru = [];
-
-  for (let i = 0; i < PECAH_ITEMS.length; i++) {
-    const it = PECAH_ITEMS[i];
-    const maxVol = Number(it.Volume) || 0;
-    const vAsal = parseFloat(document.getElementById(`volAsal_${i}`).value) || 0;
-    const vBaru = parseFloat(document.getElementById(`volBaru_${i}`).value) || 0;
-
-    if (vAsal < 0 || vBaru < 0 || Math.abs((vAsal + vBaru) - maxVol) > 0.001) {
-      showAlert(`Jumlah volume untuk "${it.Uraian_Belanja}" harus sama dengan ${maxVol} ${it.Satuan}.`, 'danger');
-      return;
+        </div>
+      `).join('');
     }
 
-    const master = STATE.masterBelanja.find(m => m.ID_Item === it.ID_Item);
-    const masterVol = master ? (Number(master.Volume) || 0) : maxVol;
-
-    if (vAsal > 0) {
-      assignedAsal.push(Math.abs(vAsal - masterVol) < 0.001 ? it.ID_Item : { id: it.ID_Item, vol: vAsal });
+    // === UTILITAS ===
+    function simpanKeStorage() {
+      localStorage.setItem(STORAGE_KEY_ITEMS, JSON.stringify(dataItems));
     }
-    if (vBaru > 0) {
-      assignedBaru.push(Math.abs(vBaru - masterVol) < 0.001 ? it.ID_Item : { id: it.ID_Item, vol: vBaru });
-    }
-  }
 
-  if (assignedAsal.length === 0 || assignedBaru.length === 0) {
-    showAlert('Pembagian tidak valid: sisakan minimal 1 item/volume di kuitansi asal dan pindahkan minimal 1 item/volume ke kuitansi baru.', 'warning');
-    return;
-  }
-
-  const labelAsal = (document.getElementById('pecahLabelAsal').value || 'Pecahan 1').trim();
-  const labelBaru = (document.getElementById('pecahLabelBaru').value || 'Pecahan 2').trim();
-
-  k.Label_Pecahan = labelAsal;
-  k.assignedItems = assignedAsal;
-
-  const kBaru = {
-    ID_Kuitansi: `KWT-${Date.now()}-${Math.floor(Math.random() * 100)}`,
-    Tahap: k.Tahap,
-    Kode_Kegiatan: k.Kode_Kegiatan,
-    Nama_Kegiatan: k.Nama_Kegiatan,
-    Label_Pecahan: labelBaru,
-    Urutan: PECAH_INDEX + 2,
-    Tanggal_Nota: k.Tanggal_Nota || '',
-    Tanggal_Realisasi: k.Tanggal_Realisasi || '',
-    No_Kuitansi: '',
-    Penerima_Uang: '',
-    assignedItems: assignedBaru
-  };
-
-  STATE.jadwalKegiatan.splice(PECAH_INDEX + 1, 0, kBaru);
-  autoNomorSemua(true);
-
-  if (modalPecahInstance) modalPecahInstance.hide();
-  showAlert(`Kuitansi "${k.Nama_Kegiatan}" berhasil dipecah menjadi 2! Jangan lupa klik "Simpan Penataan ke Sheet".`);
-}
-
-function gabungKegiatanSama(idx) {
-  const k = STATE.jadwalKegiatan[idx];
-  if (!k) return;
-  const targetKey = `${k.Tahap}||${k.Kode_Kegiatan}||${k.Nama_Kegiatan}`;
-  const sama = STATE.jadwalKegiatan.filter(x => `${x.Tahap}||${x.Kode_Kegiatan}||${x.Nama_Kegiatan}` === targetKey);
-  if (sama.length < 2) {
-    k.Label_Pecahan = '';
-    renderPenataan();
-    return;
-  }
-  if (!confirm(`Gabungkan kembali ${sama.length} pecahan "${k.Nama_Kegiatan}" menjadi 1 kuitansi?`)) return;
-
-  const volMap = {};
-  sama.forEach(x => {
-    getItemsForKuitansi(x).forEach(it => {
-      volMap[it.ID_Item] = Math.round(((volMap[it.ID_Item] || 0) + (Number(it.Volume) || 0)) * 1000) / 1000;
-    });
-  });
-
-  const mergedAssigned = Object.keys(volMap).map(id => {
-    const master = STATE.masterBelanja.find(m => m.ID_Item === id);
-    const masterVol = master ? (Number(master.Volume) || 0) : volMap[id];
-    return Math.abs(volMap[id] - masterVol) < 0.001 ? id : { id: id, vol: volMap[id] };
-  });
-
-  const firstIdx = STATE.jadwalKegiatan.findIndex(x => `${x.Tahap}||${x.Kode_Kegiatan}||${x.Nama_Kegiatan}` === targetKey);
-  STATE.jadwalKegiatan[firstIdx].Label_Pecahan = '';
-  STATE.jadwalKegiatan[firstIdx].assignedItems = mergedAssigned;
-  STATE.jadwalKegiatan = STATE.jadwalKegiatan.filter((x, i) => i === firstIdx || `${x.Tahap}||${x.Kode_Kegiatan}||${x.Nama_Kegiatan}` !== targetKey);
-
-  autoNomorSemua(true);
-  showAlert(`Pecahan "${k.Nama_Kegiatan}" berhasil digabungkan kembali menjadi 1 kuitansi.`);
-}
-
-function simpanPenataanKeSheet() {
-  showLoading('Menyimpan penataan kuitansi ke Google Sheet...');
-  callBackend('simpanUrutanDanTanggalKegiatan', [STATE.jadwalKegiatan])
-    .then(res => {
-      hideLoading();
-      if (!res || !res.success) {
-        showAlert(res ? res.message : 'Gagal menyimpan penataan.', 'danger');
-        return;
+    function muatDariStorage() {
+      try {
+        const savedItems = localStorage.getItem(STORAGE_KEY_ITEMS);
+        if (savedItems) dataItems = JSON.parse(savedItems);
+        const savedSet = localStorage.getItem(STORAGE_KEY_SETTING);
+        if (savedSet) settingLembaga = { ...settingLembaga, ...JSON.parse(savedSet) };
+      } catch (e) {
+        console.warn('Gagal memuat storage:', e);
       }
-      if (res.data) STATE.jadwalKegiatan = res.data.jadwalKegiatan || STATE.jadwalKegiatan;
-      renderPenataan();
-      renderCetak();
-      showAlert(res.message || 'Penataan kuitansi berhasil disimpan!');
-    })
-    .catch(err => {
-      hideLoading();
-      showAlert('Error simpan: ' + (err && err.message ? err.message : err), 'danger');
-    });
-}
-
-function resetPenataan() {
-  if (!confirm('Hapus seluruh penataan kuitansi dari Google Sheet?')) return;
-  showLoading('Mereset penataan...');
-  callBackend('resetJadwalKegiatanBos', [])
-    .then(res => {
-      hideLoading();
-      STATE.jadwalKegiatan = [];
-      renderPenataan();
-      renderCetak();
-      showAlert(res.message || 'Penataan direset.');
-    })
-    .catch(err => {
-      hideLoading();
-      showAlert(err && err.message ? err.message : String(err), 'danger');
-    });
-}
-
-// ================= TAB 3: CETAK =================
-function populateFilterCetakNomor() {
-  const sel = document.getElementById('filterCetakNomor');
-  if (!sel) return;
-  const filterTahap = document.getElementById('filterCetakTahap')?.value || '';
-  const prev = sel.value;
-  const list = STATE.jadwalKegiatan.filter(k => !filterTahap || k.Tahap === filterTahap);
-  const options = ['<option value="">Semua Nomor</option>'];
-  list.forEach((k, idx) => {
-    const val = k.ID_Kuitansi || String(idx);
-    const noStr = k.No_Kuitansi ? k.No_Kuitansi : '(Belum bernomor)';
-    const kegStr = (k.Nama_Kegiatan || '').slice(0, 32);
-    options.push(`<option value="${escapeHtml(val)}">${escapeHtml(noStr)} — ${escapeHtml(kegStr)}</option>`);
-  });
-  sel.innerHTML = options.join('');
-  if ([...sel.options].some(o => o.value === prev)) sel.value = prev;
-  else sel.value = '';
-}
-
-function renderCetak() {
-  const area = document.getElementById('printArea');
-  const filterTahap = document.getElementById('filterCetakTahap').value;
-  const filterNomor = document.getElementById('filterCetakNomor')?.value || '';
-  const list = STATE.jadwalKegiatan.filter((k, idx) => {
-    if (filterTahap && k.Tahap !== filterTahap) return false;
-    if (filterNomor) {
-      const val = k.ID_Kuitansi || String(idx);
-      if (val !== filterNomor) return false;
     }
-    return true;
-  });
 
-  if (list.length === 0) {
-    area.innerHTML = '<div class="alert alert-light border text-center py-4">Belum ada kuitansi siap cetak. Silakan tarik otomatis di Tab 2 (Penataan Kuitansi).</div>';
-    return;
-  }
+    function formatRupiah(num) {
+      return Number(num || 0).toLocaleString('id-ID');
+    }
 
-  const mode = document.getElementById('modeCetak')?.value || 'kuitansi';
-  const s = STATE.setting;
+    function formatTanggalIndo(isoDate) {
+      if (!isoDate) return '..., ................ ' + (settingLembaga.tahun || '2026');
+      const bulan = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+      const p = isoDate.split('-');
+      if (p.length !== 3) return isoDate;
+      return `${parseInt(p[2], 10)} ${bulan[parseInt(p[1], 10) - 1] || p[1]} ${p[0]}`;
+    }
 
-  area.innerHTML = list.map(k => {
-    const items = getItemsForKuitansi(k);
-    const total = items.reduce((sum, it) => sum + (Number(it.Jumlah_Total) || 0), 0);
-    const totalPajak = items.reduce((sum, it) => sum + (Number(it.Pajak) || 0), 0);
-    const uraianList = items.map(it => `${it.Uraian_Belanja} (${it.Volume} ${it.Satuan})`).join(', ');
-    const labelStr = '';
+    function terbilang(n) {
+      n = Math.floor(Math.abs(Number(n) || 0));
+      const satuan = ['', 'Satu', 'Dua', 'Tiga', 'Empat', 'Lima', 'Enam', 'Tujuh', 'Delapan', 'Sembilan', 'Sepuluh', 'Sebelas'];
+      if (n < 12) return satuan[n];
+      if (n < 20) return terbilang(n - 10) + ' Belas';
+      if (n < 100) return terbilang(Math.floor(n / 10)) + ' Puluh ' + terbilang(n % 10);
+      if (n < 200) return 'Seratus ' + terbilang(n - 100);
+      if (n < 1000) return terbilang(Math.floor(n / 100)) + ' Ratus ' + terbilang(n % 100);
+      if (n < 2000) return 'Seribu ' + terbilang(n - 1000);
+      if (n < 1000000) return terbilang(Math.floor(n / 1000)) + ' Ribu ' + terbilang(n % 1000);
+      if (n < 1000000000) return terbilang(Math.floor(n / 1000000)) + ' Juta ' + terbilang(n % 1000000);
+      if (n < 1000000000000) return terbilang(Math.floor(n / 1000000000)) + ' Miliar ' + terbilang(n % 1000000000);
+      return String(n);
+    }
 
-    const htmlKuitansi = `
-      <div class="kuitansi-sheet">
-        <div class="d-flex justify-content-between align-items-start border-bottom border-2 border-dark pb-2 mb-3">
-          <div>
-            <div class="fw-bold fs-5">${escapeHtml(s.nama_sekolah || 'NAMA MADRASAH / SEKOLAH')}</div>
-            <div class="small">${escapeHtml(s.alamat_sekolah || '')} ${s.kecamatan ? 'Kec. ' + escapeHtml(s.kecamatan) : ''} ${s.kabupaten ? 'Kab. ' + escapeHtml(s.kabupaten) : ''}</div>
-            <div class="small">NPSN: ${escapeHtml(s.npsn || '-')} | Tahun Anggaran: ${escapeHtml(s.tahun_anggaran || '')}</div>
-          </div>
-          <div class="text-end small">
-            <div><strong>No. Kuitansi:</strong> ${escapeHtml(k.No_Kuitansi || '-')}</div>
-            <div><strong>Kode Keg.:</strong> ${escapeHtml(k.Kode_Kegiatan || '-')}</div>
-            <div><strong>Tahap:</strong> ${escapeHtml(k.Tahap || '-')}</div>
-          </div>
-        </div>
-
-        <div class="text-center mb-3"><span class="kuitansi-title">KUITANSI</span></div>
-
-        <table class="w-100 mb-3" style="line-height: 1.8;">
-          <tr>
-            <td style="width:200px;">Sudah terima dari</td>
-            <td style="width:15px;">:</td>
-            <td>Bendahara BOS ${escapeHtml(s.nama_sekolah || '')}</td>
-          </tr>
-          <tr>
-            <td>Banyaknya Uang</td>
-            <td>:</td>
-            <td><div class="terbilang-box">${escapeHtml(terbilang(total))} Rupiah</div></td>
-          </tr>
-          <tr>
-            <td style="vertical-align:top;">Untuk Pembayaran</td>
-            <td style="vertical-align:top;">:</td>
-            <td>Belanja Kegiatan <strong>${escapeHtml(k.Nama_Kegiatan + labelStr)}</strong><br><small>${escapeHtml(uraianList)}</small></td>
-          </tr>
-          <tr>
-            <td class="pt-2">Jumlah Rp</td>
-            <td class="pt-2">:</td>
-            <td class="pt-2"><span class="border border-2 border-dark px-3 py-1 fw-bold fs-5">${formatRupiah(total)}</span></td>
-          </tr>
-        </table>
-
-        <div class="row text-center mt-4 pt-2" style="font-size: 0.92rem;">
-          <div class="col-4">
-            <div>Mengetahui / Menyetujui,</div>
-            <div>Kepala Sekolah/Madrasah</div>
-            <div style="height:60px;"></div>
-            <div class="fw-bold text-decoration-underline">${escapeHtml(s.nama_kepsek || '........................')}</div>
-            <div class="small">NIP. ${escapeHtml(s.nip_kepsek || '-')}</div>
-          </div>
-          <div class="col-4">
-            <div>Lunas dibayar tgl. ${formatTglIndo(k.Tanggal_Realisasi)}</div>
-            <div>Bendahara BOS</div>
-            <div style="height:60px;"></div>
-            <div class="fw-bold text-decoration-underline">${escapeHtml(s.nama_bendahara || '........................')}</div>
-            <div class="small">NIP. ${escapeHtml(s.nip_bendahara || '-')}</div>
-          </div>
-          <div class="col-4">
-            <div>${escapeHtml(s.kabupaten || '................')}, ${formatTglIndo(k.Tanggal_Nota)}</div>
-            <div>Yang Menerima,</div>
-            <div style="height:60px;"></div>
-            <div class="fw-bold text-decoration-underline">${escapeHtml(k.Penerima_Uang || '........................')}</div>
-          </div>
-        </div>
-      </div>
-    `;
-
-    const rowsNota = items.map((it, i) => `
-      <tr>
-        <td class="text-center">${i + 1}</td>
-        <td>${escapeHtml(it.Uraian_Belanja)}</td>
-        <td class="text-center">${it.Volume}</td>
-        <td class="text-center">${escapeHtml(it.Satuan)}</td>
-        <td class="text-end">${formatRupiah(it.Harga_Satuan)}</td>
-        <td class="text-end">${formatRupiah(it.Pajak)}</td>
-        <td class="text-end fw-semibold">${formatRupiah(it.Jumlah_Total)}</td>
-      </tr>
-    `).join('');
-
-    const htmlNota = `
-      <div class="nota-sheet">
-        <div class="d-flex justify-content-between align-items-start border-bottom border-2 border-dark pb-2 mb-3">
-          <div>
-            <div class="fw-bold fs-5 text-uppercase">${escapeHtml(k.Penerima_Uang || 'NAMA TOKO / PENYEDIA')}</div>
-            <div class="small text-muted">Nota Pembelian / Bukti Belanja</div>
-          </div>
-          <div class="text-end small">
-            <div><strong>Tanggal Nota:</strong> ${formatTglIndo(k.Tanggal_Nota)}</div>
-            <div><strong>No. Ref. Kuitansi:</strong> ${escapeHtml(k.No_Kuitansi || '-')}</div>
-            <div><strong>Tahap:</strong> ${escapeHtml(k.Tahap || '-')}</div>
-          </div>
-        </div>
-
-        <div class="d-flex justify-content-between align-items-end mb-2 small">
-          <div>
-            <div><strong>Kepada Yth:</strong> Bendahara BOS ${escapeHtml(s.nama_sekolah || '')}</div>
-            <div><strong>Kegiatan:</strong> ${escapeHtml(k.Kode_Kegiatan)} - ${escapeHtml(k.Nama_Kegiatan + labelStr)}</div>
-          </div>
-          <div class="fw-bold text-decoration-underline fs-6">NOTA BELANJA</div>
-        </div>
-
-        <table class="table table-sm table-bordered border-dark align-middle mb-3" style="font-size:0.88rem;">
-          <thead class="table-light border-dark">
-            <tr>
-              <th class="text-center" style="width:40px;">No</th>
-              <th>Uraian Barang / Belanja</th>
-              <th class="text-center" style="width:65px;">Vol</th>
-              <th class="text-center" style="width:80px;">Satuan</th>
-              <th class="text-end" style="width:115px;">Harga Satuan</th>
-              <th class="text-end" style="width:95px;">Pajak</th>
-              <th class="text-end" style="width:125px;">Jumlah</th>
-            </tr>
-          </thead>
-          <tbody>
-            ${rowsNota}
-          </tbody>
-          <tfoot>
-            <tr class="fw-bold table-light border-dark">
-              <td colspan="5" class="text-end">TOTAL</td>
-              <td class="text-end">${formatRupiah(totalPajak)}</td>
-              <td class="text-end fs-6">${formatRupiah(total)}</td>
-            </tr>
-          </tfoot>
-        </table>
-
-        <div class="small fst-italic mb-3">
-          <strong>Terbilang:</strong> ${escapeHtml(terbilang(total))} Rupiah
-        </div>
-
-        <div class="row text-center mt-4" style="font-size: 0.9rem;">
-          <div class="col-6">
-            <div>Tanda Terima,</div>
-            <div>Bendahara BOS</div>
-            <div style="height:55px;"></div>
-            <div class="fw-bold text-decoration-underline">${escapeHtml(s.nama_bendahara || '........................')}</div>
-            <div class="small">NIP. ${escapeHtml(s.nip_bendahara || '-')}</div>
-          </div>
-          <div class="col-6">
-            <div>${escapeHtml(s.kabupaten || '................')}, ${formatTglIndo(k.Tanggal_Nota)}</div>
-            <div>Hormat Kami / Toko,</div>
-            <div style="height:55px;"></div>
-            <div class="fw-bold text-decoration-underline">${escapeHtml(k.Penerima_Uang || '........................')}</div>
-          </div>
-        </div>
-      </div>
-    `;
-
-    if (mode === 'nota') return htmlNota;
-    if (mode === 'keduanya') return htmlKuitansi + htmlNota;
-    return htmlKuitansi;
-  }).join('');
-}
-
-// ================= TAB 4: SETTING =================
-function isiFormSetting() {
-  const s = STATE.setting || {};
-  ['nama_sekolah','npsn','tahun_anggaran','alamat_sekolah','kecamatan','kabupaten','provinsi',
-   'nama_kepsek','nip_kepsek','nama_bendahara','nip_bendahara']
-    .forEach(k => {
-      const el = document.getElementById('set_' + k);
-      if (el) el.value = s[k] || '';
-    });
-  if (s.nama_sekolah) {
-    document.getElementById('headerSubtitle').textContent = `${s.nama_sekolah} • TA ${s.tahun_anggaran || ''}`;
-  }
-}
-
-function simpanSetting() {
-  const obj = {};
-  ['nama_sekolah','npsn','tahun_anggaran','alamat_sekolah','kecamatan','kabupaten','provinsi',
-   'nama_kepsek','nip_kepsek','nama_bendahara','nip_bendahara']
-    .forEach(k => {
-      const el = document.getElementById('set_' + k);
-      obj[k] = el ? el.value.trim() : '';
-    });
-
-  showLoading('Menyimpan pengaturan...');
-  callBackend('simpanSettingBos', [obj])
-    .then(res => {
-      hideLoading();
-      if (!res || !res.success) {
-        showAlert(res ? res.message : 'Gagal menyimpan pengaturan.', 'danger');
-        return;
-      }
-      STATE.setting = (res.data && res.data.setting) ? res.data.setting : obj;
-      isiFormSetting();
-      renderCetak();
-      showAlert(res.message || 'Pengaturan berhasil disimpan!');
-    })
-    .catch(err => {
-      hideLoading();
-      showAlert(err && err.message ? err.message : String(err), 'danger');
-    });
-}
-
-// ================= TAB 5: SALIN PROMPT =================
-function salinPromptCsv() {
-  const ta = document.getElementById('textareaPromptCsv');
-  if (!ta) return;
-  ta.select();
-  ta.setSelectionRange(0, 99999);
-  if (navigator.clipboard && navigator.clipboard.writeText) {
-    navigator.clipboard.writeText(ta.value)
-      .then(() => showAlert('Prompt berhasil disalin! Silakan tempel (Ctrl+V) di Gemini bersama file PDF eRKAM.'))
-      .catch(() => {
-        document.execCommand('copy');
-        showAlert('Prompt berhasil disalin! Silakan tempel (Ctrl+V) di Gemini bersama file PDF eRKAM.');
-      });
-  } else {
-    document.execCommand('copy');
-    showAlert('Prompt berhasil disalin! Silakan tempel (Ctrl+V) di Gemini bersama file PDF eRKAM.');
-  }
-}
-</script>
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+  </script>
 </body>
 </html>

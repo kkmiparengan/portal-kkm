@@ -261,19 +261,80 @@
       <div class="bg-white rounded-xl p-5 shadow-sm border border-slate-200 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h3 class="text-sm font-bold text-slate-800">Prompt Konversi Kaldik untuk Gemini (Auto-Download CSV)</h3>
-            <p class="text-xs text-slate-500">Salin prompt berikut untuk mengekstrak SK Kaldik mentah menjadi CSV siap unggah.</p>
+            <h3 class="text-sm font-bold text-slate-800">Prompt Konversi Kaldik untuk Gemini (Auto-CSV)</h3>
+            <p class="text-xs text-slate-500">Salin prompt berikut, buka Gemini di tab baru, lampirkan SK/PDF Kaldik Anda, lalu salin atau unduh hasilnya.</p>
           </div>
           <div class="flex flex-wrap gap-2">
             <button type="button" onclick="bukaGeminiDenganPrompt()" id="btnOpenGemini" class="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition">Buka Gemini (Auto-Salin Prompt)</button>
             <button type="button" onclick="salinPromptAi()" id="btnCopyPrompt" class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">Salin Prompt Lengkap</button>
           </div>
         </div>
-        <textarea id="boxPromptAi" readonly rows="12" class="w-full rounded-xl border border-slate-300 bg-slate-900 text-emerald-300 font-mono text-xs p-4 leading-relaxed">Tolong ekstrak seluruh jadwal kegiatan, awal masuk, efektif fakultatif, rentang ASAS/UM, penyerahan rapor, dan hari libur dari dokumen Kaldik terlampir ke file .CSV (UTF-8) dengan header: Tanggal Mulai,Tanggal Selesai,Kegiatan,Kategori,Semester (format YYYY-MM-DD).</textarea>
+        <textarea id="boxPromptAi" readonly rows="10" class="w-full rounded-xl border border-slate-300 bg-slate-900 text-emerald-300 font-mono text-xs p-4 leading-relaxed">Tolong ekstrak seluruh jadwal kegiatan, awal masuk, efektif fakultatif, rentang ASAS/UM, penyerahan rapor, dan hari libur dari dokumen Kaldik terlampir ke dalam format CSV (UTF-8) siap salin maupun file .csv dengan header PERSIS seperti ini:
+Tanggal Mulai,Tanggal Selesai,Kegiatan,Kategori,Semester
+
+Aturan format:
+- Format tanggal wajib YYYY-MM-DD (contoh: 2026-07-13).
+- Jika kegiatan hanya 1 hari, isi Tanggal Selesai sama dengan Tanggal Mulai.
+- Kolom Kategori gunakan istilah yang rapi (contoh: Libur Umum, Libur Semester, Efektif Fakultatif, ASAS/Ujian, Rapor, Kegiatan Madrasah).
+- Kolom Semester isi dengan: Ganjil atau Genap.
+- Jangan menambahkan teks penjelasan lain di dalam blok CSV agar bisa langsung ditempel ke aplikasi.</textarea>
       </div>
     </section>
 
     <section id="tab-upload" class="tab-panel hidden space-y-5">
+      <!-- Kartu Impor Interaktif (Gemini + Paste CSV + Upload File) -->
+      <div class="bg-white rounded-xl p-5 shadow-sm border border-sky-200 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
+          <div>
+            <h2 class="text-base font-bold text-slate-800">Impor Data Kaldik dari Gemini (.CSV / .XLSX)</h2>
+            <p class="text-xs text-slate-500">Pilih cara yang paling mudah: <b>Tempel teks CSV langsung</b> atau <b>Unggah file</b>. Format backend tetap aman &amp; sinkron dengan Absensi.</p>
+          </div>
+          <button type="button" onclick="bukaGeminiDenganPrompt()" class="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition">
+            &#10024; Buka Gemini (Auto-Salin Prompt)
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
+          <div class="md:col-span-2">
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Mode Import (Pilih dengan hati-hati)</label>
+            <select id="fModeImport" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white font-medium text-slate-700">
+              <option value="append">Tambahkan ke agenda yang ada (Aman, tidak menghapus data lama)</option>
+              <option value="replace">Ganti semua agenda (Hapus data lama, ganti dengan yang baru)</option>
+            </select>
+          </div>
+          <div class="text-xs text-slate-500 bg-sky-50 border border-sky-100 rounded-lg px-3 py-2">
+            Header wajib: <code class="font-mono text-sky-800 font-semibold">Tanggal Mulai,Tanggal Selesai,Kegiatan,Kategori,Semester</code>
+          </div>
+        </div>
+
+        <!-- Opsi A: Paste CSV Langsung -->
+        <div class="bg-slate-50 rounded-xl p-4 border border-slate-200 space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <label for="fPasteCsv" class="text-xs font-bold text-slate-700">Opsi A: Tempel (Paste) Teks CSV dari Gemini (Lebih Cepat)</label>
+            <button type="button" onclick="el('fPasteCsv').value=''" class="text-xs text-slate-400 hover:text-rose-600">Bersihkan</button>
+          </div>
+          <textarea id="fPasteCsv" rows="5" placeholder="Tanggal Mulai,Tanggal Selesai,Kegiatan,Kategori,Semester&#10;2026-07-13,2026-07-15,MATSAMA,Kegiatan Madrasah,Ganjil&#10;2026-08-17,2026-08-17,Hari Kemerdekaan RI,Libur Umum,Ganjil" class="w-full rounded-lg border border-slate-300 bg-white p-3 font-mono text-xs text-slate-700 focus:ring-2 focus:ring-sky-500 outline-none"></textarea>
+          <div class="flex justify-end">
+            <button type="button" id="btnPasteKaldik" onclick="importDariPasteCsv()" class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition">
+              Impor Teks CSV Sekarang
+            </button>
+          </div>
+        </div>
+
+        <!-- Opsi B: Upload File CSV/XLSX -->
+        <div class="bg-slate-50 rounded-xl p-4 border border-slate-200 flex flex-col md:flex-row md:items-end gap-3">
+          <div class="flex-1">
+            <label class="block text-xs font-bold text-slate-700 mb-1">Opsi B: Unggah File Kaldik (.csv / .xlsx)</label>
+            <input id="fFileKaldik" type="file" accept=".csv,.xlsx" class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm bg-white" />
+          </div>
+          <div>
+            <button type="button" id="btnUploadKaldik" onclick="uploadFileKaldik()" class="w-full md:w-auto px-5 py-2 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold shadow-sm transition">
+              Unggah &amp; Impor File
+            </button>
+          </div>
+        </div>
+      </div>
+
       <div class="bg-white rounded-xl p-5 shadow-sm border border-emerald-200 space-y-4">
         <h2 class="text-base font-bold text-slate-800">Pengaturan Libur Mingguan &amp; Sistem Hari Kerja Lembaga</h2>
         <select id="fHariLiburRutin" onchange="simpanPengaturanLokal(true);renderMonthlyPreview();renderTabelRekapTahunan();renderDoc();" class="w-full md:w-1/2 rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white font-semibold text-emerald-800">
@@ -433,6 +494,61 @@ Keputusan Kepala Kanwil Kementerian Agama Provinsi setempat tentang Kalender Pen
       setTimeout(() => t.classList.add('hidden'), 4000);
     }
 
+    function kirimCsvKeBackend(base64, fileName, btn, labelNormal) {
+      const mode = val('fModeImport') || 'append';
+      const tp = val('fTapel') || '2026/2027';
+      if (btn) { btn.disabled = true; btn.textContent = 'Mengimpor...'; }
+
+      callBackend('importKaldikExcel', [base64, fileName, mode, tp])
+        .then(res => {
+          if (btn) { btn.disabled = false; btn.textContent = labelNormal; }
+          if (res && res.ok) {
+            showToast(res.message || 'Berhasil mengimpor Kaldik.');
+            if (el('fFileKaldik')) el('fFileKaldik').value = '';
+            if (el('fPasteCsv')) el('fPasteCsv').value = '';
+            loadData();
+          } else {
+            showToast((res && res.message) || 'Gagal mengimpor data.', true);
+          }
+        })
+        .catch(err => {
+          if (btn) { btn.disabled = false; btn.textContent = labelNormal; }
+          showToast(err && err.message ? err.message : 'Terjadi kesalahan saat mengimpor.', true);
+        });
+    }
+
+    function importDariPasteCsv() {
+      let raw = (el('fPasteCsv')?.value || '').trim();
+      if (!raw) {
+        return showToast('Tempel (paste) teks CSV dari Gemini terlebih dahulu.', true);
+      }
+      // Bersihkan blok markdown ```csv ... ``` jika ikut tersalin
+      raw = raw.replace(/^```(?:csv)?\s*/i, '').replace(/\s*```$/i, '').trim();
+      // Ubah ke Base64 UTF-8 aman
+      const bytes = new TextEncoder().encode(raw);
+      let binary = '';
+      bytes.forEach(b => binary += String.fromCharCode(b));
+      const base64 = btoa(binary);
+      kirimCsvKeBackend(base64, 'paste_kaldik_gemini.csv', el('btnPasteKaldik'), 'Impor Teks CSV Sekarang');
+    }
+
+    function uploadFileKaldik() {
+      const fileInput = el('fFileKaldik');
+      const file = fileInput && fileInput.files && fileInput.files[0];
+      if (!file) {
+        return showToast('Pilih file .CSV atau .XLSX terlebih dahulu.', true);
+      }
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        const base64 = String(e.target.result || '').split(',')[1] || '';
+        kirimCsvKeBackend(base64, file.name, el('btnUploadKaldik'), 'Unggah & Impor File');
+      };
+      reader.onerror = function () {
+        showToast('Gagal membaca file.', true);
+      };
+      reader.readAsDataURL(file);
+    }
+
     function getLiburMingguan() {
       const raw = val('fHariLiburRutin') || '0';
       return raw.split(',').map(Number).filter(n => !isNaN(n));
@@ -510,7 +626,7 @@ Keputusan Kepala Kanwil Kementerian Agama Provinsi setempat tentang Kalender Pen
     function salinPromptAi() {
       const ta = el('boxPromptAi');
       navigator.clipboard?.writeText(ta.value).catch(() => { ta.select(); document.execCommand('copy'); });
-      showToast('Prompt disalin!');
+      showToast('Prompt disalin! Tempel di tab Gemini.');
     }
 
     function bukaGeminiDenganPrompt() {

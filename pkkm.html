@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PKKM — Penilaian Kinerja Kepala Madrasah</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="js/api.js"></script>
+  <style>
+    .paper-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 20px;
+      padding-bottom: 40px;
+    }
+    .paper-f4 {
+      width: 215mm;
+      min-height: 330mm;
+      background: #fff;
+      padding: 15mm 18mm;
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.12);
+      font-family: "Times New Roman", Times, serif;
+      color: #000;
+      font-size: 11pt;
+      line-height: 1.45;
+      box-sizing: border-box;
+    }
+    .kop {
+      display: flex;
+      align-items: center;
+      border-bottom: 3px double #000;
+      padding-bottom: 6px;
+      margin-bottom: 12px;
+      text-align: center;
+      gap: 12px;
+    }
+    .kop img {
+      width: 60px;
+      height: 60px;
+      object-fit: contain;
+      flex-shrink: 0;
+    }
+    .kop-text { flex: 1; line-height: 1.25; }
+    .kop-text .yayasan { font-size: 10pt; font-weight: bold; text-transform: uppercase; }
+    .kop-text .madrasah { font-size: 13.5pt; font-weight: bold; text-transform: uppercase; }
+    .kop-text .info { font-size: 8.5pt; }
+    .doc-title {
+      text-align: center;
+      font-weight: bold;
+      margin: 10px 0 14px;
+      line-height: 1.35;
+    }
+    table.doc-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 8px;
+      font-size: 10pt;
+    }
+    table.doc-table th, table.doc-table td {
+      border: 1px solid #000;
+      padding: 5px 7px;
+      vertical-align: top;
+    }
+    table.doc-table th {
+      background: #f1f5f9;
+      font-weight: bold;
+      text-align: center;
+    }
+    .ttd-row {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 22px;
+    }
+    .ttd-box {
+      width: 230px;
+      font-size: 10.5pt;
+      line-height: 1.35;
+      text-align: left;
+    }
+    .ttd-space { height: 50px; }
+
+    /* Bagan Struktur Organisasi sederhana siap cetak */
+    .org-box {
+      border: 1.5px solid #065f46;
+      background: #ecfdf5;
+      border-radius: 6px;
+      padding: 6px 10px;
+      text-align: center;
+      min-width: 165px;
+      font-size: 9.5pt;
+    }
+    .org-box .jabatan {
+      font-weight: bold;
+      color: #065f46;
+      font-size: 8.5pt;
+      text-transform: uppercase;
+      border-bottom: 1px solid #a7f3d0;
+      padding-bottom: 2px;
+      margin-bottom: 3px;
+    }
+
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #fff !important; }
+      .paper-wrap { gap: 0; padding: 0; }
+      .paper-f4 {
+        width: auto;
+        min-height: auto;
+        box-shadow: none;
+        padding: 0;
+        margin: 0;
+      }
+      @page {
+        size: 215mm 330mm portrait;
+        margin: 10mm;
+      }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen">
+
+  <!-- Header -->
+  <header class="bg-emerald-700 text-white shadow-md no-print sticky top-0 z-40">
+    <div class="max-w-7xl mx-auto px-4 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div>
+        <h1 class="text-xl font-bold tracking-tight">PKKM — Penilaian Kinerja Kepala Madrasah</h1>
+        <p id="hdrSub" class="text-emerald-100 text-sm">Memuat profil madrasah...</p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <button type="button" onclick="navigatePage('beranda')" class="px-3 py-1.5 rounded-lg bg-emerald-800 hover:bg-emerald-900 text-sm font-medium transition">&larr; Beranda</button>
+        <button type="button" onclick="loadData()" class="px-3 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-sm font-medium transition">Muat Ulang</button>
+        <button type="button" id="btnSimpanHeader" onclick="simpanAktif()" class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-sm font-bold shadow-sm transition">Simpan ke Sheet</button>
+        <button type="button" onclick="window.print()" class="px-3 py-1.5 rounded-lg bg-white text-emerald-800 hover:bg-emerald-50 text-sm font-bold transition">Cetak / PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <div id="toast" class="fixed bottom-4 right-4 z-50 hidden px-4 py-3 rounded-lg shadow-lg text-sm font-medium text-white no-print"></div>
+
+  <main class="max-w-7xl mx-auto px-4 py-6 no-print">
+    <!-- Filter Tahun Penilaian -->
+    <div class="flex flex-wrap items-center justify-between gap-3 mb-4 bg-white p-3 rounded-xl border border-slate-200 shadow-sm">
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="text-xs font-bold text-slate-600 uppercase">Tahun Penilaian:</span>
+        <input id="fTahun" type="text" value="2026" class="w-24 rounded-lg border border-slate-300 px-2.5 py-1 text-sm font-semibold text-emerald-800" onchange="loadData()" />
+      </div>
+      <div class="text-xs text-slate-500">
+        Progres Kesiapan Total: <span id="badgeProgres" class="font-bold text-emerald-700">0%</span>
+      </div>
+    </div>
+
+    <!-- 4 Tab Utama -->
+    <div class="flex flex-wrap gap-2 border-b border-slate-200 pb-3 mb-5">
+      <button data-tab="ceklis" onclick="switchTab('ceklis')" class="tab-btn px-4 py-2 rounded-lg text-sm font-semibold bg-emerald-600 text-white">1. Ceklis Instrumen</button>
+      <button data-tab="pengembangan" onclick="switchTab('pengembangan')" class="tab-btn px-4 py-2 rounded-lg text-sm font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-100">2. Pengembangan Madrasah</button>
+      <button data-tab="manajerial" onclick="switchTab('manajerial')" class="tab-btn px-4 py-2 rounded-lg text-sm font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-100">3. Tugas Manajerial</button>
+      <button data-tab="kewirausahaan" onclick="switchTab('kewirausahaan')" class="tab-btn px-4 py-2 rounded-lg text-sm font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-100">4. Kewirausahaan &amp; Supervisi</button>
+    </div>
+
+    <!-- Loading -->
+    <div id="loadingBox" class="bg-white rounded-xl p-8 text-center shadow-sm border border-slate-200 mb-5">
+      <div id="loadingSpinner" class="inline-block w-7 h-7 border-4 border-emerald-200 border-t-emerald-600 rounded-full animate-spin mb-2"></div>
+      <p id="loadingText" class="text-sm text-slate-500">Memuat data PKKM...</p>
+      <button id="btnRetry" onclick="loadData()" class="hidden mt-4 px-4 py-2 rounded-lg bg-emerald-600 text-white text-sm font-semibold hover:bg-emerald-700">Coba Lagi</button>
+    </div>
+
+    <!-- TAB 1: CEKLIS INSTRUMEN -->
+    <section id="tab-ceklis" class="tab-panel hidden space-y-5">
+      <div id="summaryCards" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
+
+      <div class="bg-white rounded-xl p-5 shadow-sm border border-slate-200 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-bold text-slate-800">Daftar Ceklis Instrumen PKKM</h2>
+            <p class="text-xs text-slate-500">Centang status dokumen yang sudah siap, tempel link Drive bukti fisik, atau klik <b>Buka</b> untuk mengedit dokumen.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="filterKomponen" onchange="renderCeklis()" class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs bg-white">
+              <option value="">Semua Komponen</option>
+              <option value="Pengembangan">Pengembangan Madrasah</option>
+              <option value="Manajerial">Tugas Manajerial</option>
+              <option value="Kewirausahaan">Kewirausahaan</option>
+              <option value="Supervisi">Supervisi</option>
+            </select>
+            <button type="button" onclick="simpanCeklis()" class="px-4 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm">Simpan Ceklis</button>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-100 text-slate-600 uppercase">
+                <th class="p-2 border-b w-14">Kode</th>
+                <th class="p-2 border-b w-36">Komponen</th>
+                <th class="p-2 border-b">Bukti Fisik / Instrumen</th>
+                <th class="p-2 border-b w-28 text-center">Status</th>
+                <th class="p-2 border-b w-56">Link Google Drive (Opsional)</th>
+                <th class="p-2 border-b w-24 text-center">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="bodyCeklis" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: PENGEMBANGAN MADRASAH -->
+    <section id="tab-pengembangan" class="tab-panel hidden space-y-4">
+      <div class="flex flex-wrap gap-2 bg-slate-100 p-2 rounded-xl">
+        <button data-sub="struktur" onclick="switchSubTab('pengembangan','struktur')" class="sub-btn-pengembangan px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-700 text-white">Struktur Organisasi</button>
+        <button data-sub="rkm" onclick="switchSubTab('pengembangan','rkm')" class="sub-btn-pengembangan px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-600 border border-slate-200">RKM / RKJM</button>
+        <button data-sub="kosp" onclick="switchSubTab('pengembangan','kosp')" class="sub-btn-pengembangan px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-600 border border-slate-200">Kurikulum / KOSP</button>
+        <button data-sub="mou" onclick="switchSubTab('pengembangan','mou')" class="sub-btn-pengembangan px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-600 border border-slate-200">Kerja Sama / MoU</button>
+      </div>
+
+      <!-- Sub-tab: Struktur Organisasi -->
+      <div id="sub-pengembangan-struktur" class="sub-panel-pengembangan bg-white rounded-xl p-5 shadow-sm border border-slate-200 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-bold text-slate-800">Struktur Organisasi Madrasah</h2>
+            <p class="text-xs text-slate-500">Isi daftar jabatan manual atau tarik otomatis dari sheet <b>Profil_Madrasah</b> &amp; <b>Input_Data_Guru</b>.</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="autoIsiStrukturDariProfilDanGuru()" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold">&#9889; Tarik dari Data Guru</button>
+            <button type="button" onclick="tambahBarisStruktur()" class="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold">+ Tambah Jabatan</button>
+            <button type="button" onclick="simpanDokumen('struktur')" class="px-4 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">Simpan Struktur</button>
+          </div>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-100 text-slate-600">
+                <th class="p-2 border-b w-48">Jabatan</th>
+                <th class="p-2 border-b">Nama Pejabat</th>
+                <th class="p-2 border-b w-40">Level / Kelompok</th>
+                <th class="p-2 border-b w-16 text-center">Hapus</th>
+              </tr>
+            </thead>
+            <tbody id="bodyStruktur" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Sub-tab: RKM -->
+      <div id="sub-pengembangan-rkm" class="sub-panel-pengembangan hidden bg-white rounded-xl p-5 shadow-sm border border-slate-200 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-bold text-slate-800">Rencana Kerja Madrasah (RKM)</h2>
+            <p class="text-xs text-slate-500">Susun program kerja, sasaran, sumber dana, dan penanggung jawab.</p>
+          </div>
+          <div class="flex gap-2">
+            <button type="button" onclick="tambahBarisRkm()" class="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold">+ Tambah Program</button>
+            <button type="button" onclick="simpanDokumen('rkm')" class="px-4 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">Simpan RKM</button>
+          </div>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-100 text-slate-600">
+                <th class="p-2 border-b w-36">Bidang</th>
+                <th class="p-2 border-b">Program / Kegiatan</th>
+                <th class="p-2 border-b w-40">Sasaran / Target</th>
+                <th class="p-2 border-b w-28">Sumber Dana</th>
+                <th class="p-2 border-b w-28">PJ</th>
+                <th class="p-2 border-b w-14 text-center">Hapus</th>
+              </tr>
+            </thead>
+            <tbody id="bodyRkm" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Sub-tab: KOSP -->
+      <div id="sub-pengembangan-kosp" class="sub-panel-pengembangan hidden bg-white rounded-xl p-5 shadow-sm border border-slate-200 space-y-3">
+        <div class="flex flex-wrap justify-between items-center gap-2">
+          <h2 class="text-base font-bold text-slate-800">Catatan / Link Dokumen Kurikulum (KOSP)</h2>
+          <div class="flex gap-2">
+            <button type="button" onclick="autoIsiVisiMisiKosp()" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold">&#9889; Tarik Visi-Misi Profil</button>
+            <button type="button" onclick="simpanDokumen('kosp')" class="px-4 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">Simpan</button>
+          </div>
+        </div>
+        <textarea id="txtKosp" oninput="renderDoc()" rows="6" placeholder="Ringkasan visi-misi, struktur kurikulum, atau catatan bukti fisik KOSP..." class="w-full rounded-lg border border-slate-300 p-3 text-sm"></textarea>
+      </div>
+
+      <!-- Sub-tab: MoU -->
+      <div id="sub-pengembangan-mou" class="sub-panel-pengembangan hidden bg-white rounded-xl p-5 shadow-sm border border-slate-200 space-y-3">
+        <div class="flex justify-between items-center">
+          <h2 class="text-base font-bold text-slate-800">Daftar Kerja Sama / MoU Madrasah</h2>
+          <button type="button" onclick="simpanDokumen('mou')" class="px-4 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">Simpan</button>
+        </div>
+        <textarea id="txtMou" oninput="renderDoc()" rows="6" placeholder="Daftar instansi mitra, nomor MoU, dan ruang lingkup kerja sama (1 baris = 1 mitra)..." class="w-full rounded-lg border border-slate-300 p-3 text-sm"></textarea>
+      </div>
+    </section>
+
+    <!-- TAB 3: TUGAS MANAJERIAL -->
+    <section id="tab-manajerial" class="tab-panel hidden space-y-4">
+      <div class="flex flex-wrap gap-2 bg-slate-100 p-2 rounded-xl">
+        <button data-sub="proker" onclick="switchSubTab('manajerial','proker')" class="sub-btn-manajerial px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-700 text-white">Proker &amp; Kaldik</button>
+        <button data-sub="sarpras" onclick="switchSubTab('manajerial','sarpras')" class="sub-btn-manajerial px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-600 border border-slate-200">Sarpras</button>
+        <button data-sub="keuangan" onclick="switchSubTab('manajerial','keuangan')" class="sub-btn-manajerial px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-600 border border-slate-200">Keuangan / BOS</button>
+        <button data-sub="gtk" onclick="switchSubTab('manajerial','gtk')" class="sub-btn-manajerial px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-600 border border-slate-200">SK &amp; GTK</button>
+      </div>
+
+      <div id="sub-manajerial-proker" class="sub-panel-manajerial bg-white rounded-xl p-5 shadow-sm border border-slate-200 space-y-3">
+        <h2 class="text-base font-bold text-slate-800">Program Kerja &amp; Kalender Pendidikan</h2>
+        <p class="text-xs text-slate-500">Bukti fisik Proker Kamad &amp; Kaldik bisa langsung dibuka dari modul yang sudah ada:</p>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" onclick="navigatePage('kaldik')" class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">Buka Modul Kaldik &rarr;</button>
+          <button type="button" onclick="navigatePage('proker')" class="px-4 py-2 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold">Buka Modul Proker Kamad &rarr;</button>
+        </div>
+        <textarea id="txtProker" oninput="renderDoc()" rows="4" placeholder="Catatan tambahan bukti fisik Proker & Kaldik..." class="w-full rounded-lg border border-slate-300 p-3 text-sm"></textarea>
+        <button type="button" onclick="simpanDokumen('proker')" class="px-4 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-bold">Simpan Catatan</button>
+      </div>
+
+      <div id="sub-manajerial-sarpras" class="sub-panel-manajerial hidden bg-white rounded-xl p-5 shadow-sm border border-slate-200 space-y-3">
+        <div class="flex justify-between items-center">
+          <h2 class="text-base font-bold text-slate-800">Pengelolaan Sarana &amp; Prasarana (Sarpras)</h2>
+          <button type="button" onclick="simpanDokumen('sarpras')" class="px-4 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-bold">Simpan</button>
+        </div>
+        <textarea id="txtSarpras" oninput="renderDoc()" rows="6" placeholder="Ringkasan inventaris ruang, buku, alat peraga, dan kondisi sarpras..." class="w-full rounded-lg border border-slate-300 p-3 text-sm"></textarea>
+      </div>
+
+      <div id="sub-manajerial-keuangan" class="sub-panel-manajerial hidden bg-white rounded-xl p-5 shadow-sm border border-slate-200 space-y-3">
+        <div class="flex flex-wrap justify-between items-center gap-2">
+          <div>
+            <h2 class="text-base font-bold text-slate-800">Pengelolaan Keuangan / BOS</h2>
+            <p class="text-xs text-slate-500">Tarik rekap otomatis dari sheet <b>Master_Belanja_BOS</b>.</p>
+          </div>
+          <div class="flex gap-2">
+            <button type="button" onclick="autoIsiRingkasanBos()" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold">&#9889; Tarik Rekap BOS</button>
+            <button type="button" onclick="simpanDokumen('keuangan')" class="px-4 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">Simpan</button>
+          </div>
+        </div>
+        <textarea id="txtKeuangan" oninput="renderDoc()" rows="6" placeholder="Ringkasan RKAM, laporan BOS, dan dokumen pendukung keuangan..." class="w-full rounded-lg border border-slate-300 p-3 text-sm"></textarea>
+      </div>
+
+      <div id="sub-manajerial-gtk" class="sub-panel-manajerial hidden bg-white rounded-xl p-5 shadow-sm border border-slate-200 space-y-3">
+        <div class="flex flex-wrap justify-between items-center gap-2">
+          <h2 class="text-base font-bold text-slate-800">Pengelolaan Guru &amp; Tenaga Kependidikan (SK &amp; GTK)</h2>
+          <div class="flex gap-2">
+            <button type="button" onclick="navigatePage('sk_pembagian_tugas')" class="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold">Buka SK Pembagian Tugas &rarr;</button>
+            <button type="button" onclick="simpanDokumen('gtk')" class="px-4 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-bold">Simpan</button>
+          </div>
+        </div>
+        <textarea id="txtGtk" oninput="renderDoc()" rows="6" placeholder="Catatan SK Pembagian Tugas, daftar GTK, dan pembinaan..." class="w-full rounded-lg border border-slate-300 p-3 text-sm"></textarea>
+      </div>
+    </section>
+
+    <!-- TAB 4: KEWIRAUSAHAAN & SUPERVISI -->
+    <section id="tab-kewirausahaan" class="tab-panel hidden space-y-4">
+      <div class="flex flex-wrap gap-2 bg-slate-100 p-2 rounded-xl">
+        <button data-sub="kwu" onclick="switchSubTab('kewirausahaan','kwu')" class="sub-btn-kewirausahaan px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-700 text-white">Program Kewirausahaan</button>
+        <button data-sub="supervisi" onclick="switchSubTab('kewirausahaan','supervisi')" class="sub-btn-kewirausahaan px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-600 border border-slate-200">Jadwal &amp; Instrumen Supervisi</button>
+        <button data-sub="tindaklanjut" onclick="switchSubTab('kewirausahaan','tindaklanjut')" class="sub-btn-kewirausahaan px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-600 border border-slate-200">Tindak Lanjut Supervisi</button>
+      </div>
+
+      <div id="sub-kewirausahaan-kwu" class="sub-panel-kewirausahaan bg-white rounded-xl p-5 shadow-sm border border-slate-200 space-y-3">
+        <div class="flex justify-between items-center">
+          <h2 class="text-base font-bold text-slate-800">Program Kewirausahaan &amp; Inovasi Madrasah</h2>
+          <button type="button" onclick="simpanDokumen('kwu')" class="px-4 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-bold">Simpan</button>
+        </div>
+        <textarea id="txtKwu" oninput="renderDoc()" rows="6" placeholder="Deskripsi program inovasi, koperasi/unit usaha, atau pengembangan minat bakat..." class="w-full rounded-lg border border-slate-300 p-3 text-sm"></textarea>
+      </div>
+
+      <div id="sub-kewirausahaan-supervisi" class="sub-panel-kewirausahaan hidden bg-white rounded-xl p-5 shadow-sm border border-slate-200 space-y-3">
+        <div class="flex flex-wrap justify-between items-center gap-2">
+          <h2 class="text-base font-bold text-slate-800">Jadwal &amp; Instrumen Supervisi</h2>
+          <div class="flex gap-2">
+            <button type="button" onclick="navigatePage('supervisi')" class="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold">Buka Modul Supervisi &rarr;</button>
+            <button type="button" onclick="simpanDokumen('supervisi')" class="px-4 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-bold">Simpan</button>
+          </div>
+        </div>
+        <textarea id="txtSupervisi" oninput="renderDoc()" rows="6" placeholder="Jadwal pelaksanaan supervisi akademik & tendik..." class="w-full rounded-lg border border-slate-300 p-3 text-sm"></textarea>
+      </div>
+
+      <div id="sub-kewirausahaan-tindaklanjut" class="sub-panel-kewirausahaan hidden bg-white rounded-xl p-5 shadow-sm border border-slate-200 space-y-3">
+        <div class="flex flex-wrap justify-between items-center gap-2">
+          <div>
+            <h2 class="text-base font-bold text-slate-800">Laporan &amp; Tindak Lanjut Supervisi</h2>
+            <p class="text-xs text-slate-500">Tarik rekap otomatis dari sheet <b>Data_Supervisi</b>.</p>
+          </div>
+          <div class="flex gap-2">
+            <button type="button" onclick="autoIsiRingkasanSupervisi()" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold">&#9889; Tarik Rekap Supervisi</button>
+            <button type="button" onclick="simpanDokumen('tindaklanjut')" class="px-4 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">Simpan</button>
+          </div>
+        </div>
+        <textarea id="txtTindaklanjut" oninput="renderDoc()" rows="6" placeholder="Catatan hasil, umpan balik, dan rencana tindak lanjut supervisi..." class="w-full rounded-lg border border-slate-300 p-3 text-sm"></textarea>
+      </div>
+    </section>
+  </main>
+
+  <div class="no-print text-center text-xs font-semibold text-slate-500 uppercase tracking-wider mb-3">
+    Pratinjau Dokumen Siap Cetak
+  </div>
+  <div id="paperWrap" class="paper-wrap overflow-x-auto px-2"></div>
+
+  <script>
+    wajibLogin();
+
+    function navigatePage(pageKey) {
+      if (!pageKey || pageKey === 'beranda' || pageKey === 'index') window.location.href = 'index.html';
+      else window.location.href = pageKey + '.html';
+    }
+
+    function el(id) { return document.getElementById(id); }
+    function val(id) { return el(id) ? String(el(id).value || '').trim() : ''; }
+    function esc(str) {
+      return String(str == null ? '' : str)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+
+    function showToast(msg, isError) {
+      const t = el('toast');
+      t.textContent = msg;
+      t.className = 'fixed bottom-4 right-4 z-50 px-4 py-3 rounded-lg shadow-lg text-sm font-medium text-white no-print ' + (isError ? 'bg-rose-600' : 'bg-emerald-600');
+      t.classList.remove('hidden');
+      setTimeout(() => t.classList.add('hidden'), 3800);
+    }
+
+    const DEFAULT_CEKLIS = [
+      { kode: '1.1', komponen: 'Pengembangan', judul: 'Struktur Organisasi Madrasah & SK', tab: 'pengembangan', sub: 'struktur', status: 'Belum', link: '' },
+      { kode: '1.2', komponen: 'Pengembangan', judul: 'Rencana Kerja Madrasah (RKM / RKJM)', tab: 'pengembangan', sub: 'rkm', status: 'Belum', link: '' },
+      { kode: '1.3', komponen: 'Pengembangan', judul: 'Dokumen Kurikulum Madrasah (KOSP)', tab: 'pengembangan', sub: 'kosp', status: 'Belum', link: '' },
+      { kode: '1.4', komponen: 'Pengembangan', judul: 'Dokumen Kerja Sama / MoU', tab: 'pengembangan', sub: 'mou', status: 'Belum', link: '' },
+      { kode: '2.1', komponen: 'Manajerial', judul: 'Program Kerja & Kalender Pendidikan', tab: 'manajerial', sub: 'proker', status: 'Belum', link: '' },
+      { kode: '2.2', komponen: 'Manajerial', judul: 'Pengelolaan Sarana & Prasarana', tab: 'manajerial', sub: 'sarpras', status: 'Belum', link: '' },
+      { kode: '2.3', komponen: 'Manajerial', judul: 'Pengelolaan Keuangan / BOS & RKAM', tab: 'manajerial', sub: 'keuangan', status: 'Belum', link: '' },
+      { kode: '2.4', komponen: 'Manajerial', judul: 'Pengelolaan GTK & SK Pembagian Tugas', tab: 'manajerial', sub: 'gtk', status: 'Belum', link: '' },
+      { kode: '3.1', komponen: 'Kewirausahaan', judul: 'Program Kewirausahaan & Inovasi', tab: 'kewirausahaan', sub: 'kwu', status: 'Belum', link: '' },
+      { kode: '4.1', komponen: 'Supervisi', judul: 'Jadwal & Instrumen Supervisi', tab: 'kewirausahaan', sub: 'supervisi', status: 'Belum', link: '' },
+      { kode: '4.2', komponen: 'Supervisi', judul: 'Laporan & Tindak Lanjut Supervisi', tab: 'kewirausahaan', sub: 'tindaklanjut', status: 'Belum', link: '' }
+    ];
+
+    const DEFAULT_STRUKTUR = [
+      { jabatan: 'Ketua Yayasan / Komite', nama: '', level: 'Pimpinan' },
+      { jabatan: 'Kepala Madrasah', nama: '', level: 'Pimpinan' },
+      { jabatan: 'Waka Kurikulum', nama: '', level: 'Koordinator' },
+      { jabatan: 'Waka Kesiswaan', nama: '', level: 'Koordinator' },
+      { jabatan: 'Kepala TU / Bendahara', nama: '', level: 'Administrasi' }
+    ];
+
+    const DEFAULT_RKM = [
+      { bidang: 'Kurikulum', program: 'Penyusunan KOSP & Perangkat Ajar', sasaran: 'Seluruh Guru', dana: 'BOS', pj: 'Waka Kurikulum' },
+      { bidang: 'Kesiswaan', program: 'Penguatan Literasi & Ekstrakurikuler', sasaran: 'Peserta Didik', dana: 'BOS', pj: 'Waka Kesiswaan' }
+    ];
+
+    const STATE = {
+      profil: {},
+      autoData: {},
+      ceklis: JSON.parse(JSON.stringify(DEFAULT_CEKLIS)),
+      docs: {
+        struktur: JSON.parse(JSON.stringify(DEFAULT_STRUKTUR)),
+        rkm: JSON.parse(JSON.stringify(DEFAULT_RKM)),
+        kosp: '', mou: '', proker: '', sarpras: '', keuangan: '', gtk: '', kwu: '', supervisi: '', tindaklanjut: ''
+      }
+    };
+
+    let ACTIVE_TAB = 'ceklis';
+    let ACTIVE_SUB = { pengembangan: 'struktur', manajerial: 'proker', kewirausahaan: 'kwu' };
+
+    function switchTab(tabName) {
+      ACTIVE_TAB = tabName;
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      const t = el('tab-' + tabName);
+      if (t) t.classList.remove('hidden');
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.className = btn.dataset.tab === tabName
+          ? 'tab-btn px-4 py-2 rounded-lg text-sm font-semibold bg-emerald-600 text-white'
+          : 'tab-btn px-4 py-2 rounded-lg text-sm font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-100';
+      });
+      renderDoc();
+    }
+
+    function switchSubTab(tabName, subName) {
+      ACTIVE_SUB[tabName] = subName;
+      document.querySelectorAll('.sub-panel-' + tabName).forEach(p => p.classList.add('hidden'));
+      const target = el('sub-' + tabName + '-' + subName);
+      if (target) target.classList.remove('hidden');
+      document.querySelectorAll('.sub-btn-' + tabName).forEach(btn => {
+        btn.className = btn.dataset.sub === subName
+          ? 'sub-btn-' + tabName + ' px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-700 text-white'
+          : 'sub-btn-' + tabName + ' px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-100';
+      });
+      renderDoc();
+    }
+
+    function lompatKe(tab, sub) {
+      switchTab(tab);
+      if (sub) switchSubTab(tab, sub);
+    }
+
+    function loadData() {
+      const tahun = val('fTahun') || '2026';
+      el('loadingBox').classList.remove('hidden');
+      el('btnRetry').classList.add('hidden');
+      el('loadingSpinner').classList.remove('hidden');
+      el('loadingText').textContent = 'Memuat data PKKM...';
+
+      callBackend('getPkkmData', [tahun])
+        .then(res => {
+          STATE.profil = (res && res.profil) || {};
+          STATE.autoData = (res && res.autoData) || {};
+          el('hdrSub').textContent = (STATE.profil.namaMadrasah || getNamaLembaga() || 'Madrasah') + ' • PKKM Tahun ' + tahun;
+
+          if (res && Array.isArray(res.ceklis) && res.ceklis.length) {
+            const mapSaved = {};
+            res.ceklis.forEach(c => { mapSaved[c.kode] = c; });
+            STATE.ceklis = DEFAULT_CEKLIS.map(d => {
+              const s = mapSaved[d.kode];
+              return s ? Object.assign({}, d, { status: s.status || 'Belum', link: s.link || '' }) : Object.assign({}, d);
+            });
+          } else {
+            STATE.ceklis = JSON.parse(JSON.stringify(DEFAULT_CEKLIS));
+          }
+
+          if (res && res.docs && typeof res.docs === 'object') {
+            if (Array.isArray(res.docs.struktur) && res.docs.struktur.length) STATE.docs.struktur = res.docs.struktur;
+            if (Array.isArray(res.docs.rkm) && res.docs.rkm.length) STATE.docs.rkm = res.docs.rkm;
+            ['kosp','mou','proker','sarpras','keuangan','gtk','kwu','supervisi','tindaklanjut'].forEach(k => {
+              if (typeof res.docs[k] === 'string') STATE.docs[k] = res.docs[k];
+            });
+          }
+
+          syncTextareasFromState();
+          renderCeklis();
+          renderStrukturTable();
+          renderRkmTable();
+          renderDoc();
+
+          el('loadingBox').classList.add('hidden');
+          switchTab(ACTIVE_TAB);
+        })
+        .catch(err => {
+          el('loadingSpinner').classList.add('hidden');
+          el('loadingText').textContent = 'Gagal memuat data PKKM: ' + (err && err.message ? err.message : err);
+          el('btnRetry').classList.remove('hidden');
+        });
+    }
+
+    function syncTextareasFromState() {
+      const map = {
+        kosp: 'txtKosp', mou: 'txtMou', proker: 'txtProker', sarpras: 'txtSarpras',
+        keuangan: 'txtKeuangan', gtk: 'txtGtk', kwu: 'txtKwu', supervisi: 'txtSupervisi', tindaklanjut: 'txtTindaklanjut'
+      };
+      Object.keys(map).forEach(k => {
+        if (el(map[k])) el(map[k]).value = STATE.docs[k] || '';
+      });
+    }
+
+    /* ===== AUTO-ISI DARI SHEET EKSISTING ===== */
+    function autoIsiStrukturDariProfilDanGuru() {
+      const p = STATE.profil || {};
+      const g = (STATE.autoData && STATE.autoData.guruList) || [];
+      const rows = [
+        { jabatan: 'Ketua Komite', nama: p.ketuaKomite || '', level: 'Pimpinan' },
+        { jabatan: 'Kepala Madrasah', nama: p.kepalaMadrasah || '', level: 'Pimpinan' }
+      ];
+      g.forEach(item => {
+        rows.push({
+          jabatan: item.jabatan || 'Dewan Guru',
+          nama: item.nama || '',
+          level: 'Guru'
+        });
+      });
+      STATE.docs.struktur = rows;
+      renderStrukturTable();
+      renderDoc();
+      showToast('Struktur organisasi ditarik dari Profil_Madrasah & Input_Data_Guru.');
+    }
+
+    function autoIsiVisiMisiKosp() {
+      const p = STATE.profil || {};
+      const teks = `VISI:\n${p.visi || '-'}\n\nMISI:\n${p.misi || '-'}\n\nKURIKULUM:\n${p.kurikulum || '-'}`;
+      if (el('txtKosp')) el('txtKosp').value = teks;
+      STATE.docs.kosp = teks;
+      renderDoc();
+      showToast('Visi, Misi & Kurikulum ditarik dari Profil_Madrasah.');
+    }
+
+    function autoIsiRingkasanBos() {
+      const b = (STATE.autoData && STATE.autoData.bos) || { jmlItem: 0, totalAnggaran: 0 };
+      const rp = Number(b.totalAnggaran || 0).toLocaleString('id-ID');
+      const teks = `Rekapitulasi Anggaran BOS dari Sheet Master_Belanja_BOS:\n- Jumlah Item Kegiatan/Belanja: ${b.jmlItem} item\n- Total Anggaran Tercatat: Rp ${rp}`;
+      if (el('txtKeuangan')) el('txtKeuangan').value = teks;
+      STATE.docs.keuangan = teks;
+      renderDoc();
+      showToast('Ringkasan BOS berhasil ditarik.');
+    }
+
+    function autoIsiRingkasanSupervisi() {
+      const s = (STATE.autoData && STATE.autoData.supervisi) || { jmlGuruDisupervisi: 0, rataSkor: 0 };
+      const teks = `Rekapitulasi Pelaksanaan Supervisi dari Sheet Data_Supervisi:\n- Jumlah Guru Disupervisi: ${s.jmlGuruDisupervisi} guru\n- Rata-rata Skor Akhir: ${s.rataSkor}`;
+      if (el('txtTindaklanjut')) el('txtTindaklanjut').value = teks;
+      STATE.docs.tindaklanjut = teks;
+      renderDoc();
+      showToast('Ringkasan Supervisi berhasil ditarik.');
+    }
+
+    function renderCeklis() {
+      const filter = val('filterKomponen');
+      const list = STATE.ceklis.filter(x => !filter || x.komponen === filter);
+
+      const total = STATE.ceklis.length;
+      const done = STATE.ceklis.filter(x => x.status === 'Ada').length;
+      const pct = total ? Math.round((done / total) * 100) : 0;
+      el('badgeProgres').textContent = pct + '% (' + done + '/' + total + ')';
+
+      const komps = ['Pengembangan', 'Manajerial', 'Kewirausahaan', 'Supervisi'];
+      el('summaryCards').innerHTML = komps.map(k => {
+        const sub = STATE.ceklis.filter(x => x.komponen === k);
+        const sd = sub.filter(x => x.status === 'Ada').length;
+        const sp = sub.length ? Math.round((sd / sub.length) * 100) : 0;
+        return `<div class="bg-white rounded-xl p-4 border border-slate-200 shadow-sm">
+          <div class="text-xs font-semibold text-slate-500 uppercase">${esc(k)}</div>
+          <div class="mt-1 flex items-baseline justify-between">
+            <span class="text-2xl font-bold text-emerald-700">${sp}%</span>
+            <span class="text-xs text-slate-500">${sd}/${sub.length} bukti</span>
+          </div>
+          <div class="mt-2 h-1.5 bg-slate-100 rounded-full overflow-hidden">
+            <div class="h-full bg-emerald-600" style="width:${sp}%"></div>
+          </div>
+        </div>`;
+      }).join('');
+
+      el('bodyCeklis').innerHTML = list.map(x => {
+        const idx = STATE.ceklis.findIndex(c => c.kode === x.kode);
+        const isAda = x.status === 'Ada';
+        return `<tr>
+          <td class="p-2 font-bold text-slate-700">${esc(x.kode)}</td>
+          <td class="p-2 text-slate-600">${esc(x.komponen)}</td>
+          <td class="p-2 font-medium text-slate-800">${esc(x.judul)}</td>
+          <td class="p-2 text-center">
+            <select onchange="STATE.ceklis[${idx}].status=this.value;renderCeklis();" class="rounded border px-2 py-1 text-xs font-semibold ${isAda ? 'border-emerald-400 bg-emerald-50 text-emerald-800' : 'border-slate-300 bg-white text-slate-600'}">
+              <option value="Belum" ${!isAda ? 'selected' : ''}>Belum</option>
+              <option value="Ada" ${isAda ? 'selected' : ''}>Ada</option>
+            </select>
+          </td>
+          <td class="p-2">
+            <input type="text" value="${esc(x.link)}" oninput="STATE.ceklis[${idx}].link=this.value" placeholder="https://drive.google.com/..." class="w-full rounded border border-slate-300 px-2 py-1 text-xs" />
+          </td>
+          <td class="p-2 text-center">
+            <button type="button" onclick="lompatKe('${x.tab}','${x.sub}')" class="px-2.5 py-1 rounded bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold">Buka</button>
+          </td>
+        </tr>`;
+      }).join('');
+    }
+
+    function renderStrukturTable() {
+      el('bodyStruktur').innerHTML = STATE.docs.struktur.map((row, i) => `
+        <tr>
+          <td class="p-2"><input type="text" value="${esc(row.jabatan)}" oninput="STATE.docs.struktur[${i}].jabatan=this.value;renderDoc();" class="w-full rounded border border-slate-300 px-2 py-1 text-xs font-semibold" /></td>
+          <td class="p-2"><input type="text" value="${esc(row.nama)}" oninput="STATE.docs.struktur[${i}].nama=this.value;renderDoc();" placeholder="Nama lengkap & gelar" class="w-full rounded border border-slate-300 px-2 py-1 text-xs" /></td>
+          <td class="p-2">
+            <select onchange="STATE.docs.struktur[${i}].level=this.value;renderDoc();" class="w-full rounded border border-slate-300 px-2 py-1 text-xs bg-white">
+              <option value="Pimpinan" ${row.level==='Pimpinan'?'selected':''}>Pimpinan</option>
+              <option value="Koordinator" ${row.level==='Koordinator'?'selected':''}>Koordinator / Waka</option>
+              <option value="Administrasi" ${row.level==='Administrasi'?'selected':''}>Administrasi / TU</option>
+              <option value="Guru" ${row.level==='Guru'?'selected':''}>Dewan Guru</option>
+            </select>
+          </td>
+          <td class="p-2 text-center">
+            <button type="button" onclick="STATE.docs.struktur.splice(${i},1);renderStrukturTable();renderDoc();" class="text-rose-600 hover:text-rose-800 font-bold text-xs">Hapus</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function tambahBarisStruktur() {
+      STATE.docs.struktur.push({ jabatan: 'Jabatan Baru', nama: '', level: 'Koordinator' });
+      renderStrukturTable();
+      renderDoc();
+    }
+
+    function renderRkmTable() {
+      el('bodyRkm').innerHTML = STATE.docs.rkm.map((row, i) => `
+        <tr>
+          <td class="p-2"><input type="text" value="${esc(row.bidang)}" oninput="STATE.docs.rkm[${i}].bidang=this.value;renderDoc();" class="w-full rounded border border-slate-300 px-2 py-1 text-xs font-semibold" /></td>
+          <td class="p-2"><input type="text" value="${esc(row.program)}" oninput="STATE.docs.rkm[${i}].program=this.value;renderDoc();" class="w-full rounded border border-slate-300 px-2 py-1 text-xs" /></td>
+          <td class="p-2"><input type="text" value="${esc(row.sasaran)}" oninput="STATE.docs.rkm[${i}].sasaran=this.value;renderDoc();" class="w-full rounded border border-slate-300 px-2 py-1 text-xs" /></td>
+          <td class="p-2"><input type="text" value="${esc(row.dana)}" oninput="STATE.docs.rkm[${i}].dana=this.value;renderDoc();" class="w-full rounded border border-slate-300 px-2 py-1 text-xs" /></td>
+          <td class="p-2"><input type="text" value="${esc(row.pj)}" oninput="STATE.docs.rkm[${i}].pj=this.value;renderDoc();" class="w-full rounded border border-slate-300 px-2 py-1 text-xs" /></td>
+          <td class="p-2 text-center">
+            <button type="button" onclick="STATE.docs.rkm.splice(${i},1);renderRkmTable();renderDoc();" class="text-rose-600 hover:text-rose-800 font-bold text-xs">Hapus</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function tambahBarisRkm() {
+      STATE.docs.rkm.push({ bidang: 'Umum', program: '', sasaran: '', dana: 'BOS', pj: '' });
+      renderRkmTable();
+      renderDoc();
+    }
+
+    function simpanCeklis() {
+      const tahun = val('fTahun') || '2026';
+      callBackend('savePkkmCeklis', [tahun, STATE.ceklis])
+        .then(res => showToast((res && res.message) || 'Ceklis PKKM berhasil disimpan.'))
+        .catch(err => showToast(err && err.message ? err.message : 'Gagal menyimpan ceklis.', true));
+    }
+
+    function simpanDokumen(docKey) {
+      const tahun = val('fTahun') || '2026';
+      const txtMap = {
+        kosp: 'txtKosp', mou: 'txtMou', proker: 'txtProker', sarpras: 'txtSarpras',
+        keuangan: 'txtKeuangan', gtk: 'txtGtk', kwu: 'txtKwu', supervisi: 'txtSupervisi', tindaklanjut: 'txtTindaklanjut'
+      };
+      if (txtMap[docKey] && el(txtMap[docKey])) {
+        STATE.docs[docKey] = el(txtMap[docKey]).value;
+      }
+      callBackend('savePkkmDokumen', [tahun, docKey, STATE.docs[docKey]])
+        .then(res => showToast((res && res.message) || 'Dokumen tersimpan ke sheet.'))
+        .catch(err => showToast(err && err.message ? err.message : 'Gagal menyimpan dokumen.', true));
+    }
+
+    function simpanAktif() {
+      if (ACTIVE_TAB === 'ceklis') return simpanCeklis();
+      return simpanDokumen(ACTIVE_SUB[ACTIVE_TAB] || 'struktur');
+    }
+
+    function kopHtml() {
+      const p = STATE.profil || {};
+      const yayasan = p.yayasan || 'YAYASAN PENDIDIKAN ISLAM';
+      const madrasah = p.namaMadrasah || getNamaLembaga() || 'MADRASAH';
+      const alamat = p.alamat || '';
+      const nsm = (p.nsm || p.npsn) ? `NSM: ${p.nsm || '-'} | NPSN: ${p.npsn || '-'}` : '';
+      return `<div class="kop">
+        ${p.logoUrl ? `<img src="${esc(p.logoUrl)}" alt="Logo">` : ''}
+        <div class="kop-text">
+          <div class="yayasan">${esc(yayasan)}</div>
+          <div class="madrasah">${esc(madrasah)}</div>
+          ${nsm ? `<div class="info">${esc(nsm)}</div>` : ''}
+          ${alamat ? `<div class="info">${esc(alamat)}</div>` : ''}
+        </div>
+      </div>`;
+    }
+
+    function ttdHtml() {
+      const p = STATE.profil || {};
+      const kota = p.kota || '...............';
+      const kepala = p.kepalaMadrasah || '..............................';
+      const nip = p.nipKepala ? `NIP/PegID. ${esc(p.nipKepala)}` : 'NIP. ...........................';
+      return `<div class="ttd-row"><div class="ttd-box">
+        ${esc(kota)}, ........................ ${esc(val('fTahun') || '2026')}<br>
+        Kepala Madrasah,<br>
+        <div class="ttd-space"></div>
+        <b><u>${esc(kepala)}</u></b><br>
+        ${nip}
+      </div></div>`;
+    }
+
+    function renderDoc() {
+      const tahun = val('fTahun') || '2026';
+      let content = '';
+
+      if (ACTIVE_TAB === 'ceklis') {
+        const rows = STATE.ceklis.map(x => `<tr>
+          <td style="text-align:center;font-weight:bold;">${esc(x.kode)}</td>
+          <td>${esc(x.komponen)}</td>
+          <td>${esc(x.judul)}</td>
+          <td style="text-align:center;font-weight:bold;">${esc(x.status)}</td>
+          <td style="font-size:8.5pt;word-break:break-all;">${esc(x.link || '-')}</td>
+        </tr>`).join('');
+        content = `<div class="paper-f4">${kopHtml()}
+          <div class="doc-title">REKAPITULASI CEKLIS BUKTI FISIK PKKM<br>TAHUN ${esc(tahun)}</div>
+          <table class="doc-table">
+            <thead><tr><th style="width:45px;">Kode</th><th style="width:110px;">Komponen</th><th>Bukti Fisik</th><th style="width:65px;">Status</th><th style="width:150px;">Link / Keterangan</th></tr></thead>
+            <tbody>${rows}</tbody>
+          </table>${ttdHtml()}</div>`;
+      } else if (ACTIVE_TAB === 'pengembangan' && ACTIVE_SUB.pengembangan === 'struktur') {
+        const groups = ['Pimpinan', 'Koordinator', 'Administrasi', 'Guru'];
+        const baganHtml = groups.map(g => {
+          const items = STATE.docs.struktur.filter(s => s.level === g);
+          if (!items.length) return '';
+          return `<div style="margin:12px 0;">
+            <div style="text-align:center;font-size:8.5pt;font-weight:bold;text-transform:uppercase;color:#475569;margin-bottom:6px;">${esc(g)}</div>
+            <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:12px;">
+              ${items.map(it => `<div class="org-box"><div class="jabatan">${esc(it.jabatan)}</div><div>${esc(it.nama || '........................')}</div></div>`).join('')}
+            </div>
+          </div>`;
+        }).join('');
+        content = `<div class="paper-f4">${kopHtml()}
+          <div class="doc-title">STRUKTUR ORGANISASI MADRASAH<br>TAHUN ${esc(tahun)}</div>
+          ${baganHtml}
+          <div style="margin-top:18px;">
+            <table class="doc-table">
+              <thead><tr><th style="width:36px;">No</th><th>Jabatan</th><th>Nama Pejabat</th><th style="width:120px;">Kelompok</th></tr></thead>
+              <tbody>${STATE.docs.struktur.map((r,i)=>`<tr><td style="text-align:center;">${i+1}</td><td>${esc(r.jabatan)}</td><td>${esc(r.nama || '-')}</td><td style="text-align:center;">${esc(r.level)}</td></tr>`).join('')}</tbody>
+            </table>
+          </div>${ttdHtml()}</div>`;
+      } else if (ACTIVE_TAB === 'pengembangan' && ACTIVE_SUB.pengembangan === 'rkm') {
+        const rows = STATE.docs.rkm.map((r, i) => `<tr>
+          <td style="text-align:center;">${i+1}</td>
+          <td>${esc(r.bidang)}</td>
+          <td>${esc(r.program)}</td>
+          <td>${esc(r.sasaran)}</td>
+          <td style="text-align:center;">${esc(r.dana)}</td>
+          <td>${esc(r.pj)}</td>
+        </tr>`).join('');
+        content = `<div class="paper-f4">${kopHtml()}
+          <div class="doc-title">RENCANA KERJA MADRASAH (RKM)<br>TAHUN ${esc(tahun)}</div>
+          <table class="doc-table">
+            <thead><tr><th style="width:32px;">No</th><th style="width:95px;">Bidang</th><th>Program / Kegiatan</th><th style="width:110px;">Sasaran</th><th style="width:70px;">Dana</th><th style="width:95px;">PJ</th></tr></thead>
+            <tbody>${rows || '<tr><td colspan="6" style="text-align:center;">Belum ada program kerja.</td></tr>'}</tbody>
+          </table>${ttdHtml()}</div>`;
+      } else {
+        const subKey = ACTIVE_SUB[ACTIVE_TAB] || 'kosp';
+        const titles = {
+          kosp: 'RINGKASAN KURIKULUM MADRASAH (KOSP)',
+          mou: 'DAFTAR KERJA SAMA / MoU MADRASAH',
+          proker: 'CATATAN PROGRAM KERJA & KALDIK',
+          sarpras: 'PENGELOLAAN SARANA & PRASARANA',
+          keuangan: 'PENGELOLAAN KEUANGAN / BOS',
+          gtk: 'PENGELOLAAN GTK & SK PEMBAGIAN TUGAS',
+          kwu: 'PROGRAM KEWIRAUSAHAAN & INOVASI',
+          supervisi: 'JADWAL & INSTRUMEN SUPERVISI',
+          tindaklanjut: 'LAPORAN & TINDAK LANJUT SUPERVISI'
+        };
+        const txt = String(STATE.docs[subKey] || 'Belum ada isi catatan.');
+        content = `<div class="paper-f4">${kopHtml()}
+          <div class="doc-title">${esc(titles[subKey] || 'DOKUMEN PKKM')}<br>TAHUN ${esc(tahun)}</div>
+          <div style="white-space:pre-line;text-align:justify;margin-top:12px;">${esc(txt)}</div>
+          ${ttdHtml()}</div>`;
+      }
+
+      el('paperWrap').innerHTML = content;
+    }
+
+    window.addEventListener('DOMContentLoaded', loadData);
+  </script>
+</body>
+</html>

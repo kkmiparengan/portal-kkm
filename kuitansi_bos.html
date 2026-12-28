@@ -7,7 +7,6 @@
   <title>Aplikasi Kuitansi & Nota BOS</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <script src="js/api.js"></script>
   <style>
     :root {
@@ -146,7 +145,7 @@
   <div class="container-fluid d-flex flex-wrap align-items-center justify-content-between gap-2">
     <div>
       <h5 class="mb-0 fw-bold"><i class="bi bi-receipt-cutoff me-2"></i>Aplikasi Kuitansi & Nota BOS</h5>
-      <small class="opacity-75" id="headerSubtitle">Upload eRKAM CSV / JSON / PDF • Penataan Kuitansi • Pecah & Cetak Otomatis</small>
+      <small class="opacity-75" id="headerSubtitle">Upload eRKAM CSV / JSON • Penataan Kuitansi • Pecah & Cetak Otomatis</small>
     </div>
     <div class="d-flex gap-2">
       <button type="button" onclick="navigatePage('beranda')" class="btn btn-sm btn-outline-light"><i class="bi bi-house-door me-1"></i>Beranda</button>
@@ -173,7 +172,7 @@
     <div class="tab-pane fade show active" id="tab-master">
       <div class="card mb-3">
         <div class="card-header bg-white fw-bold d-flex flex-wrap justify-content-between align-items-center gap-2">
-          <span><i class="bi bi-cloud-arrow-up text-success me-1"></i>Upload File PDF / CSV / JSON eRKAM (Sebagai Bahan Kuitansi)</span>
+          <span><i class="bi bi-cloud-arrow-up text-success me-1"></i>Upload File CSV / JSON eRKAM (Sebagai Bahan Kuitansi)</span>
           <div class="d-flex flex-wrap gap-2">
             <a href="https://share.gemini.google/FN91NDz4BNkR" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-primary">
               <i class="bi bi-box-arrow-up-right me-1"></i>Buka Alat Bantu Konversi PDF → JSON/CSV
@@ -184,8 +183,8 @@
         <div class="card-body">
           <div class="row g-3 align-items-end">
             <div class="col-md-5">
-              <label class="form-label fw-semibold small">Pilih File PDF / CSV / JSON / TXT eRKAM</label>
-              <input type="file" id="inputCsvErkam" class="form-control" accept=".pdf,.csv,.json,.txt,application/pdf,text/csv,application/json,text/plain" onchange="handleFileUploadErkam(event)">
+              <label class="form-label fw-semibold small">Pilih File CSV / JSON / TXT eRKAM</label>
+              <input type="file" id="inputCsvErkam" class="form-control" accept=".csv,.json,.txt,text/csv,application/json,text/plain" onchange="handleFileUploadErkam(event)">
             </div>
             <div class="col-md-3">
               <label class="form-label fw-semibold small">Mode Upload</label>
@@ -835,7 +834,10 @@ function handleFileUploadErkam(event) {
   if (!file) return;
   const nameLower = (file.name || '').toLowerCase();
   if (file.type === 'application/pdf' || nameLower.endsWith('.pdf')) {
-    previewPdfErkam(file);
+    event.target.value = '';
+    batalPreviewErkam();
+    showAlert('Upload file PDF langsung dinonaktifkan agar nominal tidak salah baca. Silakan konversi PDF eRKAM ke CSV / JSON terlebih dahulu melalui tombol "Buka Alat Bantu Konversi PDF → JSON/CSV", lalu upload file CSV / JSON tersebut.', 'warning');
+    return;
   } else if (file.type === 'application/json' || nameLower.endsWith('.json')) {
     previewJsonErkam(event);
   } else {
@@ -1327,7 +1329,7 @@ function renderMaster() {
 
   const tbody = document.getElementById('tbodyMaster');
   if (filtered.length === 0) {
-    tbody.innerHTML = '<tr><td colspan="11" class="text-center text-muted py-4">Belum ada data master belanja. Silakan upload file CSV / JSON / PDF eRKAM di atas.</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="11" class="text-center text-muted py-4">Belum ada data master belanja. Silakan upload file CSV / JSON eRKAM di atas.</td></tr>';
   } else {
     tbody.innerHTML = filtered.map(({ it, idx }) => `
       <tr>
@@ -1499,7 +1501,7 @@ function hapusSemuaMasterBos() {
   }
   const konf1 = confirm(`PERINGATAN!\nAnda akan menghapus SEMUA (${STATE.masterBelanja.length} item) data Master Belanja BOS di Google Sheet.\n\nLanjutkan?`);
   if (!konf1) return;
-  const konf2 = confirm('Konfirmasi terakhir: Data Master yang dihapus tidak dapat dikembalikan kecuali upload ulang CSV/JSON/PDF.\n\nYakin ingin mengosongkan seluruh data?');
+  const konf2 = confirm('Konfirmasi terakhir: Data Master yang dihapus tidak dapat dikembalikan kecuali upload ulang CSV/JSON.\n\nYakin ingin mengosongkan seluruh data?');
   if (!konf2) return;
 
   showLoading('Menghapus seluruh data Master Belanja...');
@@ -1527,7 +1529,7 @@ function hapusSemuaMasterBos() {
 // ================= TAB 2: PENATAAN (GESER & PECAH KUITANSI) =================
 function autoGenerateJadwal() {
   if (STATE.masterBelanja.length === 0) {
-    showAlert('Upload CSV / JSON / PDF eRKAM terlebih dahulu di Tab 1.', 'warning');
+    showAlert('Upload CSV / JSON eRKAM terlebih dahulu di Tab 1.', 'warning');
     return;
   }
   const groups = {};

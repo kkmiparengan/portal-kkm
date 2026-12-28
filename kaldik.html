@@ -243,33 +243,8 @@
   <div id="toast" class="fixed bottom-4 right-4 z-50 hidden px-4 py-3 rounded-lg shadow-lg text-sm font-medium text-white no-print"></div>
 
   <main class="max-w-7xl mx-auto px-4 py-6 no-print">
-    <div class="flex flex-wrap gap-2 border-b border-slate-200 pb-3 mb-6">
-      <button data-tab="panduan" onclick="switchTab('panduan')" class="tab-btn px-4 py-2 rounded-lg text-sm font-semibold bg-emerald-600 text-white">1. Panduan &amp; Prompt AI</button>
-      <button data-tab="upload" onclick="switchTab('upload')" class="tab-btn px-4 py-2 rounded-lg text-sm font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-100">2. Unggah &amp; Pengaturan Lembaga</button>
-      <button data-tab="revisi" onclick="switchTab('revisi')" class="tab-btn px-4 py-2 rounded-lg text-sm font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-100">3. Revisi Agenda Madrasah</button>
-      <button data-tab="kalender" onclick="switchTab('kalender')" class="tab-btn px-4 py-2 rounded-lg text-sm font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-100">4. Bulanan &amp; Rekap Hari Efektif</button>
-      <button data-tab="sk" onclick="switchTab('sk')" class="tab-btn px-4 py-2 rounded-lg text-sm font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-100">5. SK Kaldik</button>
-    </div>
-
-    <div id="loadingBox" class="bg-white rounded-xl p-8 text-center shadow-sm border border-slate-200">
-      <div id="loadingSpinner" class="inline-block w-7 h-7 border-4 border-emerald-200 border-t-emerald-600 rounded-full animate-spin mb-2"></div>
-      <p id="loadingText" class="text-sm text-slate-500">Mengambil data Kalender Pendidikan...</p>
-      <button id="btnRetry" onclick="loadData()" class="hidden mt-4 px-4 py-2 rounded-lg bg-emerald-600 text-white text-sm font-semibold hover:bg-emerald-700">Coba Lagi</button>
-    </div>
-
-    <section id="tab-panduan" class="tab-panel hidden space-y-5">
-      <div class="bg-white rounded-xl p-5 shadow-sm border border-slate-200 space-y-3">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h3 class="text-sm font-bold text-slate-800">Prompt Konversi Kaldik untuk Gemini (Auto-CSV)</h3>
-            <p class="text-xs text-slate-500">Salin prompt berikut, buka Gemini di tab baru, lampirkan SK/PDF Kaldik Anda, lalu salin atau unduh hasilnya.</p>
-          </div>
-          <div class="flex flex-wrap gap-2">
-            <button type="button" onclick="bukaGeminiDenganPrompt()" id="btnOpenGemini" class="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition">Buka Gemini (Auto-Salin Prompt)</button>
-            <button type="button" onclick="salinPromptAi()" id="btnCopyPrompt" class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">Salin Prompt Lengkap</button>
-          </div>
-        </div>
-        <textarea id="boxPromptAi" readonly rows="10" class="w-full rounded-xl border border-slate-300 bg-slate-900 text-emerald-300 font-mono text-xs p-4 leading-relaxed">Tolong ekstrak seluruh jadwal kegiatan, awal masuk, efektif fakultatif, rentang ASAS/UM, penyerahan rapor, dan hari libur dari dokumen Kaldik terlampir ke dalam format CSV (UTF-8) siap salin maupun file .csv dengan header PERSIS seperti ini:
+    <!-- Hidden prompt AI storage agar tombol Buka Gemini tetap auto-salin prompt -->
+    <textarea id="boxPromptAi" readonly class="hidden">Tolong ekstrak seluruh jadwal kegiatan, awal masuk, efektif fakultatif, rentang ASAS/UM, penyerahan rapor, dan hari libur dari dokumen Kaldik terlampir ke dalam format CSV (UTF-8) siap salin maupun file .csv dengan header PERSIS seperti ini:
 Tanggal Mulai,Tanggal Selesai,Kegiatan,Kategori,Semester
 
 Aturan format:
@@ -278,8 +253,19 @@ Aturan format:
 - Kolom Kategori gunakan istilah yang rapi (contoh: Libur Umum, Libur Semester, Efektif Fakultatif, ASAS/Ujian, Rapor, Kegiatan Madrasah).
 - Kolom Semester isi dengan: Ganjil atau Genap.
 - Jangan menambahkan teks penjelasan lain di dalam blok CSV agar bisa langsung ditempel ke aplikasi.</textarea>
-      </div>
-    </section>
+
+    <div class="flex flex-wrap gap-2 border-b border-slate-200 pb-3 mb-6">
+      <button data-tab="upload" onclick="switchTab('upload')" class="tab-btn px-4 py-2 rounded-lg text-sm font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-100">Unggah &amp; Pengaturan Lembaga</button>
+      <button data-tab="revisi" onclick="switchTab('revisi')" class="tab-btn px-4 py-2 rounded-lg text-sm font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-100">Revisi Agenda Madrasah</button>
+      <button data-tab="kalender" onclick="switchTab('kalender')" class="tab-btn px-4 py-2 rounded-lg text-sm font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-100">Bulanan &amp; Rekap Hari Efektif</button>
+      <button data-tab="sk" onclick="switchTab('sk')" class="tab-btn px-4 py-2 rounded-lg text-sm font-semibold bg-emerald-600 text-white">SK Kaldik</button>
+    </div>
+
+    <div id="loadingBox" class="bg-white rounded-xl p-8 text-center shadow-sm border border-slate-200">
+      <div id="loadingSpinner" class="inline-block w-7 h-7 border-4 border-emerald-200 border-t-emerald-600 rounded-full animate-spin mb-2"></div>
+      <p id="loadingText" class="text-sm text-slate-500">Mengambil data Kalender Pendidikan...</p>
+      <button id="btnRetry" onclick="loadData()" class="hidden mt-4 px-4 py-2 rounded-lg bg-emerald-600 text-white text-sm font-semibold hover:bg-emerald-700">Coba Lagi</button>
+    </div>
 
     <section id="tab-upload" class="tab-panel hidden space-y-5">
       <!-- Kartu Impor Interaktif (Gemini + Paste CSV + Upload File) -->
@@ -625,13 +611,48 @@ Keputusan Kepala Kanwil Kementerian Agama Provinsi setempat tentang Kalender Pen
 
     function salinPromptAi() {
       const ta = el('boxPromptAi');
-      navigator.clipboard?.writeText(ta.value).catch(() => { ta.select(); document.execCommand('copy'); });
+      if (!ta) return;
+      navigator.clipboard?.writeText(ta.value).catch(() => {
+        ta.classList.remove('hidden');
+        ta.select();
+        document.execCommand('copy');
+        ta.classList.add('hidden');
+      });
       showToast('Prompt disalin! Tempel di tab Gemini.');
     }
 
-function bukaGeminiDenganPrompt() {
+    function bukaGeminiDenganPrompt() {
       salinPromptAi();
       window.open('https://share.gemini.google/QVqYm89cr0lZ', '_blank', 'noopener,noreferrer');
+    }
+
+    function sinkronKeAbsensi() {
+      const btn = el('btnSinkron');
+      const tp = val('fTapel') || '2026/2027';
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = 'Menyinkronkan...';
+      }
+
+      callBackend('sinkronKaldikKeHariLibur', [tp])
+        .then(res => {
+          if (btn) {
+            btn.disabled = false;
+            btn.textContent = 'Sinkron ke Hari Libur';
+          }
+          if (res && res.ok) {
+            showToast(res.message || 'Berhasil sinkron ke Hari Libur.');
+          } else {
+            showToast((res && res.message) || 'Gagal sinkron ke Hari Libur.', true);
+          }
+        })
+        .catch(err => {
+          if (btn) {
+            btn.disabled = false;
+            btn.textContent = 'Sinkron ke Hari Libur';
+          }
+          showToast(err && err.message ? err.message : 'Terjadi kesalahan saat sinkronisasi.', true);
+        });
     }
 
     function formatTanggalIndo(iso) {

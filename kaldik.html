@@ -268,12 +268,12 @@ Aturan format:
     </div>
 
     <section id="tab-upload" class="tab-panel hidden space-y-5">
-      <!-- Kartu Impor Interaktif (Gemini + Paste CSV + Upload File) -->
+      <!-- Kartu Impor Interaktif (Paket .JSON 1x Upload + Gemini + Paste CSV + Upload File) -->
       <div class="bg-white rounded-xl p-5 shadow-sm border border-sky-200 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
           <div>
-            <h2 class="text-base font-bold text-slate-800">Impor Data Kaldik dari Gemini (.CSV / .XLSX)</h2>
-            <p class="text-xs text-slate-500">Pilih cara yang paling mudah: <b>Tempel teks CSV langsung</b> atau <b>Unggah file</b>. Format backend tetap aman &amp; sinkron dengan Absensi.</p>
+            <h2 class="text-base font-bold text-slate-800">Impor Data Kaldik dari Konverter / Gemini (.JSON / .CSV / .XLSX)</h2>
+            <p class="text-xs text-slate-500">Paling cepat: gunakan <b>Unggah Paket .JSON</b> (1x upload langsung mengisi Agenda Kaldik + Menimbang &amp; Mengingat SK sekaligus).</p>
           </div>
           <button type="button" onclick="bukaGeminiDenganPrompt()" class="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition">
             &#10024; Buka Gemini (Auto-Salin Prompt)
@@ -289,7 +289,25 @@ Aturan format:
             </select>
           </div>
           <div class="text-xs text-slate-500 bg-sky-50 border border-sky-100 rounded-lg px-3 py-2">
-            Header wajib: <code class="font-mono text-sky-800 font-semibold">Tanggal Mulai,Tanggal Selesai,Kegiatan,Kategori,Semester</code>
+            Header CSV wajib: <code class="font-mono text-sky-800 font-semibold">Tanggal Mulai,Tanggal Selesai,Kegiatan,Kategori,Semester</code>
+          </div>
+        </div>
+
+        <!-- Opsi Utama: Upload Paket .JSON (1x Upload Kaldik + SK) -->
+        <div class="bg-indigo-50/70 rounded-xl p-4 border border-indigo-200 flex flex-col md:flex-row md:items-end gap-3">
+          <div class="flex-1">
+            <label for="fFileJsonPaket" class="block text-xs font-bold text-indigo-900 mb-1">
+              Opsi Utama (1x Upload): Impor Paket <code class="font-mono">.JSON</code> (Agenda Kaldik + Menimbang &amp; Mengingat SK)
+            </label>
+            <input id="fFileJsonPaket" type="file" accept=".json,application/json" class="w-full rounded-lg border border-indigo-300 px-3 py-1.5 text-sm bg-white" />
+            <p class="text-[11px] text-indigo-700 mt-1">
+              File <code class="font-mono">paket_kaldik_sk_*.json</code> dari <b>konverter_kaldik_dan_sk-v2.html</b> otomatis mengisi Tapel, Agenda Kaldik, Menimbang, Mengingat, dan Lampiran SK.
+            </p>
+          </div>
+          <div>
+            <button type="button" id="btnUploadJsonPaket" onclick="importPaketJson()" class="w-full md:w-auto px-5 py-2.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition whitespace-nowrap">
+              Impor Paket .JSON (Kaldik + SK)
+            </button>
           </div>
         </div>
 
@@ -480,6 +498,18 @@ Keputusan Kepala Kanwil Kementerian Agama Provinsi setempat tentang Kalender Pen
       setTimeout(() => t.classList.add('hidden'), 4000);
     }
 
+    function escapeCsvField(v) {
+      const s = String(v == null ? '' : v).trim();
+      return (s.includes(',') || s.includes('"') || s.includes('\n')) ? `"${s.replace(/"/g,'""')}"` : s;
+    }
+
+    function encodeUtf8Base64(str) {
+      const bytes = new TextEncoder().encode(str);
+      let binary = '';
+      bytes.forEach(b => binary += String.fromCharCode(b));
+      return btoa(binary);
+    }
+
     function kirimCsvKeBackend(base64, fileName, btn, labelNormal) {
       const mode = val('fModeImport') || 'append';
       const tp = val('fTapel') || '2026/2027';
@@ -503,6 +533,107 @@ Keputusan Kepala Kanwil Kementerian Agama Provinsi setempat tentang Kalender Pen
         });
     }
 
+    // FITUR BARU: 1x Upload Paket .JSON (Agenda Kaldik + Menimbang & Mengingat SK)
+    function importPaketJson() {
+      const fileInput = el('fFileJsonPaket');
+      const file = fileInput && fileInput.files && fileInput.files[0];
+      if (!file) {
+        return showToast('Pilih file paket_kaldik_sk_*.json terlebih dahulu.', true);
+      }
+
+      const btn = el('btnUploadJsonPaket');
+      const labelNormal = 'Impor Paket .JSON (Kaldik + SK)';
+      if (btn) { btn.disabled = true; btn.textContent = 'Memproses JSON...'; }
+
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        try {
+          const data = JSON.parse(String(e.target.result || '{}'));
+          const tapelBaru = String(data.tapel || val('fTapel') || '2026/2027').trim();
+          const agenda = Array.isArray(data.agenda) ? data.agenda : [];
+          const menimbangStr = Array.isArray(data.menimbang) ? data.menimbang.join('\n') : String(data.menimbang || '').trim();
+          const mengingatStr = Array.isArray(data.mengingat) ? data.mengingat.join('\n') : String(data.mengingat || '').trim();
+
+          if (!agenda.length && !menimbangStr && !mengingatStr) {
+            if (btn) { btn.disabled = false; btn.textContent = labelNormal; }
+            return showToast('File JSON kosong atau format tidak sesuai.', true);
+          }
+
+          // 1. Terapkan Tapel, Menimbang, dan Mengingat ke Form SK
+          if (el('fTapel') && tapelBaru) el('fTapel').value = tapelBaru;
+          if (el('skMenimbang') && menimbangStr) el('skMenimbang').value = menimbangStr;
+          if (el('skMengingat') && mengingatStr) el('skMengingat').value = mengingatStr;
+
+          const simpanSkPromise = (menimbangStr || mengingatStr)
+            ? callBackend('saveKaldikSk', [{
+                tahunPelajaran: tapelBaru,
+                jenjang: val('skJenjang'),
+                nomorSk: val('skNomor'),
+                tanggalRapat: val('skTglRapat'),
+                nsmNpsn: val('skNsmNpsn'),
+                tembusan: el('skTembusan')?.value || '',
+                menimbang: el('skMenimbang')?.value || '',
+                mengingat: el('skMengingat')?.value || '',
+                waktuBelajar: el('skWaktuBelajar')?.value || '',
+                agendaUtama: el('skAgendaUtama')?.value || ''
+              }]).catch(() => null)
+            : Promise.resolve(null);
+
+          // 2. Konversi Agenda JSON ke CSV lalu kirim ke importKaldikExcel
+          let importAgendaPromise = Promise.resolve(null);
+          if (agenda.length) {
+            const mode = val('fModeImport') || 'append';
+            const csvLines = ['Tanggal Mulai,Tanggal Selesai,Kegiatan,Kategori,Semester'];
+            agenda.forEach(a => {
+              const tMulai = a.tanggalMulai || a.start || '';
+              const tSelesai = a.tanggalSelesai || a.end || tMulai;
+              const kegiatan = a.kegiatan || a.activity || '';
+              const kategori = a.kategori || a.category || 'Kegiatan Madrasah';
+              const semester = a.semester || 'Ganjil';
+              if (tMulai && kegiatan) {
+                csvLines.push([
+                  escapeCsvField(tMulai),
+                  escapeCsvField(tSelesai),
+                  escapeCsvField(kegiatan),
+                  escapeCsvField(kategori),
+                  escapeCsvField(semester)
+                ].join(','));
+              }
+            });
+            const base64Csv = encodeUtf8Base64(csvLines.join('\n'));
+            importAgendaPromise = callBackend('importKaldikExcel', [base64Csv, file.name.replace(/\.json$/i, '.csv'), mode, tapelBaru]);
+          }
+
+          Promise.all([importAgendaPromise, simpanSkPromise])
+            .then(([resAgenda, resSk]) => {
+              if (btn) { btn.disabled = false; btn.textContent = labelNormal; }
+              if (el('fFileJsonPaket')) el('fFileJsonPaket').value = '';
+
+              const okAgenda = !agenda.length || (resAgenda && resAgenda.ok);
+              if (okAgenda) {
+                showToast(`Sukses 1x Upload! ${agenda.length} agenda Kaldik + konsideran SK berhasil diimpor & disimpan.`);
+                loadData();
+              } else {
+                showToast((resAgenda && resAgenda.message) || 'Konsideran SK masuk, namun impor agenda gagal.', true);
+                renderDoc();
+              }
+            })
+            .catch(err => {
+              if (btn) { btn.disabled = false; btn.textContent = labelNormal; }
+              showToast(err && err.message ? err.message : 'Gagal menyimpan paket JSON.', true);
+            });
+        } catch (err) {
+          if (btn) { btn.disabled = false; btn.textContent = labelNormal; }
+          showToast('File JSON tidak valid / rusak.', true);
+        }
+      };
+      reader.onerror = function () {
+        if (btn) { btn.disabled = false; btn.textContent = labelNormal; }
+        showToast('Gagal membaca file JSON.', true);
+      };
+      reader.readAsText(file, 'utf-8');
+    }
+
     function importDariPasteCsv() {
       let raw = (el('fPasteCsv')?.value || '').trim();
       if (!raw) {
@@ -510,11 +641,7 @@ Keputusan Kepala Kanwil Kementerian Agama Provinsi setempat tentang Kalender Pen
       }
       // Bersihkan blok markdown ```csv ... ``` jika ikut tersalin
       raw = raw.replace(/^```(?:csv)?\s*/i, '').replace(/\s*```$/i, '').trim();
-      // Ubah ke Base64 UTF-8 aman
-      const bytes = new TextEncoder().encode(raw);
-      let binary = '';
-      bytes.forEach(b => binary += String.fromCharCode(b));
-      const base64 = btoa(binary);
+      const base64 = encodeUtf8Base64(raw);
       kirimCsvKeBackend(base64, 'paste_kaldik_gemini.csv', el('btnPasteKaldik'), 'Impor Teks CSV Sekarang');
     }
 

@@ -333,9 +333,7 @@
                class="btn btn-primary">
               Buka Alat Bantu Konversi PDF ke CSV/JSON ↗
             </a>
-            <button type="button" class="btn" onclick="muatContohData()">
-              Muat Contoh Data
-            </button>
+
           </div>
         </div>
 
@@ -838,39 +836,6 @@
       const clean = String(val || '').replace(/[^\d,-]/g, '').replace(',', '.');
       const num = parseFloat(clean);
       return isNaN(num) ? 0 : num;
-    }
-
-    function muatContohData() {
-      previewItems = [
-        normalisasiItem({
-          ID_Item: 'RKAM-001',
-          Tahap: 'Tahap 1',
-          Kode_Kegiatan: '1.1.6',
-          Nama_Kegiatan: 'Pelaksanaan Tes Pengembangan Mutu Dimensi Sikap',
-          Uraian_Barang: 'Fotocopy',
-          Volume: 56,
-          Satuan: 'lembar',
-          Harga_Satuan: 300,
-          Pajak: 0,
-          Jumlah_Anggaran: 16800,
-          Sisa_Anggaran: 16800
-        }, 0),
-        normalisasiItem({
-          ID_Item: 'RKAM-002',
-          Tahap: 'Tahap 1',
-          Kode_Kegiatan: '1.1.6',
-          Nama_Kegiatan: 'Pelaksanaan Tes Pengembangan Mutu Dimensi Sikap',
-          Uraian_Barang: 'Buku Bergaris',
-          Volume: 3,
-          Satuan: 'pak',
-          Harga_Satuan: 47000,
-          Pajak: 0,
-          Jumlah_Anggaran: 141000,
-          Sisa_Anggaran: 141000
-        }, 1)
-      ];
-      tampilkanPreview();
-      document.getElementById('uploadStatus').innerHTML = `<div class="alert alert-info">Contoh data dimuat. Klik <b>Lanjutkan ke Tab 2</b> untuk mencoba penataan.</div>`;
     }
 
     function tampilkanPreview() {

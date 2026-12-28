@@ -255,10 +255,10 @@ Aturan format:
 - Jangan menambahkan teks penjelasan lain di dalam blok CSV agar bisa langsung ditempel ke aplikasi.</textarea>
 
     <div class="flex flex-wrap gap-2 border-b border-slate-200 pb-3 mb-6">
-      <button data-tab="upload" onclick="switchTab('upload')" class="tab-btn px-4 py-2 rounded-lg text-sm font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-100">Unggah &amp; Pengaturan Lembaga</button>
+      <button data-tab="upload" onclick="switchTab('upload')" class="tab-btn px-4 py-2 rounded-lg text-sm font-semibold bg-emerald-600 text-white">Unggah &amp; Pengaturan Lembaga</button>
       <button data-tab="revisi" onclick="switchTab('revisi')" class="tab-btn px-4 py-2 rounded-lg text-sm font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-100">Revisi Agenda Madrasah</button>
       <button data-tab="kalender" onclick="switchTab('kalender')" class="tab-btn px-4 py-2 rounded-lg text-sm font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-100">Bulanan &amp; Rekap Hari Efektif</button>
-      <button data-tab="sk" onclick="switchTab('sk')" class="tab-btn px-4 py-2 rounded-lg text-sm font-semibold bg-emerald-600 text-white">SK Kaldik</button>
+      <button data-tab="sk" onclick="switchTab('sk')" class="tab-btn px-4 py-2 rounded-lg text-sm font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-100">SK Kaldik</button>
     </div>
 
     <div id="loadingBox" class="bg-white rounded-xl p-8 text-center shadow-sm border border-slate-200">
@@ -458,7 +458,7 @@ Keputusan Kepala Kanwil Kementerian Agama Provinsi setempat tentang Kalender Pen
     const HARI_PENDEK = ['Min','Sen','Sel','Rab','Kam','Jum','Sab'];
 
     const STATE = { profil: {}, items: [], editId: '' };
-    let ACTIVE_TAB = 'sk';
+    let ACTIVE_TAB = 'upload';
 
     function el(id) { return document.getElementById(id); }
     function val(id) { return el(id) ? String(el(id).value || '').trim() : ''; }

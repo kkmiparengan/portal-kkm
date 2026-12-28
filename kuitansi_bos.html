@@ -4,6 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Kuitansi & Nota BOS - Generator</title>
+  <!-- PDF.js untuk baca PDF eRKAM langsung di browser -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <style>
     :root {
       --primary: #1a73e8;
@@ -297,7 +299,7 @@
 
   <!-- Navigasi Tab -->
   <nav class="tabs-bar">
-    <button type="button" class="tab-btn active" onclick="bukaTab('tab1', this)">1. Upload Data (CSV / JSON)</button>
+    <button type="button" class="tab-btn active" onclick="bukaTab('tab1', this)">1. Upload Data (PDF / CSV / JSON)</button>
     <button type="button" class="tab-btn" onclick="bukaTab('tab2', this)">2. Penataan & Tanggal</button>
     <button type="button" class="tab-btn" onclick="bukaTab('tab3', this)">3. Pengaturan Lembaga</button>
     <button type="button" class="tab-btn" onclick="bukaTab('tab4', this)">4. Cetak Kuitansi & Nota</button>
@@ -307,22 +309,22 @@
 
   <main class="container">
 
-    <!-- TAB 1: UPLOAD CSV & JSON -->
+    <!-- TAB 1: UPLOAD PDF, CSV & JSON -->
     <section id="tab1" class="tab-content active">
       <div class="card">
-        <h2>Upload File Belanja / eRKAM (CSV atau JSON)</h2>
+        <h2>Upload File Belanja / eRKAM (PDF, CSV, atau JSON)</h2>
         <div class="upload-box">
           <div style="font-weight: 700; font-size: 15px; margin-bottom: 4px;">
-            Pilih file <code>.csv</code> atau <code>.json</code>
+            Pilih file <code>.pdf</code>, <code>.csv</code>, atau <code>.json</code>
           </div>
           <div style="color: var(--muted); font-size: 12px;">
-            Sistem otomatis mengenali format file yang Anda unggah (mendukung struktur <code>erkam_siap_upload.json</code> &amp; CSV).
+            Sistem otomatis mengenali format file yang Anda unggah — termasuk <b>PDF eRKAM multi-halaman</b> langsung di browser.
           </div>
           <input
             type="file"
             id="fileUploadData"
-            accept=".csv,.json,text/csv,application/json"
-            onchange="handleUploadCsvAtauJson(event)"
+            accept=".pdf,.csv,.json,application/pdf,text/csv,application/json"
+            onchange="handleUploadFile(event)"
           />
           <div style="margin-top: 12px; display: flex; justify-content: center; gap: 8px; flex-wrap: wrap;">
             <a href="https://share.gemini.google/FN91NDz4BNkR"
@@ -408,7 +410,7 @@
               </tr>
             </thead>
             <tbody id="tbodyPenataan">
-              <tr><td colspan="8" class="text-center" style="color: var(--muted); padding: 20px;">Belum ada data. Silakan upload CSV/JSON di Tab 1.</td></tr>
+              <tr><td colspan="8" class="text-center" style="color: var(--muted); padding: 20px;">Belum ada data. Silakan upload PDF/CSV/JSON di Tab 1.</td></tr>
             </tbody>
           </table>
         </div>
@@ -476,6 +478,10 @@
   </main>
 
   <script>
+    if (window.pdfjsLib) {
+      pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    }
+
     // State aplikasi
     let previewItems = [];
     let dataItems = [];
@@ -491,7 +497,6 @@
     const STORAGE_KEY_ITEMS = 'bos_kuitansi_items_v2';
     const STORAGE_KEY_SETTING = 'bos_kuitansi_setting_v2';
 
-    // Inisialisasi saat halaman dimuat
     window.addEventListener('DOMContentLoaded', () => {
       muatDariStorage();
       isiFormSetting();
@@ -515,8 +520,8 @@
       if (tabId === 'tab4') renderCetak();
     }
 
-    // === 1. UPLOAD OTOMATIS CSV & JSON ===
-    function handleUploadCsvAtauJson(event) {
+    // === 1. UPLOAD OTOMATIS PDF, CSV & JSON ===
+    async function handleUploadFile(event) {
       const file = event.target.files[0];
       if (!file) return;
 
@@ -524,6 +529,37 @@
       const statusEl = document.getElementById('uploadStatus');
       const valEl = document.getElementById('validationSummary');
       valEl.innerHTML = '';
+
+      if (namaFile.endsWith('.pdf')) {
+        statusEl.innerHTML = `<div class="alert alert-info">Sedang membaca seluruh halaman PDF <b>${escapeHtml(file.name)}</b>...</div>`;
+        try {
+          const hasil = await parsePdfErkam(file);
+          previewItems = hasil.items;
+          tampilkanPreview();
+
+          if (previewItems.length === 0) {
+            statusEl.innerHTML = `<div class="alert alert-warn">PDF terbaca (${hasil.totalPages} halaman), tetapi tidak ditemukan baris item belanja. Pastikan PDF adalah file teks RKAM (bukan hasil scan gambar).</div>`;
+            return;
+          }
+
+          statusEl.innerHTML = `<div class="alert alert-ok">Berhasil membaca <b>${previewItems.length}</b> item dari <b>${hasil.totalPages}</b> halaman PDF <b>${escapeHtml(file.name)}</b>.</div>`;
+
+          // Ringkasan per Tahap
+          const summary = {};
+          previewItems.forEach(it => {
+            if (!summary[it.tahap]) summary[it.tahap] = { count: 0, total: 0 };
+            summary[it.tahap].count += 1;
+            summary[it.tahap].total += Number(it.jumlah || 0);
+          });
+          const badges = Object.keys(summary).sort().map(st => {
+            return `<span class="badge badge-ok" style="margin-right:6px;">${escapeHtml(st)}: ${summary[st].count} item — Rp ${formatRupiah(summary[st].total)}</span>`;
+          }).join('');
+          valEl.innerHTML = `<div class="alert alert-info"><b>Ringkasan Ekstraksi PDF:</b> ${badges}</div>`;
+        } catch (err) {
+          statusEl.innerHTML = `<div class="alert" style="background:#fef2f2;border:1px solid #fecaca;color:#991b1b;">Gagal membaca PDF: ${escapeHtml(err.message)}</div>`;
+        }
+        return;
+      }
 
       const reader = new FileReader();
       reader.onload = function(e) {
@@ -547,7 +583,7 @@
               throw new Error('File CSV kosong atau tidak memiliki baris data.');
             }
           } else {
-            throw new Error('Format file tidak didukung. Gunakan file .csv atau .json.');
+            throw new Error('Format file tidak didukung. Gunakan file .pdf, .csv, atau .json.');
           }
 
           previewItems = rawRows.map((row, idx) => normalisasiItem(row, idx));
@@ -570,10 +606,162 @@
       reader.readAsText(file, 'UTF-8');
     }
 
+    // === PARSER PDF RKAM / eRKAM MULTI-HALAMAN ===
+    async function parsePdfErkam(file) {
+      if (!window.pdfjsLib) {
+        throw new Error('Library PDF.js gagal dimuat. Pastikan koneksi internet aktif.');
+      }
+      const arrayBuffer = await file.arrayBuffer();
+      const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+
+      const allLines = [];
+      for (let p = 1; p <= pdf.numPages; p++) {
+        const page = await pdf.getPage(p);
+        const textContent = await page.getTextContent();
+
+        // Kelompokkan item teks berdasarkan koordinat Y (toleransi baris)
+        const rows = [];
+        for (const item of textContent.items) {
+          const str = (item.str || '').trim();
+          if (!str) continue;
+          const x = item.transform[4];
+          const y = item.transform[5];
+          let row = rows.find(r => Math.abs(r.y - y) < 4);
+          if (!row) {
+            row = { y, items: [] };
+            rows.push(row);
+          }
+          row.items.push({ x, str });
+        }
+        // Urutkan dari atas ke bawah, kiri ke kanan
+        rows.sort((a, b) => b.y - a.y);
+        for (const r of rows) {
+          r.items.sort((a, b) => a.x - b.x);
+          allLines.push(r.items.map(i => i.str).join(' ').replace(/\s+/g, ' ').trim());
+        }
+      }
+
+      const items = [];
+      let currentTahap = 'Tahap 1';
+      let currentKode = '';
+      let currentKegiatan = '-';
+      let counter = 1;
+
+      const satuanList = '(?:rim|buah|lembar|botol|pak|kotak|bulan|guru|meter|gulung|dos|unit|paket|orang|set|eks|buku|kali|hari|tahun|ls|lbr|btl|ktk|bh|pkt)';
+      const koefRegex = new RegExp(`(\\d+(?:[.,]\\d+)?)\\s*(${satuanList})\\b`, 'i');
+
+      for (let i = 0; i < allLines.length; i++) {
+        const line = allLines[i];
+        if (!line) continue;
+
+        // 1. Deteksi Tahap (misal: "APBN - BOS Tahap 2", "BOS Tahap 1")
+        const tahapMatch = line.match(/BOS\s+Tahap\s+(\d+)/i);
+        if (tahapMatch) {
+          currentTahap = `Tahap ${tahapMatch[1]}`;
+          continue;
+        }
+
+        // 2. Deteksi Kode Kegiatan 3 tingkat (misal: 3.2.1, 4.1.2, 5.1.3, 8.3.5)
+        const kegMatch = line.match(/\b(\d+\.\d+\.\d+)\s+([A-Z]\.\s*.+?)(?:\s+\d{1,3}(?:\.\d{3})*|$)/);
+        if (kegMatch) {
+          currentKode = kegMatch[1];
+          currentKegiatan = kegMatch[2].replace(/\s+\d{1,3}(?:\.\d{3})*.*$/, '').trim();
+          continue;
+        }
+
+        // 3. Abaikan baris header / subtotal
+        if (/^(No\b|No Kode|Sub Total|Mengetahui|Ketua Komite|Kepala Madrasah)/i.test(line)) {
+          continue;
+        }
+
+        // 4. Deteksi baris item belanja berdasarkan koefisien (volume + satuan)
+        const koefMatch = line.match(koefRegex);
+        if (!koefMatch) continue;
+
+        // Pastikan baris memiliki nominal rupiah (minimal 2 angka atau ada tanda ">>")
+        const angkaMatches = line.match(/\b\d{1,3}(?:\.\d{3})+\b|\b\d{3,}\b/g) || [];
+        if (angkaMatches.length < 2 && !line.includes('>>')) continue;
+
+        const vol = parseFloat(koefMatch[1].replace(',', '.')) || 1;
+        const satuan = koefMatch[2].toLowerCase();
+
+        // Ekstrak uraian barang (bersihkan nomor urut, ">>", ">", "<", dan "| -")
+        let uraian = line.substring(0, koefMatch.index)
+          .replace(/^\d+\s+/, '')
+          .replace(/[<>]+/g, ' ')
+          .replace(/\|.*$/, '')
+          .replace(/-\s*$/, '')
+          .replace(/\s+/g, ' ')
+          .trim();
+
+        // Jika uraian terpotong (kosong karena pindah baris di PDF), cek 1 baris sebelum/sesudahnya
+        if (!uraian && i + 1 < allLines.length && allLines[i + 1].includes('>>')) {
+          uraian = allLines[i + 1].replace(/[<>]+/g, ' ').replace(/\|.*$/, '').trim();
+        }
+        if (!uraian && i > 0 && allLines[i - 1].includes('>>')) {
+          uraian = allLines[i - 1].replace(/[<>]+/g, ' ').replace(/\|.*$/, '').trim();
+        }
+        if (!uraian) continue;
+
+        // Ambil angka setelah koefisien untuk Harga Satuan & Jumlah
+        const afterKoef = line.substring(koefMatch.index + koefMatch[0].length);
+        const numsAfter = (afterKoef.match(/\d{1,3}(?:\.\d{3})*|\d+/g) || [])
+          .map(s => parseInt(s.replace(/\./g, ''), 10))
+          .filter(n => !isNaN(n) && n > 0);
+
+        let harga = 0;
+        let jumlah = 0;
+        if (numsAfter.length >= 2) {
+          // Cari pasangan (harga, jumlah) di mana vol * harga == jumlah
+          let foundPair = false;
+          for (let a = 0; a < numsAfter.length; a++) {
+            for (let b = 0; b < numsAfter.length; b++) {
+              if (a === b) continue;
+              if (Math.round(vol * numsAfter[a]) === numsAfter[b]) {
+                harga = numsAfter[a];
+                jumlah = numsAfter[b];
+                foundPair = true;
+                break;
+              }
+            }
+            if (foundPair) break;
+          }
+          if (!foundPair) {
+            harga = numsAfter[0];
+            jumlah = numsAfter[1] >= harga ? numsAfter[1] : Math.round(vol * harga);
+          }
+        } else if (numsAfter.length === 1) {
+          harga = numsAfter[0];
+          jumlah = Math.round(vol * harga);
+        }
+
+        if (jumlah <= 0) continue;
+
+        items.push({
+          id: 'RKAM-' + String(counter++).padStart(3, '0'),
+          tahap: currentTahap,
+          kodeKegiatan: currentKode,
+          kegiatan: currentKegiatan,
+          kategoriAkun: '',
+          uraian: uraian,
+          volume: vol,
+          satuan: satuan,
+          hargaSatuan: harga,
+          pajak: 0,
+          jumlah: jumlah,
+          sisaAnggaran: jumlah,
+          noKuitansi: '',
+          tglNota: '',
+          tglRealisasi: '',
+          rekanan: ''
+        });
+      }
+
+      return { items, totalPages: pdf.numPages };
+    }
+
     function parseCsv(text) {
-      const lines = text.split(/
-?
-/).filter(l => l.trim() !== '');
+      const lines = text.split(/\r?\n/).filter(l => l.trim() !== '');
       if (lines.length < 2) return [];
 
       const delimiter = lines[0].includes(';') ? ';' : ',';
@@ -728,7 +916,7 @@
     function renderPenataan() {
       const tbody = document.getElementById('tbodyPenataan');
       if (dataItems.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="8" class="text-center" style="color: var(--muted); padding: 20px;">Belum ada data. Silakan upload CSV/JSON di Tab 1.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="8" class="text-center" style="color: var(--muted); padding: 20px;">Belum ada data. Silakan upload PDF/CSV/JSON di Tab 1.</td></tr>`;
         return;
       }
 

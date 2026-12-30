@@ -2329,36 +2329,36 @@ ATURAN OUTPUT (WAJIB):
           </div>`;
 
           const hal4bLampiran = `<div class="paper-f4 page-break-before">${kopHtml()}
-            <div class="sk-lamp-head">
-              <div class="sk-lamp-box">
+            <div class="sk-lamp-head" style="margin-bottom:6px;">
+              <div class="sk-lamp-box" style="width:370px;font-size:9pt;line-height:1.25;">
                 <table>
-                  <tr><td style="width:68px;"><b>LAMPIRAN</b></td><td style="width:10px;">:</td><td><b>KEPUTUSAN KEPALA ${esc(namaMadrasahSk)}</b></td></tr>
+                  <tr><td style="width:66px;"><b>LAMPIRAN</b></td><td style="width:10px;">:</td><td><b>KEPUTUSAN KEPALA ${esc(namaMadrasahSk)}</b></td></tr>
                   <tr><td>Nomor</td><td>:</td><td>${esc(SO_META.noSk)}</td></tr>
                   <tr><td>Tanggal</td><td>:</td><td>${esc(tglSaja)}</td></tr>
                   <tr><td>Tentang</td><td>:</td><td>Penetapan Struktur Organisasi Madrasah Tahun Pelajaran ${tpStr}</td></tr>
                 </table>
               </div>
             </div>
-            <div class="doc-title" style="margin:6px 0 10px;">SUSUNAN STRUKTUR ORGANISASI<br>${esc(namaMadrasahSk)}<br>TAHUN PELAJARAN ${tpStr}</div>
-            <table class="doc-table" style="font-size:9.5pt;">
+            <div class="doc-title" style="margin:4px 0 6px;font-size:10.5pt;line-height:1.25;">SUSUNAN STRUKTUR ORGANISASI<br>${esc(namaMadrasahSk)}<br>TAHUN PELAJARAN ${tpStr}</div>
+            <table class="doc-table" style="font-size:9pt;margin-top:4px;line-height:1.2;">
               <thead>
                 <tr>
-                  <th style="width:32px;">No</th>
-                  <th style="width:190px;">Jabatan dalam Struktur</th>
-                  <th>Nama Lengkap &amp; Gelar</th>
-                  <th style="width:160px;">Keterangan / Kelompok</th>
+                  <th style="width:30px;padding:3px 5px;">No</th>
+                  <th style="width:190px;padding:3px 5px;">Jabatan dalam Struktur</th>
+                  <th style="padding:3px 5px;">Nama Lengkap &amp; Gelar</th>
+                  <th style="width:155px;padding:3px 5px;">Keterangan / Kelompok</th>
                 </tr>
               </thead>
-              <tbody>${STATE.docs.struktur.map((r,i)=>`<tr><td style="text-align:center;">${i+1}</td><td>${esc(r.jabatan)}</td><td>${esc(r.nama || '-')}</td><td style="text-align:center;">${esc(labelKelompok(r.level))}</td></tr>`).join('')}</tbody>
+              <tbody>${STATE.docs.struktur.map((r,i)=>`<tr><td style="text-align:center;padding:3px 5px;">${i+1}</td><td style="padding:3px 5px;">${esc(r.jabatan)}</td><td style="padding:3px 5px;">${esc(r.nama || '-')}</td><td style="text-align:center;padding:3px 5px;">${esc(labelKelompok(r.level))}</td></tr>`).join('')}</tbody>
             </table>
-            <div class="ttd-row" style="margin-top:20px;">
-              <div class="ttd-box" style="width:240px;">
+            <div class="ttd-row" style="margin-top:12px;">
+              <div class="ttd-box" style="width:235px;font-size:10pt;line-height:1.25;">
                 <table style="width:100%;border-collapse:collapse;font-size:10pt;">
                   <tr><td style="width:82px;border:none;padding:1px 0;">Ditetapkan di</td><td style="width:10px;border:none;padding:1px 0;">:</td><td style="border:none;padding:1px 0;">${esc(kotaSk)}</td></tr>
                   <tr><td style="border:none;padding:1px 0;">Pada tanggal</td><td style="border:none;padding:1px 0;">:</td><td style="border:none;padding:1px 0;">${esc(tglSaja)}</td></tr>
                 </table>
-                <div style="margin-top:6px;">Kepala Madrasah,</div>
-                <div class="ttd-space"></div>
+                <div style="margin-top:4px;">Kepala Madrasah,</div>
+                <div class="ttd-space" style="height:40px;"></div>
                 <b><u>${esc(p.kepalaMadrasah || '..............................')}</u></b><br>
                 ${nipSk}
               </div>

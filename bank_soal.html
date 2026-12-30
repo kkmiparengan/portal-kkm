@@ -1,698 +1,397 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Bank Soal &amp; Generator Prompt Gemini (Acuan Bank Buku)</title>
-<style>
-  :root {
-    --bg: #f4f6fb;
-    --card: #ffffff;
-    --ink: #0f172a;
-    --muted: #64748b;
-    --line: #e2e8f0;
-    --primary: #2563eb;
-    --primary-dark: #1d4ed8;
-    --primary-soft: #eff6ff;
-    --success: #059669;
-    --success-soft: #ecfdf5;
-    --warn: #d97706;
-    --warn-soft: #fffbeb;
-    --danger: #dc2626;
-    --radius: 12px;
-  }
-  * { box-sizing: border-box; }
-  body {
-    margin: 0;
-    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-    background: var(--bg);
-    color: var(--ink);
-    line-height: 1.5;
-  }
-  header {
-    background: #0f172a;
-    color: #fff;
-    padding: 16px 24px;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 12px;
-    align-items: center;
-    justify-content: space-between;
-    position: sticky;
-    top: 0;
-    z-index: 20;
-  }
-  header h1 { margin: 0; font-size: 18px; font-weight: 700; }
-  header p { margin: 2px 0 0; font-size: 12px; color: #cbd5e1; }
-  .header-actions { display: flex; gap: 8px; flex-wrap: wrap; }
-  .container {
-    max-width: 1280px;
-    margin: 20px auto;
-    padding: 0 16px 48px;
-    display: grid;
-    grid-template-columns: 1.15fr 0.85fr;
-    gap: 18px;
-  }
-  @media (max-width: 980px) {
-    .container { grid-template-columns: 1fr; }
-  }
-  .card {
-    background: var(--card);
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    padding: 18px;
-    box-shadow: 0 1px 2px rgba(15,23,42,.04);
-    margin-bottom: 16px;
-  }
-  .card-head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    margin-bottom: 12px;
-    flex-wrap: wrap;
-  }
-  .card-title { margin: 0; font-size: 15px; font-weight: 700; }
-  .badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    font-size: 11px;
-    font-weight: 600;
-    padding: 3px 9px;
-    border-radius: 999px;
-    background: var(--primary-soft);
-    color: var(--primary);
-  }
-  .badge.ok { background: var(--success-soft); color: var(--success); }
-  .badge.warn { background: var(--warn-soft); color: var(--warn); }
-  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-  @media (max-width: 640px) {
-    .grid-2, .grid-3 { grid-template-columns: 1fr; }
-  }
-  label { display: block; font-size: 12px; font-weight: 600; color: #334155; margin-bottom: 4px; }
-  input, select, textarea {
-    width: 100%;
-    border: 1px solid #cbd5e1;
-    border-radius: 8px;
-    padding: 8px 10px;
-    font-size: 13px;
-    color: var(--ink);
-    background: #fff;
-    font-family: inherit;
-  }
-  textarea { min-height: 82px; resize: vertical; }
-  input:focus, select:focus, textarea:focus {
-    outline: 2px solid rgba(37,99,235,.22);
-    border-color: var(--primary);
-  }
-  button {
-    border: 1px solid transparent;
-    border-radius: 8px;
-    padding: 8px 12px;
-    font-size: 12.5px;
-    font-weight: 600;
-    cursor: pointer;
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    transition: .15s ease;
-  }
-  .btn-primary { background: var(--primary); color: #fff; }
-  .btn-primary:hover { background: var(--primary-dark); }
-  .btn-success { background: var(--success); color: #fff; }
-  .btn-outline { background: #fff; color: var(--ink); border-color: #cbd5e1; }
-  .btn-outline:hover { background: #f8fafc; }
-  .btn-soft { background: var(--primary-soft); color: var(--primary); }
-  .btn-danger { background: #fef2f2; color: var(--danger); border-color: #fecaca; }
-  .btn-sm { padding: 5px 9px; font-size: 11.5px; }
-  .tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
-  .tab-btn {
-    background: #f1f5f9;
-    color: #334155;
-    border: 1px solid #e2e8f0;
-  }
-  .tab-btn.active {
-    background: var(--primary);
-    color: #fff;
-    border-color: var(--primary);
-  }
-  .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; }
-  table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
-  th, td { padding: 8px 10px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
-  th { background: #f8fafc; font-weight: 700; color: #334155; white-space: nowrap; }
-  tr.active-row { background: var(--primary-soft); }
-  .prompt-box {
-    background: #0f172a;
-    color: #e2e8f0;
-    border-radius: 10px;
-    padding: 14px;
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    font-size: 12px;
-    white-space: pre-wrap;
-    word-break: break-word;
-    min-height: 290px;
-    max-height: 540px;
-    overflow-y: auto;
-  }
-  .acuan-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
-  .chip {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    background: var(--success-soft);
-    color: var(--success);
-    border: 1px solid #a7f3d0;
-    border-radius: 999px;
-    padding: 4px 10px;
-    font-size: 11.5px;
-    font-weight: 600;
-  }
-  .chip button {
-    background: none;
-    border: none;
-    color: inherit;
-    padding: 0;
-    font-size: 13px;
-    line-height: 1;
-  }
-  .hint { font-size: 11.5px; color: var(--muted); margin-top: 4px; }
-  .row-actions { display: flex; gap: 5px; flex-wrap: wrap; }
-  .toast {
-    position: fixed;
-    right: 18px;
-    bottom: 18px;
-    background: #0f172a;
-    color: #fff;
-    padding: 10px 14px;
-    border-radius: 10px;
-    font-size: 12.5px;
-    font-weight: 600;
-    opacity: 0;
-    transform: translateY(8px);
-    transition: .2s ease;
-    pointer-events: none;
-    z-index: 50;
-  }
-  .toast.show { opacity: 1; transform: translateY(0); }
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Studio Bank Soal Madrasah</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <script>window.__LOCAL_STANDALONE__ = true;</script>
+  <script src="js/api.js" onerror="window.__API_MISSING__ = true;"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <style>
+    :root {
+      --bg: #eef3ef; --surface: #fcfdfb; --surface-2: #f4f8f5; --surface-3: #e7efe9;
+      --ink: #0f241c; --ink-soft: #2e4b3f; --muted: #5a7267; --line: #d3dfd6; --line-strong: #b4c8b9;
+      --forest: #0e543e; --forest-deep: #072f22; --forest-mid: #1a6b51; --forest-soft: #e1f0e9;
+      --gold: #a57a28; --gold-bright: #d9b05a; --gold-soft: #f9f1de;
+      --danger: #9e2a2b; --danger-soft: #fdf1f1; --indigo: #4338ca; --indigo-soft: #eef2ff; --indigo-line: #c7d2fe;
+      --radius-xl: 22px; --radius-lg: 16px; --radius-md: 12px;
+      --shadow-card: 0 12px 30px rgba(7, 47, 34, 0.07); --shadow-float: 0 20px 44px rgba(7, 47, 34, 0.22);
+    }
+    *, *::before, *::after { box-sizing: border-box; font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif; font-variant-numeric: tabular-nums; -webkit-tap-highlight-color: transparent; }
+    html, body { margin: 0; padding: 0; background: var(--bg); color: var(--ink); min-height: 100vh; }
+    body {
+      background-image:
+        radial-gradient(ellipse 75% 45% at 6% 0%, rgba(14, 84, 62, 0.13) 0%, transparent 62%),
+        radial-gradient(ellipse 55% 40% at 95% 4%, rgba(165, 122, 40, 0.10) 0%, transparent 58%),
+        repeating-linear-gradient(45deg, rgba(14, 84, 62, 0.025) 0px, rgba(14, 84, 62, 0.025) 1px, transparent 1px, transparent 22px);
+      padding-bottom: 64px;
+    }
+    .topbar { position: sticky; top: 0; z-index: 40; backdrop-filter: blur(14px); background: linear-gradient(135deg, var(--forest-deep) 0%, var(--forest) 58%, var(--forest-mid) 100%); border-bottom: 2px solid rgba(217, 176, 90, 0.55); color: #fff; box-shadow: 0 6px 24px rgba(7, 47, 34, 0.18); }
+    .topbar-inner { max-width: 1300px; margin: 0 auto; padding: 12px 20px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; }
+    .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .icon-btn { width: 40px; height: 40px; border-radius: 12px; border: 1px solid rgba(217, 176, 90, 0.45); background: rgba(255, 255, 255, 0.09); color: #fff; font-size: 16px; display: grid; place-items: center; text-decoration: none; }
+    .brand-meta h1 { margin: 0; font-family: 'Fraunces', Georgia, serif; font-weight: 700; font-size: 23px; line-height: 1.05; }
+    .brand-meta p { margin: 3px 0 0; font-size: 11px; color: #f3dfb0; }
+    .main-tabs { display: flex; flex-wrap: wrap; gap: 4px; background: rgba(5, 28, 20, 0.36); padding: 4px; border-radius: 999px; border: 1px solid rgba(217, 176, 90, 0.35); }
+    .main-tab { height: 35px; padding: 0 16px; border-radius: 999px; border: none; background: transparent; color: rgba(255,255,255,0.86); font-size: 12px; font-weight: 700; cursor: pointer; }
+    .main-tab.active { background: var(--surface); color: var(--forest-deep); }
+    .container { max-width: 1300px; margin: 18px auto 0; padding: 0 20px; }
+    .spec-strip { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--forest); border-radius: 14px; padding: 10px 16px; margin-bottom: 18px; }
+    .spec-chips { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
+    .spec-chip { font-size: 11.5px; font-weight: 700; padding: 5px 11px; border-radius: 999px; background: var(--surface-3); color: var(--ink-soft); border: 1px solid var(--line); }
+    .spec-chip.accent { background: var(--forest-soft); color: var(--forest); border-color: rgba(14,84,62,0.25); }
+    .spec-chip.warn { background: var(--gold-soft); color: var(--gold); border-color: rgba(165,122,40,0.35); }
+    .grid-studio { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.94fr); gap: 22px; align-items: start; }
+    @media (max-width: 1020px) { .grid-studio { grid-template-columns: 1fr; } }
+    .panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-xl); padding: 24px; box-shadow: var(--shadow-card); margin-bottom: 20px; position: relative; overflow: hidden; }
+    .panel::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: linear-gradient(90deg, var(--forest) 0%, var(--gold-bright) 50%, var(--forest) 100%); opacity: 0.85; }
+    .panel-sticky { position: sticky; top: 84px; }
+    .panel-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 12px; padding-bottom: 15px; border-bottom: 1px solid var(--line); margin-bottom: 18px; }
+    .panel-kicker { font-size: 10.5px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: var(--gold); margin-bottom: 4px; }
+    .panel-title { margin: 0; font-family: 'Fraunces', Georgia, serif; font-weight: 700; font-size: 23px; color: var(--forest-deep); }
+    .section-card { border: 1px solid var(--line); border-radius: var(--radius-lg); padding: 16px; background: var(--surface-2); margin-bottom: 16px; }
+    .section-label { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; font-weight: 800; color: var(--forest-deep); margin-bottom: 12px; }
+    .step-left { display: flex; align-items: center; gap: 8px; }
+    .step-badge { width: 22px; height: 22px; border-radius: 999px; background: var(--forest); color: #fff; font-size: 11px; display: inline-grid; place-items: center; }
+    .field-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 12px; margin-bottom: 12px; }
+    .field label { display: block; font-size: 11.5px; font-weight: 700; color: var(--ink-soft); margin-bottom: 5px; }
+    .field input, .field select, .field textarea { width: 100%; border: 1px solid var(--line); border-radius: var(--radius-md); background: #fff; color: var(--ink); font-size: 13px; font-weight: 600; outline: none; }
+    .field input, .field select { height: 42px; padding: 0 12px; }
+    .field input[type="file"] { padding: 8px 10px; font-size: 12px; }
+    .field textarea { padding: 12px 13px; min-height: 114px; resize: vertical; }
+    .dropzone-hint { margin-top: 8px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; font-size: 11.5px; color: var(--muted); }
+    .file-pill { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; background: var(--forest-soft); color: var(--forest); font-weight: 700; font-size: 11px; }
+    .bank-buku-box { margin-top: 12px; padding: 12px; border-radius: 12px; background: #fff; border: 1px solid var(--line); }
+    .bank-buku-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+    .bank-buku-title { font-size: 11.5px; font-weight: 800; color: var(--forest-deep); }
+    .bank-buku-mini-table { width: 100%; border-collapse: collapse; font-size: 11.5px; }
+    .bank-buku-mini-table th, .bank-buku-mini-table td { padding: 6px 8px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: middle; }
+    .bank-buku-mini-table th { background: var(--surface-2); font-size: 10px; text-transform: uppercase; }
+    .bank-buku-mini-table tr.is-active { background: var(--forest-soft); }
+    .btn-mini { height: 24px; padding: 0 8px; border-radius: 7px; border: 1px solid var(--line-strong); background: #fff; color: var(--forest-deep); font-size: 10.5px; font-weight: 700; cursor: pointer; }
+    .btn-mini.primary { background: var(--forest); color: #fff; border-color: var(--forest); }
+    .acuan-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+    .acuan-tag { display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 999px; background: var(--forest-soft); color: var(--forest); font-size: 11px; font-weight: 700; }
+    .acuan-tag button { border: none; background: none; color: inherit; font-weight: 800; cursor: pointer; padding: 0; }
+    .prompt-frame { border: 1px solid var(--forest-deep); border-radius: var(--radius-lg); overflow: hidden; background: #0d1f18; }
+    .prompt-frame-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 14px; background: #081510; border-bottom: 1px solid rgba(217, 176, 90, 0.24); font-size: 11.5px; font-weight: 700; color: #e4efe9; }
+    .lock-chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 11px; border-radius: 999px; font-size: 11px; font-weight: 800; background: rgba(217, 176, 90, 0.16); color: #f3d695; }
+    textarea.prompt-preview { display: block; width: 100%; height: 410px; border: none; background: #0d1f18; color: #e5f0ea; padding: 15px 16px; font-family: 'IBM Plex Mono', monospace; font-size: 12px; line-height: 1.7; resize: vertical; outline: none; }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+    .btn { height: 42px; padding: 0 16px; border-radius: var(--radius-md); border: 1px solid transparent; font-size: 12.5px; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 7px; }
+    .btn-primary { background: var(--forest); color: #fff; }
+    .btn-soft { background: var(--forest-soft); color: var(--forest-deep); border-color: rgba(14,84,62,0.24); }
+    .btn-ghost { background: #fff; color: var(--ink-soft); border-color: var(--line-strong); }
+    .btn-dark-ghost { background: rgba(255,255,255,0.08); color: #fff; border-color: rgba(255,255,255,0.2); }
+    .btn-gemini { background: linear-gradient(135deg, var(--forest-deep) 0%, #1c765a 100%); color: #fff; }
+    .meta-foot { margin-top: 11px; font-size: 11.5px; color: var(--muted); display: flex; justify-content: space-between; gap: 8px; }
+    .hidden { display: none !important; }
+    .visual-switch { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: var(--forest-soft); border: 1px solid rgba(14,84,62,0.22); border-radius: 14px; padding: 10px 14px; margin-bottom: 16px; }
+    .visual-pills { display: inline-flex; gap: 4px; background: #fff; padding: 3px; border-radius: 999px; }
+    .visual-pill { height: 30px; padding: 0 14px; border-radius: 999px; border: none; background: transparent; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .visual-pill.active { background: var(--forest); color: #fff; }
+    .preset-row { display: flex; gap: 6px; }
+    .preset-btn { height: 26px; padding: 0 10px; border-radius: 999px; border: 1px solid var(--line-strong); background: #fff; font-size: 11px; font-weight: 700; cursor: pointer; }
+    .preset-btn.active { background: var(--forest); color: #fff; border-color: var(--forest); }
+    #toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(12px); background: var(--forest-deep); color: #fff; padding: 11px 22px; border-radius: 999px; font-size: 12.5px; font-weight: 700; opacity: 0; pointer-events: none; transition: .2s; z-index: 90; }
+    #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  </style>
 </head>
 <body>
-
-<header>
-  <div>
-    <h1>Bank Soal &amp; Generator Prompt Gemini</h1>
-    <p>Sinkron dengan Bank Buku RPE (localStorage) &bull; Klik "Pakai Link" untuk otomatis menggabung ke prompt &bull; Tanpa API Key</p>
-  </div>
-  <div class="header-actions">
-    <button class="btn-outline btn-sm" type="button" onclick="muatUlangBankBuku()">Sinkron Bank Buku</button>
-    <button class="btn-success btn-sm" type="button" onclick="bukaGemini()">Buka Gemini</button>
-  </div>
-</header>
-
-<main class="container">
-  <!-- KOLOM KIRI: BANK BUKU + PARAMETER SOAL -->
-  <div>
-    <section class="card">
-      <div class="card-head">
-        <h2 class="card-title">1. Bank Buku Acuan (Sama dengan RPE)</h2>
-        <span class="badge ok" id="status-sinkron">0 buku tersimpan</span>
-      </div>
-      <p class="hint" style="margin-top:0;margin-bottom:10px;">
-        Data dibaca dari <code>rpe_bank_buku_links</code> (sama seperti <code>rpe.html</code>), jadi tidak perlu ubah kode GAS.
-        Klik <strong>Pakai Link</strong> untuk menjadikan acuan utama, atau <strong>+ Gabung</strong> untuk menggabung beberapa buku.
-      </p>
-
-      <div class="grid-2" style="margin-bottom:10px;">
-        <div>
-          <label for="buku-judul">Judul Buku / Dokumen</label>
-          <input id="buku-judul" type="text" placeholder="Contoh: Buku Paket Matematika Kelas 7 Kurmer">
-        </div>
-        <div>
-          <label for="buku-url">Link Google Drive / URL Buku</label>
-          <input id="buku-url" type="url" placeholder="https://drive.google.com/...">
+  <div id="toast"></div>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <a class="icon-btn" href="index.html" onclick="navigatePage('index.html'); return false;">←</a>
+        <div class="brand-meta">
+          <h1>Studio Bank Soal</h1>
+          <p id="lembagaHeader">Naskah &amp; Kisi-Kisi Madrasah</p>
         </div>
       </div>
-      <div class="row-actions" style="margin-bottom:12px;">
-        <button class="btn-primary btn-sm" type="button" onclick="simpanBukuManual()">Simpan ke Bank Buku</button>
-        <button class="btn-outline btn-sm" type="button" onclick="pakaiInputLangsung()">Pakai Link Ini Saja</button>
+      <nav class="main-tabs">
+        <button type="button" id="nav-tab1" class="main-tab active" onclick="switchTab('tab1')">JSON Convert</button>
+        <button type="button" id="nav-tab2" class="main-tab" onclick="switchTab('tab2')">Upload / Link</button>
+        <button type="button" id="nav-tab3" class="main-tab" onclick="switchTab('tab3')">Cari Materi</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="spec-strip">
+      <div class="spec-chips">
+        <span class="spec-chip accent" id="chip-kelas">Kelas 5 MI</span>
+        <span class="spec-chip" id="chip-mapel">Mapel belum diisi</span>
+        <span class="spec-chip" id="chip-paket">40 Soal · 4 Opsi</span>
+        <span class="spec-chip" id="chip-kemiripan">~50% Seimbang</span>
       </div>
+      <span class="spec-chip warn" id="chip-ready">Isi Mapel dulu</span>
+    </div>
 
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Judul Buku</th>
-              <th>Link</th>
-              <th>Aksi</th>
-            </tr>
-          </thead>
-          <tbody id="body-bank-buku"></tbody>
-        </table>
-      </div>
-    </section>
-
-    <section class="card">
-      <div class="card-head">
-        <h2 class="card-title">2. Parameter Soal &amp; Sumber Materi</h2>
-        <span class="badge" id="badge-acuan">Belum ada buku dipilih</span>
-      </div>
-
-      <div class="acuan-chips" id="acuan-chips"></div>
-
-      <div class="grid-3" style="margin-bottom:10px;">
-        <div>
-          <label for="f-jenjang">Jenjang / Kelas</label>
-          <input id="f-jenjang" type="text" value="SMP / Kelas VII" oninput="renderPrompt()">
+    <section id="view-studio" class="grid-studio">
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <div class="panel-kicker" id="kicker-mode">JSON Convert</div>
+            <h2 class="panel-title" id="title-mode">Prompt + Konversi Word</h2>
+          </div>
         </div>
-        <div>
-          <label for="f-mapel">Mata Pelajaran</label>
-          <input id="f-mapel" type="text" value="Matematika" oninput="renderPrompt()">
+
+        <div id="subtab-bar" class="visual-switch hidden">
+          <strong style="font-size:12px;color:var(--forest-deep);">Gaya Soal</strong>
+          <div class="visual-pills">
+            <button type="button" id="vis-gambar" class="visual-pill active" onclick="setVisualMode('gambar')">Pakai Gambar</button>
+            <button type="button" id="vis-teks" class="visual-pill" onclick="setVisualMode('teks')">Hanya Teks</button>
+          </div>
         </div>
-        <div>
-          <label for="f-semester">Semester</label>
-          <select id="f-semester" onchange="renderPrompt()">
-            <option value="Ganjil">Ganjil</option>
-            <option value="Genap">Genap</option>
-            <option value="Ganjil & Genap">Ganjil &amp; Genap</option>
-          </select>
-        </div>
-      </div>
 
-      <div class="grid-3" style="margin-bottom:10px;">
-        <div>
-          <label for="f-jumlah">Jumlah Soal</label>
-          <input id="f-jumlah" type="number" min="1" max="100" value="25" oninput="renderPrompt()">
-        </div>
-        <div>
-          <label for="f-opsi">Bentuk / Opsi</label>
-          <select id="f-opsi" onchange="renderPrompt()">
-            <option value="Pilihan Ganda (A, B, C, D)">Pilihan Ganda (A, B, C, D)</option>
-            <option value="Pilihan Ganda (A, B, C, D, E)">Pilihan Ganda (A, B, C, D, E)</option>
-            <option value="Uraian / Essay">Uraian / Essay</option>
-            <option value="Campuran PG & Uraian">Campuran PG &amp; Uraian</option>
-          </select>
-        </div>
-        <div>
-          <label for="f-level">Komposisi Kognitif</label>
-          <input id="f-level" type="text" value="L1: 20%, L2: 50%, L3: 30%" oninput="renderPrompt()">
-        </div>
-      </div>
-
-      <div style="margin-bottom:10px;">
-        <label for="f-bab">Bab / Topik &amp; Proporsi</label>
-        <textarea id="f-bab" placeholder="Contoh: Bab 1 Bilangan Bulat (40%), Bab 2 Aljabar (60%)" oninput="renderPrompt()"></textarea>
-      </div>
-
-      <div style="margin-bottom:10px;">
-        <label for="f-link">Link Acuan Aktif (otomatis terisi saat klik "Pakai Link")</label>
-        <input id="f-link" type="url" placeholder="https://drive.google.com/..." oninput="sinkronLinkManualKeAcuan()">
-      </div>
-
-      <div class="grid-2">
-        <div>
-          <label for="f-materi">Ringkasan Materi / Catatan Tambahan</label>
-          <textarea id="f-materi" placeholder="Tempel ringkasan materi atau upload file TXT/MD/CSV di samping..." oninput="renderPrompt()"></textarea>
-        </div>
-        <div>
-          <label for="f-file">Import File Teks Lokal (opsional)</label>
-          <input id="f-file" type="file" accept=".txt,.md,.csv,.json" onchange="bacaFileLokal(event)">
-          <div class="hint">Isi file teks akan digabung ke catatan materi di prompt.</div>
-        </div>
-      </div>
-    </section>
-  </div>
-
-  <!-- KOLOM KANAN: PROMPT SIAP COPAS -->
-  <div>
-    <section class="card" style="position:sticky;top:76px;">
-      <div class="card-head">
-        <h2 class="card-title">3. Prompt Siap Copas ke Gemini</h2>
-        <div class="row-actions">
-          <button class="btn-primary btn-sm" type="button" onclick="salinPrompt()">Salin Prompt</button>
-          <button class="btn-success btn-sm" type="button" onclick="bukaGemini()">Buka Gemini</button>
-        </div>
-      </div>
-
-      <div class="tabs">
-        <button class="tab-btn active" type="button" data-tab="soal" onclick="gantiTab('soal', this)">Buat Soal</button>
-        <button class="tab-btn" type="button" data-tab="kisi" onclick="gantiTab('kisi', this)">Kisi-Kisi</button>
-        <button class="tab-btn" type="button" data-tab="analisis" onclick="gantiTab('analisis', this)">Analisis &amp; Pembahasan</button>
-      </div>
-
-      <div class="prompt-box" id="output-prompt"></div>
-
-      <div class="row-actions" style="margin-top:10px;">
-        <button class="btn-outline btn-sm" type="button" onclick="unduhPromptTxt()">Unduh .TXT</button>
-        <button class="btn-danger btn-sm" type="button" onclick="bersihkanAcuan()">Reset Acuan Buku</button>
-      </div>
-    </section>
-  </div>
-</main>
-
-<div class="toast" id="toast"></div>
-
-<script>
-  const BANK_BUKU_KEY = 'rpe_bank_buku_links';
-  const ACUAN_STATE_KEY = 'bank_soal_active_buku_acuan';
-
-  let ACTIVE_TAB = 'soal';
-  let BANK_BUKU = [];
-  let ACTIVE_BUKU_ACUAN = [];
-
-  function toast(msg) {
-    const el = document.getElementById('toast');
-    el.textContent = msg;
-    el.classList.add('show');
-    clearTimeout(toast._t);
-    toast._t = setTimeout(() => el.classList.remove('show'), 2200);
-  }
-
-  function escapeHtml(str) {
-    return String(str || '')
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;');
-  }
-
-  function loadBankBukuStorage() {
-    try {
-      const raw = localStorage.getItem(BANK_BUKU_KEY);
-      const parsed = raw ? JSON.parse(raw) : [];
-      return Array.isArray(parsed) ? parsed : [];
-    } catch {
-      return [];
-    }
-  }
-
-  function saveBankBukuStorage(list) {
-    localStorage.setItem(BANK_BUKU_KEY, JSON.stringify(list));
-  }
-
-  function loadAcuanStorage() {
-    try {
-      const raw = localStorage.getItem(ACUAN_STATE_KEY);
-      const parsed = raw ? JSON.parse(raw) : [];
-      return Array.isArray(parsed) ? parsed : [];
-    } catch {
-      return [];
-    }
-  }
-
-  function saveAcuanStorage() {
-    localStorage.setItem(ACUAN_STATE_KEY, JSON.stringify(ACTIVE_BUKU_ACUAN));
-  }
-
-  function normalizeItem(item, idx = 0) {
-    const name = item.name || item.judul || item.title || `Buku Acuan ${idx + 1}`;
-    const url = (item.url || item.link || item.href || '').trim();
-    const id = item.id || `${name}__${url}`;
-    return { id, name, url };
-  }
-
-  function muatUlangBankBuku() {
-    BANK_BUKU = loadBankBukuStorage().map(normalizeItem).filter(x => x.url);
-    document.getElementById('status-sinkron').textContent = `${BANK_BUKU.length} buku tersimpan`;
-    renderTabelBankBuku();
-    renderAcuanChips();
-    renderPrompt();
-    toast('Bank buku disinkronkan');
-  }
-
-  function simpanBukuManual() {
-    const judul = document.getElementById('buku-judul').value.trim();
-    const url = document.getElementById('buku-url').value.trim();
-    if (!url) {
-      toast('Masukkan link buku terlebih dahulu');
-      return;
-    }
-    const item = {
-      id: `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
-      name: judul || 'Buku Acuan Manual',
-      url
-    };
-    BANK_BUKU.unshift(item);
-    saveBankBukuStorage(BANK_BUKU);
-    document.getElementById('buku-judul').value = '';
-    document.getElementById('buku-url').value = '';
-    pakaiLinkBuku(item, false);
-    toast('Disimpan ke Bank Buku & dijadikan acuan');
-  }
-
-  function pakaiInputLangsung() {
-    const judul = document.getElementById('buku-judul').value.trim() || 'Link Buku Acuan';
-    const url = document.getElementById('buku-url').value.trim();
-    if (!url) {
-      toast('Isi link buku terlebih dahulu');
-      return;
-    }
-    pakaiLinkBuku({ id: `manual_${Date.now()}`, name: judul, url }, false);
-  }
-
-  function pakaiLinkBuku(item, gabung = false) {
-    if (!item || !item.url) return;
-    if (gabung) {
-      const idx = ACTIVE_BUKU_ACUAN.findIndex(x => x.url === item.url);
-      if (idx >= 0) {
-        ACTIVE_BUKU_ACUAN.splice(idx, 1);
-        toast('Acuan dilepas dari gabungan');
-      } else {
-        ACTIVE_BUKU_ACUAN.push(item);
-        toast(`Digabung ke acuan: ${item.name}`);
-      }
-    } else {
-      ACTIVE_BUKU_ACUAN = [item];
-      toast(`Acuan aktif: ${item.name}`);
-    }
-    saveAcuanStorage();
-    document.getElementById('f-link').value = ACTIVE_BUKU_ACUAN[0]?.url || '';
-    renderTabelBankBuku();
-    renderAcuanChips();
-    renderPrompt();
-  }
-
-  function hapusAcuan(url) {
-    ACTIVE_BUKU_ACUAN = ACTIVE_BUKU_ACUAN.filter(x => x.url !== url);
-    saveAcuanStorage();
-    document.getElementById('f-link').value = ACTIVE_BUKU_ACUAN[0]?.url || '';
-    renderTabelBankBuku();
-    renderAcuanChips();
-    renderPrompt();
-  }
-
-  function bersihkanAcuan() {
-    ACTIVE_BUKU_ACUAN = [];
-    saveAcuanStorage();
-    document.getElementById('f-link').value = '';
-    renderTabelBankBuku();
-    renderAcuanChips();
-    renderPrompt();
-    toast('Acuan buku dikosongkan');
-  }
-
-  function hapusBukuDariBank(id) {
-    BANK_BUKU = BANK_BUKU.filter(x => x.id !== id);
-    saveBankBukuStorage(BANK_BUKU);
-    renderTabelBankBuku();
-    document.getElementById('status-sinkron').textContent = `${BANK_BUKU.length} buku tersimpan`;
-    toast('Buku dihapus dari daftar lokal');
-  }
-
-  function sinkronLinkManualKeAcuan() {
-    const link = document.getElementById('f-link').value.trim();
-    if (!link) {
-      renderPrompt();
-      return;
-    }
-    if (!ACTIVE_BUKU_ACUAN.length) {
-      ACTIVE_BUKU_ACUAN = [{ id: 'f_link', name: 'Referensi Buku', url: link }];
-    } else {
-      ACTIVE_BUKU_ACUAN[0] = { ...ACTIVE_BUKU_ACUAN[0], url: link };
-    }
-    saveAcuanStorage();
-    renderAcuanChips();
-    renderPrompt();
-  }
-
-  function renderTabelBankBuku() {
-    const tbody = document.getElementById('body-bank-buku');
-    if (!BANK_BUKU.length) {
-      tbody.innerHTML = '<tr><td colspan="3" style="color:#64748b;text-align:center;padding:16px;">Belum ada data buku di Bank Buku RPE. Tambahkan link di atas atau buka halaman RPE terlebih dahulu.</td></tr>';
-      return;
-    }
-    tbody.innerHTML = BANK_BUKU.map((item, i) => {
-      const isActive = ACTIVE_BUKU_ACUAN.some(a => a.url === item.url);
-      const encoded = encodeURIComponent(JSON.stringify(item));
-      return `
-        <tr class="${isActive ? 'active-row' : ''}">
-          <td><strong>${escapeHtml(item.name)}</strong></td>
-          <td style="max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">
-            <a href="${escapeHtml(item.url)}" target="_blank" rel="noopener">${escapeHtml(item.url)}</a>
-          </td>
-          <td>
-            <div class="row-actions">
-              <button class="btn-primary btn-sm" type="button" onclick="pakaiLinkBuku(JSON.parse(decodeURIComponent('${encoded}')), false)">
-                ${isActive ? 'Dipakai' : 'Pakai Link'}
-              </button>
-              <button class="btn-soft btn-sm" type="button" onclick="pakaiLinkBuku(JSON.parse(decodeURIComponent('${encoded}')), true)">+ Gabung</button>
-              <button class="btn-danger btn-sm" type="button" onclick="hapusBukuDariBank('${escapeHtml(item.id || String(i))}')">Hapus</button>
+        <div class="section-card" id="box-source-card">
+          <div class="section-label"><span class="step-left"><span class="step-badge">1</span> Sumber Materi</span></div>
+          <div id="box-upload-link">
+            <div class="field-grid" style="margin-bottom:0;">
+              <div class="field">
+                <label for="f-file">File (.pdf, .txt, .csv, .md)</label>
+                <input type="file" id="f-file" accept=".pdf,.txt,.csv,.md" onchange="bacaFileMateri(event)" />
+              </div>
+              <div class="field">
+                <label for="f-link">Link Materi</label>
+                <input type="url" id="f-link" placeholder="https://drive.google.com/..." oninput="renderPrompt()" />
+              </div>
             </div>
-          </td>
-        </tr>
-      `;
-    }).join('');
-  }
+            <div class="dropzone-hint">
+              <span>Pilih file kitab/modul atau tempel tautan (boleh buku utuh 1 tahun).</span>
+              <span class="file-pill" id="file-status">Kosong</span>
+            </div>
 
-  function renderAcuanChips() {
-    const wrap = document.getElementById('acuan-chips');
-    const badge = document.getElementById('badge-acuan');
-    if (!ACTIVE_BUKU_ACUAN.length) {
-      wrap.innerHTML = '';
-      badge.textContent = 'Belum ada buku dipilih';
-      badge.className = 'badge warn';
-      return;
-    }
-    badge.textContent = `${ACTIVE_BUKU_ACUAN.length} buku acuan aktif`;
-    badge.className = 'badge ok';
-    wrap.innerHTML = ACTIVE_BUKU_ACUAN.map(b => `
-      <span class="chip">
-        <span>${escapeHtml(b.name)}</span>
-        <button type="button" title="Lepas acuan" onclick="hapusAcuan('${escapeHtml(b.url)}')">&times;</button>
-      </span>
-    `).join('');
-  }
+            <!-- PANEL BANK BUKU RPE (TAMPIL DI BANK SOAL, TANPA UBAH GS) -->
+            <div class="bank-buku-box" id="box-bank-buku-rpe">
+              <div class="bank-buku-head">
+                <span class="bank-buku-title">Bank Buku RPE (localStorage)</span>
+                <div style="display:flex;gap:6px;align-items:center;">
+                  <span class="file-pill" id="bank-buku-count">0 buku</span>
+                  <button type="button" class="btn-mini" onclick="muatBankBukuRpe()">Sinkron</button>
+                </div>
+              </div>
+              <div class="acuan-bar" id="acuan-buku-aktif"></div>
+              <div style="overflow-x:auto;margin-top:8px;">
+                <table class="bank-buku-mini-table">
+                  <thead>
+                    <tr><th>Judul &amp; Link</th><th>Aksi</th></tr>
+                  </thead>
+                  <tbody id="tbody-bank-buku-rpe">
+                    <tr><td colspan="2" style="color:var(--muted);text-align:center;padding:10px;">Belum ada data di Bank Buku RPE.</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
 
-  function bacaFileLokal(event) {
-    const file = event.target.files && event.target.files[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      const el = document.getElementById('f-materi');
-      const prev = el.value.trim();
-      el.value = prev ? `${prev}
+          <div id="box-gemini-cari" class="hidden">
+            <div class="dropzone-hint" style="margin-top:0;">
+              <span>Gemini menyusun materi otomatis sesuai jenjang &amp; semester yang dipilih.</span>
+            </div>
+          </div>
+        </div>
 
-${reader.result}` : String(reader.result || '');
+        <div class="section-card">
+          <div class="section-label">
+            <span class="step-left"><span class="step-badge">2</span> Pengaturan Ujian</span>
+            <div class="preset-row">
+              <button type="button" class="preset-btn" onclick="setJumlahPreset(20)">20</button>
+              <button type="button" class="preset-btn" onclick="setJumlahPreset(30)">30</button>
+              <button type="button" class="preset-btn active" onclick="setJumlahPreset(40)">40</button>
+              <button type="button" class="preset-btn" onclick="setJumlahPreset(50)">50</button>
+            </div>
+          </div>
+          <div class="field-grid">
+            <div class="field"><label for="f-kelas">Kelas</label><select id="f-kelas" onchange="renderPrompt()"><option>Kelas 1 MI</option><option>Kelas 2 MI</option><option>Kelas 3 MI</option><option>Kelas 4 MI</option><option selected>Kelas 5 MI</option><option>Kelas 6 MI</option></select></div>
+            <div class="field"><label for="f-mapel">Mata Pelajaran</label><input type="text" id="f-mapel" placeholder="Contoh: Fiqih" oninput="renderPrompt()" /></div>
+            <div class="field"><label for="f-semester">Semester</label><select id="f-semester" onchange="renderPrompt()"><option>Ganjil</option><option>Genap</option></select></div>
+            <div class="field"><label for="f-jumlah">Jumlah Soal</label><input type="number" id="f-jumlah" value="40" min="1" max="120" oninput="renderPrompt()" /></div>
+            <div class="field"><label for="f-opsi">Pilihan Ganda</label><select id="f-opsi" onchange="renderPrompt()"><option value="3">3 (A, B, C)</option><option value="4" selected>4 (A, B, C, D)</option><option value="5">5 (A, B, C, D, E)</option></select></div>
+            <div class="field"><label for="f-mode-bab">Pembagian Bab</label><select id="f-mode-bab" onchange="renderPrompt()"><option value="bobot" selected>Bobot Materi</option><option value="manual">Manual (%)</option></select></div>
+            <div class="field"><label for="f-kemiripan">Kemiripan Materi</label><select id="f-kemiripan" onchange="renderPrompt()"><option value="75">Dekat Buku (~75%)</option><option value="50" selected>Seimbang (~50%)</option><option value="25">Kontekstual (~25%)</option></select></div>
+          </div>
+          <div class="field" style="margin-bottom:0;"><label for="f-catatan">Catatan / Rentang Bab (Opsional)</label><input type="text" id="f-catatan" oninput="renderPrompt()" /></div>
+        </div>
+
+        <div class="section-card" id="box-materi" style="margin-bottom:0;">
+          <div class="section-label"><span class="step-left"><span class="step-badge">3</span> Ringkasan Materi</span></div>
+          <div class="field" style="margin-bottom:0;"><textarea id="f-materi" oninput="renderPrompt()"></textarea></div>
+        </div>
+      </div>
+
+      <div class="panel panel-sticky">
+        <div class="panel-head">
+          <div><div class="panel-kicker">Siap Pakai</div><h2 class="panel-title">Kotak Prompt</h2></div>
+          <span id="lock-chip" class="lock-chip">Otomatis</span>
+        </div>
+        <div class="prompt-frame">
+          <div class="prompt-frame-bar">
+            <span id="prompt-mode-summary">JSON Convert</span>
+            <button type="button" class="btn btn-dark-ghost" style="height:30px;padding:0 11px;font-size:11px;" id="btn-unlock" onclick="toggleUnlockPrompt()">Edit Manual</button>
+          </div>
+          <textarea id="prompt-output" class="prompt-preview" readonly oninput="onManualPromptInput()"></textarea>
+        </div>
+        <div class="actions">
+          <button type="button" id="btn-salin-prompt" class="btn btn-primary" onclick="salinPrompt()">Salin</button>
+          <button type="button" id="btn-buka-gemini" class="btn btn-gemini" onclick="bukaGemini()">Salin &amp; Buka Gemini</button>
+          <button type="button" class="btn btn-ghost" onclick="resetOtomatis()">Reset</button>
+        </div>
+        <div class="meta-foot"><span id="prompt-stats">0 karakter</span><span id="prompt-hint">Format JSON</span></div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const RPE_BANK_BUKU_KEY = 'rpe_bank_buku_links';
+    const STATE = { tab: 'tab1', visual: { tab2: 'gambar', tab3: 'gambar' }, manual: { tab1: false, tab2: false, tab3: false }, custom: { tab1: '', tab2: '', tab3: '' } };
+    let BANK_BUKU_LIST = [];
+    let ACUAN_BUKU_AKTIF = [];
+
+    function esc(v) { return String(v ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+    function toast(msg) { const el = document.getElementById('toast'); el.textContent = msg; el.classList.add('show'); clearTimeout(window._t); window._t = setTimeout(() => el.classList.remove('show'), 2200); }
+    function navigatePage(k) { window.location.href = k; }
+    function setJumlahPreset(n) { document.getElementById('f-jumlah').value = n; renderPrompt(); }
+    function setVisualMode(m) { STATE.visual[STATE.tab] = m; renderPrompt(); }
+
+    function switchTab(tab) {
+      STATE.tab = tab;
+      ['tab1','tab2','tab3'].forEach(k => document.getElementById('nav-'+k).classList.toggle('active', k === tab));
+      document.getElementById('subtab-bar').classList.toggle('hidden', tab === 'tab1');
+      document.getElementById('box-upload-link').classList.toggle('hidden', tab === 'tab3');
+      document.getElementById('box-gemini-cari').classList.toggle('hidden', tab !== 'tab3');
+      document.getElementById('box-materi').classList.toggle('hidden', tab !== 'tab1');
       renderPrompt();
-      toast(`File ${file.name} dimuat`);
-    };
-    reader.readAsText(file);
-  }
-
-  function getBlokAcuanBuku() {
-    const linkManual = document.getElementById('f-link').value.trim();
-    const daftar = [...ACTIVE_BUKU_ACUAN];
-    if (linkManual && !daftar.some(x => x.url === linkManual)) {
-      daftar.unshift({ name: 'Referensi Buku Manual', url: linkManual });
-    }
-    if (!daftar.length) {
-      return 'ACUAN BUKU: Belum dipilih (gunakan materi/bab yang tercantum di bawah).';
-    }
-    const baris = daftar.map((b, i) => `  ${i + 1}. ${b.name} — ${b.url}`).join('
-');
-    return [
-      'ACUAN BUKU / SUMBER RESMI (WAJIB DIPAKAI):',
-      baris,
-      'Instruksi Acuan: Seluruh konsep, istilah, konteks soal, dan kunci jawaban wajib mengacu pada buku/dokumen di atas, tetap menyesuaikan jenjang, semester, dan proporsi bab.'
-    ].join('
-');
-  }
-
-  function gantiTab(tab, btn) {
-    ACTIVE_TAB = tab;
-    document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
-    if (btn) btn.classList.add('active');
-    renderPrompt();
-  }
-
-  function renderPrompt() {
-    const jenjang = document.getElementById('f-jenjang').value.trim() || '-';
-    const mapel = document.getElementById('f-mapel').value.trim() || '-';
-    const semester = document.getElementById('f-semester').value;
-    const jumlah = document.getElementById('f-jumlah').value || '25';
-    const opsi = document.getElementById('f-opsi').value;
-    const level = document.getElementById('f-level').value.trim() || '-';
-    const bab = document.getElementById('f-bab').value.trim() || 'Sesuai kurikulum & buku acuan';
-    const materi = document.getElementById('f-materi').value.trim() || '-';
-
-    let tugas = '';
-    if (ACTIVE_TAB === 'soal') {
-      tugas = [
-        `TUGAS: Buat ${jumlah} butir soal ${opsi} beserta kunci jawaban dan pembahasan singkat.`,
-        'Format output: Nomor | Bab/Topik | Level (L1/L2/L3) | Pertanyaan | Pilihan (jika ada) | Kunci | Pembahasan.'
-      ].join('
-');
-    } else if (ACTIVE_TAB === 'kisi') {
-      tugas = [
-        `TUGAS: Susun Kisi-Kisi Penulisan Soal untuk ${jumlah} butir soal (${opsi}).`,
-        'Format output: No | Kompetensi/TP | Materi/Bab | Indikator Soal | Level Kognitif | Bentuk Soal.'
-      ].join('
-');
-    } else {
-      tugas = [
-        'TUGAS: Analisis kualitas soal, kesesuaian dengan buku acuan, tingkat kesulitan, serta perbaiki distraktor yang lemah.',
-        'Format output: Ringkasan Evaluasi | Temuan per Bab | Rekomendasi Revisi.'
-      ].join('
-');
     }
 
-    const prompt = [
-      'PERAN: Anda adalah guru senior dan penyusun instrumen asesmen pendidikan.',
-      `IDENTITAS: ${jenjang} | Mapel: ${mapel} | Semester: ${semester}`,
-      `KOMPOSISI KOGNITIF: ${level}`,
-      `BAB & PROPORSI: ${bab}`,
-      '',
-      getBlokAcuanBuku(),
-      '',
-      `CATATAN MATERI TAMBAHAN:
-${materi}`,
-      '',
-      tugas
-    ].join('
-');
-
-    document.getElementById('output-prompt').textContent = prompt;
-  }
-
-  async function salinPrompt() {
-    const text = document.getElementById('output-prompt').textContent;
-    try {
-      await navigator.clipboard.writeText(text);
-      toast('Prompt berhasil disalin');
-    } catch {
-      const ta = document.createElement('textarea');
-      ta.value = text;
-      document.body.appendChild(ta);
-      ta.select();
-      document.execCommand('copy');
-      ta.remove();
-      toast('Prompt berhasil disalin');
+    function normalizeBukuRpe(item, idx) {
+      const title = item?.name || item?.judul || item?.title || `Buku ${idx + 1}`;
+      const url = String(item?.url || item?.link || item?.href || '').trim();
+      return { id: item?.id || `${title}__${url}`, title, url };
     }
-  }
 
-  function bukaGemini() {
-    window.open('https://gemini.google.com/app', '_blank', 'noopener,noreferrer');
-  }
+    function muatBankBukuRpe() {
+      try {
+        const raw = localStorage.getItem(RPE_BANK_BUKU_KEY);
+        const arr = raw ? JSON.parse(raw) : [];
+        BANK_BUKU_LIST = Array.isArray(arr) ? arr.map(normalizeBukuRpe).filter(x => x.url) : [];
+      } catch (e) { BANK_BUKU_LIST = []; }
+      renderBankBukuRpe();
+    }
 
-  function unduhPromptTxt() {
-    const text = document.getElementById('output-prompt').textContent;
-    const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `prompt_bank_soal_${ACTIVE_TAB}.txt`;
-    a.click();
-    URL.revokeObjectURL(url);
-    toast('File prompt .TXT diunduh');
-  }
+    function pakaiLinkBankBuku(item, gabung = false) {
+      if (!item || !item.url) return;
+      if (gabung) {
+        const idx = ACUAN_BUKU_AKTIF.findIndex(x => x.url === item.url);
+        if (idx >= 0) ACUAN_BUKU_AKTIF.splice(idx, 1);
+        else ACUAN_BUKU_AKTIF.push(item);
+      } else {
+        ACUAN_BUKU_AKTIF = [item];
+      }
+      document.getElementById('f-link').value = ACUAN_BUKU_AKTIF[0]?.url || '';
+      renderBankBukuRpe();
+      renderPrompt();
+      toast(gabung ? 'Acuan diperbarui' : `Acuan: ${item.title}`);
+    }
 
-  // Inisialisasi
-  ACTIVE_BUKU_ACUAN = loadAcuanStorage();
-  if (ACTIVE_BUKU_ACUAN[0]?.url) {
-    document.getElementById('f-link').value = ACTIVE_BUKU_ACUAN[0].url;
-  }
-  muatUlangBankBuku();
-</script>
+    function lepasAcuanBuku(url) {
+      ACUAN_BUKU_AKTIF = ACUAN_BUKU_AKTIF.filter(x => x.url !== url);
+      document.getElementById('f-link').value = ACUAN_BUKU_AKTIF[0]?.url || '';
+      renderBankBukuRpe();
+      renderPrompt();
+    }
+
+    function renderBankBukuRpe() {
+      document.getElementById('bank-buku-count').textContent = `${BANK_BUKU_LIST.length} buku`;
+      document.getElementById('acuan-buku-aktif').innerHTML = ACUAN_BUKU_AKTIF.map(b =>
+        `<span class="acuan-tag"><span>${esc(b.title)}</span><button type="button" onclick="lepasAcuanBuku('${esc(b.url)}')">&times;</button></span>`
+      ).join('');
+      const tb = document.getElementById('tbody-bank-buku-rpe');
+      if (!BANK_BUKU_LIST.length) {
+        tb.innerHTML = '<tr><td colspan="2" style="color:var(--muted);text-align:center;padding:10px;">Belum ada data di Bank Buku RPE.</td></tr>';
+        return;
+      }
+      tb.innerHTML = BANK_BUKU_LIST.map(b => {
+        const active = ACUAN_BUKU_AKTIF.some(a => a.url === b.url);
+        const enc = encodeURIComponent(JSON.stringify(b));
+        return `<tr class="${active ? 'is-active' : ''}">
+          <td><div style="font-weight:700;">${esc(b.title)}</div><div style="font-size:10.5px;color:var(--muted);word-break:break-all;">${esc(b.url)}</div></td>
+          <td style="white-space:nowrap;">
+            <button type="button" class="btn-mini ${active ? 'primary' : ''}" onclick="pakaiLinkBankBuku(JSON.parse(decodeURIComponent('${enc}')), false)">${active ? 'Dipakai' : 'Pakai Link'}</button>
+            <button type="button" class="btn-mini" onclick="pakaiLinkBankBuku(JSON.parse(decodeURIComponent('${enc}')), true)">+ Gabung</button>
+          </td>
+        </tr>`;
+      }).join('');
+    }
+
+    function getReferensiAcuanPrompt() {
+      const linkManual = (document.getElementById('f-link')?.value || '').trim();
+      const daftar = [...ACUAN_BUKU_AKTIF];
+      if (linkManual && !daftar.some(x => x.url === linkManual)) daftar.unshift({ title: 'Link Materi', url: linkManual });
+      if (!daftar.length) return '';
+      return ['ACUAN BUKU (WAJIB):', ...daftar.map((b, i) => `  ${i + 1}. ${b.title}: ${b.url}`)].join('
+');
+    }
+
+    function buildPrompt(tabKey) {
+      const kelas = document.getElementById('f-kelas').value;
+      const mapel = (document.getElementById('f-mapel').value || '').trim() || '[Nama Mapel]';
+      const semester = document.getElementById('f-semester').value;
+      const jumlah = Math.max(1, Number(document.getElementById('f-jumlah').value) || 40);
+      const opsi = Math.max(3, Number(document.getElementById('f-opsi').value) || 4);
+      const refBlock = getReferensiAcuanPrompt();
+      const base = [
+        'PERAN: Penyusun bank soal madrasah.',
+        `IDENTITAS: ${kelas} | ${mapel} | Semester ${semester} | ${jumlah} soal | ${opsi} opsi`,
+        refBlock
+      ].filter(Boolean);
+      if (tabKey === 'tab1') {
+        const materi = (document.getElementById('f-materi').value || '').trim();
+        if (materi) base.push('--- MATERI ---', materi.slice(0, 6000));
+        base.push('KELUARAN: HANYA JSON murni.');
+      } else {
+        base.push('KELUARAN: 2 file .docx terpisah.');
+      }
+      return base.join('
+');
+    }
+
+    function renderPrompt() {
+      const t = STATE.tab;
+      const out = document.getElementById('prompt-output');
+      out.value = STATE.manual[t] ? (STATE.custom[t] || '') : buildPrompt(t);
+      document.getElementById('prompt-stats').textContent = `${out.value.length} karakter`;
+      document.getElementById('chip-kelas').textContent = document.getElementById('f-kelas').value;
+      const mapel = (document.getElementById('f-mapel').value || '').trim();
+      document.getElementById('chip-mapel').textContent = mapel || 'Mapel belum diisi';
+      document.getElementById('chip-paket').textContent = `${document.getElementById('f-jumlah').value} Soal · ${document.getElementById('f-opsi').value} Opsi`;
+      const ready = document.getElementById('chip-ready');
+      ready.textContent = mapel ? 'Siap disalin' : 'Isi Mapel dulu';
+      ready.className = mapel ? 'spec-chip accent' : 'spec-chip warn';
+    }
+
+    function toggleUnlockPrompt() {
+      const t = STATE.tab;
+      STATE.manual[t] = !STATE.manual[t];
+      if (STATE.manual[t]) STATE.custom[t] = document.getElementById('prompt-output').value;
+      document.getElementById('prompt-output').readOnly = !STATE.manual[t];
+      document.getElementById('lock-chip').textContent = STATE.manual[t] ? 'Manual' : 'Otomatis';
+      renderPrompt();
+    }
+    function onManualPromptInput() { if (STATE.manual[STATE.tab]) STATE.custom[STATE.tab] = document.getElementById('prompt-output').value; }
+    function resetOtomatis() { STATE.manual[STATE.tab] = false; STATE.custom[STATE.tab] = ''; document.getElementById('prompt-output').readOnly = true; document.getElementById('lock-chip').textContent = 'Otomatis'; renderPrompt(); toast('Direset'); }
+    function salinPrompt() { navigator.clipboard?.writeText(document.getElementById('prompt-output').value || ''); toast('Tersalin'); }
+    function bukaGemini() { salinPrompt(); window.open('https://gemini.google.com/app', '_blank', 'noopener,noreferrer'); }
+    function bacaFileMateri(e) { const f = e.target.files?.[0]; if (!f) return; const r = new FileReader(); r.onload = () => { document.getElementById('f-materi').value = String(r.result || ''); document.getElementById('file-status').textContent = f.name; renderPrompt(); }; r.readAsText(f); }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      switchTab('tab1');
+      muatBankBukuRpe();
+      renderPrompt();
+    });
+  </script>
 </body>
 </html>

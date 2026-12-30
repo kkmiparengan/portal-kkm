@@ -208,17 +208,17 @@
           <button class="btn btn-outline btn-sm" onclick="resetFormRkm()">Reset Form</button>
         </div>
 
-        <!-- Asisten AI Tanpa API Key -->
+        <!-- Asisten AI Tanpa API Key (Mendukung 1 Program maupun Simpan Massal Array) -->
         <div style="background:#e6f4f0; border:1px dashed #0e7a5f; border-radius:10px; padding:12px; margin-bottom:14px;">
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
             <strong style="font-size:13px; color:#095945;">✨ Asisten AI Program Kerja (Tanpa API Key)</strong>
             <div style="display:flex; gap:6px; flex-wrap:wrap;">
-              <button type="button" class="btn btn-primary btn-sm" onclick="salinPromptRkmAi()">1. Salin Prompt AI</button>
-              <button type="button" class="btn btn-outline btn-sm" onclick="terapkanJsonRkmAi()">2. Terapkan JSON ke Form</button>
+              <button type="button" class="btn btn-primary btn-sm" onclick="salinPromptRkmAi()">1. Salin Prompt Semua SNP</button>
+              <button type="button" class="btn btn-outline btn-sm" onclick="terapkanJsonRkmAi()">2. Terapkan JSON / Simpan Massal</button>
             </div>
           </div>
-          <textarea id="aiJsonInput" rows="3" placeholder='Tempel hasil JSON dari ChatGPT/Gemini di sini, contoh: {"programKerja":"...","kegiatan":"...","indikator":"...","sumberDana":"BOS","estimasiBiaya":2500000,"catatan":"..."}' style="font-family:monospace; font-size:12px; background:#fff;"></textarea>
-          <small style="color:#475569; display:block; margin-top:4px;">Tips: Pilih <b>SNP</b> dulu (dan boleh isi kata kunci di kolom <b>Program Kerja</b>), lalu klik <b>1. Salin Prompt AI</b>.</small>
+          <textarea id="aiJsonInput" rows="4" placeholder='Tempel hasil JSON dari ChatGPT/Gemini di sini. Mendukung 1 objek { ... } maupun banyak program sekaligus [ { ... }, { ... } ].' style="font-family:monospace; font-size:12px; background:#fff;"></textarea>
+          <small style="color:#475569; display:block; margin-top:4px;">Tips: Klik <b>1. Salin Prompt Semua SNP</b>, paste ke Gemini sambil lampirkan PDF RKAM, lalu tempel hasil JSON Array ke kotak di atas dan klik <b>2. Terapkan JSON / Simpan Massal</b>.</small>
         </div>
 
         <form id="formRkm" onsubmit="submitRkm(event)">
@@ -443,10 +443,9 @@
       t.textContent = msg;
       t.style.background = isErr ? '#dc2626' : '#0f172a';
       t.style.display = 'block';
-      setTimeout(() => { t.style.display = 'none'; }, 3200);
+      setTimeout(() => { t.style.display = 'none'; }, 3500);
     }
 
-    // Wrapper untuk fungsi callBackend() dari js/api.js agar loading overlay & toast tetap aktif
     async function runApi(namaFungsi, args) {
       showLoading(true);
       try {
@@ -470,41 +469,38 @@
       return String(s == null ? '' : s).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
     }
 
-    // === Asisten AI Tanpa API Key ===
+    // === Asisten AI Tanpa API Key (Mendukung Banyak SNP / Array) ===
     function salinPromptRkmAi() {
-      const selSnp = document.getElementById('rkmSnp');
-      const kodeSnp = selSnp.value || 'SNP-2';
-      const namaSnp = selSnp.options[selSnp.selectedIndex] ? selSnp.options[selSnp.selectedIndex].text : kodeSnp;
-      const kataKunci = document.getElementById('rkmProgram').value.trim();
       const tahun = document.getElementById('filterTahun').value || '2026/2027';
       const namaMadrasah = (STATE.profil && STATE.profil.namaMadrasah) ? STATE.profil.namaMadrasah : 'Madrasah';
 
       const prompt = [
         `Anda adalah konsultan manajemen madrasah di Indonesia.`,
-        `Buatkan 1 draf Program Kerja RKM untuk ${namaMadrasah} Tahun Ajaran ${tahun}.`,
-        `Standar Nasional Pendidikan (SNP): ${namaSnp}.`,
-        kataKunci ? `Fokus/kata kunci: "${kataKunci}".` : `Pilih program prioritas yang paling relevan dan realistis.`,
-        `Balas HANYA dalam format JSON valid (tanpa teks pembuka/penutup) dengan struktur persis berikut:`,
-        `{`,
-        `  "programKerja": "Judul singkat program kerja",`,
-        `  "kegiatan": "Uraian kegiatan konkret yang akan dilaksanakan",`,
-        `  "indikator": "Indikator keberhasilan yang terukur",`,
-        `  "sumberDana": "BOS",`,
-        `  "estimasiBiaya": 1500000,`,
-        `  "catatan": "Keterangan waktu pelaksanaan atau sasaran"`,
-        `}`,
-        `Catatan: nilai "sumberDana" hanya boleh salah satu dari: BOS, Komite, Yayasan, Lainnya.`
+        `Berdasarkan dokumen RKAM terlampir, ekstrak dan buatkan daftar LENGKAP Program Kerja RKM untuk ${namaMadrasah} Tahun Ajaran ${tahun} mencakup semua Standar Nasional Pendidikan (SNP-1 s/d SNP-8) yang ada di dokumen tersebut (gabungkan Tahap 1 dan Tahap 2 jika relevan).`,
+        `Balas HANYA dalam format JSON Array valid (tanpa teks pembuka/penutup) dengan struktur persis berikut:`,
+        `[`,
+        `  {`,
+        `    "kodeSnp": "SNP-3",`,
+        `    "programKerja": "Judul program kerja",`,
+        `    "kegiatan": "Uraian kegiatan sesuai RKAM",`,
+        `    "indikator": "Indikator keberhasilan yang terukur",`,
+        `    "sumberDana": "BOS",`,
+        `    "estimasiBiaya": 1981000,`,
+        `    "catatan": "Sumber RKAM Tahap 2 kode 3.2.1"`,
+        `  }`,
+        `]`,
+        `Catatan: nilai "sumberDana" hanya boleh salah satu dari: BOS, Komite, Yayasan, Lainnya. "estimasiBiaya" berupa angka bulat tanpa titik/Rp.`
       ].join('\n');
 
       navigator.clipboard.writeText(prompt)
-        .then(() => showToast('Prompt AI disalin! Silakan paste ke ChatGPT/Gemini.'))
+        .then(() => showToast('Prompt Semua SNP disalin! Silakan paste ke Gemini bersama file PDF RKAM.'))
         .catch(() => {
           document.getElementById('aiJsonInput').value = prompt;
           showToast('Prompt ditampilkan di kotak teks (silakan salin manual).', true);
         });
     }
 
-    function terapkanJsonRkmAi() {
+    async function terapkanJsonRkmAi() {
       let raw = document.getElementById('aiJsonInput').value.trim();
       if (!raw) {
         showToast('Tempel dulu hasil JSON dari AI ke kotak teks.', true);
@@ -514,7 +510,53 @@
       raw = raw.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
 
       try {
-        const d = JSON.parse(raw);
+        const parsed = JSON.parse(raw);
+
+        // JIKA HASILNYA BANYAK PROGRAM (ARRAY) -> SIMPAN MASSAL OTOMATIS
+        if (Array.isArray(parsed)) {
+          if (!parsed.length) {
+            showToast('JSON Array kosong.', true);
+            return;
+          }
+          if (!confirm(`Ditemukan ${parsed.length} program kerja RKM dari AI. Simpan semuanya ke database sekarang?`)) return;
+
+          const tahun = document.getElementById('filterTahun').value || '2026/2027';
+          const defaultSnp = document.getElementById('rkmSnp').value || 'SNP-1';
+          let berhasil = 0;
+
+          showLoading(true);
+          try {
+            for (const d of parsed) {
+              const payload = {
+                idRkm: '',
+                tahunAjaran: tahun,
+                kodeSnp: d.kodeSnp || defaultSnp,
+                programKerja: d.programKerja || 'Program Kerja RKM',
+                kegiatan: d.kegiatan || '-',
+                indikator: d.indikator || '',
+                penanggungJawab: d.penanggungJawab || '',
+                sumberDana: ['BOS', 'Komite', 'Yayasan', 'Lainnya'].includes(d.sumberDana) ? d.sumberDana : 'BOS',
+                estimasiBiaya: Number(d.estimasiBiaya) || 0,
+                realisasiBiaya: 0,
+                status: 'Direncanakan',
+                catatan: d.catatan || ''
+              };
+              const res = await callBackend('saveRkmRecord', [payload]);
+              if (res && res.ok) berhasil++;
+            }
+          } finally {
+            showLoading(false);
+          }
+
+          showToast(`${berhasil} dari ${parsed.length} program kerja berhasil disimpan!`);
+          document.getElementById('aiJsonInput').value = '';
+          loadAllData();
+          return;
+        }
+
+        // JIKA HASILNYA 1 PROGRAM (OBJEK) -> ISI KE FORM
+        const d = parsed;
+        if (d.kodeSnp) document.getElementById('rkmSnp').value = d.kodeSnp;
         if (d.programKerja) document.getElementById('rkmProgram').value = d.programKerja;
         if (d.kegiatan) document.getElementById('rkmKegiatan').value = d.kegiatan;
         if (d.indikator) document.getElementById('rkmIndikator').value = d.indikator;
@@ -527,7 +569,7 @@
         if (d.catatan) document.getElementById('rkmCatatan').value = d.catatan;
         showToast('JSON berhasil diterapkan ke form! Silakan tinjau lalu klik Simpan.');
       } catch (err) {
-        showToast('Format JSON tidak valid. Pastikan hanya menyalin bagian { ... }.', true);
+        showToast('Format JSON tidak valid. Pastikan hanya menyalin bagian { ... } atau [ ... ].', true);
       }
     }
 
@@ -537,27 +579,22 @@
       if (!res || !res.ok) return;
       STATE = res;
 
-      // Header & Print
       document.getElementById('lblNamaMadrasah').textContent = `${res.profil.namaMadrasah || 'Madrasah'} · TA ${res.tahunAktif}`;
       document.getElementById('pNamaMadrasah').textContent = res.profil.namaMadrasah || 'MADRASAH';
       document.getElementById('pAlamat').textContent = res.profil.alamat || '';
 
-      // Populate Tahun Dropdown
       const selTahun = document.getElementById('filterTahun');
       selTahun.innerHTML = (res.tahunPelajaranList || [res.tahunAktif])
         .map(t => `<option value="${esc(t)}" ${t === res.tahunAktif ? 'selected' : ''}>${esc(t)}</option>`).join('');
 
-      // Populate SNP & Guru
       const snpOpts = (res.master.snpList || []).map(s => `<option value="${esc(s.kode)}">${esc(s.kode)} - ${esc(s.nama)}</option>`).join('');
       document.getElementById('rkmSnp').innerHTML = snpOpts;
       document.getElementById('filterSnp').innerHTML = `<option value="">Semua SNP</option>` + snpOpts;
       document.getElementById('dlGuru').innerHTML = (res.master.guruList || []).map(g => `<option value="${esc(g)}">`).join('');
 
-      // Populate RKM Ref in Anggaran
       document.getElementById('angRefRkm').innerHTML = `<option value="">-- Tidak ditautkan --</option>` +
         (res.rkmList || []).map(r => `<option value="${esc(r.idRkm)}">${esc(r.programKerja)} - ${esc(r.kegiatan)}</option>`).join('');
 
-      // Stats
       const sm = res.summary || {};
       document.getElementById('stProgram').textContent = sm.jumlahProgram || 0;
       document.getElementById('stSelesai').textContent = `${sm.programSelesai || 0} selesai`;
@@ -704,7 +741,6 @@
     }
 
     function autoIsiPendapatanBos() {
-      // Hanya auto-isi saat tambah data baru (bukan saat edit)
       if (document.getElementById('angId').value) return;
 
       const jenis = document.getElementById('angJenis').value;

@@ -573,22 +573,8 @@
             <button type="button" onclick="simpanDokumen('struktur')" class="px-4 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">Simpan Struktur</button>
           </div>
         </div>
-        <div class="overflow-x-auto">
-          <table class="w-full text-xs text-left border-collapse">
-            <thead>
-              <tr class="bg-slate-100 text-slate-600">
-                <th class="p-2 border-b w-48">Jabatan</th>
-                <th class="p-2 border-b">Nama Pejabat</th>
-                <th class="p-2 border-b w-52">Level / Kelompok</th>
-                <th class="p-2 border-b w-16 text-center">Hapus</th>
-              </tr>
-            </thead>
-            <tbody id="bodyStruktur" class="divide-y divide-slate-100"></tbody>
-          </table>
-        </div>
-
-        <!-- Administrasi & Lampiran Berbantuan Gemini AI -->
-        <div class="border-t border-slate-200 pt-4 space-y-4">
+        <!-- Administrasi & Lampiran Berbantuan Gemini AI (Posisi Atas) -->
+        <div class="border-b border-slate-200 pb-5 space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2 bg-emerald-50 border border-emerald-200 rounded-xl p-3">
             <div>
               <h3 class="text-sm font-bold text-emerald-900">Kelengkapan Berkas Rapat, SK &amp; Dokumentasi (Cetak 1 Paket PDF)</h3>
@@ -626,7 +612,10 @@
                 <span class="px-2 py-0.5 rounded bg-indigo-600 text-white text-[10px] font-bold uppercase">Gemini AI • JSON</span>
                 <span class="text-xs font-bold text-indigo-950">Generator Prompt JSON (1x Copy &rarr; Paste ke Gemini &rarr; Paste JSON di Bawah)</span>
               </div>
-              <button type="button" onclick="copyGeminiPrompt()" class="px-3.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm">&#128203; Copy Prompt JSON Lengkap</button>
+              <div class="flex flex-wrap items-center gap-2">
+                <button type="button" onclick="copyGeminiPrompt()" class="px-3.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm">&#128203; Copy Prompt JSON Lengkap</button>
+                <a href="https://gemini.google.com/app" target="_blank" rel="noopener noreferrer" class="px-3.5 py-1.5 rounded-lg bg-white hover:bg-indigo-100 text-indigo-700 border border-indigo-300 text-xs font-bold shadow-sm inline-flex items-center gap-1">&#10024; Buka Gemini (Tab Baru) &nearr;</a>
+              </div>
             </div>
             <p class="text-[11px] text-indigo-800">Prompt meminta Gemini mengeluarkan <b>JSON murni</b> sesuai regulasi terbaru yang berlaku pada tahun pelajaran tersebut. Paste hasilnya ke kotak di bawah — sistem otomatis mengisi <b>Halaman 1 (Undangan)</b>, <b>Halaman 3 (Notulen)</b>, dan <b>Halaman 4 (SK)</b> ke dalam tabel resmi.</p>
             <textarea id="soAiAll" rows="7" oninput="parseAiJson(this.value)" placeholder='Paste hasil JSON dari Gemini AI di sini, contoh:
@@ -651,6 +640,24 @@
               <input id="soCap2" type="text" value="Dokumentasi Bagan Struktur Organisasi Terpajang di Ruang Guru" oninput="updateSoMeta('cap2', this.value)" class="w-full rounded border border-slate-300 px-2 py-1 text-xs bg-white" />
             </div>
           </div>
+
+        <div class="pt-1">
+          <h3 class="text-sm font-bold text-slate-800">Daftar Nama &amp; Jabatan Personil Struktur Organisasi</h3>
+          <p class="text-[11px] text-slate-500">Edit nama pejabat, jabatan, atau level/kelompok di bawah ini. Perubahan langsung tersinkron ke Bagan, Daftar Hadir, dan Lampiran SK.</p>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-100 text-slate-600">
+                <th class="p-2 border-b w-48">Jabatan</th>
+                <th class="p-2 border-b">Nama Pejabat</th>
+                <th class="p-2 border-b w-52">Level / Kelompok</th>
+                <th class="p-2 border-b w-16 text-center">Hapus</th>
+              </tr>
+            </thead>
+            <tbody id="bodyStruktur" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
         </div>
       </div>
 
@@ -1036,75 +1043,6 @@ ATURAN OUTPUT (WAJIB):
       }
     }
 
-    function formatNaskahPro(rawText, mode) {
-      const lines = String(rawText || '').replace(/\r/g, '').split('\n');
-      let out = '';
-      let kvRows = [];
-      let listItems = [];
-
-      const flushKv = () => {
-        if (!kvRows.length) return;
-        out += '<table class="meta-table"><tbody>';
-        kvRows.forEach(r => {
-          out += `<tr><td class="lbl">${esc(r.k)}</td><td class="sep">:</td><td>${esc(r.v)}</td></tr>`;
-        });
-        out += '</tbody></table>';
-        kvRows = [];
-      };
-
-      const flushList = () => {
-        if (!listItems.length) return;
-        out += '<ol class="pro-list">';
-        listItems.forEach(item => {
-          out += `<li>${esc(item)}</li>`;
-        });
-        out += '</ol>';
-        listItems = [];
-      };
-
-      for (let i = 0; i < lines.length; i++) {
-        const line = lines[i].trim();
-        if (!line) {
-          flushKv();
-          flushList();
-          continue;
-        }
-
-        // Heading bagian seperti "A. Pembukaan", "B. Pembahasan", "MENIMBANG:", "MENGINGAT:", "MEMUTUSKAN:", "MENETAPKAN:"
-        if (/^([A-D]\.\s+.+|MENIMBANG:?|MENGINGAT:?|MEMUTUSKAN:?|MENETAPKAN:?|TENTANG)$/i.test(line)) {
-          flushKv();
-          flushList();
-          out += `<h4 class="pro-sec">${esc(line)}</h4>`;
-          continue;
-        }
-
-        // Item daftar bernomor seperti "1. ...", "2. ..."
-        const mNum = line.match(/^(\d+\.\s+)(.+)$/);
-        if (mNum) {
-          flushKv();
-          listItems.push(mNum[2]);
-          continue;
-        }
-
-        // Baris "Kunci : Nilai" (maks 35 char untuk label agar hanya memformat baris metadata surat/SK)
-        const mKv = line.match(/^([A-Za-z0-9/\s.]+?)\s*:\s*(.+)$/);
-        if (mKv && mKv[1].length <= 28 && !line.startsWith('http')) {
-          flushList();
-          kvRows.push({ k: mKv[1].trim(), v: mKv[2].trim() });
-          continue;
-        }
-
-        flushKv();
-        flushList();
-        out += `<p>${esc(line)}</p>`;
-      }
-      flushKv();
-      flushList();
-
-      const cls = mode === 'notulen' ? 'doc-body-pro compact' : (mode === 'sk' ? 'doc-body-pro sk-mode' : 'doc-body-pro');
-      return `<div class="${cls}">${out}</div>`;
-    }
-
     let ACTIVE_TAB = 'ceklis';
     let ACTIVE_SUB = { pengembangan: 'struktur', manajerial: 'proker', kewirausahaan: 'kwu' };
 
@@ -1165,6 +1103,22 @@ ATURAN OUTPUT (WAJIB):
 
           if (res && res.docs && typeof res.docs === 'object') {
             if (Array.isArray(res.docs.struktur) && res.docs.struktur.length) STATE.docs.struktur = res.docs.struktur;
+            if (res.docs.soMeta && typeof res.docs.soMeta === 'object') {
+              const m = res.docs.soMeta;
+              if (m.noUnd) { SO_META.noUnd = m.noUnd; if (el('soNoUnd')) el('soNoUnd').value = m.noUnd; }
+              if (m.tglRapat) { SO_META.tglRapat = m.tglRapat; if (el('soTglRapat')) el('soTglRapat').value = m.tglRapat; }
+              if (m.tempat) { SO_META.tempat = m.tempat; if (el('soTempat')) el('soTempat').value = m.tempat; }
+              if (m.noSk) { SO_META.noSk = m.noSk; if (el('soNoSk')) el('soNoSk').value = m.noSk; }
+              if (m.aiJson && typeof m.aiJson === 'object') {
+                SO_META.aiJson = m.aiJson;
+                const pretty = JSON.stringify(m.aiJson, null, 2);
+                if (el('soAiAll')) el('soAiAll').value = pretty;
+                if (el('soJsonStatus')) {
+                  el('soJsonStatus').textContent = 'Status JSON: ✅ Valid! (Dimuat dari Google Sheet)';
+                  el('soJsonStatus').className = 'text-[11px] font-bold text-emerald-700';
+                }
+              }
+            }
             if (Array.isArray(res.docs.rkm) && res.docs.rkm.length) STATE.docs.rkm = res.docs.rkm;
             ['kosp','mou','proker','sarpras','keuangan','gtk','kwu','supervisi','tindaklanjut'].forEach(k => {
               if (typeof res.docs[k] === 'string') STATE.docs[k] = res.docs[k];
@@ -1371,6 +1325,19 @@ ATURAN OUTPUT (WAJIB):
         STATE.docs[docKey] = el(txtMap[docKey]).value;
       }
       callBackend('savePkkmDokumen', [tahun, docKey, STATE.docs[docKey]])
+        .then(res => {
+          if (docKey === 'struktur') {
+            const metaPayload = {
+              noUnd: SO_META.noUnd,
+              tglRapat: SO_META.tglRapat,
+              tempat: SO_META.tempat,
+              noSk: SO_META.noSk,
+              aiJson: SO_META.aiJson
+            };
+            return callBackend('savePkkmDokumen', [tahun, 'soMeta', metaPayload]).then(() => res);
+          }
+          return res;
+        })
         .then(res => showToast((res && res.message) || 'Dokumen tersimpan ke sheet.'))
         .catch(err => showToast(err && err.message ? err.message : 'Gagal menyimpan dokumen.', true));
     }
@@ -1621,8 +1588,7 @@ ATURAN OUTPUT (WAJIB):
               <b>KEPUTUSAN KEPALA ${esc(namaMadrasahSk)}</b><br>
               Nomor: ${esc(SO_META.noSk)}<br><br>
               <b>TENTANG</b><br>
-              <b>PENETAPAN STRUKTUR ORGANISASI MADRASAH</b><br>
-              <b>TAHUN PELAJARAN ${tpStr}</b>
+              <b>${esc(jSk.tentang || `PENETAPAN STRUKTUR ORGANISASI MADRASAH TAHUN PELAJARAN ${tpStr}`)}</b>
             </div>
             <div style="text-align:center;font-weight:bold;margin:8px 0 6px;font-size:10pt;">KEPALA ${esc(namaMadrasahSk)},</div>
             <table class="sk-table">

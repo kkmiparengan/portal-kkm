@@ -208,17 +208,22 @@
           <button class="btn btn-outline btn-sm" onclick="resetFormRkm()">Reset Form</button>
         </div>
 
-        <!-- Asisten AI Tanpa API Key (Otomatis Sinkron SNP + Lengkapi 8 SNP + Simpan Massal Array) -->
+        <!-- Asisten AI Terpadu (Sekali Generate -> Isi Otomatis Tab 1 RKM & Tab 3 RKAM) -->
         <div style="background:#e6f4f0; border:1px dashed #0e7a5f; border-radius:10px; padding:12px; margin-bottom:14px;">
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
-            <strong style="font-size:13px; color:#095945;">✨ Asisten AI Program Kerja (Tanpa API Key)</strong>
+            <strong style="font-size:13px; color:#095945;">✨ Asisten AI &amp; CSV Terpadu (Sekali Upload &rarr; Tab 1 &amp; Tab 3 Otomatis Terisi)</strong>
             <div style="display:flex; gap:6px; flex-wrap:wrap;">
-              <button type="button" class="btn btn-primary btn-sm" onclick="salinPromptRkmAi()">1. Salin Prompt Semua SNP</button>
-              <button type="button" class="btn btn-outline btn-sm" onclick="terapkanJsonRkmAi()">2. Terapkan JSON / Simpan Massal</button>
+              <button type="button" class="btn btn-primary btn-sm" onclick="salinDanBukaGemini()">1. Salin Prompt &amp; Buka Gemini</button>
+              <label class="btn btn-outline btn-sm" style="cursor:pointer; margin:0;">
+                2. Upload File .CSV
+                <input type="file" id="csvTerpaduInput" accept=".csv,text/csv" style="display:none;" onchange="muatFileCsvTerpadu(event)" />
+              </label>
+              <button type="button" class="btn btn-outline btn-sm" onclick="downloadTemplateCsvTerpadu()">Template CSV</button>
+              <button type="button" class="btn btn-primary btn-sm" style="background:#095945;" onclick="prosesTerpaduOtomatis()">3. Proses &amp; Isi Tab 1 + Tab 3</button>
             </div>
           </div>
-          <textarea id="aiJsonInput" rows="4" placeholder='Tempel hasil JSON dari ChatGPT/Gemini di sini. Mendukung 1 objek { ... } maupun banyak program sekaligus [ { ... }, { ... } ].' style="font-family:monospace; font-size:12px; background:#fff;"></textarea>
-          <small style="color:#475569; display:block; margin-top:4px;">Tips: Klik <b>1. Salin Prompt Semua SNP</b> (otomatis membawa daftar SNP dropdown aplikasi), paste ke Gemini bersama file PDF RKAM, lalu tempel hasil JSON Array ke kotak di atas dan klik <b>2. Terapkan JSON / Simpan Massal</b>.</small>
+          <textarea id="aiJsonInput" rows="4" placeholder='Tempel hasil JSON atau CSV dari Gemini di sini (atau klik 2. Upload File .CSV). Sistem otomatis mengisi Tab 1 (RKM) dan Tab 3 (RKAM) sekaligus, serta menjumlahkan total secara akurat tanpa salah hitung!' style="font-family:monospace; font-size:12px; background:#fff;"></textarea>
+          <small style="color:#475569; display:block; margin-top:4px;"><b>Alur Baru Anti Salah Hitung:</b> Klik <b>1. Salin Prompt &amp; Buka Gemini</b> (otomatis menyalin prompt &amp; membuka Gemini di tab baru) &rarr; paste bersama PDF RKAM &rarr; tempel hasilnya di kotak ini (atau upload file <code>.csv</code>) &rarr; klik <b>3. Proses &amp; Isi Tab 1 + Tab 3</b>.</small>
         </div>
 
         <form id="formRkm" onsubmit="submitRkm(event)">
@@ -484,6 +489,255 @@
 
     function esc(s) {
       return String(s == null ? '' : s).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+
+    // === Asisten AI & CSV Terpadu (Sekali Generate -> Tab 1 RKM & Tab 3 RKAM Otomatis Terisi) ===
+    function salinDanBukaGemini() {
+      const tahun = document.getElementById('filterTahun').value || '2026/2027';
+      const namaMadrasah = (STATE.profil && STATE.profil.namaMadrasah) ? STATE.profil.namaMadrasah : 'Madrasah';
+
+      const daftarSnp = (STATE.master && STATE.master.snpList && STATE.master.snpList.length)
+        ? STATE.master.snpList.map(s => `- "${s.kode}" : ${s.nama}`).join('\n')
+        : [
+            '- "SNP-1" : Standar Isi',
+            '- "SNP-2" : Standar Proses',
+            '- "SNP-3" : Standar Kompetensi Lulusan (SKL)',
+            '- "SNP-4" : Standar Pendidik & Tendik',
+            '- "SNP-5" : Standar Sarana & Prasarana',
+            '- "SNP-6" : Standar Pengelolaan',
+            '- "SNP-7" : Standar Pembiayaan',
+            '- "SNP-8" : Standar Penilaian'
+          ].join('\n');
+
+      const prompt = [
+        `Anda adalah konsultan manajemen dan keuangan madrasah di Indonesia.`,
+        `Berdasarkan dokumen RKAM terlampir, ekstrak seluruh rincian kegiatan/anggaran untuk ${namaMadrasah} Tahun Ajaran ${tahun}.`,
+        ``,
+        `PENTING: Gunakan nilai "kodeSnp" HANYA berdasarkan kecocokan NAMA STANDAR berikut (jangan disamakan dengan angka kode e-RKAM):`,
+        daftarSnp,
+        ``,
+        `ATURAN ANTI SALAH HITUNG:`,
+        `- JANGAN menjumlahkan banyak kegiatan jadi 1 baris! Tulis 1 baris per rincian item/kegiatan sesuai yang tertulis di PDF RKAM (biar aplikasi yang menjumlahkan otomatis).`,
+        `- Jika ada SNP yang TIDAK memiliki anggaran di RKAM, tetap buatkan 1 baris dengan jenis "Belanja", volume 1, hargaSatuan 0, dan catatan "Belum dianggarkan di RKAM / Swadaya".`,
+        `- Jika ada baris Pendapatan (seperti Dana BOS), isi jenis "Pendapatan".`,
+        ``,
+        `Balas HANYA dalam format CSV valid (tanpa teks pembuka/penutup, tanpa markdown) dengan header persis berikut:`,
+        `kodeSnp,jenis,sumberDana,programKerja,uraian,volume,satuan,hargaSatuan,indikator,catatan`,
+        ``,
+        `Contoh format baris (ganti dengan data asli dari PDF RKAM):`,
+        `SNP-7,Pendapatan,BOS,"Penerimaan Dana BOS","Dana BOS Reguler",1,Thn,0,"Dana diterima tepat waktu","Pendapatan BOS"`,
+        `SNP-4,Belanja,BOS,"Peningkatan Kompetensi PTK","Contoh uraian kegiatan",1,Keg,0,"Indikator terukur","Sumber RKAM Tahap ... kode ..."`
+      ].join('\n');
+
+      navigator.clipboard.writeText(prompt)
+        .then(() => showToast('Prompt Terpadu disalin! Membuka Gemini di tab baru...'))
+        .catch(() => {
+          document.getElementById('aiJsonInput').value = prompt;
+          showToast('Prompt ditampilkan di kotak teks (salin manual), membuka Gemini...', true);
+        });
+
+      window.open('https://gemini.google.com/app', '_blank', 'noopener,noreferrer');
+    }
+
+    function downloadTemplateCsvTerpadu() {
+      const header = 'kodeSnp,jenis,sumberDana,programKerja,uraian,volume,satuan,hargaSatuan,indikator,catatan\n';
+      const contoh = [
+        'SNP-7,Pendapatan,BOS,"Penerimaan Dana BOS","Dana BOS Reguler Tahap 1 & 2",1,Thn,0,"Dana BOS masuk rekening","Sesuai pagu BOS"',
+        'SNP-1,Belanja,BOS,"Pengembangan Kurikulum","Contoh kegiatan Standar Isi",1,Keg,0,"Perangkat pembelajaran tersusun","Kode RKAM 1.x"',
+        'SNP-2,Belanja,BOS,"Proses Pembelajaran","Contoh kegiatan KBM",1,Keg,0,"KBM berjalan lancar","Kode RKAM 3.x"',
+        'SNP-3,Belanja,Lainnya,"Penguatan SKL","Belum dianggarkan di RKAM",1,Keg,0,"Target kelulusan tercapai","Swadaya"',
+        'SNP-4,Belanja,BOS,"Kompetensi PTK","Contoh kegiatan KKG/Honor",1,Keg,0,"PTK mengikuti KKG","Kode RKAM 5.x"',
+        'SNP-5,Belanja,BOS,"Sarana Prasarana","Contoh pengadaan sarpras",1,Keg,0,"Sarpras tersedia","Kode RKAM 6.x"',
+        'SNP-6,Belanja,BOS,"Pengelolaan Madrasah","Contoh supervisi & LPJ",1,Keg,0,"Laporan tersusun","Kode RKAM 7.x / 8.x"',
+        'SNP-8,Belanja,BOS,"Standar Penilaian","Contoh penilaian inovatif",1,Keg,0,"Instrumen penilaian tersedia","Kode RKAM 4.x"'
+      ].join('\n');
+      const blob = new Blob([header + contoh], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'template-rkm-rkam.csv';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('Template CSV terpadu berhasil diunduh!');
+    }
+
+    function muatFileCsvTerpadu(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        document.getElementById('aiJsonInput').value = e.target.result || '';
+        showToast(`File "${file.name}" dimuat! Klik 3. Proses & Isi Tab 1 + Tab 3.`);
+      };
+      reader.onerror = function() { showToast('Gagal membaca file CSV.', true); };
+      reader.readAsText(file, 'UTF-8');
+      event.target.value = '';
+    }
+
+    async function prosesTerpaduOtomatis() {
+      let raw = document.getElementById('aiJsonInput').value.trim();
+      if (!raw) {
+        showToast('Tempel hasil CSV/JSON dari Gemini atau upload file .CSV terlebih dahulu.', true);
+        return;
+      }
+
+      // Jika formatnya JSON ([ ... ] atau { ... }), arahkan ke parser JSON lama agar tetap kompatibel
+      const cleaned = raw.replace(/^```(?:json|csv)?\s*/i, '').replace(/\s*```$/i, '').trim();
+      if (cleaned.startsWith('[') || cleaned.startsWith('{')) {
+        return terapkanJsonRkmAi();
+      }
+
+      // Selain itu, proses sebagai CSV Terpadu (mengisi Tab 1 RKM & Tab 3 RKAM sekaligus!)
+      const lines = cleaned.split(/\r?\n/).map(l => l.trim()).filter(l => l.length > 0);
+      if (!lines.length) {
+        showToast('Data CSV kosong.', true);
+        return;
+      }
+
+      const delimiter = (lines[0].split(';').length > lines[0].split(',').length) ? ';' : ',';
+      const tahun = document.getElementById('filterTahun').value || '2026/2027';
+
+      const anggaranRows = [];
+      const rkmGroupMap = {}; // Kelompokkan Belanja per kodeSnp & programKerja dengan penjumlahan JS (100% akurat!)
+
+      for (let i = 0; i < lines.length; i++) {
+        const cols = parseCsvLine(lines[i], delimiter);
+        if (cols.length < 5) continue;
+
+        const c0 = (cols[0] || '').toLowerCase();
+        if (i === 0 && (c0.includes('kodesnp') || c0.includes('snp') || c0 === 'kode')) continue;
+
+        const kodeSnp = (cols[0] || 'SNP-1').trim().toUpperCase();
+        const jenisRaw = (cols[1] || 'Belanja').toLowerCase();
+        const jenis = jenisRaw.includes('pendapatan') ? 'Pendapatan' : 'Belanja';
+        const sumberRaw = (cols[2] || 'BOS').trim();
+        const sumberDana = ['BOS', 'Komite', 'Yayasan', 'Lainnya'].includes(sumberRaw) ? sumberRaw : 'BOS';
+        const programKerja = (cols[3] || 'Program Kerja RKM').trim();
+        const uraian = (cols[4] || '-').trim();
+        const volume = Math.max(1, Number(String(cols[5] || '1').replace(/[^0-9.,-]/g, '').replace(',', '.')) || 1);
+        const satuan = (cols[6] || 'Keg').trim() || 'Keg';
+        const hargaSatuan = Math.max(0, Number(String(cols[7] || '0').replace(/[^0-9]/g, '')) || 0);
+        const indikator = (cols[8] || '').trim();
+        const catatan = (cols[9] || '').trim();
+        const jumlahTotal = volume * hargaSatuan;
+
+        // Masukkan semua baris ke Tab 3 (RKAM)
+        anggaranRows.push({
+          idAnggaran: '',
+          tahunAjaran: tahun,
+          jenis,
+          sumberDana,
+          uraian,
+          volume,
+          satuan,
+          hargaSatuan,
+          idRkmRef: ''
+        });
+
+        // Untuk Tab 1 (RKM): hanya ambil baris Belanja, lalu jumlahkan otomatis oleh aplikasi (anti salah hitung!)
+        if (jenis === 'Belanja') {
+          const key = `${kodeSnp}__${programKerja}`;
+          if (!rkmGroupMap[key]) {
+            rkmGroupMap[key] = {
+              idRkm: '',
+              tahunAjaran: tahun,
+              kodeSnp,
+              programKerja,
+              kegiatanList: [],
+              indikator: indikator || '',
+              penanggungJawab: '',
+              sumberDana,
+              estimasiBiaya: 0,
+              realisasiBiaya: 0,
+              status: 'Direncanakan',
+              catatanList: []
+            };
+          }
+          rkmGroupMap[key].kegiatanList.push(`${uraian} (${volume} ${satuan})`);
+          rkmGroupMap[key].estimasiBiaya += jumlahTotal;
+          if (!rkmGroupMap[key].indikator && indikator) rkmGroupMap[key].indikator = indikator;
+          if (catatan && !rkmGroupMap[key].catatanList.includes(catatan)) rkmGroupMap[key].catatanList.push(catatan);
+        }
+      }
+
+      const rkmRows = Object.values(rkmGroupMap).map(g => ({
+        idRkm: '',
+        tahunAjaran: g.tahunAjaran,
+        kodeSnp: g.kodeSnp,
+        programKerja: g.programKerja,
+        kegiatan: g.kegiatanList.join('; '),
+        indikator: g.indikator,
+        penanggungJawab: '',
+        sumberDana: g.sumberDana,
+        estimasiBiaya: g.estimasiBiaya,
+        realisasiBiaya: 0,
+        status: 'Direncanakan',
+        catatan: g.catatanList.join(' | ')
+      }));
+
+      if (!anggaranRows.length && !rkmRows.length) {
+        showToast('Tidak ada baris data CSV valid yang bisa dibaca.', true);
+        return;
+      }
+
+      const totalRkm = rkmRows.reduce((s, r) => s + (r.estimasiBiaya || 0), 0);
+      const existingRkm = (STATE.rkmList || []);
+      const existingAng = (STATE.anggaranList || []);
+
+      let replaceMode = false;
+      if (existingRkm.length > 0 || existingAng.length > 0) {
+        replaceMode = confirm(
+          `Berhasil membaca CSV Terpadu:
+` +
+          `• Tab 1 (RKM): ${rkmRows.length} program kerja (Total otomatis: ${fmtRp(totalRkm)})
+` +
+          `• Tab 3 (RKAM): ${anggaranRows.length} rincian anggaran
+
+` +
+          `• Klik OK untuk MENIMPA semua data lama di Tab 1 & Tab 3
+` +
+          `• Klik Cancel untuk MENAMBAHKAN di bawah data lama`
+        );
+      } else {
+        if (!confirm(
+          `Siap menyimpan otomatis dari CSV Terpadu:
+` +
+          `• Tab 1 (RKM): ${rkmRows.length} program kerja (Total otomatis: ${fmtRp(totalRkm)})
+` +
+          `• Tab 3 (RKAM): ${anggaranRows.length} rincian anggaran
+
+Lanjutkan?`
+        )) return;
+      }
+
+      let okRkm = 0, okAng = 0;
+      showLoading(true);
+      try {
+        if (replaceMode) {
+          for (const oldR of existingRkm) {
+            if (oldR && oldR.idRkm) await callBackend('deleteRkmRecord', [oldR.idRkm]);
+          }
+          for (const oldA of existingAng) {
+            if (oldA && oldA.idAnggaran) await callBackend('deleteRkmAnggaranRecord', [oldA.idAnggaran]);
+          }
+        }
+        for (const rPayload of rkmRows) {
+          const res = await callBackend('saveRkmRecord', [rPayload]);
+          if (res && res.ok) okRkm++;
+        }
+        for (const aPayload of anggaranRows) {
+          const res = await callBackend('saveRkmAnggaranRecord', [aPayload]);
+          if (res && res.ok) okAng++;
+        }
+      } finally {
+        showLoading(false);
+      }
+
+      showToast(`Selesai! Tab 1: ${okRkm} program & Tab 3: ${okAng} anggaran berhasil disimpan.`);
+      document.getElementById('aiJsonInput').value = '';
+      loadAllData();
     }
 
     // === Asisten AI Tanpa API Key (Otomatis Ikuti Daftar SNP Aplikasi & Lengkapi 8 SNP) ===

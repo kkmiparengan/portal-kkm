@@ -483,36 +483,17 @@
             </div>
           </div>
 
-          <!-- Generator Prompt Gemini AI -->
+          <!-- Generator Prompt Gemini AI (1x Copy, 1x Paste) -->
           <div class="bg-indigo-50 border border-indigo-200 rounded-xl p-4 space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div class="flex items-center gap-2">
                 <span class="px-2 py-0.5 rounded bg-indigo-600 text-white text-[10px] font-bold uppercase">Gemini AI</span>
-                <span class="text-xs font-bold text-indigo-950">Generator Prompt Lampiran (Copy &rarr; Paste ke Gemini &rarr; Paste Hasilnya di Bawah)</span>
+                <span class="text-xs font-bold text-indigo-950">Generator Prompt Gabungan (1x Copy &rarr; Paste ke Gemini &rarr; 1x Paste Hasilnya di Bawah)</span>
               </div>
-              <div class="flex flex-wrap gap-1.5">
-                <button type="button" onclick="copyGeminiPrompt('undangan')" class="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold">&#128203; Copy Prompt Undangan</button>
-                <button type="button" onclick="copyGeminiPrompt('notulen')" class="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold">&#128203; Copy Prompt Notulen</button>
-                <button type="button" onclick="copyGeminiPrompt('sk')" class="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold">&#128203; Copy Prompt SK</button>
-              </div>
+              <button type="button" onclick="copyGeminiPrompt('all')" class="px-3.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm">&#128203; Copy Prompt Lengkap (Undangan + Notulen + SK)</button>
             </div>
-            <p class="text-[11px] text-indigo-800">Prompt otomatis menyertakan <b>Nama Madrasah, Ketua Yayasan, Komite, Kepala Madrasah, dan seluruh daftar personil</b> dari tabel di atas.</p>
-          </div>
-
-          <!-- 3 Textarea Paste Hasil AI -->
-          <div class="grid grid-cols-1 lg:grid-cols-3 gap-3 text-xs">
-            <div class="space-y-1">
-              <label class="font-bold text-slate-700">Halaman 1 — Isi Undangan Rapat</label>
-              <textarea id="soUndangan" rows="6" oninput="updateSoMeta('undangan', this.value)" placeholder="Paste hasil dari Gemini AI di sini..." class="w-full rounded-lg border border-slate-300 p-2 text-xs font-serif"></textarea>
-            </div>
-            <div class="space-y-1">
-              <label class="font-bold text-slate-700">Halaman 3 — Isi Notulen Rapat</label>
-              <textarea id="soNotulen" rows="6" oninput="updateSoMeta('notulen', this.value)" placeholder="Paste hasil dari Gemini AI di sini..." class="w-full rounded-lg border border-slate-300 p-2 text-xs font-serif"></textarea>
-            </div>
-            <div class="space-y-1">
-              <label class="font-bold text-slate-700">Halaman 4 — Isi SK Penetapan Struktur</label>
-              <textarea id="soSk" rows="6" oninput="updateSoMeta('sk', this.value)" placeholder="Paste hasil dari Gemini AI di sini..." class="w-full rounded-lg border border-slate-300 p-2 text-xs font-serif"></textarea>
-            </div>
+            <p class="text-[11px] text-indigo-800">Prompt otomatis menyertakan <b>Nama Madrasah, Nomor Surat/SK, Jadwal Rapat, dan seluruh daftar personil</b>. Saat Anda paste hasilnya sekali saja ke kotak di bawah, sistem otomatis memisahkannya ke <b>Halaman 1 (Undangan)</b>, <b>Halaman 3 (Notulen)</b>, dan <b>Halaman 4 (SK)</b>.</p>
+            <textarea id="soAiAll" rows="6" oninput="parseAiAll(this.value)" placeholder="Paste SELURUH hasil dari Gemini AI di sini (otomatis terbagi ke Halaman 1, 3, dan 4)..." class="w-full rounded-lg border border-indigo-300 bg-white p-2.5 text-xs font-serif focus:outline-none focus:ring-2 focus:ring-indigo-400"></textarea>
           </div>
 
           <!-- Upload Foto Dokumentasi -->
@@ -792,41 +773,61 @@
       reader.readAsDataURL(file);
     }
 
-    function copyGeminiPrompt(jenis) {
+    function parseAiAll(rawText) {
+      const txt = String(rawText || '');
+      const getPart = (startTag, endTag) => {
+        const i = txt.indexOf(startTag);
+        if (i === -1) return '';
+        const after = txt.slice(i + startTag.length);
+        if (!endTag) return after.trim();
+        const j = after.indexOf(endTag);
+        return (j === -1 ? after : after.slice(0, j)).trim();
+      };
+
+      const und = getPart('===UNDANGAN===', '===NOTULEN===');
+      const not = getPart('===NOTULEN===', '===SK===');
+      const sk  = getPart('===SK===', null);
+
+      if (und || not || sk) {
+        SO_META.undangan = und;
+        SO_META.notulen = not;
+        SO_META.sk = sk;
+      } else {
+        SO_META.undangan = txt;
+      }
+      renderDoc();
+    }
+
+    function copyGeminiPrompt() {
       const p = STATE.profil || {};
       const madrasah = p.namaMadrasah || getNamaLembaga() || 'MIS Sunan Bonang';
       const tahun = val('fTahun') || '2026';
       const tp = tahun + '/' + (Number(tahun) + 1);
       const daftarPersonil = STATE.docs.struktur.map((r, i) => `${i+1}. ${r.jabatan}: ${r.nama || '-'}`).join('\n');
 
-      let prompt = '';
-      if (jenis === 'undangan') {
-        prompt = `Buatkan isi surat resmi UNDANGAN RAPAT PENYUSUNAN STRUKTUR ORGANISASI & PEMBAGIAN TUGAS untuk ${madrasah} Tahun Pelajaran ${tp}.
-Data surat:
-- Nomor Surat: ${SO_META.noUnd}
-- Hari/Tanggal: ${SO_META.tglRapat}
-- Waktu & Tempat: ${SO_META.tempat}
-- Peserta: Ketua Yayasan, Komite Madrasah, Kepala Madrasah, dan seluruh Dewan Guru/Tendik.
-Tuliskan langsung mulai dari perihal/paragraf pembuka, rincian jadwal, agenda rapat, hingga penutup formal (tanpa kop surat dan tanpa tanda tangan karena sudah otomatis di template).`;
-      } else if (jenis === 'notulen') {
-        prompt = `Buatkan isi NOTULEN RAPAT PENYUSUNAN STRUKTUR ORGANISASI & PEMBAGIAN TUGAS untuk ${madrasah} Tahun Pelajaran ${tp}.
-Data rapat:
-- Hari/Tanggal: ${SO_META.tglRapat}
-- Waktu & Tempat: ${SO_META.tempat}
-- Hasil susunan struktur organisasi yang disepakati:
+      const prompt = `Buatkan 3 dokumen resmi administrasi untuk ${madrasah} Tahun Pelajaran ${tp} sekaligus dalam satu jawaban.
+Data:
+- Nomor Undangan: ${SO_META.noUnd}
+- Nomor SK: ${SO_META.noSk}
+- Hari/Tanggal Rapat: ${SO_META.tglRapat}
+- Waktu & Tempat Rapat: ${SO_META.tempat}
+- Susunan Struktur Organisasi yang disepakati:
 ${daftarPersonil}
-Tuliskan dengan format rapi: A. Pembukaan, B. Pembahasan, C. Keputusan / Hasil Kesepakatan, D. Penutup. Tanpa kop surat dan tanpa tanda tangan.`;
-      } else if (jenis === 'sk') {
-        prompt = `Buatkan teks resmi SURAT KEPUTUSAN (SK) KEPALA MADRASAH tentang PENETAPAN STRUKTUR ORGANISASI MADRASAH untuk ${madrasah} Tahun Pelajaran ${tp}.
-Nomor SK: ${SO_META.noSk}
-Susunan personil yang ditetapkan:
-${daftarPersonil}
-Tuliskan lengkap bagian: TENTANG, MENIMBANG, MENGINGAT (cantumkan aturan Kemenag/Sisdiknas yang relevan), MEMUTUSKAN, MENETAPKAN (Pertama, Kedua, Ketiga). Tanpa kop surat dan tanpa blok tanda tangan.`;
-      }
+
+WAJIB pisahkan setiap bagian persis menggunakan penanda berikut (tanpa kop surat dan tanpa blok tanda tangan karena sudah otomatis di template cetak):
+
+===UNDANGAN===
+(Tuliskan isi surat resmi Undangan Rapat Penyusunan Struktur Organisasi & Pembagian Tugas: pembuka, rincian waktu/tempat, agenda rapat, dan penutup formal.)
+
+===NOTULEN===
+(Tuliskan isi Notulen Rapat dengan format rapi: A. Pembukaan, B. Pembahasan, C. Keputusan / Hasil Kesepakatan, D. Penutup.)
+
+===SK===
+(Tuliskan teks resmi Surat Keputusan Kepala Madrasah tentang Penetapan Struktur Organisasi: TENTANG, MENIMBANG, MENGINGAT, MEMUTUSKAN, MENETAPKAN Pertama, Kedua, Ketiga.)`;
 
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(prompt)
-          .then(() => showToast('Prompt ' + jenis.toUpperCase() + ' berhasil dicopy! Silakan paste ke Gemini AI.'))
+          .then(() => showToast('Prompt LENGKAP berhasil dicopy! Paste ke Gemini AI, lalu paste hasilnya sekali saja ke kotak di bawah.'))
           .catch(() => { window.prompt('Copy prompt di bawah ini:', prompt); });
       } else {
         window.prompt('Copy prompt di bawah ini:', prompt);

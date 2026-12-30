@@ -25,6 +25,37 @@
       font-size: 11pt;
       line-height: 1.45;
       box-sizing: border-box;
+      page: portrait_doc;
+    }
+    .paper-f4-landscape {
+      width: 330mm;
+      min-height: 215mm;
+      background: #fff;
+      padding: 12mm 16mm;
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.12);
+      font-family: "Times New Roman", Times, serif;
+      color: #000;
+      font-size: 10.5pt;
+      line-height: 1.35;
+      box-sizing: border-box;
+      page: bagan_landscape;
+    }
+    .paper-f4-landscape .org-node {
+      font-size: 9pt;
+      padding: 6px 8px;
+    }
+    .paper-f4-landscape .org-node .jabatan {
+      font-size: 8pt;
+    }
+    .paper-f4-landscape .branch-wrap.cols-6 .org-node {
+      font-size: 8.5pt;
+      padding: 6px 5px;
+    }
+    .paper-f4-landscape .branch-wrap.cols-6 .org-node .jabatan {
+      font-size: 7.5pt;
+    }
+    .paper-f4-landscape .org-komite-side {
+      left: calc(50% + 115px);
     }
     .kop {
       display: flex;
@@ -250,15 +281,23 @@
       .no-print { display: none !important; }
       body { background: #fff !important; }
       .paper-wrap { gap: 0; padding: 0; }
-      .paper-f4 {
+      .paper-f4, .paper-f4-landscape {
         width: auto;
         min-height: auto;
         box-shadow: none;
         padding: 0;
         margin: 0;
       }
-      @page {
+      .page-break-before {
+        break-before: page;
+        page-break-before: always;
+      }
+      @page portrait_doc {
         size: 215mm 330mm portrait;
+        margin: 10mm;
+      }
+      @page bagan_landscape {
+        size: 330mm 215mm landscape;
         margin: 10mm;
       }
     }
@@ -996,7 +1035,7 @@
           Guru: 'Guru'
         }[lvl] || lvl);
 
-        content = `<div class="paper-f4">${kopHtml()}
+        content = `<div class="paper-f4-landscape">${kopHtml()}
           <div class="doc-title">BAGAN STRUKTUR ORGANISASI MADRASAH<br>TAHUN PELAJARAN ${esc(tahun)}/${esc(String(Number(tahun)+1))}</div>
           <div class="org-tree">
             ${rowYayasan}
@@ -1008,14 +1047,15 @@
             ${rowPenunjang}
             ${rowSiswa}
           </div>
-          <div style="margin-top:16px;">
-            <div style="text-align:center;font-weight:bold;font-size:9.5pt;margin-bottom:4px;text-transform:uppercase;">Daftar Personil Struktur Organisasi</div>
-            <table class="doc-table" style="font-size:8.5pt;">
-              <thead><tr><th style="width:30px;">No</th><th>Jabatan</th><th>Nama Pejabat</th><th style="width:135px;">Kelompok</th></tr></thead>
-              <tbody>${STATE.docs.struktur.map((r,i)=>`<tr><td style="text-align:center;">${i+1}</td><td>${esc(r.jabatan)}</td><td>${esc(r.nama || '-')}</td><td style="text-align:center;">${esc(labelKelompok(r.level))}</td></tr>`).join('')}</tbody>
-            </table>
-          </div>
-          ${ttdHtml()}</div>`;
+        </div>
+        <div class="paper-f4 page-break-before">${kopHtml()}
+          <div class="doc-title">DAFTAR PERSONIL STRUKTUR ORGANISASI MADRASAH<br>TAHUN PELAJARAN ${esc(tahun)}/${esc(String(Number(tahun)+1))}</div>
+          <table class="doc-table" style="font-size:9.5pt;">
+            <thead><tr><th style="width:36px;">No</th><th>Jabatan</th><th>Nama Pejabat</th><th style="width:155px;">Kelompok</th></tr></thead>
+            <tbody>${STATE.docs.struktur.map((r,i)=>`<tr><td style="text-align:center;">${i+1}</td><td>${esc(r.jabatan)}</td><td>${esc(r.nama || '-')}</td><td style="text-align:center;">${esc(labelKelompok(r.level))}</td></tr>`).join('')}</tbody>
+          </table>
+          ${ttdHtml()}
+        </div>`;
       } else if (ACTIVE_TAB === 'pengembangan' && ACTIVE_SUB.pengembangan === 'rkm') {
         const rows = STATE.docs.rkm.map((r, i) => `<tr>
           <td style="text-align:center;">${i+1}</td>

@@ -544,40 +544,6 @@
       }).join('');
     }
 
-    function getAcuanUploadLines() {
-      const linkManual = (document.getElementById('f-link')?.value || '').trim();
-      const daftar = [];
-      if (ACUAN_AKTIF && ACUAN_AKTIF.url) {
-        daftar.push(`${ACUAN_AKTIF.name || 'Buku Acuan'}: ${ACUAN_AKTIF.url}`);
-      }
-      if (linkManual && !daftar.some(x => x.includes(linkManual))) {
-        daftar.push(`Link Upload: ${linkManual}`);
-      }
-      return daftar;
-    }
-
-    function sisipkanLinkKePromptAsli(teksAsli, tabKey) {
-      const acuan = getAcuanUploadLines();
-      const base = (teksAsli && teksAsli.trim()) ? teksAsli : buildPrompt(tabKey);
-      const barisBersih = base
-        .split('\n')
-        .filter(line => !/^ACUAN BUKU(\s*\(WAJIB\))?:/i.test(line.trim()) && !/^\s*\d+\.\s+.*https?:\/\//i.test(line.trim()));
-
-      if (!acuan.length) return barisBersih.join('\n');
-
-      const blokAcuan = [
-        'ACUAN BUKU (WAJIB):',
-        ...acuan.map((item, idx) => `  ${idx + 1}. ${item}`)
-      ];
-
-      const idxIdentitas = barisBersih.findIndex(line => /^IDENTITAS:/i.test(line.trim()));
-      if (idxIdentitas >= 0) {
-        barisBersih.splice(idxIdentitas + 1, 0, ...blokAcuan);
-        return barisBersih.join('\n');
-      }
-      return [...blokAcuan, '', ...barisBersih].join('\n');
-    }
-
     function buildPrompt(tabKey) {
       const kelas = document.getElementById('f-kelas').value;
       const mapel = (document.getElementById('f-mapel').value || '').trim() || '[Nama Mapel]';
@@ -585,31 +551,93 @@
       const jumlah = Math.max(1, Number(document.getElementById('f-jumlah').value) || 40);
       const opsi = Math.max(3, Number(document.getElementById('f-opsi').value) || 4);
       const modeBab = document.getElementById('f-mode-bab').value;
-      const kemiripan = document.getElementById('f-kemiripan').value;
+      const kemiripan = Number(document.getElementById('f-kemiripan')?.value || 50);
+      const link = (document.getElementById('f-link').value || '').trim();
       const catatan = (document.getElementById('f-catatan').value || '').trim();
-      const babLines = modeBab === 'manual' ? STATE.babs.map(b => `  - ${b.title}: ${b.persen}%`) : [`  - Bagi ${jumlah} soal sesuai bobot materi`];
-      const lines = [
-        'PERAN: Penyusun bank soal madrasah.',
-        `IDENTITAS: ${kelas} | ${mapel} | Semester ${semester} | ${jumlah} soal | ${opsi} opsi`,
-        'PROPORSI BAB:', ...babLines,
-        `KEMIRIPAN MATERI: ~${kemiripan}%`,
-        catatan ? `CATATAN: ${catatan}` : null
+      const materi = (document.getElementById('f-materi').value || '').trim();
+      const slugMapel = mapel.replace(/[^a-zA-Z0-9]+/g, '').replace(/^$/, 'Mapel');
+      const slugKelas = kelas.replace(/\s+/g, '');
+      const letters = ['A', 'B', 'C', 'D', 'E'].slice(0, opsi).join(', ');
+
+      const kemiripanRule = kemiripan >= 70
+        ? ['KEMIRIPAN (~75%): pertahankan istilah, definisi, urutan, dan contoh utama dari materi.']
+        : kemiripan <= 30
+          ? ['KEMIRIPAN (~25%): gunakan kasus sehari-hari baru tanpa keluar dari konsep inti.']
+          : ['KEMIRIPAN (~50%): jaga istilah baku, ubah kalimat tanya, pengecoh, dan variasi angka.'];
+
+      const babRule = modeBab === 'manual'
+        ? [
+            `PROPORSI BAB (total ${jumlah} soal):`,
+            ...STATE.babs.map(b => {
+              const p = Number(b.persen) || 0;
+              const est = Math.round((p / 100) * jumlah);
+              return `  - ${b.title}: ${p}% (~${est} soal)`;
+            })
+          ]
+        : [`PROPORSI BAB: bagi ${jumlah} soal sesuai bobot materi.`];
+
+      const filterSemesterRule = [
+        `FILTER SEMESTER: Jika file/buku berisi 1 tahun penuh (Ganjil & Genap), HANYA gunakan materi Semester ${semester} dan abaikan bab di luar semester tersebut.`
+      ];
+
+      const identitas = [
+        'IDENTITAS:',
+        `- ${kelas} | ${mapel} | Semester ${semester} | ${jumlah} soal | ${opsi} opsi (${letters})`,
+        catatan ? `- Catatan / Rentang Bab: ${catatan}` : null
       ].filter(Boolean);
+
+      const aturanNoKolom = [
+        'ATURAN IMPORT_SOAL:',
+        '- Nomor soal hanya di baris SOAL; baris JAWABAN kosongkan No.',
+        '- Jawaban: baris SOAL kosong, baris JAWABAN isi 1 (benar) / 0 (pengecoh).'
+      ];
+
       if (tabKey === 'tab1') {
-        const materi = (document.getElementById('f-materi').value || '').trim();
-        if (materi) lines.push('--- MATERI ---', materi.slice(0, 6000));
-        lines.push('KELUARAN: HANYA JSON murni.');
-      } else {
-        const vis = STATE.visual[tabKey] || 'gambar';
-        lines.push(`VISUAL: ${vis === 'gambar' ? 'Pakai gambar bila perlu' : 'Hanya teks'}`, 'KELUARAN: 2 file .docx terpisah.');
+        const sumber = link ? `Link: ${link}` : 'Materi terlampir.';
+        const cuplikan = materi ? ['--- MATERI ---', materi.slice(0, 6000), '--- AKHIR ---'] : [];
+        return [
+          'PERAN: Penyusun bank soal madrasah untuk konversi JSON.',
+          'KELUARAN: HANYA JSON murni.',
+          '',
+          ...identitas,
+          `SUMBER: ${sumber}`,
+          ...babRule,
+          ...filterSemesterRule,
+          ...kemiripanRule,
+          ...aturanNoKolom,
+          'SKEMA: {"items":[{"no":1,"bab":"Bab 1","topik":"","indikator":"","level":"L2","perlu_gambar":true,"gambar_prompt":"","soal":"","opsi":[],"kunci_index":0,"alasan_pengecoh":""}]}',
+          '',
+          ...cuplikan
+        ].join('\n');
       }
-      return sisipkanLinkKePromptAsli(lines.join('\n'), tabKey);
+
+      const visual = STATE.visual[tabKey] || 'gambar';
+      const sumberBlock = tabKey === 'tab2'
+        ? (link ? `SUMBER: ${link} dan/atau file terlampir.` : 'SUMBER: file terlampir.')
+        : 'SUMBER: susun materi sesuai CP/kurikulum madrasah aktif.';
+      const visualBlock = visual === 'gambar'
+        ? 'VISUAL: pasang gambar hanya pada butir yang butuh ilustrasi/diagram/tabel.'
+        : 'VISUAL: hanya teks, tanpa gambar maupun placeholder.';
+
+      return [
+        'PERAN: Penyusun naskah ujian & kisi-kisi madrasah siap pakai.',
+        'KELUARAN: 2 file .docx terpisah.',
+        '',
+        ...identitas,
+        sumberBlock,
+        ...babRule,
+        ...filterSemesterRule,
+        ...kemiripanRule,
+        visualBlock,
+        ...aturanNoKolom,
+        `FILE: ${slugMapel}_${slugKelas}_Import_Soal.docx & ${slugMapel}_${slugKelas}_Kisi_Kisi.docx`
+      ].join('\n');
     }
 
     function renderPrompt() {
       const t = STATE.tab;
       const out = document.getElementById('prompt-output');
-      out.value = STATE.manual[t] ? sisipkanLinkKePromptAsli(STATE.custom[t] || '', t) : buildPrompt(t);
+      out.value = STATE.manual[t] ? (STATE.custom[t] || '') : buildPrompt(t);
       document.getElementById('prompt-stats').textContent = `${out.value.length} karakter`;
       document.getElementById('chip-kelas').textContent = document.getElementById('f-kelas').value;
       const mapel = (document.getElementById('f-mapel').value || '').trim();

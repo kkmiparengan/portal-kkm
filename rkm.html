@@ -208,7 +208,7 @@
           <button class="btn btn-outline btn-sm" onclick="resetFormRkm()">Reset Form</button>
         </div>
 
-        <!-- Asisten AI Tanpa API Key (Mendukung 1 Program maupun Simpan Massal Array) -->
+        <!-- Asisten AI Tanpa API Key (Otomatis Sinkron SNP + Simpan Massal Array) -->
         <div style="background:#e6f4f0; border:1px dashed #0e7a5f; border-radius:10px; padding:12px; margin-bottom:14px;">
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
             <strong style="font-size:13px; color:#095945;">✨ Asisten AI Program Kerja (Tanpa API Key)</strong>
@@ -218,7 +218,7 @@
             </div>
           </div>
           <textarea id="aiJsonInput" rows="4" placeholder='Tempel hasil JSON dari ChatGPT/Gemini di sini. Mendukung 1 objek { ... } maupun banyak program sekaligus [ { ... }, { ... } ].' style="font-family:monospace; font-size:12px; background:#fff;"></textarea>
-          <small style="color:#475569; display:block; margin-top:4px;">Tips: Klik <b>1. Salin Prompt Semua SNP</b>, paste ke Gemini sambil lampirkan PDF RKAM, lalu tempel hasil JSON Array ke kotak di atas dan klik <b>2. Terapkan JSON / Simpan Massal</b>.</small>
+          <small style="color:#475569; display:block; margin-top:4px;">Tips: Klik <b>1. Salin Prompt Semua SNP</b> (otomatis membawa daftar SNP dropdown aplikasi), paste ke Gemini bersama file PDF RKAM, lalu tempel hasil JSON Array ke kotak di atas dan klik <b>2. Terapkan JSON / Simpan Massal</b>.</small>
         </div>
 
         <form id="formRkm" onsubmit="submitRkm(event)">
@@ -469,31 +469,48 @@
       return String(s == null ? '' : s).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
     }
 
-    // === Asisten AI Tanpa API Key (Mendukung Banyak SNP / Array) ===
+    // === Asisten AI Tanpa API Key (Otomatis Ikuti Daftar SNP Aplikasi) ===
     function salinPromptRkmAi() {
       const tahun = document.getElementById('filterTahun').value || '2026/2027';
       const namaMadrasah = (STATE.profil && STATE.profil.namaMadrasah) ? STATE.profil.namaMadrasah : 'Madrasah';
 
+      const daftarSnp = (STATE.master && STATE.master.snpList && STATE.master.snpList.length)
+        ? STATE.master.snpList.map(s => `- "${s.kode}" : ${s.nama}`).join('\n')
+        : [
+            '- "SNP-1" : Standar Isi',
+            '- "SNP-2" : Standar Proses',
+            '- "SNP-3" : Standar Kompetensi Lulusan (SKL)',
+            '- "SNP-4" : Standar Pendidik & Tendik',
+            '- "SNP-5" : Standar Sarana & Prasarana',
+            '- "SNP-6" : Standar Pengelolaan',
+            '- "SNP-7" : Standar Pembiayaan',
+            '- "SNP-8" : Standar Penilaian'
+          ].join('\n');
+
       const prompt = [
         `Anda adalah konsultan manajemen madrasah di Indonesia.`,
-        `Berdasarkan dokumen RKAM terlampir, ekstrak dan buatkan daftar LENGKAP Program Kerja RKM untuk ${namaMadrasah} Tahun Ajaran ${tahun} mencakup semua Standar Nasional Pendidikan (SNP-1 s/d SNP-8) yang ada di dokumen tersebut (gabungkan Tahap 1 dan Tahap 2 jika relevan).`,
+        `Berdasarkan dokumen RKAM terlampir, ekstrak dan buatkan daftar LENGKAP Program Kerja RKM untuk ${namaMadrasah} Tahun Ajaran ${tahun} (gabungkan Tahap 1 dan Tahap 2 jika relevan).`,
+        ``,
+        `PENTING: Gunakan nilai "kodeSnp" HANYA berdasarkan kecocokan NAMA STANDAR berikut (jangan disamakan dengan angka kode e-RKAM):`,
+        daftarSnp,
+        ``,
         `Balas HANYA dalam format JSON Array valid (tanpa teks pembuka/penutup) dengan struktur persis berikut:`,
         `[`,
         `  {`,
-        `    "kodeSnp": "SNP-3",`,
+        `    "kodeSnp": "SNP-4",`,
         `    "programKerja": "Judul program kerja",`,
         `    "kegiatan": "Uraian kegiatan sesuai RKAM",`,
         `    "indikator": "Indikator keberhasilan yang terukur",`,
         `    "sumberDana": "BOS",`,
         `    "estimasiBiaya": 1981000,`,
-        `    "catatan": "Sumber RKAM Tahap 2 kode 3.2.1"`,
+        `    "catatan": "Sumber RKAM Tahap 2 kode 5.1.3"`,
         `  }`,
         `]`,
         `Catatan: nilai "sumberDana" hanya boleh salah satu dari: BOS, Komite, Yayasan, Lainnya. "estimasiBiaya" berupa angka bulat tanpa titik/Rp.`
       ].join('\n');
 
       navigator.clipboard.writeText(prompt)
-        .then(() => showToast('Prompt Semua SNP disalin! Silakan paste ke Gemini bersama file PDF RKAM.'))
+        .then(() => showToast('Prompt Semua SNP (sinkron dropdown) disalin! Silakan paste ke Gemini bersama file PDF RKAM.'))
         .catch(() => {
           document.getElementById('aiJsonInput').value = prompt;
           showToast('Prompt ditampilkan di kotak teks (silakan salin manual).', true);

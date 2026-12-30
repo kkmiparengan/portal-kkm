@@ -343,14 +343,14 @@
           <div class="form-grid">
             <div class="form-group">
               <label>Jenis</label>
-              <select id="angJenis">
+              <select id="angJenis" onchange="autoIsiPendapatanBos()">
                 <option value="Pendapatan">Pendapatan</option>
                 <option value="Belanja" selected>Belanja</option>
               </select>
             </div>
             <div class="form-group">
               <label>Sumber Dana</label>
-              <select id="angSumber">
+              <select id="angSumber" onchange="autoIsiPendapatanBos()">
                 <option value="BOS">BOS</option>
                 <option value="Komite">Komite</option>
                 <option value="Yayasan">Yayasan</option>
@@ -432,7 +432,7 @@
       setTimeout(() => { t.style.display = 'none'; }, 3200);
     }
 
-    // Wrapper untuk fungsi callBackend() dari api.js agar loading overlay & toast tetap aktif
+    // Wrapper untuk fungsi callBackend() dari js/api.js agar loading overlay & toast tetap aktif
     async function runApi(namaFungsi, args) {
       showLoading(true);
       try {
@@ -625,6 +625,25 @@
       if (res && res.ok) {
         showToast(res.message);
         loadAllData();
+      }
+    }
+
+    function autoIsiPendapatanBos() {
+      // Hanya auto-isi saat tambah data baru (bukan saat edit)
+      if (document.getElementById('angId').value) return;
+
+      const jenis = document.getElementById('angJenis').value;
+      const sumber = document.getElementById('angSumber').value;
+      const jmlSiswa = Number(STATE.master && STATE.master.totalSiswaAktif) || 0;
+
+      if (jenis === 'Pendapatan' && sumber === 'BOS') {
+        if (jmlSiswa > 0) {
+          document.getElementById('angVolume').value = jmlSiswa;
+        }
+        document.getElementById('angSatuan').value = 'Siswa/Thn';
+        if (!document.getElementById('angUraian').value.trim()) {
+          document.getElementById('angUraian').value = 'Penerimaan Dana BOS Reguler';
+        }
       }
     }
 

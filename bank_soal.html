@@ -544,6 +544,40 @@
       }).join('');
     }
 
+    function getAcuanUploadLines() {
+      const linkManual = (document.getElementById('f-link')?.value || '').trim();
+      const daftar = [];
+      if (ACUAN_AKTIF && ACUAN_AKTIF.url) {
+        daftar.push(`${ACUAN_AKTIF.name || 'Buku Acuan'}: ${ACUAN_AKTIF.url}`);
+      }
+      if (linkManual && !daftar.some(x => x.includes(linkManual))) {
+        daftar.push(`Link Upload: ${linkManual}`);
+      }
+      return daftar;
+    }
+
+    function sisipkanLinkKePromptAsli(teksAsli, tabKey) {
+      const acuan = getAcuanUploadLines();
+      const base = (teksAsli && teksAsli.trim()) ? teksAsli : buildPrompt(tabKey);
+      const barisBersih = base
+        .split('\n')
+        .filter(line => !/^ACUAN BUKU(\s*\(WAJIB\))?:/i.test(line.trim()) && !/^\s*\d+\.\s+.*https?:\/\//i.test(line.trim()));
+
+      if (!acuan.length) return barisBersih.join('\n');
+
+      const blokAcuan = [
+        'ACUAN BUKU (WAJIB):',
+        ...acuan.map((item, idx) => `  ${idx + 1}. ${item}`)
+      ];
+
+      const idxIdentitas = barisBersih.findIndex(line => /^IDENTITAS:/i.test(line.trim()));
+      if (idxIdentitas >= 0) {
+        barisBersih.splice(idxIdentitas + 1, 0, ...blokAcuan);
+        return barisBersih.join('\n');
+      }
+      return [...blokAcuan, '', ...barisBersih].join('\n');
+    }
+
     function buildPrompt(tabKey) {
       const kelas = document.getElementById('f-kelas').value;
       const mapel = (document.getElementById('f-mapel').value || '').trim() || '[Nama Mapel]';
@@ -552,13 +586,11 @@
       const opsi = Math.max(3, Number(document.getElementById('f-opsi').value) || 4);
       const modeBab = document.getElementById('f-mode-bab').value;
       const kemiripan = document.getElementById('f-kemiripan').value;
-      const link = (document.getElementById('f-link').value || '').trim();
       const catatan = (document.getElementById('f-catatan').value || '').trim();
       const babLines = modeBab === 'manual' ? STATE.babs.map(b => `  - ${b.title}: ${b.persen}%`) : [`  - Bagi ${jumlah} soal sesuai bobot materi`];
       const lines = [
         'PERAN: Penyusun bank soal madrasah.',
         `IDENTITAS: ${kelas} | ${mapel} | Semester ${semester} | ${jumlah} soal | ${opsi} opsi`,
-        link ? `ACUAN BUKU (WAJIB): ${ACUAN_AKTIF?.name ? ACUAN_AKTIF.name + ' - ' : ''}${link}` : 'ACUAN BUKU: Belum dipilih',
         'PROPORSI BAB:', ...babLines,
         `KEMIRIPAN MATERI: ~${kemiripan}%`,
         catatan ? `CATATAN: ${catatan}` : null
@@ -571,13 +603,13 @@
         const vis = STATE.visual[tabKey] || 'gambar';
         lines.push(`VISUAL: ${vis === 'gambar' ? 'Pakai gambar bila perlu' : 'Hanya teks'}`, 'KELUARAN: 2 file .docx terpisah.');
       }
-      return lines.join('\\n');
+      return sisipkanLinkKePromptAsli(lines.join('\n'), tabKey);
     }
 
     function renderPrompt() {
       const t = STATE.tab;
       const out = document.getElementById('prompt-output');
-      out.value = STATE.manual[t] ? (STATE.custom[t] || '') : buildPrompt(t);
+      out.value = STATE.manual[t] ? sisipkanLinkKePromptAsli(STATE.custom[t] || '', t) : buildPrompt(t);
       document.getElementById('prompt-stats').textContent = `${out.value.length} karakter`;
       document.getElementById('chip-kelas').textContent = document.getElementById('f-kelas').value;
       const mapel = (document.getElementById('f-mapel').value || '').trim();

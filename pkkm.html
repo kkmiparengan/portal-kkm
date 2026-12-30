@@ -1530,8 +1530,7 @@ ATURAN OUTPUT (WAJIB):
       const yayasan = p.yayasan || 'Yayasan Pendidikan Islam';
       const aktifList = STATE.docs.rkm.filter(r => r.aktif !== false && String(r.program || '').trim());
       const progText = aktifList.length
-        ? aktifList.map((r, i) => `  ${i+1}. [${r.bidang}] ${r.program} | Sasaran: ${r.sasaran || '-'} | Dana: ${r.dana || '-'} | PJ: ${r.pj || '-'}`).join('
-')
+        ? aktifList.map((r, i) => `  ${i+1}. [${r.bidang}] ${r.program} | Sasaran: ${r.sasaran || '-'} | Dana: ${r.dana || '-'} | PJ: ${r.pj || '-'}`).join('\n')
         : '  (susun program prioritas standar MI Kemenag RI)';
 
       const prompt = `Anda adalah konsultan manajemen pendidikan & PKKM madrasah (Kementerian Agama RI).

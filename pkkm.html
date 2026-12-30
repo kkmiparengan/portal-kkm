@@ -619,17 +619,23 @@
             </div>
           </div>
 
-          <!-- Generator Prompt Gemini AI (1x Copy, 1x Paste) -->
+          <!-- Generator Prompt Gemini AI (Format JSON) -->
           <div class="bg-indigo-50 border border-indigo-200 rounded-xl p-4 space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div class="flex items-center gap-2">
-                <span class="px-2 py-0.5 rounded bg-indigo-600 text-white text-[10px] font-bold uppercase">Gemini AI</span>
-                <span class="text-xs font-bold text-indigo-950">Generator Prompt Gabungan (1x Copy &rarr; Paste ke Gemini &rarr; 1x Paste Hasilnya di Bawah)</span>
+                <span class="px-2 py-0.5 rounded bg-indigo-600 text-white text-[10px] font-bold uppercase">Gemini AI • JSON</span>
+                <span class="text-xs font-bold text-indigo-950">Generator Prompt JSON (1x Copy &rarr; Paste ke Gemini &rarr; Paste JSON di Bawah)</span>
               </div>
-              <button type="button" onclick="copyGeminiPrompt('all')" class="px-3.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm">&#128203; Copy Prompt Lengkap (Undangan + Notulen + SK)</button>
+              <button type="button" onclick="copyGeminiPrompt()" class="px-3.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm">&#128203; Copy Prompt JSON Lengkap</button>
             </div>
-            <p class="text-[11px] text-indigo-800">Prompt otomatis menyertakan <b>Nama Madrasah, Nomor Surat/SK, Jadwal Rapat, dan seluruh daftar personil</b>. Saat Anda paste hasilnya sekali saja ke kotak di bawah, sistem otomatis memisahkannya ke <b>Halaman 1 (Undangan)</b>, <b>Halaman 3 (Notulen)</b>, dan <b>Halaman 4 (SK)</b>.</p>
-            <textarea id="soAiAll" rows="6" oninput="parseAiAll(this.value)" placeholder="Paste SELURUH hasil dari Gemini AI di sini (otomatis terbagi ke Halaman 1, 3, dan 4)..." class="w-full rounded-lg border border-indigo-300 bg-white p-2.5 text-xs font-serif focus:outline-none focus:ring-2 focus:ring-indigo-400"></textarea>
+            <p class="text-[11px] text-indigo-800">Prompt meminta Gemini mengeluarkan <b>JSON murni</b> sesuai regulasi terbaru yang berlaku pada tahun pelajaran tersebut. Paste hasilnya ke kotak di bawah — sistem otomatis mengisi <b>Halaman 1 (Undangan)</b>, <b>Halaman 3 (Notulen)</b>, dan <b>Halaman 4 (SK)</b> ke dalam tabel resmi.</p>
+            <textarea id="soAiAll" rows="7" oninput="parseAiJson(this.value)" placeholder='Paste hasil JSON dari Gemini AI di sini, contoh:
+{
+  "undangan": { ... },
+  "notulen": { ... },
+  "sk": { "tentang": "...", "menimbang": [...], "mengingat": [...], ... }
+}' class="w-full rounded-lg border border-indigo-300 bg-white p-2.5 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-indigo-400"></textarea>
+            <div id="soJsonStatus" class="text-[11px] font-semibold text-slate-500">Status JSON: Belum ada JSON yang di-paste (sedang memakai template default).</div>
           </div>
 
           <!-- Upload Foto Dokumentasi -->
@@ -883,9 +889,7 @@
       tglRapat: 'Senin, 13 Juli 2026',
       tempat: '08.00 WIB • Ruang Guru',
       noSk: '012/SK/MIS-SB/VII/2026',
-      undangan: '',
-      notulen: '',
-      sk: '',
+      aiJson: null,
       foto1: '',
       cap1: 'Dokumentasi Rapat Penyusunan Struktur Organisasi Madrasah',
       foto2: '',
@@ -909,69 +913,123 @@
       reader.readAsDataURL(file);
     }
 
-    function parseAiAll(rawText) {
-      const txt = String(rawText || '');
-      const getPart = (startTag, endTag) => {
-        const i = txt.indexOf(startTag);
-        if (i === -1) return '';
-        const after = txt.slice(i + startTag.length);
-        if (!endTag) return after.trim();
-        const j = after.indexOf(endTag);
-        return (j === -1 ? after : after.slice(0, j)).trim();
-      };
-
-      const clean = s => s
-        .replace(/Jika Anda ingin[\s\S]*$/i, '')
-        .replace(/Silakan hubungkan[\s\S]*$/i, '')
-        .trim();
-      const und = clean(getPart('===UNDANGAN===', '===NOTULEN==='));
-      const not = clean(getPart('===NOTULEN===', '===SK==='));
-      const sk  = clean(getPart('===SK===', null));
-
-      if (und || not || sk) {
-        SO_META.undangan = und;
-        SO_META.notulen = not;
-        SO_META.sk = sk;
-      } else {
-        SO_META.undangan = txt;
+    function parseAiJson(rawText) {
+      const statusEl = el('soJsonStatus');
+      const txt = String(rawText || '').trim();
+      if (!txt) {
+        SO_META.aiJson = null;
+        if (statusEl) {
+          statusEl.textContent = 'Status JSON: Belum ada JSON yang di-paste (sedang memakai template default).';
+          statusEl.className = 'text-[11px] font-semibold text-slate-500';
+        }
+        renderDoc();
+        return;
       }
-      renderDoc();
+
+      // Bersihkan blok markdown ```json ... ``` jika ikut ter-copy dari Gemini
+      let cleaned = txt
+        .replace(/^```(?:json)?\s*/i, '')
+        .replace(/\s*```$/i, '')
+        .trim();
+
+      // Ambil dari kurung kurawal pertama hingga terakhir jika masih ada teks pengantar
+      const firstBrace = cleaned.indexOf('{');
+      const lastBrace = cleaned.lastIndexOf('}');
+      if (firstBrace !== -1 && lastBrace !== -1 && lastBrace > firstBrace) {
+        cleaned = cleaned.slice(firstBrace, lastBrace + 1);
+      }
+
+      try {
+        const parsed = JSON.parse(cleaned);
+        if (!parsed || typeof parsed !== 'object') throw new Error('Struktur harus berupa objek JSON.');
+        SO_META.aiJson = parsed;
+        if (statusEl) {
+          statusEl.textContent = 'Status JSON: ✅ Valid! Undangan, Notulen, dan SK sudah otomatis diperbarui di pratinjau.';
+          statusEl.className = 'text-[11px] font-bold text-emerald-700';
+        }
+        renderDoc();
+      } catch (err) {
+        SO_META.aiJson = null;
+        if (statusEl) {
+          statusEl.textContent = 'Status JSON: ⚠️ Format belum valid (' + err.message + '). Pastikan seluruh isi JSON dari { sampai } ter-copy lengkap.';
+          statusEl.className = 'text-[11px] font-bold text-rose-600';
+        }
+      }
     }
 
     function copyGeminiPrompt() {
       const p = STATE.profil || {};
       const madrasah = p.namaMadrasah || getNamaLembaga() || 'MIS Sunan Bonang';
+      const yayasan = p.yayasan || 'Yayasan Pendidikan Islam';
       const tahun = val('fTahun') || '2026';
       const tp = tahun + '/' + (Number(tahun) + 1);
+      const tglSaja = String(SO_META.tglRapat || '13 Juli 2026').replace(/^[A-Za-z]+,\s*/, '');
       const daftarPersonil = STATE.docs.struktur.map((r, i) => `${i+1}. ${r.jabatan}: ${r.nama || '-'}`).join('\n');
 
-      const prompt = `Buatkan isi 3 dokumen resmi administrasi untuk ${madrasah} Tahun Pelajaran ${tp} sekaligus dalam satu jawaban.
-Data:
+      const prompt = `Bertindaklah sebagai ahli tata naskah dinas Kementerian Agama RI.
+Buatkan data administrasi resmi untuk ${madrasah} (${yayasan}) Tahun Pelajaran ${tp}.
+
+DATA RAPAT & LEMBAGA:
 - Nomor Undangan: ${SO_META.noUnd}
 - Nomor SK: ${SO_META.noSk}
 - Hari/Tanggal Rapat: ${SO_META.tglRapat}
 - Waktu & Tempat Rapat: ${SO_META.tempat}
-- Susunan Struktur Organisasi yang disepakati:
+- Susunan Personil:
 ${daftarPersonil}
 
-ATURAN WAJIB (AGAR SIAP CETAK & TIDAK DOBEL):
-1. JANGAN tulis kop surat, Nomor, Lampiran, Perihal, atau judul besar di awal masing-masing bagian (karena sudah ada otomatis di template).
-2. JANGAN tulis blok tanda tangan di akhir masing-masing bagian (karena sudah otomatis).
-3. JANGAN tambahkan kalimat penawaran/basa-basi AI seperti "Jika Anda ingin dibuatkan Google Docs..." di akhir jawaban.
-4. WAJIB pisahkan ketiga bagian persis dengan penanda ===UNDANGAN===, ===NOTULEN===, dan ===SK===.
+ATURAN OUTPUT (WAJIB):
+1. Keluarkan HANYA objek JSON murni yang valid (tanpa kalimat pembuka/penutup, tanpa penjelasan).
+2. Pastikan bagian "mengingat" mencantumkan dasar hukum pendidikan/madrasah TERBARU yang masih berlaku pada Tahun Pelajaran ${tp} (UU Sisdiknas, PP SNP terbaru, PMA penyelenggaraan madrasah, KMA implementasi kurikulum terbaru, serta hasil rapat tanggal ${tglSaja}).
+3. Ikuti PERSIS struktur kunci JSON berikut:
 
-===UNDANGAN===
-(Mulai langsung dari "Kepada Yth. ...", salam pembuka, isi undangan, rincian Hari/Tanggal/Waktu/Tempat/Agenda, hingga salam penutup.)
-
-===NOTULEN===
-(Mulai langsung dari "A. Pembukaan", "B. Pembahasan", "C. Keputusan / Hasil Kesepakatan" — tulis ringkas dalam paragraf atau daftar 1 baris per orang yang unik tanpa dobel — lalu "D. Penutup".)
-
-===SK===
-(Mulai langsung dari "TENTANG", "PENETAPAN STRUKTUR ORGANISASI ...", "MENIMBANG:", "MENGINGAT:", "MEMUTUSKAN:", "MENETAPKAN:" — Pertama, Kedua, Ketiga. Tulis ringkas dan padat agar muat rapi.)`;
+{
+  "undangan": {
+    "kepada": "Bapak/Ibu Dewan Guru, Staf Tata Usaha, dan Pengurus Komite ${madrasah} di Tempat",
+    "salam_pembuka": "Assalamu'alaikum Warahmatullahi Wabarakatuh.",
+    "paragraf_pembuka": "...",
+    "hari_tanggal": "${SO_META.tglRapat}",
+    "waktu": "08.00 WIB - selesai",
+    "tempat": "Ruang Guru ${madrasah}",
+    "agenda": [
+      "Pembukaan dan sambutan Kepala Madrasah",
+      "...",
+      "...",
+      "Lain-lain dan penutup"
+    ],
+    "paragraf_penutup": "...",
+    "salam_penutup": "Wassalamu'alaikum Warahmatullahi Wabarakatuh."
+  },
+  "notulen": {
+    "pembukaan": "...",
+    "pembahasan": "...",
+    "keputusan": "...",
+    "penutup": "..."
+  },
+  "sk": {
+    "tentang": "PENETAPAN STRUKTUR ORGANISASI MADRASAH TAHUN PELAJARAN ${tp}",
+    "menimbang": [
+      "bahwa dalam rangka ...",
+      "bahwa personel yang namanya tercantum ...",
+      "bahwa berdasarkan pertimbangan ..."
+    ],
+    "mengingat": [
+      "Undang-Undang Nomor ...",
+      "Peraturan Pemerintah Nomor ...",
+      "Peraturan Menteri Agama ...",
+      "Keputusan Menteri Agama ...",
+      "Hasil Rapat Dewan Guru dan Pengurus ${yayasan} tanggal ${tglSaja}."
+    ],
+    "menetapkan": "KEPUTUSAN KEPALA MADRASAH TENTANG PENETAPAN STRUKTUR ORGANISASI ${madrasah.toUpperCase()} TAHUN PELAJARAN ${tp}.",
+    "kesatu": "...",
+    "kedua": "...",
+    "ketiga": "...",
+    "keempat": "..."
+  }
+}`;
 
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(prompt)
-          .then(() => showToast('Prompt LENGKAP berhasil dicopy! Paste ke Gemini AI, lalu paste hasilnya sekali saja ke kotak di bawah.'))
+          .then(() => showToast('Prompt JSON berhasil dicopy! Paste ke Gemini AI, lalu paste output JSON-nya ke kotak di bawah.'))
           .catch(() => { window.prompt('Copy prompt di bawah ini:', prompt); });
       } else {
         window.prompt('Copy prompt di bawah ini:', prompt);
@@ -1454,19 +1512,49 @@ ATURAN WAJIB (AGAR SIAP CETAK & TIDAK DOBEL):
           content = baganPage + personilPage;
         } else {
           const p = STATE.profil || {};
-          const undText = SO_META.undangan || 'Silakan klik tombol "Copy Prompt Undangan", paste ke Gemini AI, lalu paste hasilnya di kolom Halaman 1.';
-          const notText = SO_META.notulen || 'Silakan klik tombol "Copy Prompt Notulen", paste ke Gemini AI, lalu paste hasilnya di kolom Halaman 3.';
-          const skText = SO_META.sk || 'Silakan klik tombol "Copy Prompt SK", paste ke Gemini AI, lalu paste hasilnya di kolom Halaman 4.';
+          const j = SO_META.aiJson || {};
+          const jUnd = j.undangan || {};
+          const jNot = j.notulen || {};
+          const jSk  = j.sk || {};
+
+          const undKepada = jUnd.kepada || `Bapak/Ibu Dewan Guru, Staf Tata Usaha, dan Pengurus Komite\n${p.namaMadrasah || 'MIS Sunan Bonang'}\ndi Tempat`;
+          const undSalamBuka = jUnd.salam_pembuka || "Assalamu'alaikum Warahmatullahi Wabarakatuh.";
+          const undPembuka = jUnd.paragraf_pembuka || `Puji syukur ke hadirat Allah SWT atas segala limpahan rahmat dan karunia-Nya. Dalam rangka mempersiapkan penyelenggaraan kegiatan belajar mengajar serta penataan tata kelola administrasi madrasah Tahun Pelajaran ${tpStr}, kami mengundang Bapak/Ibu untuk hadir pada rapat koordinasi yang akan dilaksanakan pada:`;
+          const undHari = jUnd.hari_tanggal || SO_META.tglRapat;
+          const undWaktu = jUnd.waktu || '08.00 WIB - selesai';
+          const undTempat = jUnd.tempat || SO_META.tempat;
+          const undAgenda = Array.isArray(jUnd.agenda) && jUnd.agenda.length ? jUnd.agenda : [
+            'Pembukaan dan sambutan Kepala Madrasah',
+            `Penyusunan Struktur Organisasi ${p.namaMadrasah || 'Madrasah'} Tahun Pelajaran ${tpStr}`,
+            'Pembagian tugas tambahan, wali kelas, dan guru mata pelajaran',
+            'Lain-lain dan penutup'
+          ];
+          const undPenutup = jUnd.paragraf_penutup || 'Mengingat pentingnya acara tersebut bagi kelancaran program madrasah satu tahun ke depan, dimohon kehadiran Bapak/Ibu tepat pada waktunya. Demikian undangan ini kami sampaikan. Atas perhatian dan kerja samanya, kami ucapkan terima kasih.';
+          const undSalamTutup = jUnd.salam_penutup || "Wassalamu'alaikum Warahmatullahi Wabarakatuh.";
 
           const hal1Undangan = `<div class="paper-f4">${kopHtml()}
-            <table class="meta-table" style="margin-bottom:12px;">
+            <table class="meta-table" style="margin-bottom:10px;">
               <tbody>
                 <tr><td class="lbl" style="width:72px;">Nomor</td><td class="sep">:</td><td>${esc(SO_META.noUnd)}</td></tr>
                 <tr><td class="lbl" style="width:72px;">Lamp.</td><td class="sep">:</td><td>-</td></tr>
                 <tr><td class="lbl" style="width:72px;">Perihal</td><td class="sep">:</td><td><b>Undangan Rapat Penyusunan Struktur Organisasi &amp; Pembagian Tugas</b></td></tr>
               </tbody>
             </table>
-            ${formatNaskahPro(undText, 'undangan')}
+            <div class="doc-body-pro">
+              <p style="margin-bottom:8px;">Kepada Yth.<br><span style="white-space:pre-line;">${esc(undKepada)}</span></p>
+              <p style="margin-bottom:6px;"><i>${esc(undSalamBuka)}</i></p>
+              <p style="text-indent:28px;margin-bottom:6px;">${esc(undPembuka)}</p>
+              <table class="meta-table" style="margin:4px 0 8px 20px;width:calc(100% - 20px);">
+                <tbody>
+                  <tr><td class="lbl" style="width:105px;">Hari / Tanggal</td><td class="sep">:</td><td>${esc(undHari)}</td></tr>
+                  <tr><td class="lbl">Waktu</td><td class="sep">:</td><td>${esc(undWaktu)}</td></tr>
+                  <tr><td class="lbl">Tempat</td><td class="sep">:</td><td>${esc(undTempat)}</td></tr>
+                  <tr><td class="lbl">Agenda</td><td class="sep">:</td><td><ol class="pro-list" style="margin:0 0 0 16px;">${undAgenda.map(a => `<li>${esc(a)}</li>`).join('')}</ol></td></tr>
+                </tbody>
+              </table>
+              <p style="text-indent:28px;margin-bottom:6px;">${esc(undPenutup)}</p>
+              <p><i>${esc(undSalamTutup)}</i></p>
+            </div>
             ${ttdHtml()}
           </div>`;
 
@@ -1505,7 +1593,16 @@ ATURAN WAJIB (AGAR SIAP CETAK & TIDAK DOBEL):
             <div style="font-size:9pt;margin-bottom:8px;border-bottom:1px solid #cbd5e1;padding-bottom:4px;">
               Hari / Tanggal : ${esc(SO_META.tglRapat)} &nbsp;|&nbsp; Waktu / Tempat : ${esc(SO_META.tempat)}
             </div>
-            ${formatNaskahPro(notText, 'notulen')}
+            <div class="doc-body-pro compact">
+              <h4 class="pro-sec">A. Pembukaan</h4>
+              <p style="text-indent:22px;">${esc(jNot.pembukaan || 'Rapat dibuka dengan bacaan basmalah bersama. Kepala Madrasah menyampaikan pengantar mengenai pentingnya penataan struktur organisasi dan pembagian tugas guna meningkatkan mutu layanan pendidikan.')}</p>
+              <h4 class="pro-sec">B. Pembahasan</h4>
+              <p style="text-indent:22px;">${esc(jNot.pembahasan || 'Forum membahas evaluasi pelaksanaan tugas tahun sebelumnya, kebutuhan formasi tenaga pendidik dan kependidikan, serta penyesuaian beban kerja pada masing-masing bidang.')}</p>
+              <h4 class="pro-sec">C. Keputusan / Hasil Kesepakatan</h4>
+              <p style="text-indent:22px;">${esc(jNot.keputusan || 'Berdasarkan hasil musyawarah mufakat seluruh peserta rapat, disepakati Susunan Struktur Organisasi dan Pembagian Tugas Madrasah sebagaimana terlampir dalam Surat Keputusan (SK) Kepala Madrasah.')}</p>
+              <h4 class="pro-sec">D. Penutup</h4>
+              <p style="text-indent:22px;">${esc(jNot.penutup || 'Rapat berjalan dengan tertib, lancar, dan penuh semangat kekeluargaan. Rapat ditutup dengan bacaan hamdalah bersama.')}</p>
+            </div>
             <div class="ttd-row" style="justify-content:space-between;margin-top:26px;">
               <div class="ttd-box">Mengetahui,<br>Kepala Madrasah,<div class="ttd-space"></div><b><u>${esc(p.kepalaMadrasah || '....................')}</u></b></div>
               <div class="ttd-box">Notulis Rapat,<br><br><div class="ttd-space"></div><b><u>( .............................. )</u></b></div>
@@ -1535,9 +1632,11 @@ ATURAN WAJIB (AGAR SIAP CETAK & TIDAK DOBEL):
                   <td class="sk-sep">:</td>
                   <td class="sk-val">
                     <table style="width:100%;border-collapse:collapse;">
-                      <tr><td style="width:18px;padding:0 0 3px;">a.</td><td style="padding:0 0 3px;text-align:justify;">bahwa dalam rangka memperlancar pelaksanaan proses belajar mengajar, administrasi, dan tata kelola manajerial di ${esc(p.namaMadrasah || 'Madrasah')} Tahun Pelajaran ${tpStr}, dipandang perlu menetapkan Struktur Organisasi Madrasah;</td></tr>
-                      <tr><td style="width:18px;padding:0 0 3px;">b.</td><td style="padding:0 0 3px;text-align:justify;">bahwa personel yang namanya tercantum dalam lampiran keputusan ini dipandang cakap dan memenuhi syarat untuk melaksanakan tugas sesuai jabatan masing-masing;</td></tr>
-                      <tr><td style="width:18px;padding:0;">c.</td><td style="padding:0;text-align:justify;">bahwa berdasarkan pertimbangan sebagaimana dimaksud pada huruf a dan huruf b, perlu menetapkan Keputusan Kepala ${esc(p.namaMadrasah || 'Madrasah')} tentang Penetapan Struktur Organisasi Madrasah Tahun Pelajaran ${tpStr}.</td></tr>
+                      ${(Array.isArray(jSk.menimbang) && jSk.menimbang.length ? jSk.menimbang : [
+                        `bahwa dalam rangka memperlancar pelaksanaan proses belajar mengajar, administrasi, dan tata kelola manajerial di ${p.namaMadrasah || 'Madrasah'} Tahun Pelajaran ${tpStr}, dipandang perlu menetapkan Struktur Organisasi Madrasah;`,
+                        'bahwa personel yang namanya tercantum dalam lampiran keputusan ini dipandang cakap dan memenuhi syarat untuk melaksanakan tugas sesuai jabatan masing-masing;',
+                        `bahwa berdasarkan pertimbangan sebagaimana dimaksud pada huruf a dan huruf b, perlu menetapkan Keputusan Kepala ${p.namaMadrasah || 'Madrasah'} tentang Penetapan Struktur Organisasi Madrasah Tahun Pelajaran ${tpStr}.`
+                      ]).map((m, idx) => `<tr><td style="width:18px;padding:0 0 3px;">${String.fromCharCode(97 + idx)}.</td><td style="padding:0 0 3px;text-align:justify;">${esc(m)}</td></tr>`).join('')}
                     </table>
                   </td>
                 </tr>
@@ -1547,11 +1646,13 @@ ATURAN WAJIB (AGAR SIAP CETAK & TIDAK DOBEL):
                   <td class="sk-sep">:</td>
                   <td class="sk-val">
                     <ol class="sk-ol">
-                      <li>Undang-Undang Nomor 20 Tahun 2003 tentang Sistem Pendidikan Nasional;</li>
-                      <li>Peraturan Pemerintah Nomor 4 Tahun 2022 tentang Perubahan atas Peraturan Pemerintah Nomor 57 Tahun 2021 tentang Standar Nasional Pendidikan;</li>
-                      <li>Peraturan Menteri Agama (PMA) Nomor 90 Tahun 2013 tentang Penyelenggaraan Pendidikan Madrasah sebagaimana telah diubah terakhir dengan PMA Nomor 66 Tahun 2016;</li>
-                      <li>Keputusan Menteri Agama (KMA) Nomor 450 Tahun 2024 tentang Pedoman Implementasi Kurikulum pada Raudhatul Athfal, Madrasah Ibtidaiyah, Madrasah Tsanawiyah, Madrasah Aliyah, dan Madrasah Aliyah Kejuruan;</li>
-                      <li>Hasil Rapat Dewan Guru dan Pengurus ${esc(yayasanSk)} tanggal ${esc(tglSaja)}.</li>
+                      ${(Array.isArray(jSk.mengingat) && jSk.mengingat.length ? jSk.mengingat : [
+                        'Undang-Undang Nomor 20 Tahun 2003 tentang Sistem Pendidikan Nasional;',
+                        'Peraturan Pemerintah Nomor 4 Tahun 2022 tentang Perubahan atas Peraturan Pemerintah Nomor 57 Tahun 2021 tentang Standar Nasional Pendidikan;',
+                        'Peraturan Menteri Agama (PMA) Nomor 90 Tahun 2013 tentang Penyelenggaraan Pendidikan Madrasah sebagaimana telah diubah terakhir dengan PMA Nomor 66 Tahun 2016;',
+                        'Keputusan Menteri Agama (KMA) Nomor 450 Tahun 2024 tentang Pedoman Implementasi Kurikulum pada Raudhatul Athfal, Madrasah Ibtidaiyah, Madrasah Tsanawiyah, Madrasah Aliyah, dan Madrasah Aliyah Kejuruan;',
+                        `Hasil Rapat Dewan Guru dan Pengurus ${yayasanSk} tanggal ${tglSaja}.`
+                      ]).map(mg => `<li>${esc(mg)}</li>`).join('')}
                     </ol>
                   </td>
                 </tr>
@@ -1563,28 +1664,28 @@ ATURAN WAJIB (AGAR SIAP CETAK & TIDAK DOBEL):
                 <tr>
                   <td class="sk-lbl">Menetapkan</td>
                   <td class="sk-sep">:</td>
-                  <td class="sk-val"><b>KEPUTUSAN KEPALA MADRASAH TENTANG PENETAPAN STRUKTUR ORGANISASI ${esc(namaMadrasahSk)} TAHUN PELAJARAN ${tpStr}.</b></td>
+                  <td class="sk-val"><b>${esc(jSk.menetapkan || `KEPUTUSAN KEPALA MADRASAH TENTANG PENETAPAN STRUKTUR ORGANISASI ${namaMadrasahSk} TAHUN PELAJARAN ${tpStr}.`)}</b></td>
                 </tr>
                 <tr><td colspan="3" style="height:4px;"></td></tr>
                 <tr>
                   <td class="sk-lbl"><b>KESATU</b></td>
                   <td class="sk-sep">:</td>
-                  <td class="sk-val">Menetapkan Susunan Struktur Organisasi ${esc(p.namaMadrasah || 'Madrasah')} Tahun Pelajaran ${tpStr} sebagaimana tercantum dalam Lampiran yang merupakan bagian tidak terpisahkan dari Keputusan ini.</td>
+                  <td class="sk-val">${esc(jSk.kesatu || `Menetapkan Susunan Struktur Organisasi ${p.namaMadrasah || 'Madrasah'} Tahun Pelajaran ${tpStr} sebagaimana tercantum dalam Lampiran yang merupakan bagian tidak terpisahkan dari Keputusan ini.`)}</td>
                 </tr>
                 <tr>
                   <td class="sk-lbl"><b>KEDUA</b></td>
                   <td class="sk-sep">:</td>
-                  <td class="sk-val">Masing-masing personalia yang tercantum dalam struktur organisasi melaksanakan tugas pokok dan fungsinya dengan penuh tanggung jawab serta melaporkan hasilnya kepada Kepala Madrasah.</td>
+                  <td class="sk-val">${esc(jSk.kedua || 'Masing-masing personalia yang tercantum dalam struktur organisasi melaksanakan tugas pokok dan fungsinya dengan penuh tanggung jawab serta melaporkan hasilnya kepada Kepala Madrasah.')}</td>
                 </tr>
                 <tr>
                   <td class="sk-lbl"><b>KETIGA</b></td>
                   <td class="sk-sep">:</td>
-                  <td class="sk-val">Segala biaya yang timbul akibat ditetapkannya Keputusan ini dibebankan pada anggaran madrasah yang sesuai (BOS/Komite/Yayasan).</td>
+                  <td class="sk-val">${esc(jSk.ketiga || 'Segala biaya yang timbul akibat ditetapkannya Keputusan ini dibebankan pada anggaran madrasah yang sesuai (BOS/Komite/Yayasan).')}</td>
                 </tr>
                 <tr>
                   <td class="sk-lbl"><b>KEEMPAT</b></td>
                   <td class="sk-sep">:</td>
-                  <td class="sk-val">Keputusan ini berlaku sejak tanggal ditetapkan, dan apabila di kemudian hari terdapat kekeliruan akan diadakan perbaikan sebagaimana mestinya.</td>
+                  <td class="sk-val">${esc(jSk.keempat || 'Keputusan ini berlaku sejak tanggal ditetapkan, dan apabila di kemudian hari terdapat kekeliruan akan diadakan perbaikan sebagaimana mestinya.')}</td>
                 </tr>
               </tbody>
             </table>

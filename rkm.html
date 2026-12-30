@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RKM &amp; EDM Madrasah — Portal KKM</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --primary: #0e7a5f;
+      --primary-dark: #095945;
+      --primary-light: #e6f4f0;
+      --bg: #f4f7f6;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --danger: #dc2626;
+      --warning: #d97706;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; }
+
+    /* Header */
+    .topbar {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+      color: #fff; padding: 14px 20px; display: flex; flex-wrap: wrap;
+      align-items: center; justify-content: space-between; gap: 12px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+    }
+    .topbar-left { display: flex; align-items: center; gap: 12px; }
+    .topbar h1 { font-size: 18px; font-weight: 800; letter-spacing: -0.2px; }
+    .topbar p { font-size: 12px; opacity: 0.9; }
+    .topbar-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    /* Layout */
+    .container { max-width: 1280px; margin: 18px auto; padding: 0 16px 40px; }
+
+    /* Buttons */
+    .btn {
+      border: 1px solid transparent; border-radius: 8px; padding: 8px 14px;
+      font-size: 13px; font-weight: 600; cursor: pointer; transition: 0.15s;
+      display: inline-flex; align-items: center; gap: 6px; text-decoration: none;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-light { background: #fff; color: var(--primary); border-color: #fff; }
+    .btn-outline { background: #fff; color: var(--text); border-color: var(--border); }
+    .btn-outline:hover { background: #f8fafc; }
+    .btn-danger { background: #fee2e2; color: var(--danger); border-color: #fecaca; }
+    .btn-danger:hover { background: #fecaca; }
+    .btn-sm { padding: 5px 10px; font-size: 12px; }
+
+    /* Stats */
+    .stats-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px; margin-bottom: 16px;
+    }
+    .stat-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+      padding: 14px 16px; box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+    }
+    .stat-label { font-size: 12px; color: var(--muted); font-weight: 600; margin-bottom: 4px; }
+    .stat-value { font-size: 20px; font-weight: 800; color: var(--primary); }
+    .stat-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+    /* Tabs */
+    .tabs { display: flex; gap: 6px; border-bottom: 2px solid var(--border); margin-bottom: 16px; overflow-x: auto; }
+    .tab-btn {
+      background: transparent; border: none; padding: 10px 16px; font-size: 13px;
+      font-weight: 700; color: var(--muted); cursor: pointer; border-bottom: 3px solid transparent;
+      margin-bottom: -2px; white-space: nowrap;
+    }
+    .tab-btn.active { color: var(--primary); border-bottom-color: var(--primary); }
+
+    /* Cards & Forms */
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+      padding: 16px; margin-bottom: 16px; box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+    }
+    .card-header { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+    .card-title { font-size: 15px; font-weight: 700; color: var(--text); }
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+    .form-group { display: flex; flex-direction: column; gap: 4px; }
+    .form-group.full { grid-column: 1 / -1; }
+    label { font-size: 12px; font-weight: 600; color: #334155; }
+    input, select, textarea {
+      width: 100%; border: 1px solid var(--border); border-radius: 8px;
+      padding: 8px 10px; font-size: 13px; color: var(--text); background: #fff;
+    }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-light); }
+
+    /* Table */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { border: 1px solid var(--border); padding: 8px 10px; text-align: left; vertical-align: top; }
+    th { background: #f1f5f9; font-weight: 700; color: #1e293b; white-space: nowrap; }
+    tbody tr:nth-child(even) { background: #f8fafc; }
+    .text-right { text-align: right; }
+    .text-center { text-align: center; }
+
+    /* Badge */
+    .badge { display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+    .badge-green { background: #dcfce7; color: #166534; }
+    .badge-amber { background: #fef3c7; color: #92400e; }
+    .badge-slate { background: #e2e8f0; color: #334155; }
+
+    /* Filter Bar */
+    .filter-bar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 12px; }
+    .filter-bar input, .filter-bar select { width: auto; min-width: 170px; }
+
+    /* Loading & Toast */
+    #loadingOverlay {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.45);
+      display: none; align-items: center; justify-content: center; z-index: 9999;
+    }
+    .loader-box {
+      background: #fff; padding: 20px 26px; border-radius: 12px; font-weight: 700;
+      color: var(--primary); box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+    }
+    #toast {
+      position: fixed; bottom: 20px; right: 20px; padding: 12px 16px; border-radius: 10px;
+      background: #0f172a; color: #fff; font-size: 13px; font-weight: 600;
+      display: none; z-index: 10000; box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+    }
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+
+    /* Print */
+    .print-header { display: none; text-align: center; margin-bottom: 14px; border-bottom: 2px solid #000; padding-bottom: 8px; }
+    @media print {
+      body { background: #fff; }
+      .topbar, .tabs, .no-print, #loadingOverlay, #toast { display: none !important; }
+      .container { max-width: 100%; margin: 0; padding: 0; }
+      .card { border: none; box-shadow: none; padding: 0; }
+      .print-header { display: block; }
+      .tab-pane { display: none !important; }
+      .tab-pane.active { display: block !important; }
+      th, td { border-color: #000; font-size: 11px; padding: 5px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <div>
+        <h1>RKM &amp; EDM Madrasah</h1>
+        <p id="lblNamaMadrasah">Memuat profil madrasah...</p>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <select id="filterTahun" onchange="loadAllData()" style="width:auto; min-width:130px; font-weight:700;">
+        <option value="2026/2027">2026/2027</option>
+      </select>
+      <button class="btn btn-light btn-sm" onclick="window.print()">Cetak</button>
+      <a class="btn btn-outline btn-sm" id="btnKembali" href="index.html">Beranda</a>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Print Header -->
+    <div class="print-header">
+      <h2 id="pNamaMadrasah" style="font-size:16px; text-transform:uppercase;">MADRASAH</h2>
+      <p id="pAlamat" style="font-size:11px;"></p>
+      <p id="pJudulDok" style="font-size:13px; font-weight:700; margin-top:6px;">DOKUMEN RENCANA KERJA MADRASAH (RKM)</p>
+    </div>
+
+    <!-- Stats -->
+    <section class="stats-grid no-print">
+      <div class="stat-card">
+        <div class="stat-label">Program Kerja RKM</div>
+        <div class="stat-value" id="stProgram">0</div>
+        <div class="stat-sub" id="stSelesai">0 selesai</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Total Estimasi RKM</div>
+        <div class="stat-value" id="stEstimasi">Rp 0</div>
+        <div class="stat-sub" id="stRealisasi">Realisasi: Rp 0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Saldo RKAM (Pendapatan - Belanja)</div>
+        <div class="stat-value" id="stSaldo">Rp 0</div>
+        <div class="stat-sub" id="stBosRef">Ref. Master BOS: Rp 0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Rata-rata Skor EDM</div>
+        <div class="stat-value" id="stEdm">0.00</div>
+        <div class="stat-sub">Skala 1 – 4</div>
+      </div>
+    </section>
+
+    <!-- Navigation Tabs -->
+    <nav class="tabs no-print">
+      <button class="tab-btn active" onclick="switchTab('tab-rkm', this)">1. Program Kerja (RKM)</button>
+      <button class="tab-btn" onclick="switchTab('tab-edm', this)">2. Evaluasi Diri (EDM)</button>
+      <button class="tab-btn" onclick="switchTab('tab-rkam', this)">3. Anggaran (RKAM)</button>
+    </nav>
+
+    <!-- TAB 1: RKM -->
+    <section id="tab-rkm" class="tab-pane active">
+      <div class="card no-print">
+        <div class="card-header">
+          <div class="card-title" id="formRkmTitle">Tambah / Edit Program Kerja RKM</div>
+          <button class="btn btn-outline btn-sm" onclick="resetFormRkm()">Reset Form</button>
+        </div>
+        <form id="formRkm" onsubmit="submitRkm(event)">
+          <input type="hidden" id="rkmId" />
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Standar Nasional Pendidikan (SNP)</label>
+              <select id="rkmSnp" required></select>
+            </div>
+            <div class="form-group">
+              <label>Program Kerja</label>
+              <input type="text" id="rkmProgram" placeholder="Contoh: Peningkatan Mutu Pembelajaran" required />
+            </div>
+            <div class="form-group">
+              <label>Uraian Kegiatan</label>
+              <input type="text" id="rkmKegiatan" placeholder="Contoh: Workshop Modul Ajar Kurikulum Merdeka" required />
+            </div>
+            <div class="form-group">
+              <label>Indikator Keberhasilan</label>
+              <input type="text" id="rkmIndikator" placeholder="Contoh: 100% guru memiliki Modul Ajar" />
+            </div>
+            <div class="form-group">
+              <label>Penanggung Jawab</label>
+              <input type="text" id="rkmPj" list="dlGuru" placeholder="Pilih / ketik nama guru" />
+              <datalist id="dlGuru"></datalist>
+            </div>
+            <div class="form-group">
+              <label>Sumber Dana</label>
+              <select id="rkmSumber">
+                <option value="BOS">BOS</option>
+                <option value="Komite">Komite</option>
+                <option value="Yayasan">Yayasan</option>
+                <option value="Lainnya">Lainnya</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Estimasi Biaya (Rp)</label>
+              <input type="number" id="rkmEstimasi" min="0" value="0" />
+            </div>
+            <div class="form-group">
+              <label>Realisasi Biaya (Rp)</label>
+              <input type="number" id="rkmRealisasi" min="0" value="0" />
+            </div>
+            <div class="form-group">
+              <label>Status</label>
+              <select id="rkmStatus">
+                <option value="Direncanakan">Direncanakan</option>
+                <option value="Berjalan">Berjalan</option>
+                <option value="Selesai">Selesai</option>
+              </select>
+            </div>
+            <div class="form-group full">
+              <label>Catatan / Keterangan</label>
+              <input type="text" id="rkmCatatan" placeholder="Catatan tambahan (opsional)" />
+            </div>
+          </div>
+          <div style="margin-top:12px;">
+            <button type="submit" class="btn btn-primary">Simpan Program RKM</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Daftar Program Kerja RKM</div>
+        </div>
+        <div class="filter-bar no-print">
+          <input type="text" id="searchRkm" placeholder="Cari program / kegiatan..." oninput="renderRkmTable()" />
+          <select id="filterSnp" onchange="renderRkmTable()">
+            <option value="">Semua SNP</option>
+          </select>
+          <select id="filterStatus" onchange="renderRkmTable()">
+            <option value="">Semua Status</option>
+            <option value="Direncanakan">Direncanakan</option>
+            <option value="Berjalan">Berjalan</option>
+            <option value="Selesai">Selesai</option>
+          </select>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>No</th>
+                <th>SNP</th>
+                <th>Program Kerja &amp; Kegiatan</th>
+                <th>Indikator</th>
+                <th>PJ</th>
+                <th>Dana</th>
+                <th class="text-right">Estimasi</th>
+                <th class="text-right">Realisasi</th>
+                <th class="text-center">Status</th>
+                <th class="text-center no-print">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="tbodyRkm"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: EDM -->
+    <section id="tab-edm" class="tab-pane">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Evaluasi Diri Madrasah (EDM)</div>
+          <button class="btn btn-primary btn-sm no-print" onclick="simpanEdm()">Simpan Semua Skor EDM</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Kode</th>
+                <th>Aspek Budaya</th>
+                <th>Indikator Mutu</th>
+                <th style="width:90px;">Skor (1-4)</th>
+                <th>Kondisi Saat Ini</th>
+                <th>Bukti Fisik</th>
+                <th>Rekomendasi</th>
+              </tr>
+            </thead>
+            <tbody id="tbodyEdm"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: RKAM -->
+    <section id="tab-rkam" class="tab-pane">
+      <div class="card no-print">
+        <div class="card-header">
+          <div class="card-title" id="formAngTitle">Tambah / Edit Rencana Anggaran (RKAM)</div>
+          <button class="btn btn-outline btn-sm" onclick="resetFormAnggaran()">Reset Form</button>
+        </div>
+        <form id="formAnggaran" onsubmit="submitAnggaran(event)">
+          <input type="hidden" id="angId" />
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Jenis</label>
+              <select id="angJenis">
+                <option value="Pendapatan">Pendapatan</option>
+                <option value="Belanja" selected>Belanja</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Sumber Dana</label>
+              <select id="angSumber">
+                <option value="BOS">BOS</option>
+                <option value="Komite">Komite</option>
+                <option value="Yayasan">Yayasan</option>
+                <option value="Lainnya">Lainnya</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Uraian</label>
+              <input type="text" id="angUraian" placeholder="Contoh: Pengadaan ATK / Dana BOS Tahap 1" required />
+            </div>
+            <div class="form-group">
+              <label>Volume</label>
+              <input type="number" id="angVolume" min="1" value="1" required />
+            </div>
+            <div class="form-group">
+              <label>Satuan</label>
+              <input type="text" id="angSatuan" value="Keg" />
+            </div>
+            <div class="form-group">
+              <label>Harga Satuan (Rp)</label>
+              <input type="number" id="angHarga" min="0" value="0" required />
+            </div>
+            <div class="form-group">
+              <label>Tautan Program RKM (Opsional)</label>
+              <select id="angRefRkm"><option value="">-- Tidak ditautkan --</option></select>
+            </div>
+          </div>
+          <div style="margin-top:12px;">
+            <button type="submit" class="btn btn-primary">Simpan Anggaran</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Rincian Pendapatan &amp; Belanja (RKAM)</div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>No</th>
+                <th>Jenis</th>
+                <th>Sumber</th>
+                <th>Uraian</th>
+                <th class="text-center">Vol</th>
+                <th class="text-right">Harga Satuan</th>
+                <th class="text-right">Total</th>
+                <th class="text-center no-print">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="tbodyAnggaran"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="loadingOverlay"><div class="loader-box">Memproses data...</div></div>
+  <div id="toast"></div>
+
+  <script src="api.js"></script>
+  <script>
+    let STATE = { profil: {}, master: { snpList: [], guruList: [] }, rkmList: [], edmList: [], anggaranList: [], summary: {} };
+
+    function fmtRp(n) {
+      return 'Rp ' + (Number(n) || 0).toLocaleString('id-ID');
+    }
+
+    function showLoading(show) {
+      document.getElementById('loadingOverlay').style.display = show ? 'flex' : 'none';
+    }
+
+    function showToast(msg, isErr) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.style.background = isErr ? '#dc2626' : '#0f172a';
+      t.style.display = 'block';
+      setTimeout(() => { t.style.display = 'none'; }, 3200);
+    }
+
+    // Wrapper untuk fungsi callBackend() dari api.js agar loading overlay & toast tetap aktif
+    async function runApi(namaFungsi, args) {
+      showLoading(true);
+      try {
+        return await callBackend(namaFungsi, args);
+      } catch (err) {
+        showToast(err && err.message ? err.message : String(err), true);
+        throw err;
+      } finally {
+        showLoading(false);
+      }
+    }
+
+    function switchTab(tabId, btn) {
+      document.querySelectorAll('.tab-pane').forEach(el => el.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+      document.getElementById(tabId).classList.add('active');
+      if (btn) btn.classList.add('active');
+    }
+
+    function esc(s) {
+      return String(s == null ? '' : s).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+
+    async function loadAllData() {
+      const tahun = document.getElementById('filterTahun').value || '2026/2027';
+      const res = await runApi('getRkmData', [tahun]);
+      if (!res || !res.ok) return;
+      STATE = res;
+
+      // Header & Print
+      document.getElementById('lblNamaMadrasah').textContent = `${res.profil.namaMadrasah || 'Madrasah'} · TA ${res.tahunAktif}`;
+      document.getElementById('pNamaMadrasah').textContent = res.profil.namaMadrasah || 'MADRASAH';
+      document.getElementById('pAlamat').textContent = res.profil.alamat || '';
+
+      // Populate Tahun Dropdown
+      const selTahun = document.getElementById('filterTahun');
+      selTahun.innerHTML = (res.tahunPelajaranList || [res.tahunAktif])
+        .map(t => `<option value="${esc(t)}" ${t === res.tahunAktif ? 'selected' : ''}>${esc(t)}</option>`).join('');
+
+      // Populate SNP & Guru
+      const snpOpts = (res.master.snpList || []).map(s => `<option value="${esc(s.kode)}">${esc(s.kode)} - ${esc(s.nama)}</option>`).join('');
+      document.getElementById('rkmSnp').innerHTML = snpOpts;
+      document.getElementById('filterSnp').innerHTML = `<option value="">Semua SNP</option>` + snpOpts;
+      document.getElementById('dlGuru').innerHTML = (res.master.guruList || []).map(g => `<option value="${esc(g)}">`).join('');
+
+      // Populate RKM Ref in Anggaran
+      document.getElementById('angRefRkm').innerHTML = `<option value="">-- Tidak ditautkan --</option>` +
+        (res.rkmList || []).map(r => `<option value="${esc(r.idRkm)}">${esc(r.programKerja)} - ${esc(r.kegiatan)}</option>`).join('');
+
+      // Stats
+      const sm = res.summary || {};
+      document.getElementById('stProgram').textContent = sm.jumlahProgram || 0;
+      document.getElementById('stSelesai').textContent = `${sm.programSelesai || 0} selesai`;
+      document.getElementById('stEstimasi').textContent = fmtRp(sm.totalEstimasi);
+      document.getElementById('stRealisasi').textContent = `Realisasi: ${fmtRp(sm.totalRealisasi)}`;
+      document.getElementById('stSaldo').textContent = fmtRp(sm.saldoRkam);
+      document.getElementById('stBosRef').textContent = `Ref. Master BOS: ${fmtRp(res.master.totalAnggaranBos)}`;
+      document.getElementById('stEdm').textContent = Number(sm.rataSkorEdm || 0).toFixed(2);
+
+      renderRkmTable();
+      renderEdmTable();
+      renderAnggaranTable();
+    }
+
+    function renderRkmTable() {
+      const q = (document.getElementById('searchRkm').value || '').toLowerCase();
+      const fSnp = document.getElementById('filterSnp').value;
+      const fStat = document.getElementById('filterStatus').value;
+
+      const rows = (STATE.rkmList || []).filter(r => {
+        if (fSnp && r.kodeSnp !== fSnp) return false;
+        if (fStat && r.status !== fStat) return false;
+        if (q && !(r.programKerja + ' ' + r.kegiatan + ' ' + r.penanggungJawab).toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      const tb = document.getElementById('tbodyRkm');
+      if (!rows.length) {
+        tb.innerHTML = `<tr><td colspan="10" class="text-center" style="color:#64748b;">Belum ada data program kerja RKM.</td></tr>`;
+        return;
+      }
+
+      tb.innerHTML = rows.map((r, i) => {
+        const badgeCls = r.status === 'Selesai' ? 'badge-green' : (r.status === 'Berjalan' ? 'badge-amber' : 'badge-slate');
+        return `
+          <tr>
+            <td class="text-center">${i + 1}</td>
+            <td><strong>${esc(r.kodeSnp)}</strong><br><small style="color:#64748b;">${esc(r.standarSnp)}</small></td>
+            <td><strong>${esc(r.programKerja)}</strong><br><small>${esc(r.kegiatan)}</small></td>
+            <td>${esc(r.indikator)}</td>
+            <td>${esc(r.penanggungJawab)}</td>
+            <td>${esc(r.sumberDana)}</td>
+            <td class="text-right">${fmtRp(r.estimasiBiaya)}</td>
+            <td class="text-right">${fmtRp(r.realisasiBiaya)}</td>
+            <td class="text-center"><span class="badge ${badgeCls}">${esc(r.status)}</span></td>
+            <td class="text-center no-print" style="white-space:nowrap;">
+              <button class="btn btn-outline btn-sm" onclick='editRkm(${JSON.stringify(r)})'>Edit</button>
+              <button class="btn btn-danger btn-sm" onclick="hapusRkm('${esc(r.idRkm)}')">Hapus</button>
+            </td>
+          </tr>`;
+      }).join('');
+    }
+
+    function editRkm(r) {
+      document.getElementById('formRkmTitle').textContent = 'Edit Program Kerja RKM';
+      document.getElementById('rkmId').value = r.idRkm;
+      document.getElementById('rkmSnp').value = r.kodeSnp;
+      document.getElementById('rkmProgram').value = r.programKerja;
+      document.getElementById('rkmKegiatan').value = r.kegiatan;
+      document.getElementById('rkmIndikator').value = r.indikator;
+      document.getElementById('rkmPj').value = r.penanggungJawab;
+      document.getElementById('rkmSumber').value = r.sumberDana;
+      document.getElementById('rkmEstimasi').value = r.estimasiBiaya;
+      document.getElementById('rkmRealisasi').value = r.realisasiBiaya;
+      document.getElementById('rkmStatus').value = r.status;
+      document.getElementById('rkmCatatan').value = r.catatan;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function resetFormRkm() {
+      document.getElementById('formRkmTitle').textContent = 'Tambah / Edit Program Kerja RKM';
+      document.getElementById('formRkm').reset();
+      document.getElementById('rkmId').value = '';
+    }
+
+    async function submitRkm(e) {
+      e.preventDefault();
+      const payload = {
+        idRkm: document.getElementById('rkmId').value,
+        tahunAjaran: document.getElementById('filterTahun').value,
+        kodeSnp: document.getElementById('rkmSnp').value,
+        programKerja: document.getElementById('rkmProgram').value,
+        kegiatan: document.getElementById('rkmKegiatan').value,
+        indikator: document.getElementById('rkmIndikator').value,
+        penanggungJawab: document.getElementById('rkmPj').value,
+        sumberDana: document.getElementById('rkmSumber').value,
+        estimasiBiaya: Number(document.getElementById('rkmEstimasi').value) || 0,
+        realisasiBiaya: Number(document.getElementById('rkmRealisasi').value) || 0,
+        status: document.getElementById('rkmStatus').value,
+        catatan: document.getElementById('rkmCatatan').value
+      };
+      const res = await runApi('saveRkmRecord', [payload]);
+      if (res && res.ok) {
+        showToast(res.message);
+        resetFormRkm();
+        loadAllData();
+      }
+    }
+
+    async function hapusRkm(id) {
+      if (!confirm('Hapus program kerja RKM ini?')) return;
+      const res = await runApi('deleteRkmRecord', [id]);
+      if (res && res.ok) {
+        showToast(res.message);
+        loadAllData();
+      }
+    }
+
+    function renderEdmTable() {
+      const tb = document.getElementById('tbodyEdm');
+      tb.innerHTML = (STATE.edmList || []).map((it, idx) => `
+        <tr data-idx="${idx}">
+          <td class="text-center"><strong>${esc(it.kodeAspek)}</strong></td>
+          <td>${esc(it.aspekBudaya)}</td>
+          <td>${esc(it.indikatorMutu)}</td>
+          <td>
+            <select class="edm-skor" data-idx="${idx}">
+              ${[1,2,3,4].map(n => `<option value="${n}" ${Number(it.skor) === n ? 'selected' : ''}>${n}</option>`).join('')}
+            </select>
+          </td>
+          <td><input type="text" class="edm-kondisi" data-idx="${idx}" value="${esc(it.kondisiSaatIni)}" /></td>
+          <td><input type="text" class="edm-bukti" data-idx="${idx}" value="${esc(it.buktiFisik)}" /></td>
+          <td><input type="text" class="edm-rekom" data-idx="${idx}" value="${esc(it.rekomendasi)}" /></td>
+        </tr>`).join('');
+    }
+
+    async function simpanEdm() {
+      const list = (STATE.edmList || []).map((it, idx) => ({
+        idEdm: it.idEdm,
+        kodeAspek: it.kodeAspek,
+        aspekBudaya: it.aspekBudaya,
+        indikatorMutu: it.indikatorMutu,
+        skor: Number(document.querySelector(`.edm-skor[data-idx="${idx}"]`).value) || 1,
+        kondisiSaatIni: document.querySelector(`.edm-kondisi[data-idx="${idx}"]`).value,
+        buktiFisik: document.querySelector(`.edm-bukti[data-idx="${idx}"]`).value,
+        rekomendasi: document.querySelector(`.edm-rekom[data-idx="${idx}"]`).value
+      }));
+      const tahun = document.getElementById('filterTahun').value;
+      const res = await runApi('saveRkmEdmBatch', [tahun, list]);
+      if (res && res.ok) {
+        showToast(res.message);
+        loadAllData();
+      }
+    }
+
+    function renderAnggaranTable() {
+      const tb = document.getElementById('tbodyAnggaran');
+      const rows = STATE.anggaranList || [];
+      if (!rows.length) {
+        tb.innerHTML = `<tr><td colspan="8" class="text-center" style="color:#64748b;">Belum ada data anggaran RKAM.</td></tr>`;
+        return;
+      }
+      tb.innerHTML = rows.map((a, i) => `
+        <tr>
+          <td class="text-center">${i + 1}</td>
+          <td><span class="badge ${a.jenis === 'Pendapatan' ? 'badge-green' : 'badge-amber'}">${esc(a.jenis)}</span></td>
+          <td>${esc(a.sumberDana)}</td>
+          <td>${esc(a.uraian)}</td>
+          <td class="text-center">${a.volume} ${esc(a.satuan)}</td>
+          <td class="text-right">${fmtRp(a.hargaSatuan)}</td>
+          <td class="text-right"><strong>${fmtRp(a.jumlahTotal)}</strong></td>
+          <td class="text-center no-print" style="white-space:nowrap;">
+            <button class="btn btn-outline btn-sm" onclick='editAnggaran(${JSON.stringify(a)})'>Edit</button>
+            <button class="btn btn-danger btn-sm" onclick="hapusAnggaran('${esc(a.idAnggaran)}')">Hapus</button>
+          </td>
+        </tr>`).join('');
+    }
+
+    function editAnggaran(a) {
+      document.getElementById('formAngTitle').textContent = 'Edit Anggaran (RKAM)';
+      document.getElementById('angId').value = a.idAnggaran;
+      document.getElementById('angJenis').value = a.jenis;
+      document.getElementById('angSumber').value = a.sumberDana;
+      document.getElementById('angUraian').value = a.uraian;
+      document.getElementById('angVolume').value = a.volume;
+      document.getElementById('angSatuan').value = a.satuan;
+      document.getElementById('angHarga').value = a.hargaSatuan;
+      document.getElementById('angRefRkm').value = a.idRkmRef || '';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function resetFormAnggaran() {
+      document.getElementById('formAngTitle').textContent = 'Tambah / Edit Rencana Anggaran (RKAM)';
+      document.getElementById('formAnggaran').reset();
+      document.getElementById('angId').value = '';
+    }
+
+    async function submitAnggaran(e) {
+      e.preventDefault();
+      const payload = {
+        idAnggaran: document.getElementById('angId').value,
+        tahunAjaran: document.getElementById('filterTahun').value,
+        jenis: document.getElementById('angJenis').value,
+        sumberDana: document.getElementById('angSumber').value,
+        uraian: document.getElementById('angUraian').value,
+        volume: Number(document.getElementById('angVolume').value) || 1,
+        satuan: document.getElementById('angSatuan').value,
+        hargaSatuan: Number(document.getElementById('angHarga').value) || 0,
+        idRkmRef: document.getElementById('angRefRkm').value
+      };
+      const res = await runApi('saveRkmAnggaranRecord', [payload]);
+      if (res && res.ok) {
+        showToast(res.message);
+        resetFormAnggaran();
+        loadAllData();
+      }
+    }
+
+    async function hapusAnggaran(id) {
+      if (!confirm('Hapus item anggaran RKAM ini?')) return;
+      const res = await runApi('deleteRkmAnggaranRecord', [id]);
+      if (res && res.ok) {
+        showToast(res.message);
+        loadAllData();
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      wajibLogin();
+      loadAllData();
+    });
+  </script>
+</body>
+</html>

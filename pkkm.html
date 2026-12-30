@@ -1,3 +1,1539 @@
+
+Library
+Images
+Scheduled
+Students
+Customize
+New notebook
+Integrasi Modul PKKM
+Penyusunan RKM Madrasah
+Perbaikan Modul PKKM
+Prompt Generator GAS
+Penyusunan Peraturan Akademik
+Pembuatan Aplikasi Katalog
+Otomasi Konten Berjilbab
+Mengubah Link Gemini
+Menambah Menu Upload
+Otomasi Absen Guru
+Optimalisasi Aplikasi Kuitansi
+Perbaikan Kode JavaScript
+Ekstraksi Data eRKAM
+Perbaikan Kode JavaScript
+Konsultasi SOP Madrasah
+Program Kerja MI
+Sisa Makanan Anak
+Optimalisasi UX Menu RPE
+Redesain Menu & Notifikasi
+Membuka Tautan Gemini
+Optimalisasi Tampilan Menu UX
+Perbaikan Supervisi Sheet
+Revisi Program Kerja
+Otomatis Sinkronisasi Fitur Config
+Pembuatan Modul RPE
+Konversi Nilai PDF
+Penambahan Menu RPE
+Conversation with Gemini
+Bertindaklah sebagai Senior Google Apps Script & Full-Stack Architect yang menguasai ekosistem Google Workspace, Google Sheets API, CacheService, LockService, Google Drive API, dan Gemini API integration.
+
+
+
+Saya memiliki basis kode sistem portal pendidikan KKM Madrasah berbasis Google Apps Script (GAS) dengan arsitektur Multi-Tenant, Multi-Modul, dan Google Sheets sebagai database.
+
+
+
+Berikut adalah detail lengkap arsitektur, konvensi kode, alur data, serta struktur kode saya:
+
+
+
+============================================================================
+
+ARSITEKTUR & ATURAN UTAMA BASIS KODE
+============================================================================
+
+MULTI-TENANT SYSTEM:
+ID_SHEET_MASTER: Spreadsheet utama untuk DATA_LEMBAGA (akun, idSheet, status, fiturAkses) dan FITUR_CONFIG (daftar modul & status_gate MEMBER/FREE).
+ACTIVE_TENANT_SHEET_ID: Variabel global yang diatur via setActiveTenant_(tenantId) agar getSS_() membuka Spreadsheet milik lembaga tenant aktif secara dinamis.
+RUNNER AKSI: runTenantAction(tenantId, funcName, args) adalah gerbang tunggal eksekusi aksi tenant. Memeriksa isTenantMenuAllowed_(tenantId, requiredMenu) sebelum memanggil fungsi target.
+CACHE SERVICE: Menggunakan CacheService.getScriptCache() untuk CACHE_KEY_LEMBAGA dan CACHE_KEY_FITUR (durasi 21600 detik / 6 jam) demi efisiensi kuota baca GAS.
+
+
+KONVENSI SPREADSHEET & HELPER:
+getOrCreateSheet_(name, headers): Membuka/membuat sheet dengan format header bold & background #e2e8f0 serta setFrozenRows(1).
+normalizeDateStr_(val): Menghasilkan format ISO 'YYYY-MM-DD'.
+extractDriveFileId_(urlOrId): Mengekstrak ID file Google Drive.
+LockService: Penggunaan lock.waitLock(15000) dan lock.releaseLock() di blok try-finally pada operasi tulis/edit sheet.
+
+
+ROUTING WEB APP:
+doGet(e): Routing berbasis parameter 'page' via PAGE_MAP dan auto-register modul baru ke FITUR_CONFIG via ensureFiturConfigEntry_(normKey, fileName, '', 'MEMBER').
+doPost(e): Endpoint API eksternal menerima payload JSON { action, tenantId, args } untuk decoupling integrasi.
+
+
+SINKRONISASI DATA INDUK & UPSTREAM:
+Single Source of Truth: Profil_Madrasah, Input_Data_Siswa, Input_Data_Guru.
+Modul-modul saling terintegrasi (misal: Absensi Siswa auto-absen wali kelas ke Absensi Guru, Proker Kamad menarik data guru & siswa, dll).
+
+
+============================================================================
+
+2. TUGAS: BUATKAN MODUL BARU
+
+============================================================================
+
+Saya ingin membuat modul baru dengan spesifikasi berikut:
+
+[NAMA_MODUL_BARU]: __________________________________________________
+
+[DESKRIPSI_DAN_FUNGSI]: _____________________________________________
+
+[STRUKTUR_SHEET_DAN_KOLOM]: _________________________________________
+
+[FITUR_DAN_ALUR_KERJA]: ____________________________________________
+
+[INTEGRASI_DENGAN_MODUL_LAIN]: ______________________________________
+
+
+
+============================================================================
+
+3. KETENTUAN OUTPUT KODE YANG HARUS DIPENUHI:
+
+============================================================================
+
+Wajib buatkan kode lengkap yang siap pakai, tanpa placeholder/potongan kode terputus, mengikuti standar kode yang sudah ada:
+
+
+
+A. KODE SERVER-SIDE (kode.gs):
+
+Definisikan konstanta nama sheet, nama halaman, dan headers di bagian atas modul:
+Tambahkan entri baru pada SHEET_NAMES dan PAGE_MAP.
+Tambahkan fungsi target ke ALWAYS_ALLOWED_TENANT_ACTIONS jika merupakan aksi tenant umum.
+Fungsi CRUD & Bisnis Utama:
+get[Modul]Data() -> Mengambil konfigurasi, data master terkait (Siswa/Guru/Profil), data riwayat modul, dan status validasi.
+save[Modul]Record(payload) -> Menggunakan LockService, getOrCreateSheet_, validasi data, generate ID unik, normalisasi tanggal, dan auto-flush.
+delete[Modul]Record(id) -> Fungsi hapus record aman berbasis ID.
+Fungsi Integrasi / Helper Khusus (jika ada).
+Pastikan semua manipulasi Spreadsheet menggunakan getSS_() sehingga sepenuhnya mendukung multi-tenant.
+
+
+B. KODE CLIENT-SIDE (HTML/JS - halaman.html):
+
+UI Modern & Responsif (Plus Jakarta Sans, Tailwind/custom CSS clean, Emerald Theme #0e7a5f).
+Layout Header & Navigasi Portal, Loading Overlay, dan Toast Notifikasi yang konsisten.
+Form input data, tabel riwayat, fitur pencarian/filter, cetak laporan/rekap (print-friendly), dan visualisasi jika diperlukan.
+Integrasi callBackend(namaFungsi, args) yang terhubung ke runTenantAction secara seamless.
+
+
+Tolong pkkm saya ini perbaiki total sehingga bisa conek dengan sheet saya
+
+Dari file gs rev.txt dan pkkm (1).html yang Anda unggah, ada tiga masalah utama yang membuat modul PKKM belum bisa terhubung ke Google Sheets Anda:
+
+Kode gs rev.txt terpotong di bagian akhir — fungsi modul PKKM berhenti tepat di baris const vals = sh.get sehingga seluruh fungsi getPkkmData, savePkkmCeklis, dan savePkkmDokumen tidak ada / rusak.   
+gs rev.txt
+
+Konvensi PAGE_MAP dan SHEET_NAMES belum tepat — di PAGE_MAP, tertulis pkkm: 'pkkm.html' (seharusnya 'pkkm' tanpa ekstensi .html karena HtmlService.createTemplateFromFile menambahkan ekstensi secara otomatis), dan konstanta sheet PKKM belum masuk ke SHEET_NAMES.   
+gs rev.txt
+
+Aksi belum diizinkan di ALWAYS_ALLOWED_TENANT_ACTIONS & tombol navigasi di pkkm (1).html belum cocok dengan PAGE_MAP — misalnya pkkm (1).html memanggil navigatePage('proker'), padahal di PAGE_MAP kuncinya adalah 'proker_kamad'.   
+pkkm (1).html
++ 1
+
+Berikut adalah perbaikan lengkap Server-Side (kode.gs) dan catatan/perbaikan Client-Side (pkkm.html) yang 100% mengikuti arsitektur Multi-Tenant (getSS_(), LockService, getOrCreateSheet_, dan single source of truth Profil_Madrasah, Input_Data_Guru, Master_Belanja_BOS, Data_Supervisi).
+
+A. KODE SERVER-SIDE (kode.gs)
+1. Tambahkan di Konstanta Atas (SHEET_NAMES, PAGE_MAP, & ALWAYS_ALLOWED_TENANT_ACTIONS)
+JavaScript
+// 1. Di dalam SHEET_NAMES, tambahkan:
+PKKM_CEKLIS: 'PKKM_Ceklis',
+PKKM_DOKUMEN: 'PKKM_Dokumen',
+
+// 2. Di dalam PAGE_MAP, ubah baris pkkm (tanpa .html):
+pkkm: 'pkkm',
+
+// 3. Di dalam ALWAYS_ALLOWED_TENANT_ACTIONS, tambahkan (jika ingin langsung bisa diakses semua tenant tanpa perlu mapping FITUR_CONFIG):
+'getPkkmData',
+'savePkkmCeklis',
+'savePkkmDokumen',
+2. Ganti Bagian Paling Bawah gs rev.txt (Modul PKKM yang Terpotong) dengan Kode Lengkap Ini
+Hapus kode mulai dari function _getOrCreatePkkmSheet sampai akhir file yang terpotong, lalu tempel kode lengkap berikut:   
+gs rev.txt
+
+JavaScript
+// ============================================================================
+// 30. MODUL PKKM (PENILAIAN KINERJA KEPALA MADRASAH) — MULTI-TENANT
+// ============================================================================
+
+const PKKM_CEKLIS_HEADERS = [
+  'Tahun', 'Kode', 'Komponen', 'Judul', 'Status', 'Link_Drive', 'Updated_At'
+];
+
+const PKKM_DOKUMEN_HEADERS = [
+  'Tahun', 'Doc_Key', 'Payload_JSON', 'Updated_At'
+];
+
+function _pkkmParseJsonSafe_(val, fallback) {
+  if (val && typeof val === 'object') return val;
+  try {
+    return val ? JSON.parse(String(val)) : fallback;
+  } catch (e) {
+    return fallback;
+  }
+}
+
+function getPkkmData(tahunParam) {
+  const tahun = String(tahunParam || new Date().getFullYear()).trim();
+  const cfg = getConfigMap_();
+  const profilMap = getProfilMadrasahMap_();
+
+  // 1. Profil Madrasah (Single Source of Truth)
+  const profil = {
+    yayasan: profilMap.nama_yayasan || profilMap.yayasan || cfg.nama_yayasan || 'YAYASAN PENDIDIKAN ISLAM',
+    namaMadrasah: profilMap.nama_madrasah || cfg.nama_sekolah || 'MADRASAH',
+    nsm: bersihkanNsm_(profilMap.nsm || cfg.nsm || ''),
+    npsn: profilMap.npsn || cfg.npsn || '',
+    alamat: gabungAlamatBersih_(profilMap) || cfg.alamat_sekolah || '',
+    kota: profilMap.kabupaten_kota || profilMap.kecamatan || 'Tuban',
+    kepalaMadrasah: profilMap.kepala_madrasah || cfg.kepala_sekolah || '',
+    nipKepala: profilMap.nip_kepala || profilMap.nip_npk_nuptk || cfg.nip_kepala || '',
+    ketuaYayasan: profilMap.ketua_yayasan || '',
+    ketuaKomite: profilMap.ketua_komite || '',
+    visi: profilMap.visi || '',
+    misi: profilMap.misi || '',
+    kurikulum: profilMap.kurikulum || 'Kurikulum Merdeka',
+    logoUrl: (typeof _skResolveLogoDataUrl_ === 'function')
+      ? _skResolveLogoDataUrl_(profilMap, cfg)
+      : (profilMap.logo_url || cfg.logo_url || '')
+  };
+
+  // 2. Data Auto-Fill dari Sheet Eksisting
+  const guruList = getGuruList_().map(g => ({
+    nama: g.nama_guru || g.nama || '',
+    jabatan: g.pangkat_jabatan_golongan || 'Dewan Guru',
+    nip: g.nip_karpeg || g.nuptk_npk_nrg || ''
+  }));
+
+  // Rekap BOS dari Master_Belanja_BOS
+  let bosSummary = { jmlItem: 0, totalAnggaran: 0 };
+  try {
+    const bosItems = (typeof getMasterBelanjaBosList_ === 'function') ? getMasterBelanjaBosList_() : [];
+    bosSummary.jmlItem = bosItems.length;
+    bosSummary.totalAnggaran = bosItems.reduce((sum, it) => sum + (Number(it.Jumlah_Total) || 0), 0);
+  } catch (e) {}
+
+  // Rekap Supervisi dari Data_Supervisi
+  let supSummary = { jmlGuruDisupervisi: 0, rataSkor: 0 };
+  try {
+    const supRows = (typeof getRiwayatSupervisi_ === 'function') ? getRiwayatSupervisi_() : [];
+    supSummary.jmlGuruDisupervisi = supRows.length;
+    if (supRows.length > 0) {
+      const totalSkor = supRows.reduce((sum, r) => sum + (Number(r.skorAkhir) || 0), 0);
+      supSummary.rataSkor = Number((totalSkor / supRows.length).toFixed(2));
+    }
+  } catch (e) {}
+
+  // 3. Ambil Ceklis PKKM dari Sheet PKKM_Ceklis
+  const shCeklis = getOrCreateSheet_(SHEET_NAMES.PKKM_CEKLIS || 'PKKM_Ceklis', PKKM_CEKLIS_HEADERS);
+  const ceklis = [];
+  if (shCeklis.getLastRow() >= 2) {
+    const rows = shCeklis.getRange(2, 1, shCeklis.getLastRow() - 1, PKKM_CEKLIS_HEADERS.length).getValues();
+    rows.forEach(r => {
+      if (String(r[0] || '').trim() === tahun) {
+        ceklis.push({
+          kode: String(r[1] || '').trim(),
+          komponen: String(r[2] || '').trim(),
+          judul: String(r[3] || '').trim(),
+          status: String(r[4] || 'Belum').trim(),
+          link: String(r[5] || '').trim()
+        });
+      }
+    });
+  }
+
+  // 4. Ambil Dokumen PKKM (Struktur, RKM, Catatan) dari Sheet PKKM_Dokumen
+  const shDok = getOrCreateSheet_(SHEET_NAMES.PKKM_DOKUMEN || 'PKKM_Dokumen', PKKM_DOKUMEN_HEADERS);
+  const docs = {};
+  if (shDok.getLastRow() >= 2) {
+    const rows = shDok.getRange(2, 1, shDok.getLastRow() - 1, PKKM_DOKUMEN_HEADERS.length).getValues();
+    rows.forEach(r => {
+      if (String(r[0] || '').trim() === tahun) {
+        const key = String(r[1] || '').trim();
+        const rawVal = r[2];
+        if (key) {
+          docs[key] = (key === 'struktur' || key === 'rkm')
+            ? _pkkmParseJsonSafe_(rawVal, [])
+            : String(rawVal || '');
+        }
+      }
+    });
+  }
+
+  return {
+    ok: true,
+    tahun: tahun,
+    profil: profil,
+    autoData: {
+      guruList: guruList,
+      bos: bosSummary,
+      supervisi: supSummary
+    },
+    ceklis: ceklis,
+    docs: docs
+  };
+}
+
+function savePkkmCeklis(tahunParam, ceklisArray) {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(15000);
+  try {
+    const tahun = String(tahunParam || new Date().getFullYear()).trim();
+    const list = Array.isArray(ceklisArray) ? ceklisArray : [];
+    const sh = getOrCreateSheet_(SHEET_NAMES.PKKM_CEKLIS || 'PKKM_Ceklis', PKKM_CEKLIS_HEADERS);
+    const nowStr = Utilities.formatDate(new Date(), Session.getScriptTimeZone() || 'Asia/Jakarta', 'yyyy-MM-dd HH:mm:ss');
+
+    // Pertahankan data tahun lain, timpa data untuk tahun aktif
+    const remainingRows = [];
+    if (sh.getLastRow() >= 2) {
+      const existing = sh.getRange(2, 1, sh.getLastRow() - 1, PKKM_CEKLIS_HEADERS.length).getValues();
+      existing.forEach(r => {
+        if (String(r[0] || '').trim() !== tahun && String(r[1] || '').trim() !== '') {
+          remainingRows.push(r);
+        }
+      });
+    }
+
+    const newRows = list.map(item => [
+      tahun,
+      String(item.kode || '').trim(),
+      String(item.komponen || '').trim(),
+      String(item.judul || '').trim(),
+      String(item.status || 'Belum').trim(),
+      String(item.link || '').trim(),
+      nowStr
+    ]);
+
+    const finalRows = remainingRows.concat(newRows);
+    if (sh.getLastRow() >= 2) {
+      sh.getRange(2, 1, sh.getLastRow() - 1, PKKM_CEKLIS_HEADERS.length).clearContent();
+    }
+    if (finalRows.length > 0) {
+      sh.getRange(2, 1, finalRows.length, PKKM_CEKLIS_HEADERS.length).setValues(finalRows);
+    }
+
+    SpreadsheetApp.flush();
+    return { ok: true, message: 'Ceklis PKKM tahun ' + tahun + ' berhasil disimpan (' + newRows.length + ' item).' };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function savePkkmDokumen(tahunParam, docKey, docValue) {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(15000);
+  try {
+    const tahun = String(tahunParam || new Date().getFullYear()).trim();
+    const key = String(docKey || '').trim();
+    if (!key) throw new Error('Kunci dokumen (docKey) tidak valid.');
+
+    const sh = getOrCreateSheet_(SHEET_NAMES.PKKM_DOKUMEN || 'PKKM_Dokumen', PKKM_DOKUMEN_HEADERS);
+    const nowStr = Utilities.formatDate(new Date(), Session.getScriptTimeZone() || 'Asia/Jakarta', 'yyyy-MM-dd HH:mm:ss');
+    const serialized = (typeof docValue === 'string') ? docValue : JSON.stringify(docValue || []);
+
+    let foundRow = -1;
+    if (sh.getLastRow() >= 2) {
+      const rows = sh.getRange(2, 1, sh.getLastRow() - 1, 2).getValues();
+      for (let i = 0; i < rows.length; i++) {
+        if (String(rows[i][0] || '').trim() === tahun && String(rows[i][1] || '').trim() === key) {
+          foundRow = i + 2;
+          break;
+        }
+      }
+    }
+
+    if (foundRow >= 2) {
+      sh.getRange(foundRow, 3, 1, 2).setValues([[serialized, nowStr]]);
+    } else {
+      sh.appendRow([tahun, key, serialized, nowStr]);
+    }
+
+    SpreadsheetApp.flush();
+    return { ok: true, message: 'Dokumen "' + key + '" tahun ' + tahun + ' berhasil disimpan.' };
+  } finally {
+    lock.releaseLock();
+  }
+}
+B. PERBAIKAN KECIL DI pkkm.html
+Di file pkkm (1).html Anda, alur callBackend('getPkkmData', [tahun]), callBackend('savePkkmCeklis', [tahun, STATE.ceklis]), dan callBackend('savePkkmDokumen', [tahun, docKey, STATE.docs[docKey]]) sudah 100% cocok dengan kode server di atas. Hanya ada satu penyesuaian kecil agar tombol pintas ke Proker Kamad tidak nyasar:   
+pkkm (1).html
+
+Cari baris ini di pkkm (1).html:   
+pkkm (1).html
+
+HTML
+<button type="button" onclick="navigatePage('proker')" ...>Buka Modul Proker Kamad &rarr;</button>
+Ubah menjadi sesuai PAGE_MAP (proker_kamad):   
+gs rev.txt
+
+HTML
+<button type="button" onclick="navigatePage('proker_kamad')" ...>Buka Modul Proker Kamad &rarr;</button>
+C. Verifikasi di Spreadsheet Master (FITUR_CONFIG)
+Jika Anda tetap ingin mengunci modul PKKM khusus untuk MEMBER (tidak ditaruh di ALWAYS_ALLOWED_TENANT_ACTIONS), pastikan baris di sheet FITUR_CONFIG pada ID_SHEET_MASTER berisi:
+
+menu_key	label	status_gate	aksi_gas
+pkkm	PKKM	MEMBER	getPkkmData,savePkkmCeklis,savePkkmDokumen
+Setelah itu, jalankan fungsi refreshCacheLembaga() sekali di Apps Script Editor agar cache 6 jam langsung ter-update.   
+gs rev.txt
+
+Apakah Anda juga ingin saya bantu merapikan/menambahkan fitur Export PDF langsung ke Google Drive atau upload link bukti fisik di dalam tabel Ceklis PKKM?
+
+untuk html nya tolong buat versi utuhm bentuk file html aja, gak usah ditulis disini
+
+Your HTML file is ready
+
+HTML icon
+pkkm
+ HTML 
+File pkkm.html versi utuh sudah selesai dibuat dari file pkkm (1).html dengan perbaikan tombol navigasi navigatePage('proker') menjadi navigatePage('proker_kamad') agar sesuai dengan PAGE_MAP di kode.gs.
+
+masa bagan struktut bagan itu seringkes ini untuk MI?
+
+, AI generated
+ketua yayasan sama kepala - komite setara ya jabatannya
+
+Tidak setara.
+
+Di madrasah swasta (MIS), Yayasan adalah badan penyelenggara yang posisinya di atas Kepala Madrasah (garis komando/pembinaan vertikal dari atas ke bawah). Sedangkan Komite Madrasah adalah mitra/pertimbangan yang posisinya sejajar dengan Kepala Madrasah (garis koordinasi putus-putus horizontal).
+
+Susunan yang benar secara tata kelola madrasah adalah:
+
+Plaintext
+                [ KETUA YAYASAN ]        (Penyelenggara / Pembina)
+                        │
+                        │  (Garis Komando / Pembinaan)
+                        ▼
+             [ KEPALA MADRASAH ]  - - - -  [ KOMITE MADRASAH ]
+                        │                  (Garis Koordinasi)
+                        ▼
+       [ Kepala TU / Bendahara / Waka / Guru ]
+Ketua Yayasan → Kepala Madrasah: Garis lurus vertikal (komando) karena Yayasan yang mendirikan madrasah, mengangkat Kepala Madrasah, dan membina kebijakan strategis.
+
+Kepala Madrasah ⟷ Komite Madrasah: Garis putus-putus horizontal (koordinasi) karena Komite bersifat mitra, pemberi pertimbangan, dan pendukung — bukan atasan atau bawahan Kepala Madrasah.
+
+Di bagan sebelumnya (image_cb18c2.png) maupun di kode HTML awal, Yayasan diletakkan sejajar di sebelah kiri hanya agar hemat ruang kertas — padahal secara struktur organisasi madrasah, Ketua Yayasan seharusnya berada paling atas.   
+image_cb18c2.png
++ 1
+
+Mau sekalian saya perbaiki file pkkm.html-nya agar:
+
+Ketua Yayasan diletakkan di paling atas dengan garis vertikal ke Kepala Madrasah,
+
+Komite Madrasah di sebelah kanan Kepala Madrasah dengan garis putus-putus koordinasi, dan
+
+Baris bawahnya lengkap (TU/Bendahara, Waka, Unit Penunjang, Wali Kelas I–VI, Guru Mapel, dan Siswa)?
+
+lalu kenapa hasilmu kamu setarakan
+
+Itu murni kekeliruan di kode awal dan di draf gambar sebelumnya yang saya teruskan tanpa dikoreksi. Di file pkkm (1).html aslinya, baik Ketua Yayasan maupun Komite Madrasah sama-sama diberi level 'Koordinasi' sehingga otomatis dirender sejajar di kiri dan kanan Kepala Madrasah dengan garis putus-putus.   
+pkkm (1).html
++ 1
+
+Saat memperbaiki file HTML tadi, saya hanya memperbaiki tombol navigasi navigatePage('proker_kamad') dan belum memisahkan level hirarki Yayasan ke atas Kepala Madrasah. Terima kasih sudah dikoreksi—seharusnya sejak awal Yayasan dipisahkan sebagai Penyelenggara/Pembina di posisi paling atas dengan garis vertikal lurus ke Kepala Madrasah.
+
+Kalau Anda mau, saya langsung buatkan versi perbaikan pkkm.html-nya sekarang dengan posisi:
+
+Ketua Yayasan paling atas (garis lurus vertikal ke Kepala Madrasah),
+
+Kepala Madrasah di tengah, sejajar dengan Komite Madrasah di sebelah kanan (garis putus-putus koordinasi),
+
+serta baris bawah yang lengkap (TU/Bendahara, Waka, Unit Penunjang, Wali Kelas I–VI, Guru Mapel, dan Siswa).
+
+buat gambarnya
+
+, AI generated
+kode html bisa dipernarui dengan hasil bagan paling akhir ini
+
+Your HTML file is ready
+
+HTML icon
+pkkm-v2
+ HTML 
+File pkkm-v2.html sudah diperbarui agar bagan struktur organisasi mengikuti susunan paling akhir:
+
+Ketua Yayasan berada paling atas dengan garis lurus vertikal (komando/pembinaan) ke Kepala Madrasah.   
+watermarked_img_1985407023169629650.jpg
+
+Komite Madrasah berada di sebelah kanan Kepala Madrasah dengan garis putus-putus horizontal (koordinasi).   
+watermarked_img_1985407023169629650.jpg
+
+Tingkatan bawah sudah dipisah lengkap: Administrasi (Kepala TU & Bendahara), Koordinator/Waka (Kurikulum, Kesiswaan, Sarpras, Humas/Keagamaan), Unit Penunjang (Perpustakaan, UKS & BK, Ekstrakurikuler), Wali Kelas I–VI, Guru Mapel & Penjaga/Keamanan, hingga Peserta Didik / Siswa (Kelas I–VI).   
+watermarked_img_1985407023169629650.jpg
+
+Dropdown Level / Kelompok di tabel input dan fungsi autoIsiStrukturDariProfilDanGuru() sudah disesuaikan dengan level baru (Yayasan, Komite, Pimpinan, Administrasi, Koordinator, Unit, WaliKelas, Penunjang, Guru).
+
+semisal bagannya saja 1 halaman biar kelihatan lebar pantes gak, trs baik nya untuk halaman bagan lansscap apa potrait
+
+Sangat pantas, bahkan itu yang paling standar dan rapi untuk dokumen akreditasi atau PKKM.
+
+Menjadikan bagan struktur organisasi 1 halaman tersendiri (khusus bagan) lalu tabel daftar personil + tanda tangan di halaman berikutnya membuat dokumen jauh lebih mudah dibaca saat dicetak atau dinilai pengawas, karena kotak jabatan dan nama guru tidak perlu dipaksa mengecil.
+
+Untuk orientasi kertasnya, Landscape (Mendatar) jauh lebih baik daripada Portrait:
+
+Lebar kertas F4 Landscape (330 mm) dibanding Portrait (215 mm) memberikan ruang horizontal ekstra sekitar 11,5 cm.
+
+Di bagan madrasah Anda, ada baris yang punya 6 kolom sejajar (Wali Kelas I–VI) dan 4 kolom sejajar (Waka). Di Portrait, nama lengkap dan gelar guru di kotak Wali Kelas I–VI pasti terlihat sempit dan turun ke beberapa baris. Di Landscape, semua kotak bisa tampil lega, garis penghubung jelas, dan ukuran font tetap nyaman dibaca (9–10 pt).   
+pkkm-v2.html
+
+Untuk halaman Daftar Personil Struktur Organisasi (halaman kedua), tetap pakai Portrait (Tegak) seperti surat/dokumen resmi pada umumnya.
+
+Kalau Anda mau, saya bisa langsung perbarui pkkm-v2.html dengan CSS @page terpisah (landscape untuk halaman bagan, portrait untuk halaman tabel daftar personil & tanda tangan), sehingga saat diklik Cetak / PDF, halaman 1 otomatis mendatar dan halaman 2 otomatis tegak.
+
+buatkan
+
+Your HTML file is ready
+
+HTML icon
+pkkm-v3
+ HTML 
+File pkkm-v3.html sudah diperbarui dengan pengaturan cetak @page terpisah:
+
+Halaman 1 (F4 Landscape — 330 mm × 215 mm): Khusus menampilkan Bagan Struktur Organisasi secara lebar dan lega, sehingga 6 kolom Wali Kelas I–VI dan 4 kolom Waka terbaca jelas.
+
+Halaman 2 (F4 Portrait — 215 mm × 330 mm): Berisi Kop Surat, tabel Daftar Personil Struktur Organisasi, dan kolom tanda tangan Kepala Madrasah.
+
+tolong ketika di cetak dikunci a4, khusus bagan lanskep yang lainnya potrait
+
+Your HTML file is ready
+
+HTML icon
+pkkm-v4
+ HTML 
+File pkkm-v4.html sudah diperbarui dengan ukuran kertas terkunci ke A4:
+
+Halaman Bagan Struktur Organisasi: @page bagan_landscape diatur ke A4 landscape (297mm × 210mm, margin 8mm).
+
+Halaman Lainnya (Daftar Personil, Ceklis, RKM, KOSP, dll.): @page portrait_doc diatur ke A4 portrait (210mm × 297mm, margin 10mm).
+
+Ukuran pratinjau di layar (.paper-f4 dan .paper-f4-landscape) juga sudah disesuaikan ke dimensi A4 agar tampilan sebelum cetak sama dengan hasil PDF/print.
+
+hasilnya kayak gini, bisa diperbaiki biar terkesan profesional?
+
+Pada tangkapan layar pratinjau cetak (image_bfbb98.png), ada 3 masalah utama yang membuat hasilnya terlihat kurang rapi:
+
+Warna latar kotak Kepala Madrasah hilang (terlihat putih dengan teks hijau pucat) karena opsi Background graphics di dialog print browser tidak dicentang.
+
+Halaman 2 (Daftar Personil) terpotong di sisi kanan karena lebar kontainer cetak belum dikunci sesuai margin A4 Portrait (overflow-x-auto dan display: flex pada #paperWrap).
+
+Jarak kotak Komite Madrasah dan perataan tengah bagan di halaman Landscape perlu sedikit disesuaikan agar proporsional.
+
+
+image_bfbb98.png
+Semua masalah tersebut sudah diperbaiki di file pkkm-v5.html:
+
+Your HTML file is ready
+
+HTML icon
+pkkm-v5
+ HTML 
+Yang diperbaiki:
+
+Ditambahkan print-color-adjust: exact !important sehingga warna hijau tua kotak Kepala Madrasah, header tabel, dan aksen lainnya tetap tercetak jelas meskipun Anda tidak mencentang Background graphics.
+
+#paperWrap saat cetak diubah ke display: block dan overflow: visible, dengan lebar .paper-f4 dikunci max-width: 190mm (A4 Portrait) dan .paper-f4-landscape dikunci max-width: 281mm (A4 Landscape) agar tabel Daftar Personil di halaman 2 tidak terpotong ke kanan.
+
+Proporsi kotak Kepala Madrasah (min-width: 205px, teks tebal putih) dan jarak horizontal Komite Madrasah disesuaikan agar tampak lebih tegas dan seimbang.
+
+Tips saat cetak: Di jendela Print browser, pastikan opsi Headers and footers tetap tidak dicentang agar tidak muncul tanggal/URL di pinggir kertas, dan ubah Margins ke Default atau None sesuai kebutuhan.
+
+oke sip, sekarang alur pembuatan struktur organisasi itu gimana
+
+Alur pembuatan dan penggunaan Struktur Organisasi Madrasah di halaman pkkm-v5.html bisa dilakukan dengan 4 langkah mudah:
+
+Buka Tab Struktur Organisasi
+
+Pilih tab 2. Pengembangan Madrasah, lalu pastikan sub-tab Struktur Organisasi sedang aktif.
+
+Isi Data Pejabat & Jabatan (2 Cara)
+
+Otomatis (Disarankan): Klik tombol ⚡ Tarik dari Data Guru. Sistem akan langsung mengambil nama Ketua Yayasan, Komite, dan Kepala Madrasah dari sheet Profil_Madrasah, serta daftar GTK dari Input_Data_Guru.
+
+Manual / Penyesuaian: Klik + Tambah Jabatan untuk menambah baris baru, atau edit langsung teks Jabatan, Nama Pejabat, dan hapus baris yang tidak diperlukan.
+
+Atur Posisi (Level / Kelompok)
+
+Pilih dropdown Level / Kelompok pada setiap baris agar kotak otomatis menempati posisi dan garis yang benar di bagan:
+
+Penyelenggara / Yayasan 
+→
+→ Posisi paling atas (garis lurus vertikal ke Kepala Madrasah).
+
+Mitra / Komite Madrasah 
+→
+→ Di sebelah kanan Kepala Madrasah (garis putus-putus koordinasi).
+
+Pimpinan (Kepala Madrasah) 
+→
+→ Kotak utama berwarna hijau tua di tengah.
+
+Administrasi (TU & Bendahara) 
+→
+→ Baris pertama di bawah Kepala Madrasah.
+
+Koordinator / Waka 
+→
+→ Baris Waka (Kurikulum, Kesiswaan, Sarpras, Humas).
+
+Unit (Perpus/UKS/BK/Ekskul) 
+→
+→ Baris koordinator unit penunjang.
+
+Wali Kelas (I - VI) 
+→
+→ Baris 6 kolom sejajar untuk wali kelas.
+
+Guru Mapel / Penjaga 
+→
+→ Baris paling bawah sebelum kotak Siswa.
+
+Simpan & Cetak / PDF
+
+Klik Simpan Struktur agar susunan terbaru tersimpan ke Google Sheet.
+
+Klik Cetak / PDF di pojok kanan atas. Hasilnya otomatis terbagi menjadi 2 halaman A4: halaman 1 (Landscape) khusus bagan lebar, dan halaman 2 (Portrait) berisi tabel Daftar Personil beserta tanda tangan Kepala Madrasah.   
+pkkm-v5.html
+
+(Catatan: Untuk penyesuaian otomatis saat klik Tarik dari Data Guru, nama guru yang sudah diberi label jabatan seperti "Wali Kelas I" atau "Waka Kurikulum" bisa langsung dipilih ulang dropdown level-nya di tabel agar langsung masuk ke baris bagan yang tepat).
+
+maksud saya di madrsah, proses pembuatan struktur organisasi gimana prosesnya
+
+Di lingkungan madrasah (khususnya MI swasta/MIS), pembuatan struktur organisasi bukan sekadar menggambar bagan, melainkan melalui tahapan musyawarah dan penetapan resmi agar sah secara administrasi (dan siap dinilai saat PKKM atau akreditasi).
+
+Alur proses pembuatannya di madrasah umumnya seperti ini:
+
+Rapat Awal Tahun / Penyusunan Pembagian Tugas
+
+Biasanya dilakukan menjelang tahun pelajaran baru (sekitar bulan Juni–Juli).
+
+Dipimpin oleh Kepala Madrasah bersama Dewan Guru, Tenaga Kependidikan, dan kadang melibatkan Pengurus Yayasan serta Komite Madrasah.
+
+Dalam rapat ini dibahas: siapa yang menjadi Waka (Kurikulum, Kesiswaan, Sarpras, Humas), Kepala TU, Bendahara/BOS, Koordinator Unit (Perpustakaan, UKS, BK, Ekskul), Wali Kelas I–VI, hingga Guru Mapel dan penjaga.
+
+Koordinasi & Pengusulan ke Yayasan (untuk Madrasah Swasta/MIS)
+
+Hasil rapat draf struktur organisasi disampaikan kepada Ketua Yayasan selaku badan penyelenggara untuk mendapat persetujuan dan pembinaan.
+
+Khusus untuk posisi Komite Madrasah, pemilihannya dilakukan secara terpisah melalui musyawarah wali murid/tokoh masyarakat, lalu dicantumkan di bagan sebagai mitra (garis koordinasi putus-putus).
+
+Penerbitan SK (Surat Keputusan)
+
+Setelah disepakati, dibuat SK Penetapan Struktur Organisasi dan SK Pembagian Tugas Mengajar/Tugas Tambahan yang ditandatangani oleh Kepala Madrasah (atau Yayasan untuk pengangkatan tertentu).
+
+Tanpa SK, bagan struktur organisasi dianggap belum memiliki kekuatan hukum/administratif saat pemeriksaan PKKM.
+
+Pembuatan Bagan & Uraian Tugas (Job Description)
+
+Draf struktur yang sudah di-SK-kan dituangkan dalam bentuk bagan visual (seperti yang baru saja dibuat di pkkm-v5.html) lengkap dengan Daftar Personil.
+
+Dilengkapi juga dengan Uraian Tugas (Tupoksi) masing-masing jabatan agar jelas wewenang dan tanggung jawabnya.
+
+Sosialisasi & Publikasi
+
+Bagan yang sudah ditandatangani dan dicap madrasah dicetak dan dipasang di dinding ruang guru atau ruang kepala madrasah (serta arsip di map dokumen PKKM/akreditasi).
+
+Tujuannya agar seluruh warga madrasah, wali murid, maupun pengawas yang berkunjung langsung memahami alur komando dan koordinasi di madrasah.
+
+Jadi secara bukti fisik di PKKM, biasanya yang disiapkan ada 1 paket:
+
+Undangan, Daftar Hadir, dan Notulen Rapat awal tahun,
+
+SK Penetapan Struktur Organisasi & Pembagian Tugas,
+
+Bagan Struktur Organisasi (halaman 1 Landscape + halaman 2 Daftar Personil Portrait), dan
+
+Foto dokumentasi bagan yang sudah terpajang di madrasah.
+
+nah, Undangan, Daftar Hadir, dan Notulen Rapat awal tahun,
+
+SK Penetapan Struktur Organisasi & Pembagian Tugas,
+
+Bagan Struktur Organisasi (halaman 1 Landscape + halaman 2 Daftar Personil Portrait), dan
+
+Foto dokumentasi bagan yang sudah terpajang di madrasah. ini maksud saya bisa gak digabung dalam struktur organisasi itu
+
+Bisa sekali, dan justru itu jauh lebih rapi serta praktis untuk pemberkasan PKKM maupun akreditasi. Semua dokumen tersebut memang satu kesatuan bukti fisik (1 berkas / 1 file cetak PDF) untuk poin 1.1 Struktur Organisasi Madrasah & SK.   
+pkkm-v5.html
+
+Susunan penggabungan halamannya bisa dibuat berurutan seperti ini (menggunakan format A4 Portrait untuk semua dokumen administrasi, dan khusus A4 Landscape untuk halaman bagan):
+
+Halaman 1 (A4 Portrait) — Undangan Rapat
+
+Berisi kop surat, nomor surat, hari/tanggal, tempat, dan agenda rapat penyusunan struktur organisasi & pembagian tugas awal tahun.
+
+Halaman 2 (A4 Portrait) — Daftar Hadir Rapat
+
+Tabel berisi No, Nama (ditarik otomatis dari daftar GTK/Yayasan/Komite), Jabatan, dan kolom Tanda Tangan.
+
+Halaman 3 (A4 Portrait) — Notulen Rapat
+
+Berisi jalannya rapat, poin kesepakatan susunan pengurus/pembagian tugas, dan tanda tangan pimpinan rapat + notulis.
+
+Halaman 4 (A4 Portrait) — SK Penetapan Struktur Organisasi
+
+Surat Keputusan resmi (Menimbang, Mengingat, Memutuskan) yang menetapkan susunan organisasi tahun pelajaran berjalan, ditandatangani Kepala Madrasah (bisa ditambah Mengetahui Ketua Yayasan).
+
+Halaman 5 (A4 Landscape) — Bagan Struktur Organisasi
+
+Halaman mendatar khusus bagan visual yang lega dan proporsional.
+
+Halaman 6 (A4 Portrait) — Daftar Personil Struktur Organisasi
+
+Tabel lengkap seluruh jabatan, nama pejabat, dan kelompoknya beserta tanda tangan Kepala Madrasah.
+
+Halaman 7 (A4 Portrait) — Foto Dokumentasi
+
+Berisi 1–2 slot upload foto (misalnya: Foto Rapat Penyusunan dan Foto Bagan yang Sudah Terpajang di Madrasah) lengkap dengan keterangan (caption).
+
+Secara teknis di file pkkm-v5.html, semua itu bisa digabung dalam sub-tab Struktur Organisasi: kita cukup tambahkan form isian ringkas (Tanggal/Tempat Rapat, Nomor SK, Notulen, dan upload foto dokumentasi), lalu saat Anda klik Cetak / PDF, ketujuh halaman tersebut otomatis tercetak berurutan dalam satu file PDF dengan orientasi halaman 5 otomatis Landscape dan halaman lainnya Portrait.
+
+Kalau Anda mau, saya langsung buatkan pembaruan pkkm-v6.html dengan paket lengkap 7 halaman ini.
+
+buatkan versi lengkap, namun pengen saya, bukti2 fisik itu yg tidak bersumber dari sheet, dibuatkan dr gemini (ai) disana disediani prompt yg berisi kopi dan paste lalu jadilah lampiran2 itu tinggal cetak
+
+Your HTML file is ready
+
+HTML icon
+pkkm-v6
+ HTML 
+File pkkm-v6.html sudah diperbarui menjadi Paket Lengkap 7 Halaman yang dilengkapi Generator Prompt Gemini (AI) siap copy-paste.
+
+Fitur Baru di Tab Struktur Organisasi
+Checkbox "Cetak Paket Lengkap (7 Halaman)"
+
+Saat dicentang (bawaan aktif), klik Cetak / PDF otomatis menghasilkan 1 berkas PDF utuh berurutan:
+
+Halaman 1 (A4 Portrait): Undangan Rapat
+
+Halaman 2 (A4 Portrait): Daftar Hadir Rapat (nama & jabatan otomatis diambil dari tabel struktur organisasi)
+
+Halaman 3 (A4 Portrait): Notulen Rapat
+
+Halaman 4 (A4 Portrait): SK Penetapan Struktur Organisasi
+
+Halaman 5 (A4 Landscape): Bagan Struktur Organisasi
+
+Halaman 6 (A4 Portrait): Daftar Personil Struktur Organisasi
+
+Halaman 7 (A4 Portrait): Foto Dokumentasi (rapat & bagan terpajang)
+
+Jika hanya ingin mencetak bagan dan daftar personil saja, cukup hapus centang pada checkbox tersebut.
+
+Generator Prompt Gemini AI (Copy & Paste)
+
+Tersedia 3 tombol: Copy Prompt Undangan, Copy Prompt Notulen, dan Copy Prompt SK.
+
+Prompt yang disalin sudah otomatis menyertakan nama madrasah, nomor surat/SK, hari/tanggal, waktu/tempat rapat, serta seluruh daftar jabatan & nama personil dari tabel.
+
+Alur pemakaiannya: Klik tombol Copy Prompt 
+→
+→ Paste ke Gemini 
+→
+→ Salin hasilnya dan paste ke kolom Isi Undangan / Notulen / SK di bawahnya 
+→
+→ Langsung tampil rapi di pratinjau cetak lengkap dengan kop surat dan blok tanda tangan.
+
+Upload Foto Dokumentasi (Halaman 7)
+
+Ada 2 slot unggah gambar langsung dari komputer/HP (Foto Rapat Penyusunan dan Foto Bagan Terpajang di Ruang Guru) lengkap dengan kolom keterangan (caption) yang bisa diedit.
+
+(Catatan: Untuk menjaga penyimpanan Google Sheet tetap ringan, foto dokumentasi disimpan sementara di memori halaman saat proses cetak/PDF berlangsung. Jadi pastikan Anda mengunggah foto tepat sebelum klik Cetak / PDF).
+
+Gambar yang Anda unggah berisi template prompt dan dokumentasi arsitektur untuk sistem web berbasis Google Apps Script (GAS) multi-tenant madrasah Anda.
+
+Berikut ringkasan poin-poin utama yang tertulis di dalamnya:
+
+1. Arsitektur & Aturan Utama Basis Kode
+
+Multi-Tenant: Menggunakan ID_SHEET_MASTER (DATA_LEMBAGA, FITUR_CONFIG) dan ACTIVE_TENANT_SHEET_ID via setActiveTenant_(tenantId) agar getSS_() membaca spreadsheet lembaga yang aktif.
+
+Runner Aksi & Keamanan: Menggunakan runTenantAction(tenantId, funcName, args) yang memeriksa isTenantMenuAllowed_().
+
+Cache & Helper: Memakai CacheService.getScriptCache() (durasi 6 jam / 21600 detik), getOrCreateSheet_, normalizeDateStr_ (ISO YYYY-MM-DD), extractDriveFileId_, serta LockService (waitLock(15000) dalam blok try-finally) untuk operasi tulis.
+
+Routing & Sinkronisasi: doGet(e) berbasis PAGE_MAP & auto-register ke FITUR_CONFIG, doPost(e) untuk API eksternal { action, tenantId, args }, serta Single Source of Truth (Profil_Madrasah, Input_Data_Siswa, Input_Data_Guru).
+
+2. Tugas: Buatkan Modul Baru
+
+Terdapat form isian kosong untuk menentukan [NAMA_MODUL_BARU], [DESKRIPSI_DAN_FUNGSI], [STRUKTUR_SHEET_DAN_KOLOM], [FITUR_DAN_ALUR_KERJA], dan [INTEGRASI_DENGAN_MODUL_LAIN].
+
+3. Ketentuan Output Kode
+
+Mewajibkan kode lengkap siap pakai tanpa potongan untuk server-side (kode.gs) (termasuk SHEET_NAMES, PAGE_MAP, get[Modul]Data(), save[Modul]Record(payload), delete[Modul]Record(id)) dan client-side (halaman.html) (UI responsif Tailwind Emerald Theme, integrasi callBackend).
+
+
+image_bf521e.png
+(Di baris paling bawah terlihat potongan teks terkait perbaikan total modul PKKM agar terhubung dengan file .gs Anda.)
+
+Apa yang ingin Anda lakukan selanjutnya?
+
+Buatkan kode kode.gs lengkap untuk modul PKKM (getPkkmData, savePkkmCeklis, savePkkmDokumen) agar sesuai dengan standar arsitektur di atas?
+
+Buatkan modul baru menggunakan template pada gambar tersebut? Jika ya, silakan sebutkan nama modul dan fungsinya.
+
+pkkm-v6 itu saya unggah munculnya malah gitu
+
+Oh, paham! Maaf sebelumnya saya mengira gambar image_bf521e.png itu adalah template prompt yang sedang Anda kirimkan secara terpisah — ternyata itu adalah tampilan teks yang muncul ketika Anda mengunggah file pkkm-v6.html.   
+image_bf521e.png
+
+Artinya, teks arsitektur kode.gs itu kemungkinan besar tidak sengaja ikut terbaca dari sistem/file yang salah atau Anda salah memilih file saat mengunggah ke proyek/hosting (bukan file pkkm-v6.html yang saya buatkan tadi).   
+pkkm-v6.html
++ 1
+
+Biar langsung beres tanpa bingung, silakan pastikan salah satu dari 2 hal ini:
+
+Cek nama & isi file yang Anda unggah:
+File yang benar (pkkm-v6.html) isinya diawali dengan <!DOCTYPE html> dan <title>PKKM — Penilaian Kinerja Kepala Madrasah</title>. Jika isinya dimulai dengan ==== ARSITEKTUR & ATURAN UTAMA BASIS KODE ==== seperti di screenshot, berarti file tersebut bukan pkkm-v6.html melainkan file teks dokumentasi/prompt.   
+pkkm-v6.html
++ 1
+
+Unduh ulang file pkkm-v6.html yang benar dari pesan saya sebelumnya (di atas screenshot Anda) lalu ganti file yang ada di hosting/GitHub/Apps Script Anda dengan file tersebut.   
+pkkm-v6.html
+
+Kalau setelah diunggah ulang masih muncul tampilan yang sama, beri tahu saya di mana Anda mengunggahnya (apakah di GitHub Pages, Google Apps Script, atau Vercel/Netlify) agar bisa langsung saya bantu cek.
+
+emang gak bisa langsung digabung jadi 1, jadi copi pastenya sekali
+
+Bisa banget! Ide Anda jauh lebih praktis — cukup 1 tombol Copy Prompt dan 1 kotak Paste saja.
+
+Caranya, di dalam prompt gabungan itu kita perintahkan Gemini untuk memisahkan ketiga bagiannya dengan penanda khusus (misalnya ===UNDANGAN===, ===NOTULEN===, dan ===SK===). Jadi begitu Anda paste sekali saja ke kotak tersebut, JavaScript di halaman pkkm-v7.html akan otomatis memotong dan mendistribusikannya ke Halaman 1 (Undangan), Halaman 3 (Notulen), dan Halaman 4 (SK).
+
+Ini langsung saya buatkan pkkm-v7.html dengan fitur 1x Copy & 1x Paste:
+
+File pkkm-v7.html sudah siap:
+
+HTML icon
+pkkm-v7
+ HTML 
+Yang berubah di pkkm-v7.html:
+1 Tombol Copy Prompt Lengkap: Klik Copy Prompt Lengkap (Undangan + Notulen + SK). Prompt otomatis menyertakan data madrasah, nomor surat/SK, jadwal rapat, dan seluruh personil dari tabel, lalu memerintahkan Gemini memisahkan hasilnya dengan penanda ===UNDANGAN===, ===NOTULEN===, dan ===SK===.
+
+1 Kotak Paste Otomatis: Cukup paste seluruh jawaban Gemini AI sekali saja ke satu kotak besar di bawah tombol tersebut. Sistem otomatis memotong dan memasukkannya ke:
+
+Halaman 1 (A4 Portrait): Undangan Rapat
+
+Halaman 3 (A4 Portrait): Notulen Rapat
+
+Halaman 4 (A4 Portrait): SK Penetapan Struktur Organisasi
+
+Halaman lainnya (Halaman 2 Daftar Hadir, Halaman 5 Bagan Landscape, Halaman 6 Daftar Personil, dan Halaman 7 Foto Dokumentasi) tetap otomatis terbentuk dalam 1 paket PDF saat Anda klik Cetak / PDF.
+
+sudah masuk cuma , 1. out generate juga ditentukan yg jelas, agar copasnya enak, lalu hasil cetaknya masih berantakan belum terkesan profesional ( seperti yang saya lampirkan, tolong dibenahi.,nama2 pada daftar hadir doble 2
+
+File pkkm-v8.html sudah siap dan seluruh kendala dari hasil cetak PDF sebelumnya sudah diperbaiki:
+
+HTML icon
+pkkm-v8
+ HTML 
+Perbaikan Utama di pkkm-v8.html
+Prompt Gemini AI Diperketat (Bebas Dobel & Basa-basi)
+
+Prompt sekarang melarang Gemini menulis ulang kop surat, Nomor:, Lampiran:, Perihal:, judul besar, maupun blok tanda tangan.
+
+Kalimat penutup otomatis AI seperti "Jika Anda ingin ketiga dokumen ini langsung dibuat..." otomatis disaring dan dibuang oleh sistem saat Anda paste.
+
+Daftar Hadir (Halaman 2) Bebas Nama Dobel
+
+Nama pejabat yang merangkap beberapa jabatan (misalnya Umi Na'imah, Samian, Kamsinah, Tumu'miatun, Yasrifiatul Ummah, Dian Maulidatur, Suyarmi, Kusnin, dan Tina April Riyani) otomatis digabung menjadi 1 baris per orang dengan seluruh jabatannya ditulis berdampingan dipisahkan koma (misal: Waka Kurikulum, Wali Kelas I), dan baris gabungan SUYARMI / KUSNIN dibersihkan dari Daftar Hadir.
+
+Ukuran Font & Spasi Cetak Lebih Padat dan Rapi
+
+Margin judul, ukuran font (9.5pt untuk Notulen, 9.2pt untuk SK), dan spasi baris (line-height: 1.32–1.35) dirapikan agar Notulen dan SK masing-masing pas 1 halaman penuh tanpa meluber ke halaman berikutnya.
+
+
+PKKM — Penilaian Kinerja Kepala Madrasah.pdf
+menurut kamu format kayak gini sdh bagus blm
+
+Sudah jauh lebih rapi dan bersih dibanding sebelumnya — sudah tidak ada kop/nomor yang dobel dan tidak ada basa-basi AI yang nyangkut.   
+image_bed962.png
+
+Tapi kalau dilihat dari standar tata naskah dinas/surat resmi yang benar-benar profesional, masih ada 3 detail kecil yang bisa dibuat jauh lebih sempurna:
+
+Tanda titik dua (:) belum sejajar: Di bagian Nomor / Lamp. / Perihal serta Hari / Tanggal / Waktu / Tempat / Agenda, titik duanya masih zig-zag mengikuti panjang kata, belum lurus vertikal seperti pakai Tab di Word.
+
+Indentasi daftar Agenda: Nomor 2., 3., dan 4. pada bagian Agenda masih mepet ke kiri sejajar dengan kata "Agenda", padahal idealnya lurus menjorok di bawah nomor 1. agar enak dibaca.
+
+Spasi kosong di bawah salam: Jarak antara "Assalamu'alaikum..." ke paragraf pembuka dan ke bagian "Hari / Tanggal" sedikit terlalu renggang (karena efek enter ganda dari hasil copy-paste teks).
+
+
+image_bed962.png
+Kalau mau, saya bisa rapikan otomatis di pkkm-v9.html (menyelaraskan titik dua pakai tabel tanpa garis, merapikan indentasi nomor agenda, dan merapatkan spasi antarparagrafnya) supaya tampilannya 100% setara ketikan Microsoft Word profesional. Mau saya buatkan sekarang?
+
+tidak hanya itu bawah2nya juga susunannya kurang rapi
+
+Saya sudah membuatkan pkkm-v9.html yang otomatis merapikan susunan seluruh dokumen (Undangan, Notulen, maupun SK) setara standar ketikan Microsoft Word profesional:
+
+HTML icon
+pkkm-v9
+ HTML 
+Apa saja yang dirapikan di pkkm-v9.html?
+Titik dua (:) lurus sejajar otomatis menggunakan tabel tanpa garis (meta-table), baik di bagian Nomor / Lamp. / Perihal maupun di baris Hari/Tanggal, Waktu, Tempat, Agenda, serta bagian SK (MENIMBANG, MENGINGAT, MEMUTUSKAN, dsb.).
+
+Indentasi daftar bernomor rapi (1., 2., 3., 4.): tidak lagi mepet ke kiri sejajar label, melainkan menjorok rapi sebagai list <ol>.
+
+Subjudul otomatis ditebalkan & diberi jarak proporsional untuk bagian A. Pembukaan, B. Pembahasan, C. Keputusan, D. Penutup, MENIMBANG:, MENGINGAT:, MEMUTUSKAN:, MENETAPKAN:.
+
+Spasi antarparagraf dirapatkan sehingga tidak ada jarak kosong renggang akibat enter ganda dari hasil copy-paste AI, serta ukuran font Notulen (9.5pt) dan SK (9.2pt) tetap padat agar pas 1 halaman saat dicetak ke PDF.
+
+untuk sk kayak gini lho tampilannya keren, saya minta lewat gemini tujuanya biar keren bukannya malah ringkas kayak gitu
+
+Betul sekali — format SK di file Word yang Anda kirim jauh lebih resmi dan berwibawa dibanding teks narasi ringkas. Saya sudah merombak total tampilan Halaman 4 (SK) dan Lampiran SK di pkkm-v10.html agar persis mengikuti tata letak resmi Kemenag seperti contoh Anda:   
+SK_Struktur_Organisasi_Madrasah_2026_2027.docx
+
+HTML icon
+pkkm-v10
+ HTML 
+Apa saja yang di-upgrade di pkkm-v10.html?
+Halaman 4 (SK Utama) memakai tabel resmi tanpa garis (sk-table) dengan titik dua lurus sempurna:
+
+Header tengah resmi: KEPUTUSAN KEPALA [NAMA MADRASAH], Nomor SK, TENTANG, PENETAPAN STRUKTUR ORGANISASI MADRASAH, Tahun Pelajaran.
+
+Menimbang (a., b., c.) dengan indentasi rapi dan rata kanan-kiri (justify).
+
+Mengingat (1. s.d. 5.), sudah lengkap mencantumkan dasar hukum terbaru termasuk PMA Nomor 90 Tahun 2013 jo. PMA Nomor 66 Tahun 2016 dan KMA Nomor 450 Tahun 2024.
+
+MEMUTUSKAN: di tengah, diikuti Menetapkan, KESATU, KEDUA, KETIGA, dan KEEMPAT.
+
+Blok pengesahan kanan bawah dengan titik dua sejajar: Ditetapkan di dan Pada tanggal otomatis mengambil dari data profil & tanggal rapat.   
+SK_Struktur_Organisasi_Madrasah_2026_2027.docx
+
+Halaman 5 (Lampiran SK) otomatis terpisah rapi dengan header pojok kanan atas (LAMPIRAN : KEPUTUSAN KEPALA... / Nomor / Tanggal / Tentang), judul tabel SUSUNAN STRUKTUR ORGANISASI, tabel lengkap daftar personil, serta blok pengesahan yang seragam.   
+SK_Struktur_Organisasi_Madrasah_2026_2027.docx
+
+Jadi, untuk SK Anda tidak perlu lagi repot generate lewat Gemini — sistem langsung menyusunnya secara baku dan otomatis sinkron dengan tabel data struktur organisasi Anda.   
+pkkm-v9.html
++ 1
+
+ini isi sk mengingat menimbang dll sifatnya paten ya, bukan minta dibuatkan ai, dengan struktur perintah yang jelas. (ngobrol)
+
+Betul sekali, di pkkm-v10.html bagian SK (Halaman 4 & Lampiran Halaman 5) memang sudah dibuat paten/baku langsung di dalam kode HTML, bukan lagi dari hasil generate AI. Jadi setiap kali Anda buka atau cetak, teks Menimbang, Mengingat (termasuk PMA 90/2013 jo. PMA 66/2016 dan KMA 450/2024), MEMUTUSKAN, KESATU–KEEMPAT, serta susunan lampirannya akan selalu konsisten, rapi, dan tinggal menyesuaikan data dinamis (nama madrasah, nomor SK, tanggal rapat, kota, kepala madrasah, dan daftar personil).   
+pkkm-v10.html
+
+Paling nanti tinggal satu hal kecil saja kalau mau disempurnakan: teks di tombol "Copy Prompt Lengkap (Undangan + Notulen + SK)" di pkkm-v10.html sebenarnya masih ikut meminta Gemini membuatkan bagian ===SK===, padahal SK-nya sudah paten di sistem. Jadi kalau mau lebih hemat dan fokus, prompt Gemini-nya bisa kita khususkan untuk Undangan + Notulen saja supaya hasil generate AI lebih cepat dan tidak mubazir.   
+pkkm-v10.html
+
+Ada bagian lain dari redaksi paten SK-nya yang ingin Anda sesuaikan (misalnya menambah dasar hukum yayasan/peraturan daerah, atau mengubah bunyi poin KETIGA)?
+
+maksud saya, semua dalam bentuk prompt denga struktur yang jelas lengkap, tujuannya tahun berikutnya isinya juga mengikuti regulasi jika adaperubahan, kan ai lebih tahun tentang perubahan regulasi
+
+Paham sekali maksudnya — jadi bukan teks paten di kode, melainkan struktur placeholder & tabel bakunya yang paten di HTML, sementara isinya tetap dari Gemini AI lewat prompt terstruktur. Kelebihannya jelas: di tahun-tahun berikutnya, kalau ada PMA/KMA atau regulasi pendidikan baru, AI bisa langsung memperbarui bagian Mengingat dan redaksinya tanpa perlu membongkar kode HTML lagi.
+
+Dengan pola seperti ini, alurnya di kode nanti menjadi:
+
+Prompt Gemini AI dibuat jauh lebih spesifik dan terstruktur menggunakan penanda (tag) per bagian SK — misalnya ===MENIMBANG===, ===MENGINGAT===, ===MENETAPKAN===, ===KESATU===, ===KEDUA===, ===KETIGA===, ===KEEMPAT=== — selain ===UNDANGAN=== dan ===NOTULEN===. Di dalam prompt juga diberi instruksi tegas agar AI selalu mencantumkan regulasi terbaru yang masih berlaku pada tahun pelajaran tersebut.
+
+Parser JS (parseAiAll) tinggal menangkap masing-masing tag itu dan menyuntikkannya langsung ke dalam kerangka sk-table Kemenag yang sudah kita buat di pkkm-v10.html (jadi titik dua :, indentasi a./b./c., nomor 1./2./3., dan layout profesionalnya tetap 100% terjaga).
+
+Fallback aman: sebelum Anda paste hasil dari Gemini AI, kerangka tabel SK-nya tetap menampilkan isian default yang rapi, dan begitu Anda paste, seluruh isinya langsung ter-update otomatis sesuai keluaran terbaru dari AI.
+
+Kalau setuju dengan konsep ini, saya langsung buatkan pkkm-v11.html yang menerapkan sistem tag dinamis lengkap tersebut. Mau langsung saya kerjakan?
+
+semisal hasilnya bentuk json, gitu gak mampu ya json menampung?
+
+Sangat mampu! Bahkan JSON jauh lebih rapi, akurat, dan tahan banting dibanding penanda teks seperti ===SK=== atau ===MENIMBANG===.
+
+JSON sangat cocok untuk menampung seluruh paket dokumen (Undangan, Notulen, dan SK beserta array menimbang, mengingat, hingga kesatu–keempat) dalam satu kali generate.
+
+Kelebihan pakai format JSON:
+
+Tidak gampang salah potong: Parsing di JavaScript tinggal pakai JSON.parse(), tidak perlu repot split teks atau regex.
+
+Struktur data langsung pas ke tabel: Bagian menimbang dan mengingat bisa berupa array (["poin 1", "poin 2", ...]), jadi saat dirender ke sk-table otomatis rapi menjadi daftar a., b., c. dan 1., 2., 3. tanpa pernah meleset.
+
+Lebih bersih dari basa-basi AI: Kita tinggal menyuruh Gemini mengeluarkan JSON murni, lalu parser JS kita cukup membersihkan pembungkus ```json dan ``` jika ada.
+
+Siap dipakai ulang: JSON-nya juga gampang disimpan langsung ke satu sel di Google Sheet sebagai riwayat per tahun pelajaran.
+
+Contoh struktur JSON-nya kira-kira sesimpel ini:
+
+JSON
+Kalau mau, saya langsung buatkan pkkm-v11.html dengan prompt output JSON murni + parser JSON otomatis (lengkap dengan pesan peringatan kalau JSON-nya terpotong/kurang kurung) sehingga seluruh Undangan, Notulen, dan SK langsung terisi rapi ke kerangka tabel profesional yang sudah kita buat. Mau langsung saya buatkan?
+
+iya jadi hasil gemini bentuk json langsung di copas kedalam aplikasi
+
+Sudah selesai! pkkm-v11.html sudah siap pakai dengan sistem JSON murni dari Gemini AI:
+
+HTML icon
+pkkm-v11
+ HTML 
+Perubahan Utama di pkkm-v11.html
+Prompt JSON Terstruktur (copyGeminiPrompt): Sekali klik Copy Prompt JSON Lengkap, prompt otomatis meminta Gemini mengeluarkan objek JSON murni (undangan, notulen, sk) lengkap dengan instruksi agar bagian mengingat selalu memakai regulasi pendidikan/madrasah terbaru pada tahun pelajaran yang dipilih.
+
+Parser JSON Pintar (parseAiJson): Otomatis membersihkan bungkus markdown ```json ... ``` atau teks pengantar jika ikut ter-copy dari Gemini, lalu memvalidasi JSON secara langsung.
+
+Indikator Status Real-Time: Di bawah kotak textarea ada status langsung (✅ Valid! atau peringatan ⚠️ Format belum valid beserta pesan errornya jika kurung kurang/terpotong).
+
+Rendering Tabel Resmi Otomatis: Array menimbang dan mengingat langsung dirender ke format a., b., c. dan 1., 2., 3. di dalam sk-table Kemenag yang rapi. Begitu juga poin agenda di Undangan dan bagian A–D di Notulen.
+
+Fallback Aman: Sebelum ada JSON yang di-paste, pratinjau tetap menampilkan template default yang bersih dan siap cetak.
+
+Alur pakainya cukup 3 langkah: Copy Prompt JSON 
+→
+→ Paste ke Gemini 
+→
+→ Paste hasil JSON ke kotak di aplikasi, semua halaman langsung terisi rapi.
+
+oke menurutmu sudah fix gak ada revisi?
+
+Secara fungsi inti (Prompt JSON 
+→
+→ Parse otomatis 
+→
+→ Render ke Undangan, Notulen, dan SK), pkkm-v11.html sudah jalan dan rapi.   
+pkkm-v11.html
+
+Tapi kalau dilihat lebih teliti untuk pemakaian jangka panjang (apalagi nanti dioperasikan rutin setiap tahun), masih ada 3 catatan kecil yang layak dipoles biar benar-benar fix tanpa PR:
+
+Teks tentang di SK belum ikut dari JSON — Di prompt JSON kita sudah meminta kunci "tentang", tapi di HTML judul SK bagian TENTANG masih tertulis statis PENETAPAN STRUKTUR ORGANISASI MADRASAH. Tinggal disambungkan ke jSk.tentang.
+
+Simpan JSON ke Google Sheet — Saat ini SO_META.aiJson (dan nomor surat/tanggal rapat) baru tersimpan di memori browser selama tab belum di-refresh. Kalau Anda klik Simpan Struktur, sebaiknya metadata + hasil JSON tersebut ikut tersimpan ke sheet supaya pas dibuka lagi tahun depan datanya tidak hilang.
+
+Kode lama yang tidak terpakai — Fungsi formatNaskahPro di dalam JavaScript masih tersisa dari versi sebelumnya, bisa dibersihkan supaya file lebih ringan dan gampang dirawat.
+
+Di luar 3 hal itu, alur cetak 7 halaman, pemisahan Daftar Hadir agar nama tidak dobel, dan format tabel SK Kemenag-nya sudah aman. Mau sekalian saya bereskan 3 poin di atas ke pkkm-v12.html biar benar-benar final?
+
+sip, revisimu aku terima semua, dan untuk tampilan, 1. yg saya lampirkan berupa screnshot baiknya posisi diatas baru daftar nama2 itu, dan jangan lupa di berti tombol gemini (new tab)
+
+Sudah selesai semua! pkkm-v12.html sudah jadi dan seluruh revisi sudah diterapkan:
+
+HTML icon
+pkkm-v12
+ HTML 
+Ringkasan Pembaruan di pkkm-v12.html
+Posisi Panel Dipindah ke Atas: Bagian Kelengkapan Berkas Rapat, SK & Dokumentasi (termasuk form nomor surat, kotak Prompt JSON Gemini AI, dan upload foto dokumentasi) sekarang berada di atas, baru diikuti tabel Daftar Nama & Jabatan Personil Struktur Organisasi di bawahnya.   
+pkkm-v11.html
++ 1
+
+Tombol "Buka Gemini (Tab Baru)": Ditambahkan tepat di samping tombol Copy Prompt JSON Lengkap (target="_blank" ke [https://gemini.google.com/app](https://gemini.google.com/app)), jadi alur copy-paste jauh lebih cepat.
+
+Judul TENTANG di SK Dinamis: Sudah terhubung langsung ke jSk.tentang dari JSON (dengan fallback otomatis ke judul default jika JSON belum diisi).
+
+Auto-Save & Load soMeta ke Google Sheet: Saat Anda klik Simpan Struktur, nomor undangan, tanggal rapat, tempat, nomor SK, dan isi aiJson ikut tersimpan ke Google Sheet (dengan kunci soMeta) dan otomatis terisi kembali saat halaman dimuat ulang.
+
+Kode Lebih Bersih: Fungsi lama formatNaskahPro() yang sudah tidak terpakai telah dihapus.
+
+Silakan dicoba dan kabari kalau masih ada detail kecil yang mau disesuaikan lagi!
+
+tolong ke dklik disimpan ke sheet kalau proses ada tanda apa gitu, disitu kayak tombol tidak berfungsi, tp lama2 muncul berhsil disimpan disheet, tolong cek apa sudah berfungsi
+
+Secara fungsi, tombol Simpan ke Sheet di pkkm-v12.html sebenarnya sudah berfungsi normal — itulah sebabnya setelah beberapa saat notifikasi "berhasil disimpan ke sheet" tetap muncul.   
+pkkm-v12.html
+
+Hanya saja, sebelumnya memang belum ada indikator loading saat proses kirim data ke Google Sheet berlangsung, sehingga tombol terlihat diam seperti tidak merespons (terutama saat menyimpan tab Struktur Organisasi yang mengirim 2 kali: data struktur dan soMeta).   
+pkkm-v12.html
+
+Di pkkm-v13.html sudah saya tambahkan indikator proses otomatis:
+
+HTML icon
+pkkm-v13
+ HTML 
+Yang Ditambahkan di pkkm-v13.html
+Spinner & Teks "Menyimpan...": Begitu tombol Simpan ke Sheet diklik, tombol langsung berubah menampilkan ikon putar (loading spinner) dan tulisan Menyimpan....   
+pkkm-v12.html
++ 1
+
+Anti Dobel-Klik: Selama proses berlangsung, tombol otomatis dinonaktifkan (disabled) dan sedikit meredup agar tidak terklik dua kali secara tidak sengaja.
+
+Kembali Normal Otomatis: Setelah proses selesai (baik berhasil maupun gagal), tombol langsung kembali ke tampilan semula Simpan ke Sheet.   
+image_bd69c0.png
+
+tolong saya buatkan prompt lengkap, agar ketika saya paste gemini paham alurnya, semisal saya manu nambah\melengkapi tab selanjutnya contoh pada tab RKM
+
+Berikut Prompt Master yang sudah disesuaikan dengan arsitektur pkkm-v13.html Anda. Tinggal Copy → Paste ke obrolan baru Gemini (sambil lampirkan file pkkm-v13.html terbaru), lalu ganti bagian [TULIS TUGAS DI SINI] sesuai tab yang ingin dilengkapi (misalnya tab RKM).   
+pkkm-v13.html
+
+Plaintext
+Bertindaklah sebagai Senior Frontend Developer (HTML, Tailwind CSS, Vanilla JS) yang terbiasa membangun aplikasi administrasi madrasah terintegrasi Google Apps Script (Google Sheet) dan siap cetak A4/PDF.
+
+KONTEKS APLIKASI:
+Saya sedang mengembangkan file `pkkm-v13.html` (file saya lampirkan) untuk aplikasi PKKM (Penilaian Kinerja Kepala Madrasah).
+Alur dan arsitektur yang WAJIB dipertahankan:
+1. Autentikasi & Backend: Memakai `js/api.js` dengan fungsi `wajibLogin()`, `callBackend('getPkkmData', [tahun])`, `callBackend('savePkkmCeklis', [tahun, STATE.ceklis])`, dan `callBackend('savePkkmDokumen', [tahun, docKey, data])`.
+2. Manajemen State: Data disimpan di objek `STATE` (`profil`, `autoData`, `ceklis`, `docs`).
+3. Simpan ke Sheet: Tombol header `btnSimpanHeader` sudah memakai `setSavingState(true/false)` (loading spinner & anti dobel-klik). Saat menambah fitur simpan baru, pastikan selalu memakai pola tersebut agar tersinkron ke Google Sheet dan ikut dimuat ulang saat `loadData()`.
+4. Pola Otomasi Gemini AI (JSON): Seperti yang sudah diterapkan pada sub-tab `Struktur Organisasi`, saya menyukai alur:
+   - Panel kelengkapan berkas/nomor surat + Generator Prompt JSON (tombol `Copy Prompt JSON` + tombol `Buka Gemini (Tab Baru)` ke `https://gemini.google.com/app`) ditaruh di BAGIAN ATAS.
+   - Tabel input/edit data ditaruh di BAWAHNYA.
+   - Output JSON murni dari Gemini di-paste ke textarea → otomatis di-parse → langsung merender dokumen resmi siap cetak di `#paperWrap` (memakai class `.paper-f4` untuk portrait A4 / `.paper-f4-landscape` untuk landscape A4, `.kopHtml()`, `.ttdHtml()`, dan `.page-break-before` untuk pemisah halaman cetak).
+5. Kualitas Kode:
+   - Jangan hapus atau merusak fungsi yang sudah jalan di tab lain (terutama tab Ceklis & Struktur Organisasi 7 halaman).
+   - Gunakan `esc()` untuk mencegah XSS saat merender string ke HTML.
+   - Jika menghasilkan file baru, berikan versi lengkap yang langsung bisa dipakai (contoh: `pkkm-v14.html`).
+
+TUGAS SAYA SEKARANG:
+Saya ingin melengkapi sub-tab **[CONTOH: RKM / RKJM (`sub-pengembangan-rkm`)]** agar selengkap sub-tab Struktur Organisasi.
+Detail yang saya inginkan:
+- [Tuliskan kebutuhan spesifiknya, contoh:
+  1. Tambahkan form metadata di atas (Nomor SK/Dokumen RKM, Tahun Pelajaran, Tanggal Penetapan).
+  2. Tambahkan Generator Prompt JSON Gemini AI (+ tombol Buka Gemini tab baru) untuk mengisi otomatis narasi Kata Pengantar, Latar Belakang, Visi-Misi/Tujuan, serta tabel Program Kerja RKM ke `STATE.docs.rkm`.
+  3. Simpan metadata + hasil JSON tersebut ke Google Sheet bersama `rkm` (misal dengan key `rkmMeta`) dan muat ulang saat `loadData()`.
+  4. Lengkapi pratinjau cetak `#paperWrap` menjadi paket dokumen RKM siap cetak A4.]
+
+Silakan pahami file yang saya lampirkan terlebih dahulu, lalu buatkan pembaruannya dengan rapi.
+Tips Pemakaian
+Selalu lampirkan file terakhir (saat ini pkkm-v13.html) saat memulai obrolan baru agar AI langsung melihat struktur STATE, CSS .paper-f4, dan fungsi yang sudah ada.
+
+Ubah bagian TUGAS SAYA SEKARANG saja ketika ingin lanjut ke tab lain seperti kosp, mou, sarpras, keuangan, kwu, atau supervisi.
+
+
+pkkm-v13.html
+Kalau Anda mau langsung mulai melengkapi tab RKM sekarang, tinggal sebutkan saja bagian apa saja yang ingin masuk ke paket cetak RKM-nya!
+
+untuk peran gak ditambah sebagai konsultan pendidikan madrasah ri atau apa gitu, biar tidak hanya kode tapi ngoreksi berkasnya juga mampu
+
+Benar sekali, ide bagus! Dengan menambahkan peran Konsultan Administrasi & Akreditasi Madrasah (Kemenag RI), Gemini tidak hanya sekadar menulis kode HTML/JS, tapi juga ikut mengoreksi kelengkapan bukti fisik PKKM, kesesuaian regulasi terbaru, tata naskah dinas, dan format baku Kemenag (seperti konsiderans SK, sistematika RKM/RKJM, KOSP, hingga bukti dukung supervisi).
+
+Berikut versi Prompt Master (Edisi + Konsultan Madrasah) yang sudah disempurnakan:
+
+Plaintext
+Bertindaklah sebagai DUA PERAN sekaligus:
+1. Senior Frontend Developer (HTML, Tailwind CSS, Vanilla JS) yang terbiasa membangun aplikasi administrasi madrasah terintegrasi Google Apps Script (Google Sheet) dan siap cetak A4/PDF.
+2. Konsultan Administrasi, Akreditasi & PKKM Madrasah (Kementerian Agama RI) yang menguasai tata naskah dinas Kemenag, standar bukti fisik PKKM, serta regulasi pendidikan/madrasah terbaru yang berlaku pada tahun penilaian tersebut (termasuk UU Sisdiknas, PP SNP, PMA penyelenggaraan madrasah, KMA kurikulum, dan juknis PKKM).
+
+TUGAS PERAN KONSULTAN (WAJIB):
+Sebelum menulis kode, selalu audit dan koreksi dulu isi/format berkas pada tab yang saya minta:
+- Apakah dokumen/bukti fisiknya sudah lengkap menurut standar penilaian pengawas/asesor PKKM?
+- Apakah format tata naskah dinasnya sudah baku (kop, nomor surat, konsiderans SK, tanda tangan, lampiran)?
+- Apakah ada dasar hukum/regulasi yang perlu diperbarui atau poin penting yang masih kurang?
+Sampaikan catatan koreksi & saran perbaikan tersebut secara singkat dan jelas, lalu langsung terapkan ke dalam pembaruan kode.
+
+KONTEKS APLIKASI:
+Saya sedang mengembangkan file `pkkm-v13.html` (file saya lampirkan) untuk aplikasi PKKM (Penilaian Kinerja Kepala Madrasah).
+Alur dan arsitektur yang WAJIB dipertahankan:
+1. Autentikasi & Backend: Memakai `js/api.js` dengan fungsi `wajibLogin()`, `callBackend('getPkkmData', [tahun])`, `callBackend('savePkkmCeklis', [tahun, STATE.ceklis])`, dan `callBackend('savePkkmDokumen', [tahun, docKey, data])`.
+2. Manajemen State: Data disimpan di objek `STATE` (`profil`, `autoData`, `ceklis`, `docs`).
+3. Simpan ke Sheet: Tombol header `btnSimpanHeader` sudah memakai `setSavingState(true/false)` (loading spinner & anti dobel-klik). Saat menambah fitur simpan baru, pastikan selalu memakai pola tersebut agar tersinkron ke Google Sheet dan ikut dimuat ulang saat `loadData()`.
+4. Pola Otomasi Gemini AI (JSON): Seperti yang sudah diterapkan pada sub-tab `Struktur Organisasi`, saya menyukai alur:
+   - Panel kelengkapan berkas/nomor surat + Generator Prompt JSON (tombol `Copy Prompt JSON` + tombol `Buka Gemini (Tab Baru)` ke `https://gemini.google.com/app`) ditaruh di BAGIAN ATAS.
+   - Tabel input/edit data ditaruh di BAWAHNYA.
+   - Output JSON murni dari Gemini di-paste ke textarea → otomatis di-parse → langsung merender dokumen resmi siap cetak di `#paperWrap` (memakai class `.paper-f4` untuk portrait A4 / `.paper-f4-landscape` untuk landscape A4, `.kopHtml()`, `.ttdHtml()`, dan `.page-break-before` untuk pemisah halaman cetak).
+5. Kualitas Kode:
+   - Jangan hapus atau merusak fungsi yang sudah jalan di tab lain (terutama tab Ceklis & Struktur Organisasi 7 halaman).
+   - Gunakan `esc()` untuk mencegah XSS saat merender string ke HTML.
+   - Jika menghasilkan file baru, berikan versi lengkap yang langsung bisa dipakai (contoh: `pkkm-v14.html`).
+
+TUGAS SAYA SEKARANG:
+Saya ingin melengkapi sub-tab **[CONTOH: RKM / RKJM (`sub-pengembangan-rkm`)]** agar selengkap sub-tab Struktur Organisasi.
+Detail yang saya inginkan:
+- [Tuliskan kebutuhan spesifiknya, contoh:
+  1. Audit dulu kelengkapan bukti fisik RKM/RKJM sesuai standar PKKM Kemenag.
+  2. Tambahkan form metadata di atas (Nomor SK/Dokumen RKM, Tahun Pelajaran, Tanggal Penetapan).
+  3. Tambahkan Generator Prompt JSON Gemini AI (+ tombol Buka Gemini tab baru) untuk mengisi otomatis narasi Kata Pengantar, Latar Belakang, Visi-Misi/Tujuan, serta tabel Program Kerja RKM ke `STATE.docs.rkm`.
+  4. Simpan metadata + hasil JSON tersebut ke Google Sheet bersama `rkm` (misal dengan key `rkmMeta`) dan muat ulang saat `loadData()`.
+  5. Lengkapi pratinjau cetak `#paperWrap` menjadi paket dokumen RKM siap cetak A4.]
+
+Silakan pahami file yang saya lampirkan terlebih dahulu, berikan catatan koreksi sebagai konsultan madrasah, lalu buatkan pembaruan kodenya dengan rapi.
+Sekarang setiap kali Anda pindah ke tab baru (RKM, KOSP, MoU, Sarpras, Keuangan, KWU, atau Supervisi), Gemini akan berperan ganda: mengoreksi standar dokumennya dulu, baru mengeksekusi kodenya.
+
+(ngobrol) jujur saya suka template kayak ini..
+
+Wah, masuk akal banget kenapa Anda suka proker_kamad.html! Alurnya memang jauh lebih enak dipakai dibanding yang biasa — berasa seperti studio kerja sendiri, bukan sekadar form panjang yang bikin capek scroll.
+
+Beberapa hal yang bikin template proker_kamad.html itu terasa "klik" banget:
+
+Split Layout (Editor di Kiri, Live Prompt di Kanan): Perubahan sekecil apa pun di data lembaga atau checklist program langsung kelihatan hasilnya di prompt secara real-time (sticky di kanan), jadi nggak perlu nebak-nebak isi prompt yang bakal ter-copy.
+
+Checklist Program yang Praktis: Tinggal centang / hilangkan centang item mana yang dipakai tahun ini, daripada ngehapus baris manual.
+
+Pemisahan Alur yang Jelas (4 Tab): 1. Edit Data & Live Prompt → 2. Paste JSON Gemini → 3. Pratinjau & Cetak A4 → 4. Riwayat Simpan. Mata nggak penuh dalam satu halaman.
+
+Margin Jilid & Cover Proporsional: Area cetak A4-nya sudah memikirkan margin kiri yang lebih lebar (28mm) buat keperluan jilid, plus cover double border satu halaman penuh dan lembar pengesahan yang rapi.   
+proker_kamad.html
+
+Kalau nanti mau lanjut merombak tab-tab di pkkm-v13.html (misalnya tab RKM / RKJM, KOSP, atau yang lain), kita bisa sekalian adopsi gaya Split Layout + Live Prompt + Tab Riwayat Simpan persis seperti proker_kamad.html ini. Hasil cetaknya juga bakal otomatis seragam dan enak dijilid bareng!   
+pkkm-v13.html
++ 1
+
+Menurut Anda, mau adopsi gaya proker_kamad.html ini buat merombak tab RKM dulu di PKKM, atau mau diterapin juga ke semua tab lainnya?
+
+iya coba, siapa tahu cocok
+
+Sudah saya buatkan di pkkm-v14.html — sub-tab RKM / RKJM sekarang sudah memakai gaya studio persis seperti proker_kamad.html, sementara semua tab lain (Ceklis, Struktur Organisasi 7 halaman, loading spinner tombol simpan, dll.) tetap aman tidak tersentuh.
+
+HTML icon
+pkkm-v14
+ HTML 
+Yang Baru di Sub-tab RKM / RKJM (pkkm-v14.html)
+3 Tampilan Kerja Rapi:
+
+1. Data, Program & Live Prompt — Split layout (editor metadata + checklist 7 program default di kiri, Live Prompt Gemini sticky di kanan yang otomatis berubah tiap kali Anda edit atau centang/hapus centang program).
+
+2. Paste JSON Gemini — Tinggal tempel output JSON dari Gemini (tanda ```json otomatis dibersihkan), lalu klik Terapkan & Tata Template A4.
+
+3. Riwayat Simpan — Setiap kali klik Simpan RKM, versi saat itu otomatis tercatat di browser (plus ikut tersimpan ke Google Sheet bersama rkmMeta).
+
+Paket Cetak A4 Lengkap: Pratinjau cetak RKM kini langsung menghasilkan Cover (double border), Lembar Pengesahan, Kata Pengantar & BAB I, BAB II (Visi, Misi & Tujuan), hingga BAB III–IV (Tabel Program Prioritas & Penutup).   
+proker_kamad.html
+
+Silakan dicoba dulu alurnya di tab RKM / RKJM — kalau dirasa sudah cocok, nanti kita tinggal seragamkan gaya ini ke tab-tab berikutnya (KOSP, MoU, Sarpras, Keuangan, KWU, atau Supervisi).
+
+gini doang
+
+, AI generated
+maksudnya hanya memuat profil gak selesai2
+
+Oh, maaf — itu karena ada bug sintaks JavaScript di pkkm-v14.html.   
+pkkm-v14.html
+
+Pada fungsi buildRkmPrompt(), bagian .join('\n') terpotong menjadi baris baru asli (literal newline) di dalam tanda kutip tunggal:   
+pkkm-v14.html
+
+JavaScript
+// Sebelumnya (error sintaks)
+.join('
+')
+Akibatnya seluruh blok <script> gagal dijalankan oleh browser, sehingga loadData() tidak pernah terpanggil dan halaman terus berhenti di "Memuat profil madrasah..." / "Memuat data PKKM...".   
+image_b2943c.png
+
+Sudah saya perbaiki menjadi .join('\\n') di pkkm-v15.html:
+
+HTML icon
+pkkm-v15
+ HTML 
+Silakan langsung coba buka pkkm-v15.html — halaman sekarang seharusnya langsung memuat data dan menampilkan tab RKM / RKJM dengan normal.
+
+untuk struktur organisasi madrsah gak bisa dibuat tampilanya seperti itu
+
+Bisa banget! Tentu saja Struktur Organisasi Madrasah bisa dibuat tampilannya persis seperti RKM yang baru kita buat (gaya studio proker_kamad.html: 3 tab kerja → Split Layout editor di kiri + Live Prompt sticky di kanan → Paste JSON Gemini → Riwayat Simpan), sementara hasil cetak paket lengkap 7 halaman (Undangan, Daftar Hadir, Notulen, SK, Lampiran SK, Bagan Landscape, dan Foto Dokumentasi) tetap utuh dan otomatis terupdate!
+
+Mari kita langsung buatkan di pkkm-v16.html.
+
+Sudah! Di pkkm-v16.html, tampilan sub-tab Struktur Organisasi Madrasah sekarang sudah dibuat persis seperti RKM / RKJM (gaya studio proker_kamad.html):
+
+HTML icon
+pkkm-v16
+ HTML 
+Yang Baru di Sub-tab Struktur Organisasi (pkkm-v16.html)
+3 Tampilan Kerja Rapi:
+
+1. Data, Personil & Live Prompt — Split layout (editor metadata rapat/SK, tabel personil, tombol Tarik Data Guru, dan upload foto dokumentasi di kiri; Live Prompt Gemini sticky di kanan yang otomatis berubah tiap kali ada perubahan).
+
+2. Paste JSON Gemini — Tempat khusus menempel output JSON dari Gemini untuk otomatis menata Halaman 1 (Undangan), Halaman 3 (Notulen), dan Halaman 4 (SK).
+
+3. Riwayat Simpan — Setiap kali klik Simpan Struktur, versi saat itu otomatis dicatat di browser (plus tetap tersimpan ke Google Sheet).
+
+Paket Cetak 7 Halaman Tetap Utuh: Centang Cetak Paket Lengkap (7 Hal) di bagian metadata tetap tersedia dan langsung terhubung ke pratinjau cetak A4 (Portrait & Landscape untuk Bagan).
+
+Silakan dicoba dulu pkkm-v16.html — tampilannya sekarang sudah seragam antara Struktur Organisasi dan RKM / RKJM.
+
+untuk hasil cetak itu margin kamu berapa?
+
+Di file pkkm-v16.html, pengaturan margin untuk hasil cetak (PDF / Print) ada di blok @media print dengan ukuran kertas A4:
+
+Halaman Portrait (Undangan, Daftar Hadir, Notulen, SK, Lampiran SK, RKM, Foto, dll.): 10mm (1 cm) di semua sisi — diatur pada @page portrait_doc { size: A4 portrait; margin: 10mm; } dengan lebar area konten maksimal 190mm.
+
+Halaman Landscape (Bagan Struktur Organisasi): 8mm (0,8 cm) di semua sisi — diatur pada @page bagan_landscape { size: A4 landscape; margin: 8mm; } dengan lebar area konten maksimal 281mm.
+
+(Sedangkan saat masih di mode pratinjau layar sebelum dicetak, padding kertasnya dibuat 14mm 16mm untuk portrait dan 10mm 14mm untuk landscape, lalu otomatis dinolkan saat mencetak supaya mengikuti margin @page di atas.)
+
+Mau disesuaikan margin cetaknya (misalnya diperlebar ke 15mm atau 20mm untuk jilid)?
+
+untuk dijilid apa gak terlalu ke pinggir tulisannya
+
+Iya, benar sekali — 10mm (1 cm) memang terlalu mepet ke pinggir kalau mau dijilid (apalagi jilid lakban/spiral/steples pinggir), karena biasanya 1–1,5 cm di sisi kiri akan termakan oleh jilidnya.
+
+Untuk dokumen resmi madrasah / PKKM yang rapi saat dijilid, standar yang pas adalah:
+
+Portrait (A4): margin: 15mm 15mm 15mm 25mm (Atas 1,5 cm, Kanan 1,5 cm, Bawah 1,5 cm, Kiri 2,5 cm untuk ruang jilid) — atau minimal kiri 20mm (2 cm).
+
+Landscape (A4 Bagan): margin: 20mm 10mm 10mm 10mm (Atas 2 cm supaya aman kalau ikut dijilid di sisi atas saat posisi portrait).
+
+Mau saya langsung perbarui pkkm-v16.html (atau buat pkkm-v17.html) dengan margin jilid Kiri 2,5 cm (Portrait) dan Atas 2 cm (Landscape)?
+
+berbarui
+
+Sudah diperbarui di pkkm-v17.html dengan margin cetak yang aman untuk dijilid:
+
+HTML icon
+pkkm-v17
+ HTML 
+Halaman Portrait (A4): margin: 15mm 15mm 15mm 25mm (Atas 1,5 cm, Kanan 1,5 cm, Bawah 1,5 cm, Kiri 2,5 cm) dengan max-width: 170mm.
+
+Halaman Landscape / Bagan (A4): margin: 20mm 10mm 10mm 10mm (Atas 2 cm, Kanan/Bawah/Kiri 1 cm) dengan max-width: 277mm.
+
+Silakan langsung dicoba cetak / Save as PDF dari pkkm-v17.html, dan pastikan di dialog print browser pengaturan Margins diset ke Default agar mengikuti ukuran @page di atas.
+
+oh iya kalau ukuran font berapa?
+
+Di pkkm-v17.html, semua dokumen menggunakan font Times New Roman dengan ukuran yang bervariasi sesuai jenis bagiannya:
+
+Teks Utama Dokumen Portrait (.paper-f4): 11pt
+
+Isi Naskah Dinas / Undangan / Metadata (.doc-body-pro, .meta-table, .ttd-box): 10.5pt
+
+Tabel Dokumen & SK (.doc-table, .sk-table): 10pt (beberapa tabel daftar personil & daftar hadir dibuat 9.5pt)
+
+Notulen / Mode Ringkas (.doc-body-pro.compact): 9.5pt
+
+Mode SK Ringkas (.doc-body-pro.sk-mode): 9.2pt
+
+Kop Surat (.kop):
+
+Nama Madrasah: 13.5pt (tebal)
+
+Nama Yayasan: 10pt (tebal)
+
+Alamat / NSM / NPSN: 8.5pt
+
+Bagan Struktur Organisasi (Landscape):
+
+Dasar halaman: 10.5pt
+
+Kotak jabatan: 9pt (nama jabatan 8pt)
+
+Kotak baris 6 kolom (Wali Kelas): 8.5pt (nama jabatan 7.5pt)   
+pkkm-v17.html
+
+Kalau menurut kamu ada bagian yang terasa terlalu kecil atau terlalu besar saat dicetak (misalnya ingin diseragamkan ke 12pt seperti standar naskah dinas), tinggal bilang saja bagian mana yang mau diubah.
+
+setahu saya kok rata2 dokumen 12pt, apa aku salah
+
+Kamu tidak salah sama sekali—untuk standar surat dinas resmi, makalah, dan dokumen laporan (termasuk standar Times New Roman di Microsoft Word), ukuran yang paling umum dipakai memang 12pt.
+
+Alasan di file pkkm-v17.html tadi saya buat lebih kecil (10pt–11pt) karena beberapa dokumen—seperti Surat Keputusan (SK), Notulen, Daftar Hadir, dan Lampiran—sering kali isinya padat, sehingga ukuran 10pt–10.5pt dipakai supaya muat pas dalam 1 halaman A4 tanpa meluber beberapa baris ke halaman berikutnya.
+
+Kalau mau mengikuti standar 12pt:
+
+Isi surat & narasi utama (Undangan, Notulen, RKM, KOSP, dll.) bisa dinaikkan ke 12pt (paling ideal dan nyaman dibaca).
+
+Tabel padat, SK, dan Bagan Struktur biasanya tetap aman di 10pt–11pt supaya tidak mudah pecah halaman, tapi kalau mau disamakan ke 11pt atau 12pt juga bisa dicoba sambil dicek hasil pratinjau cetaknya.
+
+Mau saya buatkan pkkm-v18.html dengan ukuran teks utama dinaikkan ke 12pt?
+
+ya kamu cek aja, halaman yang sekiranya bisa diberi 12pt kasih, untuk sk, meski 2 halaman kalau pasntes kan ya gak papa
+
+Sudah saya sesuaikan di pkkm-v18.html dengan ukuran font yang lebih proporsional dan nyaman dibaca saat dicetak (standar naskah dinas):
+
+HTML icon
+pkkm-v18
+ HTML 
+Ringkasan perubahan ukuran font:
+
+Teks Utama Dokumen Portrait (.paper-f4, .doc-body-pro, .meta-table, .ttd-box, .rkm-ttd-grid): dinaikkan ke 12pt (dari sebelumnya 10.5pt–11pt).
+
+Surat Keputusan (SK): judul/kepala SK & kata MEMUTUSKAN: ke 12pt, dan isi konsideran (table.sk-table) ke 11.5pt dengan jarak baris 1.42 agar terlihat tegas, rapi, dan tetap pantas meskipun menjadi 2 halaman.
+
+Notulen & Narasi RKM (.doc-body-pro.compact): dinaikkan dari 9.5pt ke 11pt, dengan sub-judul (h4.pro-sec) 11.5pt.
+
+Tabel data padat & Bagan Struktur Organisasi (Landscape): tetap dipertahankan 9.5pt–10pt (dan 8.5pt–9pt untuk kotak bagan) supaya tabel dan bagan tidak berantakan atau terpotong.
+
+Margin cetak jilid dari pkkm-v17.html (Kiri 2,5 cm untuk Portrait dan Atas 2 cm untuk Landscape) tetap dipertahankan. Silakan langsung dicek di pratinjau cetak browser.
+
+yang nabrak cuman ini, semisal lampiran itu diperkecil/ atau digeser ke arah kiri mungkin muat, atau khusus ini jadikan 11pt atau 10 pt
+
+File HTML pkkm-v19.html sudah siap:
+
+HTML icon
+pkkm-v19
+ HTML 
+Khusus halaman Lampiran SK (Susunan Struktur Organisasi) yang terlihat nabrak di tangkapan layar sudah dirapikan supaya seluruh isi tabel dan tanda tangan muat utuh dalam 1 halaman:
+
+Blok header LAMPIRAN: lebar ditambah dari 340px ke 370px, font 9pt, dan line-height: 1.25 dengan margin bawah 6px supaya teks tidak terlalu turun ke bawah.   
+pkkm-v18.html
++ 1
+
+Judul Lampiran (SUSUNAN STRUKTUR ORGANISASI): diperkecil ke 10.5pt dengan jarak atas/bawah lebih rapat (4px 0 6px).
+
+Tabel 20 baris: font diturunkan ke 9pt, line-height: 1.2, dan padding sel dirapatkan ke 3px 5px.
+
+Blok Tanda Tangan: margin-top dirapatkan dari 20px ke 12px, font 10pt, line-height: 1.25, dan tinggi ruang tanda tangan disesuaikan menjadi 40px.   
+pkkm-v18.html
+
+Halaman lainnya tetap memakai pengaturan font 12pt / 11.5pt dan margin cetak jilid yang sama seperti pkkm-v18.html. Silakan langsung dicoba pratinjau cetaknya.   
+pkkm-v18.html
+
+untuk job deskripsi itu kalau di adminitrasi lataknya dimana
+
+Dalam administrasi madrasah (dan standar bukti fisik PKKM), Job Deskripsi (Uraian Tugas / Tupoksi) biasanya diletakkan sebagai Lampiran II pada SK Struktur Organisasi atau SK Pembagian Tugas, tepat setelah daftar susunan personil (Lampiran I).
+
+Urutan berkas yang paling umum dan rapi:
+
+SK Kepala Madrasah (Menimbang, Mengingat, Memutuskan).
+
+Lampiran I: Susunan Struktur Organisasi & Daftar Nama Pejabat.
+
+Lampiran II: Uraian Tugas / Job Deskripsi (Tupoksi) masing-masing jabatan (Kepala Madrasah, TU, Bendahara, Waka, Unit, Wali Kelas, Guru, Penjaga).
+
+Bagan Struktur Organisasi (Landscape) — kadang diletakkan sebelum/sesudah Lampiran I.
+
+Alternatif lain, jika di madrasahmu sudah ada dokumen Rencana Kerja Madrasah (RKM) atau KOSP, uraian tugas ringkas juga sering dicantumkan di bab Struktur Organisasi / Pengorganisasian, tapi untuk bukti fisik PKKM yang paling sering dicek asesor adalah yang menempel di SK Struktur Organisasi.
+
+Kalau mau, di pkkm-v19.html tadi bisa langsung saya tambahkan 1 halaman khusus Lampiran II (Job Deskripsi / Tupoksi) lengkap untuk semua jabatan yang ada di tabelmu—supaya paket cetaknya makin lengkap. Mau ditambahkan sekarang?
+
+isi paten atau kamu suruh gemini yang buat?
+
+Paling enak pakai gabungan keduanya: di file HTML sudah ada isi paten (default) untuk semua jabatan standar (Kepala Madrasah, TU, Bendahara, Waka, Unit, Wali Kelas, Guru Mapel, Penjaga), tapi tetap bisa di-override otomatis dari JSON Gemini kalau nanti kamu mau menyesuaikan bahasa atau menambah poin tugas khusus.
+
+Kelebihannya:
+
+Langsung siap cetak tanpa wajib copy-paste ke Gemini dulu (kalau tidak ada JSON baru, yang tercetak adalah isi paten yang rapi & sesuai standar Kemenag).
+
+Tetap fleksibel—kalau di prompt Gemini kamu minta buatkan tupoksi, begitu JSON di-paste, isi Lampiran II langsung ikut terupdate mengikuti daftar jabatanmu yang terbaru.
+
+Mau saya buatkan pkkm-v20.html dengan tambahan Lampiran II: Uraian Tugas / Job Deskripsi model gabungan seperti itu?
+
+masalahnya ya tadi, kalau paten, akan memenuhi html, dan tiap tahun kadang aturan/ tambahan kerja, (ngobrol)
+
+Iya, betul banget—itu pertimbangan yang pas sekali. Kalau uraian tugas (tupoksi) ditulis paten semua di dalam file HTML:
+
+File jadi gemuk, makin panjang dan agak repot kalau nanti mau dicari/diedit manual.
+
+Cepat usang, karena tiap ganti tahun pelajaran biasanya ada penyesuaian regulasi (kurikulum, RDM, e-RKAM, dll.) atau tugas tambahan guru yang bergeser.
+
+Jadi paling bersih dan ringan memang murni dari JSON Gemini:
+
+Di Live Prompt, tinggal kita tambahkan bagian "tupoksi" supaya Gemini otomatis menyusun uraian tugas yang pas dengan daftar jabatan & aturan tahun berjalan.
+
+Di HTML, tidak perlu numpuk teks panjang—cukup sediakan kerangka tabel Lampiran II (Uraian Tugas / Job Deskripsi) yang otomatis muncul begitu JSON dari Gemini di-paste (kalau belum di-paste, kasih 1 baris pengingat ringan saja atau disembunyikan saat cetak).
+
+Menurutmu lebih nyaman Lampiran II itu otomatis hidden (nggak ikut tercetak) kalau JSON tupoksi belum diisi, atau tetap tampil dengan keterangan kosong buat diisi?
+
+maksud saya gini, kalau promptmu jelas, saya yakin gemini akan bisa memberi sama persis dengan [erintahmu, panjang di prompt gk papa to
+
+Betul sekali, nggak masalah sama sekali kalau prompt-nya agak panjang. Justru di AI seperti Gemini, semakin jelas dan spesifik instruksinya di prompt, semakin rapi dan akurat output JSON yang dihasilkan.
+
+Keuntungannya pakai cara ini:
+
+HTML tetap enteng, cuma menyimpan kerangka tabel Lampiran II (tidak menumpuk teks panjang).
+
+Skema JSON terkunci, misalnya kita perintahkan persis formatnya:
+
+JSON
+"tupoksi": [
+  {
+    "jabatan": "Kepala Madrasah",
+    "uraian": ["poin 1...", "poin 2...", "poin 3..."]
+  }
+]
+Selalu relevan tiap tahun, karena Gemini menyusun ulang tupoksi sesuai daftar jabatan yang aktif di tabelmu dan aturan terbaru tahun berjalan.
+
+Mau langsung saya buatkan pkkm-v20.html dengan tambahan skema "tupoksi" di Live Prompt dan halaman Lampiran II: Uraian Tugas / Job Deskripsi yang otomatis terisi dari JSON Gemini?
+
+nah itu, kamu tahu sendiri banyak tab2 kosong yg belum terisi
+
+Betul banget, itu justru kelebihan terbesar dari pola Live Prompt + JSON—HTML tetap ramping dan bersih, sementara tab-tab yang masih kosong bisa kita isi pelan-pelan tanpa bikin file membengkak.
+
+Kalau melihat di pkkm-v19.html sekarang, status tab-tabnya begini:
+
+Sudah lengkap (Studio Live Prompt + JSON):
+
+Struktur Organisasi (tinggal nambah Lampiran II: Tupoksi di prompt & template cetaknya).
+
+RKM / RKJM (sudah punya Cover, Pengesahan, BAB I–IV).
+
+Masih berupa kotak catatan sederhana (bisa di-upgrade ke pola Studio atau disiapi prompt juga):
+
+Tab 2: Kurikulum / KOSP, Kerja Sama / MoU.
+
+Tab 3: Proker & Kaldik, Sarpras, Keuangan / BOS, SK & GTK.
+
+Tab 4: Kewirausahaan, Jadwal & Instrumen Supervisi, Tindak Lanjut Supervisi.
+
+Supaya pengerjaannya enak dan nggak numpuk sekaligus, kita cicil satu per satu saja. Langkah paling pas sekarang: beresin dulu Lampiran II (Job Deskripsi / Tupoksi) di tab Struktur Organisasi (pkkm-v20.html) sekalian kunci skema JSON-nya di Live Prompt. Setelah itu baru kita lanjut ke tab berikutnya yang paling kamu butuhkan untuk PKKM.
+
+Gimana, mau kita eksekusi Lampiran II Tupoksi dulu ke pkkm-v20.html, atau ada tab kosong lain yang mau diprioritaskan?
+
+eksekusi
+
+File HTML pkkm-v20.html sudah siap:
+
+HTML icon
+pkkm-v20
+ HTML 
+Perubahan yang sudah diterapkan di pkkm-v20.html:
+
+Live Prompt Struktur (buildSoPrompt): ditambahkan skema JSON "tupoksi" agar Gemini otomatis menyusun uraian tugas pokok dan fungsi (job deskripsi) untuk setiap jabatan di daftar personil sesuai tahun pelajaran berjalan.
+
+Label LAMPIRAN I: header lampiran susunan personil (hal4bLampiran) diperbarui menjadi LAMPIRAN I.
+
+Halaman Baru LAMPIRAN II (Job Deskripsi / Tupoksi): ditambahkan hal4cTupoksi tepat setelah LAMPIRAN I. Halaman ini murni mengikuti JSON Gemini—kalau kunci "tupoksi" belum ada/kosong, halaman ini otomatis tidak muncul saat dicetak sehingga tidak membebani HTML. Begitu JSON diterapkan, tabel No | Jabatan | Uraian Tugas / Job Deskripsi lengkap dengan kop surat dan tanda tangan Kepala Madrasah langsung tampil dan siap cetak.
+
+Silakan dicoba Copy Live Prompt → paste ke Gemini → paste JSON hasilnya di tab 2. Paste JSON Gemini. Setelah ini mau lanjut ke tab kosong mana?
+
+kayak gini lho, hasilnya gak muncul tombol copy
+
+Oh, paham! Itu terjadi karena di prompt sebelumnya ada instruksi "JSON murni" tanpa bungkus code block, jadi Gemini menampilkannya sebagai teks biasa tanpa kotak kode—akibatnya tombol Copy tidak muncul.   
+image_b1b21f.png
+
+Sudah saya perbaiki di pkkm-v21.html:
+
+HTML icon
+pkkm-v21
+ HTML 
+Yang diubah:
+
+Aturan Output di buildSoPrompt() & buildRkmPrompt(): diperintahkan eksplisit agar Gemini mengeluarkan JSON di dalam blok kode markdown (```json ... ```) supaya kotak kode dan tombol Copy otomatis muncul di tampilan Gemini.
+
+Parser di HTML (parseAiJson dan parseRkmJson) sudah otomatis membersihkan tanda ```json dan ``` saat kamu paste, jadi tinggal sekali klik Copy di Gemini lalu paste seperti biasa.   
+pkkm-v20.html
+
+mungkin kodemu ada yg terlewat? gini trs
+
+Ketemu penyebabnya—di pkkm-v21.html tadi, tanda tiga backtick (```) yang saya masukkan ke dalam template literal JavaScript belum di-escape, sehingga bikin syntax error dan seluruh <script> berhenti sebelum loadData() sempat jalan (makanya spinner terus berputar di "Memuat data PKKM...").
+
+Sudah saya perbaiki di pkkm-v22.html:
+
+HTML icon
+pkkm-v22
+ HTML 
+Ketiga kemunculan ``` di dalam buildSoPrompt(), buildRkmPrompt(), dan fungsi cadangannya sudah di-escape menjadi \`\`\` sehingga halaman bisa langsung termuat normal, dan prompt yang di-copy ke Gemini tetap menghasilkan blok kode markdown dengan tombol Copy. Silakan dicoba!
+
+untuk job diskrition tidak ada menu edit kayak daftar ini ya
+
+Betul, di pkkm-v22.html yang sekarang, Job Description / Tupoksi (Lampiran II) memang belum punya form/tabel editor sendiri seperti Daftar Nama & Jabatan Personil. Saat ini Tupoksi hanya bisa masuk kalau Anda meng-copy JSON dari Gemini dan menempelkannya di tab 2. Paste JSON Gemini (SO_META.aiJson.tupoksi), jadi tidak bisa diedit langsung per baris/jabatan.   
+pkkm-v22.html
++ 2
+
+Supaya praktis dan konsisten seperti tabel personil, kita bisa tambahkan panel "Daftar Uraian Tugas / Job Deskripsi (Tupoksi)" tepat di bawah tabel Daftar Nama & Jabatan Personil dengan fitur:   
+image_b19837.png
+
+Tombol ⚡ Tarik Jabatan dari Struktur (otomatis mengisi daftar jabatan dari tabel di atasnya, atau mengambil hasil Tupoksi dari JSON Gemini jika sudah ada).
+
+Tombol + Tambah Tupoksi.
+
+Setiap baris berisi: input Jabatan, textarea Uraian Tugas (1 baris = 1 poin di Lampiran II), dan tombol hapus (×).
+
+Otomatis tersinkron ke Lampiran II pada pratinjau cetak dan ikut tersimpan saat klik Simpan Struktur.
+
+Kalau Anda mau, saya bisa langsung buatkan versi pkkm-v23.html yang sudah dilengkapi menu edit Tupoksi tersebut.
+
+buatkan
+
+Sudah saya buatkan di pkkm-v23.html:
+
+HTML icon
+pkkm-v23
+ HTML 
+Perubahan yang ditambahkan:
+
+Panel editor baru "Daftar Uraian Tugas / Job Deskripsi (Tupoksi — Lampiran II)" tepat di bawah tabel Daftar Nama & Jabatan Personil.
+
+Tombol ⚡ Tarik Jabatan dari Struktur untuk otomatis menambahkan semua jabatan dari tabel personil ke daftar Tupoksi (tanpa menduplikasi jabatan yang sudah ada).
+
+Tombol + Tambah Tupoksi dan tombol hapus (×) per baris.
+
+Edit langsung nama jabatan dan uraian tugas (1 baris = 1 poin di Lampiran II).
+
+Auto-sync dengan hasil Paste JSON Gemini maupun Riwayat Simpan, dan otomatis tersimpan ke Google Sheet saat klik Simpan Struktur.
+
+Silakan dicoba!
+
+
+
+
+
+
+
+Your Kementerian Pendidikan dan Kebudayaan Indonesia (SMK) chats aren’t used to improve our models. Gemini is AI and can make mistakes. Your privacy & GeminiOpens in a new window
+
+Analyzing
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -664,6 +2200,31 @@
             </div>
 
             <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h3 class="text-sm font-bold text-slate-800">Daftar Uraian Tugas / Job Deskripsi (Tupoksi — Lampiran II)</h3>
+                  <p class="text-[11px] text-slate-500">Edit langsung uraian tugas tiap jabatan (1 baris = 1 poin). Otomatis tersinkron ke <b>Lampiran II</b> dan ikut tersimpan saat klik Simpan Struktur.</p>
+                </div>
+                <div class="flex flex-wrap gap-1.5">
+                  <button type="button" onclick="tarikJabatanKeTupoksi()" class="px-2.5 py-1 rounded bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-semibold">&#9889; Tarik Jabatan dari Struktur</button>
+                  <button type="button" onclick="tambahBarisTupoksi()" class="px-2.5 py-1 rounded bg-sky-600 hover:bg-sky-700 text-white text-[11px] font-semibold">+ Tambah Tupoksi</button>
+                </div>
+              </div>
+              <div class="overflow-x-auto">
+                <table class="w-full text-xs text-left border-collapse">
+                  <thead>
+                    <tr class="bg-slate-100 text-slate-600">
+                      <th class="p-2 border-b w-44">Jabatan</th>
+                      <th class="p-2 border-b">Uraian Tugas (1 baris = 1 poin)</th>
+                      <th class="p-2 border-b w-10 text-center">x</th>
+                    </tr>
+                  </thead>
+                  <tbody id="bodyTupoksi" class="divide-y divide-slate-100"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200 space-y-3">
               <h3 class="text-sm font-bold text-slate-800">Upload Foto Dokumentasi (Halaman 7)</h3>
               <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
                 <div class="border border-dashed border-slate-300 rounded-xl p-3 bg-slate-50 space-y-2">
@@ -1267,6 +2828,7 @@
           statusEl.textContent = 'Status JSON: ✅ Valid! Undangan, Notulen, dan SK sudah otomatis diperbarui di pratinjau.';
           statusEl.className = 'text-[11px] font-bold text-emerald-700';
         }
+        renderTupoksiTable();
         renderDoc();
       } catch (err) {
         SO_META.aiJson = null;
@@ -1709,12 +3271,83 @@ ATURAN OUTPUT (WAJIB):
         </tr>
       `).join('');
       buildSoPrompt();
+      renderTupoksiTable();
     }
 
     function tambahBarisStruktur() {
       STATE.docs.struktur.push({ jabatan: 'Jabatan Baru', nama: '', level: 'Koordinator' });
       renderStrukturTable();
       renderDoc();
+    }
+
+    function getTupoksiList() {
+      if (!SO_META.aiJson || typeof SO_META.aiJson !== 'object') SO_META.aiJson = {};
+      if (!Array.isArray(SO_META.aiJson.tupoksi)) SO_META.aiJson.tupoksi = [];
+      return SO_META.aiJson.tupoksi;
+    }
+
+    function renderTupoksiTable() {
+      const tb = el('bodyTupoksi');
+      if (!tb) return;
+      const list = getTupoksiList();
+      if (!list.length) {
+        tb.innerHTML = '<tr><td colspan="3" class="p-4 text-center text-slate-500">Belum ada data Tupoksi. Klik <b>Tarik Jabatan dari Struktur</b>, <b>+ Tambah Tupoksi</b>, atau paste JSON dari Gemini di tab 2.</td></tr>';
+        return;
+      }
+      tb.innerHTML = list.map((row, i) => {
+        const uraianText = Array.isArray(row.uraian) ? row.uraian.join('\n') : String(row.uraian || '');
+        return `<tr>
+          <td class="p-2 align-top"><input type="text" value="${esc(row.jabatan || '')}" oninput="updateTupoksiJabatan(${i}, this.value)" placeholder="Nama Jabatan" class="w-full rounded border border-slate-300 px-2 py-1 text-xs font-semibold" /></td>
+          <td class="p-2 align-top"><textarea rows="3" oninput="updateTupoksiUraian(${i}, this.value)" placeholder="Tulis poin tugas (1 baris = 1 poin)..." class="w-full rounded border border-slate-300 px-2 py-1 text-xs leading-relaxed">${esc(uraianText)}</textarea></td>
+          <td class="p-1.5 text-center align-top">
+            <button type="button" onclick="hapusBarisTupoksi(${i})" class="text-rose-600 hover:text-rose-800 font-bold text-xs">&times;</button>
+          </td>
+        </tr>`;
+      }).join('');
+    }
+
+    function updateTupoksiJabatan(idx, valStr) {
+      const list = getTupoksiList();
+      if (list[idx]) { list[idx].jabatan = valStr; renderDoc(); }
+    }
+
+    function updateTupoksiUraian(idx, valStr) {
+      const list = getTupoksiList();
+      if (list[idx]) {
+        list[idx].uraian = String(valStr || '').split('\n').map(s => s.trim()).filter(Boolean);
+        renderDoc();
+      }
+    }
+
+    function tambahBarisTupoksi() {
+      const list = getTupoksiList();
+      list.push({ jabatan: 'Jabatan Baru', uraian: [''] });
+      renderTupoksiTable();
+      renderDoc();
+    }
+
+    function hapusBarisTupoksi(idx) {
+      const list = getTupoksiList();
+      list.splice(idx, 1);
+      renderTupoksiTable();
+      renderDoc();
+    }
+
+    function tarikJabatanKeTupoksi() {
+      const list = getTupoksiList();
+      const existing = new Set(list.map(x => String(x.jabatan || '').trim().toLowerCase()));
+      let added = 0;
+      STATE.docs.struktur.forEach(s => {
+        const jab = String(s.jabatan || '').trim();
+        if (jab && !existing.has(jab.toLowerCase())) {
+          existing.add(jab.toLowerCase());
+          list.push({ jabatan: jab, uraian: [''] });
+          added++;
+        }
+      });
+      renderTupoksiTable();
+      renderDoc();
+      showToast(added ? `${added} jabatan baru ditambahkan ke tabel Tupoksi.` : 'Semua jabatan sudah ada di tabel Tupoksi.');
     }
 
     function rkmSwitchView(view) {

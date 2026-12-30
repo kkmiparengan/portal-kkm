@@ -571,8 +571,7 @@
         const vis = STATE.visual[tabKey] || 'gambar';
         lines.push(`VISUAL: ${vis === 'gambar' ? 'Pakai gambar bila perlu' : 'Hanya teks'}`, 'KELUARAN: 2 file .docx terpisah.');
       }
-      return lines.join('
-');
+      return lines.join('\\n');
     }
 
     function renderPrompt() {

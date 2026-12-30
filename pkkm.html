@@ -86,107 +86,164 @@
       flex-direction: column;
       align-items: center;
       font-family: "Times New Roman", Times, serif;
-      margin-top: 10px;
+      margin-top: 8px;
+      width: 100%;
     }
     .org-row {
       display: flex;
       justify-content: center;
       align-items: center;
-      gap: 14px;
+      gap: 0;
       position: relative;
+      width: 100%;
     }
     .org-node {
       border: 1.5px solid #065f46;
-      background: #ecfdf5;
+      background: #f8fafc;
       border-radius: 5px;
-      padding: 5px 8px;
+      padding: 4px 6px;
       text-align: center;
-      min-width: 130px;
-      max-width: 170px;
-      font-size: 9pt;
+      min-width: 112px;
+      max-width: 165px;
+      font-size: 8.5pt;
       line-height: 1.25;
       position: relative;
+      box-sizing: border-box;
+    }
+    .org-node.yayasan {
+      background: #f1f5f9;
+      border-color: #065f46;
+      min-width: 195px;
+      max-width: 240px;
+    }
+    .org-node.yayasan .jabatan {
+      color: #065f46;
+      border-bottom-color: #94a3b8;
     }
     .org-node.pimpinan {
       background: #065f46;
       color: #fff;
       border-color: #064e3b;
-      min-width: 175px;
+      min-width: 195px;
+      max-width: 230px;
+      padding: 6px 10px;
     }
     .org-node.pimpinan .jabatan {
       color: #a7f3d0;
-      border-bottom-color: rgba(255,255,255,0.3);
+      border-bottom-color: rgba(255,255,255,0.35);
     }
-    .org-node.koordinasi {
+    .org-node.komite {
       border-style: dashed;
-      background: #f8fafc;
-      border-color: #475569;
+      background: #ffffff;
+      border-color: #334155;
+      min-width: 145px;
+      max-width: 175px;
+    }
+    .org-node.komite .jabatan {
+      color: #1e293b;
+      border-bottom-color: #cbd5e1;
     }
     .org-node .jabatan {
       font-weight: bold;
-      font-size: 8pt;
+      font-size: 7.5pt;
       text-transform: uppercase;
       color: #065f46;
-      border-bottom: 1px solid #a7f3d0;
+      border-bottom: 1px solid #cbd5e1;
       padding-bottom: 2px;
       margin-bottom: 2px;
     }
-    /* Garis Penghubung */
+    .org-head-wrap {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      position: relative;
+      width: 100%;
+    }
+    .org-komite-side {
+      position: absolute;
+      left: calc(50% + 100px);
+      display: flex;
+      align-items: center;
+    }
     .v-line {
       width: 1.5px;
-      height: 18px;
-      background: #000;
+      height: 15px;
+      background: #065f46;
       margin: 0 auto;
     }
     .h-line-dashed {
       width: 28px;
       border-top: 1.5px dashed #334155;
+      flex-shrink: 0;
     }
     .branch-wrap {
       display: flex;
       justify-content: center;
-      flex-wrap: wrap;
-      gap: 12px;
+      align-items: stretch;
+      flex-wrap: nowrap;
+      gap: 8px;
       position: relative;
-      padding-top: 16px;
+      padding-top: 12px;
+      width: 100%;
     }
     .branch-wrap::before {
       content: "";
       position: absolute;
       top: 0;
-      left: 12%;
-      right: 12%;
-      border-top: 1.5px solid #000;
+      left: 8%;
+      right: 8%;
+      border-top: 1.5px solid #065f46;
     }
+    .branch-wrap.cols-2 { gap: 28px; width: 78%; }
+    .branch-wrap.cols-2::before { left: 22%; right: 22%; }
+    .branch-wrap.cols-3 { gap: 12px; width: 88%; }
+    .branch-wrap.cols-3::before { left: 15%; right: 15%; }
+    .branch-wrap.cols-4 { gap: 8px; width: 100%; }
+    .branch-wrap.cols-4::before { left: 11%; right: 11%; }
+    .branch-wrap.cols-6 { gap: 5px; width: 100%; }
+    .branch-wrap.cols-6::before { left: 7%; right: 7%; }
     .branch-item {
       position: relative;
       display: flex;
       flex-direction: column;
       align-items: center;
+      flex: 1 1 0;
     }
     .branch-item::before {
       content: "";
       position: absolute;
-      top: -16px;
+      top: -12px;
       width: 1.5px;
-      height: 16px;
-      background: #000;
+      height: 12px;
+      background: #065f46;
+    }
+    .branch-item .org-node {
+      width: 100%;
+      min-width: 0;
+      max-width: none;
+      height: 100%;
+    }
+    .branch-wrap.cols-6 .org-node {
+      font-size: 7.5pt;
+      padding: 4px 3px;
+    }
+    .branch-wrap.cols-6 .org-node .jabatan {
+      font-size: 7pt;
     }
     .org-wide-box {
       border: 1.5px solid #065f46;
       background: #f0fdf4;
       border-radius: 5px;
-      padding: 6px 14px;
+      padding: 5px 12px;
       text-align: center;
-      width: 90%;
-      font-size: 9pt;
+      width: 72%;
+      font-size: 8.5pt;
     }
     .org-wide-box .jabatan {
       font-weight: bold;
       color: #065f46;
       text-transform: uppercase;
-      font-size: 8.5pt;
-      margin-bottom: 3px;
+      font-size: 8pt;
     }
 
     @media print {
@@ -523,16 +580,26 @@
     ];
 
     const DEFAULT_STRUKTUR = [
-      { jabatan: 'Ketua Yayasan', nama: '', level: 'Koordinasi' },
-      { jabatan: 'Komite Madrasah', nama: '', level: 'Koordinasi' },
-      { jabatan: 'Kepala Madrasah', nama: '', level: 'Pimpinan' },
-      { jabatan: 'Kepala TU / Bendahara', nama: '', level: 'Administrasi' },
-      { jabatan: 'Waka Kurikulum', nama: '', level: 'Koordinator' },
-      { jabatan: 'Waka Kesiswaan', nama: '', level: 'Koordinator' },
-      { jabatan: 'Waka Sarpras', nama: '', level: 'Koordinator' },
-      { jabatan: 'Waka Humas', nama: '', level: 'Koordinator' },
-      { jabatan: 'Koordinator Perpustakaan / Lab', nama: '', level: 'Unit' },
-      { jabatan: 'Dewan Guru & Wali Kelas', nama: 'Seluruh Guru Kelas & Mapel', level: 'Guru' }
+      { jabatan: 'Ketua Yayasan', nama: 'KH. FATKHUR ROCHMAN', level: 'Yayasan' },
+      { jabatan: 'Komite Madrasah', nama: 'M. MUKJI, S.Pd.I', level: 'Komite' },
+      { jabatan: 'Kepala Madrasah', nama: 'WAYIT EKO PRABOWO, S.Pd.I', level: 'Pimpinan' },
+      { jabatan: 'Kepala Tata Usaha', nama: 'SAMIAN', level: 'Administrasi' },
+      { jabatan: 'Bendahara Madrasah / BOS', nama: 'YASRIFIATUL UMMAH', level: 'Administrasi' },
+      { jabatan: 'Waka Kurikulum', nama: "UMI NA'IMAH, S.Pd.", level: 'Koordinator' },
+      { jabatan: 'Waka Kesiswaan', nama: 'DIAN MAULIDATUR ROHMANA, S.Pd.', level: 'Koordinator' },
+      { jabatan: 'Waka Sarpras', nama: 'KUSNIN', level: 'Koordinator' },
+      { jabatan: 'Waka Humas / Keagamaan', nama: 'SUYARMI, S.Pd.I', level: 'Koordinator' },
+      { jabatan: 'Koord. Perpustakaan', nama: 'TINA APRIL RIYANI, S.Pd.I', level: 'Unit' },
+      { jabatan: 'Koord. UKS & BK', nama: 'KAMSINAH', level: 'Unit' },
+      { jabatan: 'Koord. Ekstrakurikuler', nama: "TUMU'MIATUN", level: 'Unit' },
+      { jabatan: 'Wali Kelas I', nama: "UMI NA'IMAH, S.Pd.", level: 'WaliKelas' },
+      { jabatan: 'Wali Kelas II', nama: 'SAMIAN', level: 'WaliKelas' },
+      { jabatan: 'Wali Kelas III', nama: 'KAMSINAH', level: 'WaliKelas' },
+      { jabatan: 'Wali Kelas IV', nama: "TUMU'MIATUN", level: 'WaliKelas' },
+      { jabatan: 'Wali Kelas V', nama: 'YASRIFIATUL UMMAH', level: 'WaliKelas' },
+      { jabatan: 'Wali Kelas VI', nama: 'DIAN MAULIDATUR R., S.Pd.', level: 'WaliKelas' },
+      { jabatan: 'Guru Mapel (PAI & PJOK)', nama: 'SUYARMI, S.Pd.I / KUSNIN', level: 'Penunjang' },
+      { jabatan: 'Penjaga & Keamanan', nama: 'TINA APRIL RIYANI, S.Pd.I', level: 'Penunjang' }
     ];
 
     const DEFAULT_RKM = [
@@ -648,8 +715,8 @@
       const p = STATE.profil || {};
       const g = (STATE.autoData && STATE.autoData.guruList) || [];
       const rows = [
-        { jabatan: 'Ketua Yayasan', nama: p.ketuaYayasan || '', level: 'Koordinasi' },
-        { jabatan: 'Komite Madrasah', nama: p.ketuaKomite || '', level: 'Koordinasi' },
+        { jabatan: 'Ketua Yayasan', nama: p.ketuaYayasan || '', level: 'Yayasan' },
+        { jabatan: 'Komite Madrasah', nama: p.ketuaKomite || '', level: 'Komite' },
         { jabatan: 'Kepala Madrasah', nama: p.kepalaMadrasah || '', level: 'Pimpinan' }
       ];
       g.forEach(item => {
@@ -755,12 +822,15 @@
           <td class="p-2"><input type="text" value="${esc(row.nama)}" oninput="STATE.docs.struktur[${i}].nama=this.value;renderDoc();" placeholder="Nama lengkap & gelar" class="w-full rounded border border-slate-300 px-2 py-1 text-xs" /></td>
           <td class="p-2">
             <select onchange="STATE.docs.struktur[${i}].level=this.value;renderDoc();" class="w-full rounded border border-slate-300 px-2 py-1 text-xs bg-white">
-              <option value="Koordinasi" ${row.level==='Koordinasi'?'selected':''}>Koordinasi (Yayasan/Komite)</option>
-              <option value="Pimpinan" ${row.level==='Pimpinan'?'selected':''}>Pimpinan (Kepala)</option>
-              <option value="Administrasi" ${row.level==='Administrasi'?'selected':''}>Administrasi / TU</option>
+              <option value="Yayasan" ${row.level==='Yayasan'?'selected':''}>Penyelenggara / Yayasan</option>
+              <option value="Komite" ${row.level==='Komite'?'selected':''}>Mitra / Komite Madrasah</option>
+              <option value="Pimpinan" ${row.level==='Pimpinan'?'selected':''}>Pimpinan (Kepala Madrasah)</option>
+              <option value="Administrasi" ${row.level==='Administrasi'?'selected':''}>Administrasi (TU &amp; Bendahara)</option>
               <option value="Koordinator" ${row.level==='Koordinator'?'selected':''}>Koordinator / Waka</option>
-              <option value="Unit" ${row.level==='Unit'?'selected':''}>Unit (Perpus/Lab/UKS/BK)</option>
-              <option value="Guru" ${row.level==='Guru'?'selected':''}>Dewan Guru &amp; Wali Kelas</option>
+              <option value="Unit" ${row.level==='Unit'?'selected':''}>Unit (Perpus/UKS/BK/Ekskul)</option>
+              <option value="WaliKelas" ${row.level==='WaliKelas'?'selected':''}>Wali Kelas (I - VI)</option>
+              <option value="Penunjang" ${row.level==='Penunjang'?'selected':''}>Guru Mapel / Penjaga</option>
+              <option value="Guru" ${row.level==='Guru'?'selected':''}>Dewan Guru Lainnya</option>
             </select>
           </td>
           <td class="p-2 text-center">
@@ -873,46 +943,76 @@
             <tbody>${rows}</tbody>
           </table>${ttdHtml()}</div>`;
       } else if (ACTIVE_TAB === 'pengembangan' && ACTIVE_SUB.pengembangan === 'struktur') {
-        const getBy = lvl => STATE.docs.struktur.filter(s => s.level === lvl);
-        const koord = getBy('Koordinasi');
+        const getBy = lvls => {
+          const arr = Array.isArray(lvls) ? lvls : [lvls];
+          return STATE.docs.struktur.filter(s => arr.includes(s.level));
+        };
+        const yayasan = getBy('Yayasan');
         const pimp = getBy('Pimpinan');
+        const komite = getBy(['Komite', 'Koordinasi']);
         const adm = getBy('Administrasi');
         const waka = getBy('Koordinator');
         const unit = getBy('Unit');
-        const guru = getBy('Guru');
+        const wali = getBy('WaliKelas');
+        const penunjang = getBy(['Penunjang', 'Guru']);
 
         const box = (it, cls = '') => `<div class="org-node ${cls}">
           <div class="jabatan">${esc(it.jabatan)}</div>
           <div>${esc(it.nama || '....................')}</div>
         </div>`;
 
-        const rowPuncak = `
-          <div class="org-row">
-            ${koord[0] ? `${box(koord[0], 'koordinasi')}<div class="h-line-dashed"></div>` : ''}
-            ${pimp.map(p => box(p, 'pimpinan')).join('')}
-            ${koord[1] ? `<div class="h-line-dashed"></div>${box(koord[1], 'koordinasi')}` : ''}
-          </div>`;
+        const branchRow = (items, clsExtra = '') => {
+          if (!items.length) return '';
+          const colCls = clsExtra || (items.length === 2 ? 'cols-2' : items.length === 3 ? 'cols-3' : items.length === 4 ? 'cols-4' : items.length >= 6 ? 'cols-6' : '');
+          return `<div class="v-line"></div><div class="branch-wrap ${colCls}">${items.map(it => `<div class="branch-item">${box(it)}</div>`).join('')}</div>`;
+        };
 
-        const rowAdm = adm.length ? `<div class="v-line"></div><div class="org-row">${adm.map(a => box(a)).join('')}</div>` : '';
-        const rowWaka = waka.length ? `<div class="v-line"></div><div class="branch-wrap">${waka.map(w => `<div class="branch-item">${box(w)}</div>`).join('')}</div>` : '';
-        const rowUnit = unit.length ? `<div class="v-line"></div><div class="branch-wrap">${unit.map(u => `<div class="branch-item">${box(u)}</div>`).join('')}</div>` : '';
-        const rowGuru = guru.length ? `<div class="v-line"></div><div class="org-wide-box"><div class="jabatan">Dewan Guru &amp; Wali Kelas</div><div>${guru.map(g => esc(g.nama || g.jabatan)).join(' • ')}</div></div>` : '';
-        const rowSiswa = `<div class="v-line"></div><div class="org-wide-box" style="background:#f8fafc;border-style:dashed;width:60%;"><div class="jabatan" style="color:#334155;">Peserta Didik / Siswa</div></div>`;
+        const rowYayasan = yayasan.length
+          ? `<div class="org-row">${yayasan.map(y => box(y, 'yayasan')).join('')}</div><div class="v-line"></div>`
+          : '';
+
+        const rowKepalaKomite = `<div class="org-head-wrap">
+          ${pimp.map(p => box(p, 'pimpinan')).join('')}
+          ${komite.length ? `<div class="org-komite-side"><div class="h-line-dashed"></div>${box(komite[0], 'komite')}</div>` : ''}
+        </div>`;
+
+        const rowAdm = branchRow(adm, 'cols-2');
+        const rowWaka = branchRow(waka, 'cols-4');
+        const rowUnit = branchRow(unit, 'cols-3');
+        const rowWali = branchRow(wali, wali.length >= 5 ? 'cols-6' : '');
+        const rowPenunjang = branchRow(penunjang, penunjang.length === 2 ? 'cols-2' : '');
+        const rowSiswa = `<div class="v-line"></div><div class="org-wide-box" style="background:#f8fafc;border-style:dashed;"><div class="jabatan" style="color:#1e293b;">Peserta Didik / Siswa (Kelas I - VI)</div></div>`;
+
+        const labelKelompok = lvl => ({
+          Yayasan: 'Penyelenggara / Pembina',
+          Komite: 'Mitra / Komite',
+          Koordinasi: 'Mitra / Komite',
+          Pimpinan: 'Pimpinan',
+          Administrasi: 'Administrasi',
+          Koordinator: 'Koordinator',
+          Unit: 'Unit Penunjang',
+          WaliKelas: 'Wali Kelas',
+          Penunjang: 'Guru Mapel / Tendik',
+          Guru: 'Guru'
+        }[lvl] || lvl);
 
         content = `<div class="paper-f4">${kopHtml()}
-          <div class="doc-title">BAGAN STRUKTUR ORGANISASI MADRASAH<br>TAHUN ${esc(tahun)}</div>
+          <div class="doc-title">BAGAN STRUKTUR ORGANISASI MADRASAH<br>TAHUN PELAJARAN ${esc(tahun)}/${esc(String(Number(tahun)+1))}</div>
           <div class="org-tree">
-            ${rowPuncak}
+            ${rowYayasan}
+            ${rowKepalaKomite}
             ${rowAdm}
             ${rowWaka}
             ${rowUnit}
-            ${rowGuru}
+            ${rowWali}
+            ${rowPenunjang}
             ${rowSiswa}
           </div>
-          <div style="margin-top:20px;">
-            <table class="doc-table">
-              <thead><tr><th style="width:36px;">No</th><th>Jabatan</th><th>Nama Pejabat</th><th style="width:120px;">Kelompok</th></tr></thead>
-              <tbody>${STATE.docs.struktur.map((r,i)=>`<tr><td style="text-align:center;">${i+1}</td><td>${esc(r.jabatan)}</td><td>${esc(r.nama || '-')}</td><td style="text-align:center;">${esc(r.level)}</td></tr>`).join('')}</tbody>
+          <div style="margin-top:16px;">
+            <div style="text-align:center;font-weight:bold;font-size:9.5pt;margin-bottom:4px;text-transform:uppercase;">Daftar Personil Struktur Organisasi</div>
+            <table class="doc-table" style="font-size:8.5pt;">
+              <thead><tr><th style="width:30px;">No</th><th>Jabatan</th><th>Nama Pejabat</th><th style="width:135px;">Kelompok</th></tr></thead>
+              <tbody>${STATE.docs.struktur.map((r,i)=>`<tr><td style="text-align:center;">${i+1}</td><td>${esc(r.jabatan)}</td><td>${esc(r.nama || '-')}</td><td style="text-align:center;">${esc(labelKelompok(r.level))}</td></tr>`).join('')}</tbody>
             </table>
           </div>
           ${ttdHtml()}</div>`;

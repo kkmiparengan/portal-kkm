@@ -414,6 +414,34 @@
       margin: 2px 0 5px;
     }
 
+    /* RKM Studio Style (adopsi proker_kamad.html) */
+    .paper-f4.cover-sheet-rkm {
+      display: flex;
+      align-items: stretch;
+      justify-content: center;
+      padding: 16mm 18mm 16mm 24mm;
+    }
+    .rkm-cover-frame {
+      width: 100%;
+      min-height: 263mm;
+      border: 4px double #065f46;
+      padding: 18mm 14mm;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      box-sizing: border-box;
+    }
+    .rkm-cover-top h3 { font-size: 13pt; margin: 0 0 8px; font-weight: bold; text-transform: uppercase; letter-spacing: 0.4px; }
+    .rkm-cover-top hr { border: none; border-top: 2px solid #065f46; width: 70%; margin: 10px auto 22px; }
+    .rkm-cover-top h1 { font-size: 23pt; margin: 0 0 10px; line-height: 1.3; font-weight: bold; }
+    .rkm-cover-top h2 { font-size: 14pt; margin: 6px 0 0; font-weight: bold; }
+    .rkm-cover-logo img { width: 155px; height: 155px; object-fit: contain; display: block; margin: 0 auto; }
+    .rkm-cover-bottom h2 { font-size: 16pt; margin: 0 0 6px; font-weight: bold; }
+    .rkm-cover-bottom p { font-size: 10.5pt; margin: 2px 0; text-align: center !important; }
+    .rkm-ttd-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; margin-top: 24px; text-align: center; font-size: 10.5pt; }
+
     * {
       -webkit-print-color-adjust: exact !important;
       print-color-adjust: exact !important;
@@ -661,32 +689,153 @@
         </div>
       </div>
 
-      <!-- Sub-tab: RKM -->
-      <div id="sub-pengembangan-rkm" class="sub-panel-pengembangan hidden bg-white rounded-xl p-5 shadow-sm border border-slate-200 space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-2">
+      <!-- Sub-tab: RKM (Gaya Studio proker_kamad.html: Split Layout + Live Prompt) -->
+      <div id="sub-pengembangan-rkm" class="sub-panel-pengembangan hidden space-y-4">
+        <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200 flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 class="text-base font-bold text-slate-800">Rencana Kerja Madrasah (RKM)</h2>
-            <p class="text-xs text-slate-500">Susun program kerja, sasaran, sumber dana, dan penanggung jawab.</p>
+            <h2 class="text-base font-bold text-slate-800">RKM / RKJM — Studio Live Prompt &amp; JSON Builder</h2>
+            <p class="text-xs text-slate-500">Alur bergaya <b>proker_kamad.html</b>: Edit data &amp; centang program di kiri &rarr; <b>Live Prompt</b> otomatis terupdate di kanan &rarr; Copy ke Gemini &rarr; Paste JSON.</p>
           </div>
-          <div class="flex gap-2">
-            <button type="button" onclick="tambahBarisRkm()" class="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold">+ Tambah Program</button>
-            <button type="button" onclick="simpanDokumen('rkm')" class="px-4 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">Simpan RKM</button>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="rkmSwitchView('builder')" id="btnRkmViewBuilder" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-700 text-white">1. Data, Program &amp; Live Prompt</button>
+            <button type="button" onclick="rkmSwitchView('json')" id="btnRkmViewJson" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-slate-600 border border-slate-300 hover:bg-slate-50">2. Paste JSON Gemini</button>
+            <button type="button" onclick="rkmSwitchView('history')" id="btnRkmViewHistory" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-slate-600 border border-slate-300 hover:bg-slate-50">3. Riwayat Simpan</button>
+            <button type="button" onclick="simpanDokumen('rkm')" class="px-4 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold shadow-sm">&#128190; Simpan RKM</button>
           </div>
         </div>
-        <div class="overflow-x-auto">
-          <table class="w-full text-xs text-left border-collapse">
-            <thead>
-              <tr class="bg-slate-100 text-slate-600">
-                <th class="p-2 border-b w-36">Bidang</th>
-                <th class="p-2 border-b">Program / Kegiatan</th>
-                <th class="p-2 border-b w-40">Sasaran / Target</th>
-                <th class="p-2 border-b w-28">Sumber Dana</th>
-                <th class="p-2 border-b w-28">PJ</th>
-                <th class="p-2 border-b w-14 text-center">Hapus</th>
-              </tr>
-            </thead>
-            <tbody id="bodyRkm" class="divide-y divide-slate-100"></tbody>
-          </table>
+
+        <!-- VIEW 1: SPLIT LAYOUT (EDITOR KIRI + LIVE PROMPT KANAN) -->
+        <div id="rkmViewBuilder" class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+          <div class="lg:col-span-7 space-y-4">
+            <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200 space-y-3">
+              <div class="flex items-center justify-between">
+                <h3 class="text-sm font-bold text-emerald-800">Metadata Dokumen RKM / RKJM</h3>
+                <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold">Auto-sync Prompt</span>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+                <div>
+                  <label class="font-semibold text-slate-600">Periode RKM (4 Tahun)</label>
+                  <input id="rkmPeriode" type="text" value="2026–2030" oninput="updateRkmMeta('periode', this.value)" class="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-1.5" />
+                </div>
+                <div>
+                  <label class="font-semibold text-slate-600">Tahun Pelajaran Berjalan</label>
+                  <input id="rkmTp" type="text" value="2026/2027" oninput="updateRkmMeta('tp', this.value)" class="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-1.5" />
+                </div>
+                <div>
+                  <label class="font-semibold text-slate-600">Tanggal Pengesahan</label>
+                  <input id="rkmTglSah" type="text" value="13 Juli 2026" oninput="updateRkmMeta('tglSah', this.value)" class="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-1.5" />
+                </div>
+                <div>
+                  <label class="font-semibold text-slate-600">Nomor SK / Dokumen</label>
+                  <input id="rkmNoSk" type="text" value="015/RKM/MIS-SB/VII/2026" oninput="updateRkmMeta('noSk', this.value)" class="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-1.5" />
+                </div>
+                <div>
+                  <label class="font-semibold text-slate-600">Ketua Komite Madrasah</label>
+                  <input id="rkmKomite" type="text" value="" placeholder="Otomatis dari profil" oninput="updateRkmMeta('komite', this.value)" class="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-1.5" />
+                </div>
+                <div>
+                  <label class="font-semibold text-slate-600">Pengawas Madrasah</label>
+                  <input id="rkmPengawas" type="text" value="" placeholder="Nama &amp; gelar pengawas" oninput="updateRkmMeta('pengawas', this.value)" class="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-1.5" />
+                </div>
+              </div>
+              <div class="text-xs">
+                <label class="font-semibold text-slate-600">Fokus / Catatan Tambahan Madrasah (Opsional)</label>
+                <input id="rkmFokus" type="text" placeholder="Contoh: Penguatan literasi, digitalisasi RDM, rehab ruang kelas 3 &amp; 4..." oninput="updateRkmMeta('fokus', this.value)" class="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-1.5" />
+              </div>
+            </div>
+
+            <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h3 class="text-sm font-bold text-slate-800">Daftar Program Kerja RKM (Checklist Prioritas)</h3>
+                  <p class="text-[11px] text-slate-500">Hanya program yang <b>dicentang</b> yang masuk ke Live Prompt Gemini &amp; Pratinjau Cetak.</p>
+                </div>
+                <div class="flex flex-wrap gap-1.5">
+                  <button type="button" onclick="toggleAllRkm(true)" class="px-2.5 py-1 rounded border border-emerald-600 text-emerald-700 text-[11px] font-semibold hover:bg-emerald-50">&#10004; Semua</button>
+                  <button type="button" onclick="toggleAllRkm(false)" class="px-2.5 py-1 rounded border border-slate-300 text-slate-600 text-[11px] font-semibold hover:bg-slate-50">&#9744; Kosongkan</button>
+                  <button type="button" onclick="tambahBarisRkm()" class="px-2.5 py-1 rounded bg-sky-600 hover:bg-sky-700 text-white text-[11px] font-semibold">+ Tambah Program</button>
+                </div>
+              </div>
+              <div class="overflow-x-auto">
+                <table class="w-full text-xs text-left border-collapse">
+                  <thead>
+                    <tr class="bg-slate-100 text-slate-600">
+                      <th class="p-2 border-b w-8 text-center">&#10004;</th>
+                      <th class="p-2 border-b w-28">Bidang</th>
+                      <th class="p-2 border-b">Program / Kegiatan</th>
+                      <th class="p-2 border-b w-28">Sasaran</th>
+                      <th class="p-2 border-b w-20">Dana</th>
+                      <th class="p-2 border-b w-24">PJ</th>
+                      <th class="p-2 border-b w-10 text-center">x</th>
+                    </tr>
+                  </thead>
+                  <tbody id="bodyRkm" class="divide-y divide-slate-100"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-5 bg-white rounded-xl p-4 shadow-sm border border-indigo-200 space-y-2.5 lg:sticky lg:top-24">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5">
+                <span class="px-2 py-0.5 rounded bg-indigo-600 text-white text-[10px] font-bold uppercase">Live Prompt</span>
+                <span class="text-xs font-bold text-indigo-950">Prompt Gemini RKM</span>
+              </div>
+              <div class="flex flex-wrap gap-1.5">
+                <button type="button" onclick="copyRkmPrompt()" class="px-3 py-1 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-[11px] font-bold shadow-sm">&#128203; Copy Prompt</button>
+                <a href="https://gemini.google.com/app" target="_blank" rel="noopener noreferrer" class="px-3 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-bold shadow-sm">&#10024; Buka Gemini &nearr;</a>
+              </div>
+            </div>
+            <p class="text-[11px] text-slate-500">Otomatis berubah mengikuti metadata &amp; checklist program di sebelah kiri.</p>
+            <textarea id="rkmLivePrompt" rows="20" readonly class="w-full rounded-lg border border-indigo-200 bg-slate-50 p-2.5 text-[11px] font-mono leading-relaxed focus:outline-none"></textarea>
+            <div class="flex items-center justify-between text-[11px] text-slate-500">
+              <span id="rkmPromptMeta">Otomatis diperbarui</span>
+              <button type="button" onclick="buildRkmPrompt()" class="px-2 py-0.5 rounded border border-slate-300 hover:bg-slate-100 text-[10px] font-semibold">&#128260; Refresh</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- VIEW 2: PASTE JSON GEMINI -->
+        <div id="rkmViewJson" class="hidden bg-white rounded-xl p-5 shadow-sm border border-indigo-200 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-sm font-bold text-indigo-950">Tempel JSON Hasil Gemini untuk RKM / RKJM</h3>
+              <p class="text-xs text-slate-500">Tanda <code>```json</code> otomatis dibersihkan. Setelah diterapkan, pratinjau cetak A4 di bawah langsung berubah menjadi paket lengkap RKM.</p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <a href="https://gemini.google.com/app" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-white border border-indigo-300 text-indigo-700 text-xs font-bold hover:bg-indigo-50">&#10024; Buka Gemini &nearr;</a>
+              <button type="button" onclick="applyRkmJson()" class="px-4 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm">&#10024; Terapkan &amp; Tata Template A4</button>
+              <button type="button" onclick="el('rkmJsonInput').value='';parseRkmJson('');" class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold">Bersihkan</button>
+            </div>
+          </div>
+          <textarea id="rkmJsonInput" rows="16" placeholder='Tempel JSON hasil Gemini di sini...' class="w-full rounded-lg border border-indigo-300 bg-slate-50 p-3 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-indigo-400"></textarea>
+          <div id="rkmJsonStatus" class="text-xs font-semibold text-slate-500">Status JSON: Belum ada JSON yang diterapkan (sedang memakai tampilan tabel program).</div>
+        </div>
+
+        <!-- VIEW 3: RIWAYAT SIMPAN LOKAL -->
+        <div id="rkmViewHistory" class="hidden bg-white rounded-xl p-5 shadow-sm border border-slate-200 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-sm font-bold text-slate-800">Riwayat Simpan Dokumen RKM (Browser Ini)</h3>
+              <p class="text-xs text-slate-500">Setiap kali klik <b>Simpan RKM</b>, versi terbaru otomatis dicatat di sini supaya mudah dibuka lagi kapan saja.</p>
+            </div>
+            <button type="button" onclick="clearRkmHistory()" class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold">Kosongkan Riwayat</button>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-100 text-slate-600">
+                  <th class="p-2 border-b w-10 text-center">No</th>
+                  <th class="p-2 border-b w-40">Tanggal &amp; Jam</th>
+                  <th class="p-2 border-b w-28">Periode / TP</th>
+                  <th class="p-2 border-b">Keterangan</th>
+                  <th class="p-2 border-b w-24 text-center">Program</th>
+                  <th class="p-2 border-b w-36 text-center">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="bodyRkmHistory" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
         </div>
       </div>
 
@@ -876,9 +1025,26 @@
     ];
 
     const DEFAULT_RKM = [
-      { bidang: 'Kurikulum', program: 'Penyusunan KOSP & Perangkat Ajar', sasaran: 'Seluruh Guru', dana: 'BOS', pj: 'Waka Kurikulum' },
-      { bidang: 'Kesiswaan', program: 'Penguatan Literasi & Ekstrakurikuler', sasaran: 'Peserta Didik', dana: 'BOS', pj: 'Waka Kesiswaan' }
+      { aktif: true, bidang: 'Kurikulum', program: 'Penyusunan & Reviu KOSP / Kurikulum Merdeka', sasaran: 'Seluruh Guru', dana: 'BOS', pj: 'Waka Kurikulum' },
+      { aktif: true, bidang: 'Kurikulum', program: 'Penguatan Literasi, Numerasi & Pojok Baca', sasaran: 'Peserta Didik', dana: 'BOS', pj: 'Waka Kurikulum' },
+      { aktif: true, bidang: 'Kesiswaan', program: 'Pelaksanaan PPDB, MATSAMA & Ekstrakurikuler', sasaran: 'Peserta Didik', dana: 'BOS', pj: 'Waka Kesiswaan' },
+      { aktif: true, bidang: 'PTK', program: 'IHT / KKG & Supervisi Akademik Berkala', sasaran: 'Dewan Guru', dana: 'BOS', pj: 'Kepala Madrasah' },
+      { aktif: true, bidang: 'Sarpras', program: 'Pemeliharaan Ruang Kelas, Mushola & Sanitasi', sasaran: 'Fasilitas', dana: 'BOS', pj: 'Waka Sarpras' },
+      { aktif: true, bidang: 'Pembiayaan', program: 'Penyusunan e-RKAM & Transparansi LPJ BOS', sasaran: 'Manajemen', dana: 'BOS', pj: 'Bendahara' },
+      { aktif: true, bidang: 'Humas', program: 'Rapat Pleno Komite & Kemitraan Wali Murid', sasaran: 'Komite/Wali', dana: 'Komite', pj: 'Waka Humas' }
     ];
+
+    const RKM_HISTORY_KEY = 'PKKM_RKM_HISTORY_V1';
+    const RKM_META = {
+      periode: '2026–2030',
+      tp: '2026/2027',
+      tglSah: '13 Juli 2026',
+      noSk: '015/RKM/MIS-SB/VII/2026',
+      komite: '',
+      pengawas: '',
+      fokus: '',
+      aiJson: null
+    };
 
     const STATE = {
       profil: {},
@@ -1120,6 +1286,23 @@ ATURAN OUTPUT (WAJIB):
               }
             }
             if (Array.isArray(res.docs.rkm) && res.docs.rkm.length) STATE.docs.rkm = res.docs.rkm;
+            if (res.docs.rkmMeta && typeof res.docs.rkmMeta === 'object') {
+              Object.assign(RKM_META, res.docs.rkmMeta);
+              if (el('rkmPeriode') && RKM_META.periode) el('rkmPeriode').value = RKM_META.periode;
+              if (el('rkmTp') && RKM_META.tp) el('rkmTp').value = RKM_META.tp;
+              if (el('rkmTglSah') && RKM_META.tglSah) el('rkmTglSah').value = RKM_META.tglSah;
+              if (el('rkmNoSk') && RKM_META.noSk) el('rkmNoSk').value = RKM_META.noSk;
+              if (el('rkmKomite') && RKM_META.komite) el('rkmKomite').value = RKM_META.komite;
+              if (el('rkmPengawas') && RKM_META.pengawas) el('rkmPengawas').value = RKM_META.pengawas;
+              if (el('rkmFokus') && RKM_META.fokus) el('rkmFokus').value = RKM_META.fokus;
+              if (RKM_META.aiJson && el('rkmJsonInput')) {
+                el('rkmJsonInput').value = JSON.stringify(RKM_META.aiJson, null, 2);
+                if (el('rkmJsonStatus')) {
+                  el('rkmJsonStatus').textContent = 'Status JSON: ✅ Valid! (Dimuat dari Google Sheet)';
+                  el('rkmJsonStatus').className = 'text-xs font-bold text-emerald-700';
+                }
+              }
+            }
             ['kosp','mou','proker','sarpras','keuangan','gtk','kwu','supervisi','tindaklanjut'].forEach(k => {
               if (typeof res.docs[k] === 'string') STATE.docs[k] = res.docs[k];
             });
@@ -1287,25 +1470,241 @@ ATURAN OUTPUT (WAJIB):
       renderDoc();
     }
 
+    function rkmSwitchView(view) {
+      ['builder', 'json', 'history'].forEach(v => {
+        const panel = el('rkmView' + v.charAt(0).toUpperCase() + v.slice(1));
+        const btn = el('btnRkmView' + v.charAt(0).toUpperCase() + v.slice(1));
+        if (panel) panel.classList.toggle('hidden', v !== view);
+        if (btn) {
+          btn.className = v === view
+            ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-700 text-white'
+            : 'px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-slate-600 border border-slate-300 hover:bg-slate-50';
+        }
+      });
+      if (view === 'history') renderRkmHistory();
+    }
+
+    function updateRkmMeta(key, valStr) {
+      RKM_META[key] = valStr;
+      buildRkmPrompt();
+      renderDoc();
+    }
+
     function renderRkmTable() {
-      el('bodyRkm').innerHTML = STATE.docs.rkm.map((row, i) => `
-        <tr>
-          <td class="p-2"><input type="text" value="${esc(row.bidang)}" oninput="STATE.docs.rkm[${i}].bidang=this.value;renderDoc();" class="w-full rounded border border-slate-300 px-2 py-1 text-xs font-semibold" /></td>
-          <td class="p-2"><input type="text" value="${esc(row.program)}" oninput="STATE.docs.rkm[${i}].program=this.value;renderDoc();" class="w-full rounded border border-slate-300 px-2 py-1 text-xs" /></td>
-          <td class="p-2"><input type="text" value="${esc(row.sasaran)}" oninput="STATE.docs.rkm[${i}].sasaran=this.value;renderDoc();" class="w-full rounded border border-slate-300 px-2 py-1 text-xs" /></td>
-          <td class="p-2"><input type="text" value="${esc(row.dana)}" oninput="STATE.docs.rkm[${i}].dana=this.value;renderDoc();" class="w-full rounded border border-slate-300 px-2 py-1 text-xs" /></td>
-          <td class="p-2"><input type="text" value="${esc(row.pj)}" oninput="STATE.docs.rkm[${i}].pj=this.value;renderDoc();" class="w-full rounded border border-slate-300 px-2 py-1 text-xs" /></td>
-          <td class="p-2 text-center">
-            <button type="button" onclick="STATE.docs.rkm.splice(${i},1);renderRkmTable();renderDoc();" class="text-rose-600 hover:text-rose-800 font-bold text-xs">Hapus</button>
+      const tb = el('bodyRkm');
+      if (!tb) return;
+      tb.innerHTML = STATE.docs.rkm.map((row, i) => {
+        const isAktif = row.aktif !== false;
+        return `<tr>
+          <td class="p-1.5 text-center"><input type="checkbox" ${isAktif ? 'checked' : ''} onchange="STATE.docs.rkm[${i}].aktif=this.checked;buildRkmPrompt();renderDoc();" class="accent-emerald-600 w-3.5 h-3.5" /></td>
+          <td class="p-1.5"><input type="text" value="${esc(row.bidang)}" oninput="STATE.docs.rkm[${i}].bidang=this.value;buildRkmPrompt();renderDoc();" class="w-full rounded border border-slate-300 px-1.5 py-1 text-[11px] font-semibold" /></td>
+          <td class="p-1.5"><input type="text" value="${esc(row.program)}" oninput="STATE.docs.rkm[${i}].program=this.value;buildRkmPrompt();renderDoc();" class="w-full rounded border border-slate-300 px-1.5 py-1 text-[11px]" /></td>
+          <td class="p-1.5"><input type="text" value="${esc(row.sasaran)}" oninput="STATE.docs.rkm[${i}].sasaran=this.value;buildRkmPrompt();renderDoc();" class="w-full rounded border border-slate-300 px-1.5 py-1 text-[11px]" /></td>
+          <td class="p-1.5"><input type="text" value="${esc(row.dana)}" oninput="STATE.docs.rkm[${i}].dana=this.value;buildRkmPrompt();renderDoc();" class="w-full rounded border border-slate-300 px-1.5 py-1 text-[11px]" /></td>
+          <td class="p-1.5"><input type="text" value="${esc(row.pj)}" oninput="STATE.docs.rkm[${i}].pj=this.value;buildRkmPrompt();renderDoc();" class="w-full rounded border border-slate-300 px-1.5 py-1 text-[11px]" /></td>
+          <td class="p-1.5 text-center">
+            <button type="button" onclick="STATE.docs.rkm.splice(${i},1);renderRkmTable();buildRkmPrompt();renderDoc();" class="text-rose-600 hover:text-rose-800 font-bold text-xs">&times;</button>
           </td>
-        </tr>
-      `).join('');
+        </tr>`;
+      }).join('');
+      buildRkmPrompt();
+    }
+
+    function toggleAllRkm(state) {
+      STATE.docs.rkm.forEach(r => { r.aktif = state; });
+      renderRkmTable();
+      renderDoc();
     }
 
     function tambahBarisRkm() {
-      STATE.docs.rkm.push({ bidang: 'Umum', program: '', sasaran: '', dana: 'BOS', pj: '' });
+      STATE.docs.rkm.push({ aktif: true, bidang: 'Umum', program: '', sasaran: '', dana: 'BOS', pj: '' });
       renderRkmTable();
       renderDoc();
+    }
+
+    function buildRkmPrompt() {
+      const ta = el('rkmLivePrompt');
+      if (!ta) return;
+      const p = STATE.profil || {};
+      const madrasah = p.namaMadrasah || getNamaLembaga() || 'MIS Sunan Bonang';
+      const yayasan = p.yayasan || 'Yayasan Pendidikan Islam';
+      const aktifList = STATE.docs.rkm.filter(r => r.aktif !== false && String(r.program || '').trim());
+      const progText = aktifList.length
+        ? aktifList.map((r, i) => `  ${i+1}. [${r.bidang}] ${r.program} | Sasaran: ${r.sasaran || '-'} | Dana: ${r.dana || '-'} | PJ: ${r.pj || '-'}`).join('
+')
+        : '  (susun program prioritas standar MI Kemenag RI)';
+
+      const prompt = `Anda adalah konsultan manajemen pendidikan & PKKM madrasah (Kementerian Agama RI).
+Buatkan dokumen resmi **Rencana Kerja Madrasah (RKM / RKJM)** Periode ${RKM_META.periode} (Tahun Pelajaran ${RKM_META.tp}) untuk ${madrasah} (${yayasan}).
+
+DATA MADRASAH:
+- Nama Madrasah: ${madrasah} (NSM: ${p.nsm || '-'}, NPSN: ${p.npsn || '-'})
+- Kepala Madrasah: ${p.kepalaMadrasah || '-'}
+- Nomor Dokumen / SK: ${RKM_META.noSk}
+- Tanggal Pengesahan: ${RKM_META.tglSah}
+- Visi: ${p.visi || '(rumuskan visi madrasah yang islami & berprestasi)'}
+- Fokus Tambahan: ${RKM_META.fokus || '-'}
+
+PROGRAM KERJA PRIORITAS YANG DICENTANG:
+${progText}
+
+ATURAN OUTPUT (WAJIB):
+1. Keluarkan HANYA objek **JSON murni** yang valid (tanpa kalimat pengantar/penutup di luar JSON).
+2. Gunakan istilah & regulasi pendidikan madrasah terbaru Kemenag RI (KMA kurikulum terbaru, PP SNP terbaru, PMA penyelenggaraan madrasah, EDM, e-RKAM, RDM).
+3. Ikuti persis skema JSON berikut:
+
+{
+  "kata_pengantar": ["paragraf 1", "paragraf 2", "paragraf 3"],
+  "bab1": {
+    "latar_belakang": ["paragraf 1...", "paragraf 2..."],
+    "tujuan": ["poin 1...", "poin 2...", "poin 3..."],
+    "landasan_hukum": ["UU No. 20 Tahun 2003...", "PP SNP terbaru...", "PMA/KMA terbaru..."]
+  },
+  "bab2": {
+    "visi": "${p.visi || '...'}",
+    "misi": ["misi 1...", "misi 2...", "misi 3..."],
+    "tujuan_madrasah": ["tujuan 1...", "tujuan 2...", "tujuan 3..."]
+  },
+  "bab3_ringkasan": "Ringkasan strategi pelaksanaan program kerja 4 tahunan dan penyelarasan dengan e-RKAM.",
+  "bab4_penutup": ["paragraf simpulan...", "paragraf harapan/tindak lanjut..."]
+}`;
+
+      ta.value = prompt;
+      if (el('rkmPromptMeta')) {
+        el('rkmPromptMeta').textContent = `Live: ${aktifList.length} program aktif • ${new Date().toLocaleTimeString('id-ID')}`;
+      }
+    }
+
+    function copyRkmPrompt() {
+      const ta = el('rkmLivePrompt');
+      if (!ta) return;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(ta.value)
+          .then(() => showToast('Live Prompt RKM berhasil dicopy! Klik "Buka Gemini" lalu paste output JSON di tab 2.'))
+          .catch(() => { ta.select(); document.execCommand('copy'); showToast('Live Prompt RKM berhasil dicopy!'); });
+      } else {
+        ta.select(); document.execCommand('copy'); showToast('Live Prompt RKM berhasil dicopy!');
+      }
+    }
+
+    function parseRkmJson(rawText) {
+      const statusEl = el('rkmJsonStatus');
+      const txt = String(rawText || '').trim();
+      if (!txt) {
+        RKM_META.aiJson = null;
+        if (statusEl) {
+          statusEl.textContent = 'Status JSON: Belum ada JSON yang diterapkan (sedang memakai tampilan tabel program).';
+          statusEl.className = 'text-xs font-semibold text-slate-500';
+        }
+        renderDoc();
+        return true;
+      }
+      let cleaned = txt.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
+      const first = cleaned.indexOf('{');
+      const last = cleaned.lastIndexOf('}');
+      if (first >= 0 && last > first) cleaned = cleaned.slice(first, last + 1);
+      try {
+        const parsed = JSON.parse(cleaned);
+        if (!parsed || typeof parsed !== 'object') throw new Error('Format harus berupa objek JSON.');
+        RKM_META.aiJson = parsed;
+        if (statusEl) {
+          statusEl.textContent = 'Status JSON: ✅ Valid! Paket cetak RKM A4 (Cover, Pengesahan, Kata Pengantar, BAB I–IV) sudah otomatis terupdate.';
+          statusEl.className = 'text-xs font-bold text-emerald-700';
+        }
+        renderDoc();
+        return true;
+      } catch (err) {
+        RKM_META.aiJson = null;
+        if (statusEl) {
+          statusEl.textContent = 'Status JSON: ⚠️ JSON belum valid (' + err.message + ').';
+          statusEl.className = 'text-xs font-bold text-rose-600';
+        }
+        return false;
+      }
+    }
+
+    function applyRkmJson() {
+      const ok = parseRkmJson(el('rkmJsonInput') ? el('rkmJsonInput').value : '');
+      if (ok && RKM_META.aiJson) {
+        showToast('JSON RKM berhasil diterapkan ke pratinjau cetak A4 di bawah!');
+      } else if (!ok) {
+        showToast('Format JSON RKM belum valid. Cek kembali hasil copy dari Gemini.', true);
+      }
+    }
+
+    function getRkmHistory() {
+      try {
+        const raw = localStorage.getItem(RKM_HISTORY_KEY);
+        const arr = raw ? JSON.parse(raw) : [];
+        return Array.isArray(arr) ? arr : [];
+      } catch (e) { return []; }
+    }
+
+    function saveRkmHistorySnapshot(label) {
+      const list = getRkmHistory();
+      const aktifCount = STATE.docs.rkm.filter(r => r.aktif !== false && String(r.program || '').trim()).length;
+      const now = new Date();
+      list.unshift({
+        id: 'rkm_' + Date.now(),
+        displayTime: now.toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' }),
+        periode: RKM_META.periode,
+        tp: RKM_META.tp,
+        ket: label || (RKM_META.aiJson ? 'Paket Lengkap RKM (dengan JSON AI)' : 'Daftar Program RKM'),
+        aktifCount,
+        meta: JSON.parse(JSON.stringify(RKM_META)),
+        rkm: JSON.parse(JSON.stringify(STATE.docs.rkm))
+      });
+      if (list.length > 20) list.length = 20;
+      try { localStorage.setItem(RKM_HISTORY_KEY, JSON.stringify(list)); } catch (e) {}
+      renderRkmHistory();
+    }
+
+    function renderRkmHistory() {
+      const tb = el('bodyRkmHistory');
+      if (!tb) return;
+      const list = getRkmHistory();
+      if (!list.length) {
+        tb.innerHTML = '<tr><td colspan="6" class="p-6 text-center text-slate-500">Belum ada riwayat simpan RKM. Klik <b>Simpan RKM</b> untuk mencatat versi saat ini.</td></tr>';
+        return;
+      }
+      tb.innerHTML = list.map((it, i) => `<tr>
+        <td class="p-2 text-center">${i+1}</td>
+        <td class="p-2">${esc(it.displayTime)}</td>
+        <td class="p-2 font-semibold">${esc(it.periode)} (${esc(it.tp)})</td>
+        <td class="p-2">${esc(it.ket)}</td>
+        <td class="p-2 text-center">${esc(it.aktifCount)} item</td>
+        <td class="p-2 text-center">
+          <button type="button" onclick="loadRkmHistory('${esc(it.id)}')" class="px-2.5 py-1 rounded bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold">Buka</button>
+        </td>
+      </tr>`).join('');
+    }
+
+    function loadRkmHistory(id) {
+      const it = getRkmHistory().find(x => x.id === id);
+      if (!it) return;
+      if (it.meta) {
+        Object.assign(RKM_META, it.meta);
+        if (el('rkmPeriode')) el('rkmPeriode').value = RKM_META.periode || '';
+        if (el('rkmTp')) el('rkmTp').value = RKM_META.tp || '';
+        if (el('rkmTglSah')) el('rkmTglSah').value = RKM_META.tglSah || '';
+        if (el('rkmNoSk')) el('rkmNoSk').value = RKM_META.noSk || '';
+        if (el('rkmKomite')) el('rkmKomite').value = RKM_META.komite || '';
+        if (el('rkmPengawas')) el('rkmPengawas').value = RKM_META.pengawas || '';
+        if (el('rkmFokus')) el('rkmFokus').value = RKM_META.fokus || '';
+        if (el('rkmJsonInput')) el('rkmJsonInput').value = RKM_META.aiJson ? JSON.stringify(RKM_META.aiJson, null, 2) : '';
+      }
+      if (Array.isArray(it.rkm)) STATE.docs.rkm = JSON.parse(JSON.stringify(it.rkm));
+      renderRkmTable();
+      renderDoc();
+      rkmSwitchView('builder');
+      showToast('Riwayat RKM berhasil dimuat.');
+    }
+
+    function clearRkmHistory() {
+      if (!confirm('Kosongkan semua riwayat simpan RKM di browser ini?')) return;
+      try { localStorage.removeItem(RKM_HISTORY_KEY); } catch (e) {}
+      renderRkmHistory();
+      showToast('Riwayat lokal RKM dikosongkan.');
     }
 
     function setSavingState(isSaving, labelText) {
@@ -1353,6 +1752,10 @@ ATURAN OUTPUT (WAJIB):
               aiJson: SO_META.aiJson
             };
             return callBackend('savePkkmDokumen', [tahun, 'soMeta', metaPayload]).then(() => res);
+          }
+          if (docKey === 'rkm') {
+            saveRkmHistorySnapshot();
+            return callBackend('savePkkmDokumen', [tahun, 'rkmMeta', RKM_META]).then(() => res);
           }
           return res;
         })
@@ -1740,7 +2143,13 @@ ATURAN OUTPUT (WAJIB):
           content = hal1Undangan + hal2Hadir + hal3Notulen + hal4Sk + hal4bLampiran + baganWithBreak + hal7Foto;
         }
       } else if (ACTIVE_TAB === 'pengembangan' && ACTIVE_SUB.pengembangan === 'rkm') {
-        const rows = STATE.docs.rkm.map((r, i) => `<tr>
+        const p = STATE.profil || {};
+        const jRkm = RKM_META.aiJson || {};
+        const madrasah = p.namaMadrasah || getNamaLembaga() || 'MADRASAH';
+        const yayasan = p.yayasan || 'YAYASAN PENDIDIKAN ISLAM';
+        const kota = p.kota || '...............';
+        const aktifRkm = STATE.docs.rkm.filter(r => r.aktif !== false);
+        const rows = aktifRkm.map((r, i) => `<tr>
           <td style="text-align:center;">${i+1}</td>
           <td>${esc(r.bidang)}</td>
           <td>${esc(r.program)}</td>
@@ -1748,12 +2157,76 @@ ATURAN OUTPUT (WAJIB):
           <td style="text-align:center;">${esc(r.dana)}</td>
           <td>${esc(r.pj)}</td>
         </tr>`).join('');
-        content = `<div class="paper-f4">${kopHtml()}
-          <div class="doc-title">RENCANA KERJA MADRASAH (RKM)<br>TAHUN ${esc(tahun)}</div>
+
+        const coverRkm = `<div class="paper-f4 cover-sheet-rkm">
+          <div class="rkm-cover-frame">
+            <div class="rkm-cover-top">
+              <h3>${esc(yayasan)}</h3>
+              <hr />
+              <h1>RENCANA KERJA MADRASAH<br/>(RKM / RKJM)</h1>
+              <h2>PERIODE ${esc(RKM_META.periode)} &bull; TP ${esc(RKM_META.tp)}</h2>
+            </div>
+            <div class="rkm-cover-logo">${p.logoUrl ? `<img src="${esc(p.logoUrl)}" alt="Logo" />` : ''}</div>
+            <div class="rkm-cover-bottom">
+              <h2>${esc(madrasah)}</h2>
+              <p>NSM: ${esc(p.nsm || '-')} &nbsp;|&nbsp; NPSN: ${esc(p.npsn || '-')}</p>
+              <p>${esc(p.alamat || '-')}</p>
+            </div>
+          </div>
+        </div>`;
+
+        const sahRkm = `<div class="paper-f4 page-break-before">${kopHtml()}
+          <div class="doc-title">LEMBAR PENGESAHAN<br>RENCANA KERJA MADRASAH (RKM / RKJM)<br>PERIODE ${esc(RKM_META.periode)}</div>
+          <p style="text-align:justify;text-indent:28px;">Dokumen Rencana Kerja Madrasah (RKM / RKJM) <b>${esc(madrasah)}</b> Nomor <b>${esc(RKM_META.noSk)}</b> Periode <b>${esc(RKM_META.periode)}</b> (Tahun Pelajaran ${esc(RKM_META.tp)}) telah dibahas bersama Dewan Guru, Komite Madrasah, serta Pengurus Yayasan, dan disahkan untuk menjadi pedoman pelaksanaan program madrasah.</p>
+          <p style="text-align:right;margin-top:24px;">${esc(kota)}, ${esc(RKM_META.tglSah)}</p>
+          <div class="rkm-ttd-grid">
+            <div>Ketua Komite Madrasah<div class="ttd-space"></div><b><u>${esc(RKM_META.komite || p.ketuaKomite || '........................')}</u></b></div>
+            <div>Kepala Madrasah<div class="ttd-space"></div><b><u>${esc(p.kepalaMadrasah || '........................')}</u></b><br>${p.nipKepala ? 'NIP. ' + esc(p.nipKepala) : 'NIP. -'}</div>
+          </div>
+          <div style="text-align:center;margin-top:34px;font-size:10.5pt;">
+            Mengetahui / Mengesahkan,<br>Pengawas Madrasah<div class="ttd-space"></div>
+            <b><u>${esc(RKM_META.pengawas || '........................')}</u></b>
+          </div>
+        </div>`;
+
+        const narasiRkm = jRkm.bab1 ? `<div class="paper-f4 page-break-before">${kopHtml()}
+          <div class="doc-title">KATA PENGANTAR &amp; PENDAHULUAN</div>
+          <div class="doc-body-pro compact">
+            <h4 class="pro-sec">Kata Pengantar</h4>
+            ${(jRkm.kata_pengantar || []).map(x => `<p style="text-indent:22px;">${esc(x)}</p>`).join('')}
+            <h4 class="pro-sec">BAB I — Latar Belakang</h4>
+            ${(jRkm.bab1.latar_belakang || []).map(x => `<p style="text-indent:22px;">${esc(x)}</p>`).join('')}
+            <h4 class="pro-sec">Tujuan Penyusunan RKM</h4>
+            <ol class="pro-list">${(jRkm.bab1.tujuan || []).map(x => `<li>${esc(x)}</li>`).join('')}</ol>
+            <h4 class="pro-sec">Landasan Hukum</h4>
+            <ol class="pro-list">${(jRkm.bab1.landasan_hukum || []).map(x => `<li>${esc(x)}</li>`).join('')}</ol>
+          </div>
+        </div>` : '';
+
+        const bab2Rkm = jRkm.bab2 ? `<div class="paper-f4 page-break-before">${kopHtml()}
+          <div class="doc-title">BAB II — VISI, MISI &amp; TUJUAN MADRASAH</div>
+          <div class="doc-body-pro">
+            <h4 class="pro-sec">A. Visi</h4>
+            <p style="text-align:center;font-style:italic;font-weight:bold;">&ldquo;${esc(jRkm.bab2.visi || p.visi || '-')}&rdquo;</p>
+            <h4 class="pro-sec">B. Misi</h4>
+            <ol class="pro-list">${(jRkm.bab2.misi || []).map(x => `<li>${esc(x)}</li>`).join('')}</ol>
+            <h4 class="pro-sec">C. Tujuan Madrasah</h4>
+            <ol class="pro-list">${(jRkm.bab2.tujuan_madrasah || []).map(x => `<li>${esc(x)}</li>`).join('')}</ol>
+          </div>
+        </div>` : '';
+
+        const tabelRkm = `<div class="paper-f4 page-break-before">${kopHtml()}
+          <div class="doc-title">BAB III — PROGRAM KERJA MADRASAH (RKM)<br>PERIODE ${esc(RKM_META.periode)} &bull; TP ${esc(RKM_META.tp)}</div>
+          ${jRkm.bab3_ringkasan ? `<p style="text-align:justify;font-size:10pt;margin-bottom:8px;">${esc(jRkm.bab3_ringkasan)}</p>` : ''}
           <table class="doc-table">
             <thead><tr><th style="width:32px;">No</th><th style="width:95px;">Bidang</th><th>Program / Kegiatan</th><th style="width:110px;">Sasaran</th><th style="width:70px;">Dana</th><th style="width:95px;">PJ</th></tr></thead>
-            <tbody>${rows || '<tr><td colspan="6" style="text-align:center;">Belum ada program kerja.</td></tr>'}</tbody>
-          </table>${ttdHtml()}</div>`;
+            <tbody>${rows || '<tr><td colspan="6" style="text-align:center;">Belum ada program kerja aktif.</td></tr>'}</tbody>
+          </table>
+          ${Array.isArray(jRkm.bab4_penutup) && jRkm.bab4_penutup.length ? `<div class="doc-body-pro compact" style="margin-top:12px;"><h4 class="pro-sec">BAB IV — Penutup</h4>${jRkm.bab4_penutup.map(x => `<p style="text-indent:22px;">${esc(x)}</p>`).join('')}</div>` : ''}
+          ${ttdHtml()}
+        </div>`;
+
+        content = coverRkm + sahRkm + narasiRkm + bab2Rkm + tabelRkm;
       } else {
         const subKey = ACTIVE_SUB[ACTIVE_TAB] || 'kosp';
         const titles = {

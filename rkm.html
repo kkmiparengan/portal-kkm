@@ -207,6 +207,20 @@
           <div class="card-title" id="formRkmTitle">Tambah / Edit Program Kerja RKM</div>
           <button class="btn btn-outline btn-sm" onclick="resetFormRkm()">Reset Form</button>
         </div>
+
+        <!-- Asisten AI Tanpa API Key -->
+        <div style="background:#e6f4f0; border:1px dashed #0e7a5f; border-radius:10px; padding:12px; margin-bottom:14px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+            <strong style="font-size:13px; color:#095945;">✨ Asisten AI Program Kerja (Tanpa API Key)</strong>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button type="button" class="btn btn-primary btn-sm" onclick="salinPromptRkmAi()">1. Salin Prompt AI</button>
+              <button type="button" class="btn btn-outline btn-sm" onclick="terapkanJsonRkmAi()">2. Terapkan JSON ke Form</button>
+            </div>
+          </div>
+          <textarea id="aiJsonInput" rows="3" placeholder='Tempel hasil JSON dari ChatGPT/Gemini di sini, contoh: {"programKerja":"...","kegiatan":"...","indikator":"...","sumberDana":"BOS","estimasiBiaya":2500000,"catatan":"..."}' style="font-family:monospace; font-size:12px; background:#fff;"></textarea>
+          <small style="color:#475569; display:block; margin-top:4px;">Tips: Pilih <b>SNP</b> dulu (dan boleh isi kata kunci di kolom <b>Program Kerja</b>), lalu klik <b>1. Salin Prompt AI</b>.</small>
+        </div>
+
         <form id="formRkm" onsubmit="submitRkm(event)">
           <input type="hidden" id="rkmId" />
           <div class="form-grid">
@@ -454,6 +468,67 @@
 
     function esc(s) {
       return String(s == null ? '' : s).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+
+    // === Asisten AI Tanpa API Key ===
+    function salinPromptRkmAi() {
+      const selSnp = document.getElementById('rkmSnp');
+      const kodeSnp = selSnp.value || 'SNP-2';
+      const namaSnp = selSnp.options[selSnp.selectedIndex] ? selSnp.options[selSnp.selectedIndex].text : kodeSnp;
+      const kataKunci = document.getElementById('rkmProgram').value.trim();
+      const tahun = document.getElementById('filterTahun').value || '2026/2027';
+      const namaMadrasah = (STATE.profil && STATE.profil.namaMadrasah) ? STATE.profil.namaMadrasah : 'Madrasah';
+
+      const prompt = [
+        `Anda adalah konsultan manajemen madrasah di Indonesia.`,
+        `Buatkan 1 draf Program Kerja RKM untuk ${namaMadrasah} Tahun Ajaran ${tahun}.`,
+        `Standar Nasional Pendidikan (SNP): ${namaSnp}.`,
+        kataKunci ? `Fokus/kata kunci: "${kataKunci}".` : `Pilih program prioritas yang paling relevan dan realistis.`,
+        `Balas HANYA dalam format JSON valid (tanpa teks pembuka/penutup) dengan struktur persis berikut:`,
+        `{`,
+        `  "programKerja": "Judul singkat program kerja",`,
+        `  "kegiatan": "Uraian kegiatan konkret yang akan dilaksanakan",`,
+        `  "indikator": "Indikator keberhasilan yang terukur",`,
+        `  "sumberDana": "BOS",`,
+        `  "estimasiBiaya": 1500000,`,
+        `  "catatan": "Keterangan waktu pelaksanaan atau sasaran"`,
+        `}`,
+        `Catatan: nilai "sumberDana" hanya boleh salah satu dari: BOS, Komite, Yayasan, Lainnya.`
+      ].join('\n');
+
+      navigator.clipboard.writeText(prompt)
+        .then(() => showToast('Prompt AI disalin! Silakan paste ke ChatGPT/Gemini.'))
+        .catch(() => {
+          document.getElementById('aiJsonInput').value = prompt;
+          showToast('Prompt ditampilkan di kotak teks (silakan salin manual).', true);
+        });
+    }
+
+    function terapkanJsonRkmAi() {
+      let raw = document.getElementById('aiJsonInput').value.trim();
+      if (!raw) {
+        showToast('Tempel dulu hasil JSON dari AI ke kotak teks.', true);
+        return;
+      }
+      // Bersihkan blok markdown ```json ... ``` jika ikut tersalin
+      raw = raw.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
+
+      try {
+        const d = JSON.parse(raw);
+        if (d.programKerja) document.getElementById('rkmProgram').value = d.programKerja;
+        if (d.kegiatan) document.getElementById('rkmKegiatan').value = d.kegiatan;
+        if (d.indikator) document.getElementById('rkmIndikator').value = d.indikator;
+        if (d.sumberDana && ['BOS', 'Komite', 'Yayasan', 'Lainnya'].includes(d.sumberDana)) {
+          document.getElementById('rkmSumber').value = d.sumberDana;
+        }
+        if (d.estimasiBiaya !== undefined) {
+          document.getElementById('rkmEstimasi').value = Number(d.estimasiBiaya) || 0;
+        }
+        if (d.catatan) document.getElementById('rkmCatatan').value = d.catatan;
+        showToast('JSON berhasil diterapkan ke form! Silakan tinjau lalu klik Simpan.');
+      } catch (err) {
+        showToast('Format JSON tidak valid. Pastikan hanya menyalin bagian { ... }.', true);
+      }
     }
 
     async function loadAllData() {

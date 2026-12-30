@@ -784,9 +784,13 @@
         return (j === -1 ? after : after.slice(0, j)).trim();
       };
 
-      const und = getPart('===UNDANGAN===', '===NOTULEN===');
-      const not = getPart('===NOTULEN===', '===SK===');
-      const sk  = getPart('===SK===', null);
+      const clean = s => s
+        .replace(/Jika Anda ingin[\s\S]*$/i, '')
+        .replace(/Silakan hubungkan[\s\S]*$/i, '')
+        .trim();
+      const und = clean(getPart('===UNDANGAN===', '===NOTULEN==='));
+      const not = clean(getPart('===NOTULEN===', '===SK==='));
+      const sk  = clean(getPart('===SK===', null));
 
       if (und || not || sk) {
         SO_META.undangan = und;
@@ -805,7 +809,7 @@
       const tp = tahun + '/' + (Number(tahun) + 1);
       const daftarPersonil = STATE.docs.struktur.map((r, i) => `${i+1}. ${r.jabatan}: ${r.nama || '-'}`).join('\n');
 
-      const prompt = `Buatkan 3 dokumen resmi administrasi untuk ${madrasah} Tahun Pelajaran ${tp} sekaligus dalam satu jawaban.
+      const prompt = `Buatkan isi 3 dokumen resmi administrasi untuk ${madrasah} Tahun Pelajaran ${tp} sekaligus dalam satu jawaban.
 Data:
 - Nomor Undangan: ${SO_META.noUnd}
 - Nomor SK: ${SO_META.noSk}
@@ -814,16 +818,20 @@ Data:
 - Susunan Struktur Organisasi yang disepakati:
 ${daftarPersonil}
 
-WAJIB pisahkan setiap bagian persis menggunakan penanda berikut (tanpa kop surat dan tanpa blok tanda tangan karena sudah otomatis di template cetak):
+ATURAN WAJIB (AGAR SIAP CETAK & TIDAK DOBEL):
+1. JANGAN tulis kop surat, Nomor, Lampiran, Perihal, atau judul besar di awal masing-masing bagian (karena sudah ada otomatis di template).
+2. JANGAN tulis blok tanda tangan di akhir masing-masing bagian (karena sudah otomatis).
+3. JANGAN tambahkan kalimat penawaran/basa-basi AI seperti "Jika Anda ingin dibuatkan Google Docs..." di akhir jawaban.
+4. WAJIB pisahkan ketiga bagian persis dengan penanda ===UNDANGAN===, ===NOTULEN===, dan ===SK===.
 
 ===UNDANGAN===
-(Tuliskan isi surat resmi Undangan Rapat Penyusunan Struktur Organisasi & Pembagian Tugas: pembuka, rincian waktu/tempat, agenda rapat, dan penutup formal.)
+(Mulai langsung dari "Kepada Yth. ...", salam pembuka, isi undangan, rincian Hari/Tanggal/Waktu/Tempat/Agenda, hingga salam penutup.)
 
 ===NOTULEN===
-(Tuliskan isi Notulen Rapat dengan format rapi: A. Pembukaan, B. Pembahasan, C. Keputusan / Hasil Kesepakatan, D. Penutup.)
+(Mulai langsung dari "A. Pembukaan", "B. Pembahasan", "C. Keputusan / Hasil Kesepakatan" — tulis ringkas dalam paragraf atau daftar 1 baris per orang yang unik tanpa dobel — lalu "D. Penutup".)
 
 ===SK===
-(Tuliskan teks resmi Surat Keputusan Kepala Madrasah tentang Penetapan Struktur Organisasi: TENTANG, MENIMBANG, MENGINGAT, MEMUTUSKAN, MENETAPKAN Pertama, Kedua, Ketiga.)`;
+(Mulai langsung dari "TENTANG", "PENETAPAN STRUKTUR ORGANISASI ...", "MENIMBANG:", "MENGINGAT:", "MEMUTUSKAN:", "MENETAPKAN:" — Pertama, Kedua, Ketiga. Tulis ringkas dan padat agar muat rapi.)`;
 
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(prompt)
@@ -1255,6 +1263,23 @@ WAJIB pisahkan setiap bagian persis menggunakan penanda berikut (tanpa kop surat
             ${ttdHtml()}
           </div>`;
 
+          // Gabungkan jabatan untuk nama yang sama agar Daftar Hadir tidak dobel!
+          const uniqMap = new Map();
+          STATE.docs.struktur.forEach(r => {
+            const rawNama = String(r.nama || '').trim();
+            if (!rawNama || rawNama === '-') return;
+            // Normalisasi kunci nama untuk deteksi dobel
+            const norm = rawNama.toUpperCase().replace(/[^A-Z]/g, '');
+            const key = norm.includes('DIANMAULIDATUR') ? 'DIANMAULIDATUR' : (rawNama.includes('/') ? rawNama : norm);
+            if (!uniqMap.has(key)) {
+              uniqMap.set(key, { nama: rawNama, jabs: [r.jabatan] });
+            } else {
+              const exist = uniqMap.get(key);
+              if (!exist.jabs.includes(r.jabatan)) exist.jabs.push(r.jabatan);
+            }
+          });
+          const hadirList = Array.from(uniqMap.values()).filter(x => !x.nama.includes('/'));
+
           const hal2Hadir = `<div class="paper-f4 page-break-before">${kopHtml()}
             <div class="doc-title">DAFTAR HADIR RAPAT<br>PENYUSUNAN STRUKTUR ORGANISASI MADRASAH<br>TAHUN PELAJARAN ${tpStr}</div>
             <div style="font-size:9.5pt;margin-bottom:8px;">
@@ -1262,18 +1287,18 @@ WAJIB pisahkan setiap bagian persis menggunakan penanda berikut (tanpa kop surat
               Waktu / Tempat : ${esc(SO_META.tempat)}
             </div>
             <table class="doc-table" style="font-size:9.5pt;">
-              <thead><tr><th style="width:32px;">No</th><th>Nama</th><th style="width:165px;">Jabatan</th><th style="width:130px;">Tanda Tangan</th></tr></thead>
-              <tbody>${STATE.docs.struktur.map((r,i)=>`<tr><td style="text-align:center;">${i+1}</td><td>${esc(r.nama || '-')}</td><td>${esc(r.jabatan)}</td><td style="height:28px;">${i+1}.</td></tr>`).join('')}</tbody>
+              <thead><tr><th style="width:32px;">No</th><th style="width:200px;">Nama</th><th>Jabatan</th><th style="width:120px;">Tanda Tangan</th></tr></thead>
+              <tbody>${hadirList.map((r,i)=>`<tr><td style="text-align:center;">${i+1}</td><td>${esc(r.nama)}</td><td>${esc(r.jabs.join(', '))}</td><td style="height:30px;">${i+1}.</td></tr>`).join('')}</tbody>
             </table>
             ${ttdHtml()}
           </div>`;
 
           const hal3Notulen = `<div class="paper-f4 page-break-before">${kopHtml()}
-            <div class="doc-title">NOTULEN RAPAT<br>PENYUSUNAN STRUKTUR ORGANISASI MADRASAH<br>TAHUN PELAJARAN ${tpStr}</div>
-            <div style="font-size:9.5pt;margin-bottom:10px;border-bottom:1px solid #cbd5e1;padding-bottom:6px;">
+            <div class="doc-title" style="margin:6px 0 8px;">NOTULEN RAPAT<br>PENYUSUNAN STRUKTUR ORGANISASI MADRASAH<br>TAHUN PELAJARAN ${tpStr}</div>
+            <div style="font-size:9pt;margin-bottom:8px;border-bottom:1px solid #cbd5e1;padding-bottom:4px;">
               Hari / Tanggal : ${esc(SO_META.tglRapat)} &nbsp;|&nbsp; Waktu / Tempat : ${esc(SO_META.tempat)}
             </div>
-            <div style="white-space:pre-line;text-align:justify;font-size:10.5pt;line-height:1.5;">${esc(notText)}</div>
+            <div style="white-space:pre-line;text-align:justify;font-size:9.5pt;line-height:1.35;">${esc(notText)}</div>
             <div class="ttd-row" style="justify-content:space-between;margin-top:26px;">
               <div class="ttd-box">Mengetahui,<br>Kepala Madrasah,<div class="ttd-space"></div><b><u>${esc(p.kepalaMadrasah || '....................')}</u></b></div>
               <div class="ttd-box">Notulis Rapat,<br><br><div class="ttd-space"></div><b><u>( .............................. )</u></b></div>
@@ -1281,8 +1306,8 @@ WAJIB pisahkan setiap bagian persis menggunakan penanda berikut (tanpa kop surat
           </div>`;
 
           const hal4Sk = `<div class="paper-f4 page-break-before">${kopHtml()}
-            <div class="doc-title">SURAT KEPUTUSAN KEPALA MADRASAH<br>Nomor: ${esc(SO_META.noSk)}</div>
-            <div style="white-space:pre-line;text-align:justify;font-size:10pt;line-height:1.45;">${esc(skText)}</div>
+            <div class="doc-title" style="margin:6px 0 8px;">SURAT KEPUTUSAN KEPALA MADRASAH<br>Nomor: ${esc(SO_META.noSk)}</div>
+            <div style="white-space:pre-line;text-align:justify;font-size:9.2pt;line-height:1.32;">${esc(skText)}</div>
             ${ttdHtml()}
           </div>`;
 

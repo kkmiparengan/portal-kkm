@@ -295,7 +295,7 @@
           <button type="button" id="btn-open-convert" class="btn btn-soft" onclick="toggleConvertDrawer()">Convert JSON</button>
           <button type="button" class="btn btn-ghost" onclick="resetOtomatis()">Reset</button>
         </div>
-        <div class="meta-foot"><span id="prompt-stats">0 karakter</span><span id="prompt-hint">Format JSON</span></div>
+        <div class="meta-foot"><span id="prompt-stats">0 karakter</span><span id="prompt-hint">Wajib JSON Murni</span></div>
       </div>
     </section>
 
@@ -597,7 +597,8 @@
         const cuplikan = materi ? ['--- MATERI ---', materi.slice(0, 6000), '--- AKHIR ---'] : [];
         return [
           'PERAN: Penyusun bank soal madrasah untuk konversi JSON.',
-          'KELUARAN: HANYA JSON murni.',
+          'KELUARAN: HANYA JSON murni (tanpa ```json, tanpa markdown, tanpa teks pembuka/penutup).',
+          'WAJIB: Kembalikan output valid JSON yang bisa langsung di-JSON.parse() pada objek {"items":[...]}.',
           '',
           ...identitas,
           `SUMBER: ${sumber}`,
@@ -605,6 +606,9 @@
           ...filterSemesterRule,
           ...kemiripanRule,
           ...aturanNoKolom,
+          'ATURAN JSON:',
+          '- Kunci utama WAJIB "items" berisi array objek soal.',
+          '- Setiap item WAJIB memiliki: no (angka), bab (string), topik (string), indikator (string), level ("L1"/"L2"/"L3"), perlu_gambar (boolean), gambar_prompt (string), soal (string), opsi (array string sepanjang ' + opsi + '), kunci_index (angka 0..' + (opsi - 1) + '), alasan_pengecoh (string).',
           'SKEMA: {"items":[{"no":1,"bab":"Bab 1","topik":"","indikator":"","level":"L2","perlu_gambar":true,"gambar_prompt":"","soal":"","opsi":[],"kunci_index":0,"alasan_pengecoh":""}]}',
           '',
           ...cuplikan

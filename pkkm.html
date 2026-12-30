@@ -55,7 +55,7 @@
       font-size: 7.5pt;
     }
     .paper-f4-landscape .org-komite-side {
-      left: calc(50% + 115px);
+      left: calc(50% + 120px);
     }
     .kop {
       display: flex;
@@ -152,12 +152,13 @@
       border-bottom-color: #94a3b8;
     }
     .org-node.pimpinan {
-      background: #065f46;
-      color: #fff;
-      border-color: #064e3b;
-      min-width: 195px;
-      max-width: 230px;
-      padding: 6px 10px;
+      background: #065f46 !important;
+      color: #ffffff !important;
+      border-color: #064e3b !important;
+      min-width: 205px;
+      max-width: 240px;
+      padding: 7px 12px;
+      font-weight: bold;
     }
     .org-node.pimpinan .jabatan {
       color: #a7f3d0;
@@ -277,20 +278,44 @@
       font-size: 8pt;
     }
 
+    * {
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
     @media print {
       .no-print { display: none !important; }
-      body { background: #fff !important; }
-      .paper-wrap { gap: 0; padding: 0; }
-      .paper-f4, .paper-f4-landscape {
-        width: auto;
-        min-height: auto;
-        box-shadow: none;
-        padding: 0;
-        margin: 0;
+      html, body {
+        background: #fff !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        width: 100% !important;
+      }
+      #paperWrap, .paper-wrap {
+        display: block !important;
+        overflow: visible !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        width: 100% !important;
+      }
+      .paper-f4 {
+        width: 100% !important;
+        max-width: 190mm !important;
+        min-height: auto !important;
+        box-shadow: none !important;
+        padding: 0 !important;
+        margin: 0 auto !important;
+      }
+      .paper-f4-landscape {
+        width: 100% !important;
+        max-width: 281mm !important;
+        min-height: auto !important;
+        box-shadow: none !important;
+        padding: 0 !important;
+        margin: 0 auto !important;
       }
       .page-break-before {
-        break-before: page;
-        page-break-before: always;
+        break-before: page !important;
+        page-break-before: always !important;
       }
       @page portrait_doc {
         size: A4 portrait;

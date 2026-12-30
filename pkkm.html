@@ -80,23 +80,112 @@
     }
     .ttd-space { height: 50px; }
 
-    /* Bagan Struktur Organisasi sederhana siap cetak */
-    .org-box {
+    /* Bagan Struktur Organisasi Hierarki */
+    .org-tree {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      font-family: "Times New Roman", Times, serif;
+      margin-top: 10px;
+    }
+    .org-row {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 14px;
+      position: relative;
+    }
+    .org-node {
       border: 1.5px solid #065f46;
       background: #ecfdf5;
-      border-radius: 6px;
-      padding: 6px 10px;
+      border-radius: 5px;
+      padding: 5px 8px;
       text-align: center;
-      min-width: 165px;
-      font-size: 9.5pt;
+      min-width: 130px;
+      max-width: 170px;
+      font-size: 9pt;
+      line-height: 1.25;
+      position: relative;
     }
-    .org-box .jabatan {
+    .org-node.pimpinan {
+      background: #065f46;
+      color: #fff;
+      border-color: #064e3b;
+      min-width: 175px;
+    }
+    .org-node.pimpinan .jabatan {
+      color: #a7f3d0;
+      border-bottom-color: rgba(255,255,255,0.3);
+    }
+    .org-node.koordinasi {
+      border-style: dashed;
+      background: #f8fafc;
+      border-color: #475569;
+    }
+    .org-node .jabatan {
       font-weight: bold;
-      color: #065f46;
-      font-size: 8.5pt;
+      font-size: 8pt;
       text-transform: uppercase;
+      color: #065f46;
       border-bottom: 1px solid #a7f3d0;
       padding-bottom: 2px;
+      margin-bottom: 2px;
+    }
+    /* Garis Penghubung */
+    .v-line {
+      width: 1.5px;
+      height: 18px;
+      background: #000;
+      margin: 0 auto;
+    }
+    .h-line-dashed {
+      width: 28px;
+      border-top: 1.5px dashed #334155;
+    }
+    .branch-wrap {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      position: relative;
+      padding-top: 16px;
+    }
+    .branch-wrap::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 12%;
+      right: 12%;
+      border-top: 1.5px solid #000;
+    }
+    .branch-item {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .branch-item::before {
+      content: "";
+      position: absolute;
+      top: -16px;
+      width: 1.5px;
+      height: 16px;
+      background: #000;
+    }
+    .org-wide-box {
+      border: 1.5px solid #065f46;
+      background: #f0fdf4;
+      border-radius: 5px;
+      padding: 6px 14px;
+      text-align: center;
+      width: 90%;
+      font-size: 9pt;
+    }
+    .org-wide-box .jabatan {
+      font-weight: bold;
+      color: #065f46;
+      text-transform: uppercase;
+      font-size: 8.5pt;
       margin-bottom: 3px;
     }
 
@@ -233,7 +322,7 @@
               <tr class="bg-slate-100 text-slate-600">
                 <th class="p-2 border-b w-48">Jabatan</th>
                 <th class="p-2 border-b">Nama Pejabat</th>
-                <th class="p-2 border-b w-40">Level / Kelompok</th>
+                <th class="p-2 border-b w-52">Level / Kelompok</th>
                 <th class="p-2 border-b w-16 text-center">Hapus</th>
               </tr>
             </thead>
@@ -434,11 +523,16 @@
     ];
 
     const DEFAULT_STRUKTUR = [
-      { jabatan: 'Ketua Yayasan / Komite', nama: '', level: 'Pimpinan' },
+      { jabatan: 'Ketua Yayasan', nama: '', level: 'Koordinasi' },
+      { jabatan: 'Komite Madrasah', nama: '', level: 'Koordinasi' },
       { jabatan: 'Kepala Madrasah', nama: '', level: 'Pimpinan' },
+      { jabatan: 'Kepala TU / Bendahara', nama: '', level: 'Administrasi' },
       { jabatan: 'Waka Kurikulum', nama: '', level: 'Koordinator' },
       { jabatan: 'Waka Kesiswaan', nama: '', level: 'Koordinator' },
-      { jabatan: 'Kepala TU / Bendahara', nama: '', level: 'Administrasi' }
+      { jabatan: 'Waka Sarpras', nama: '', level: 'Koordinator' },
+      { jabatan: 'Waka Humas', nama: '', level: 'Koordinator' },
+      { jabatan: 'Koordinator Perpustakaan / Lab', nama: '', level: 'Unit' },
+      { jabatan: 'Dewan Guru & Wali Kelas', nama: 'Seluruh Guru Kelas & Mapel', level: 'Guru' }
     ];
 
     const DEFAULT_RKM = [
@@ -554,14 +648,21 @@
       const p = STATE.profil || {};
       const g = (STATE.autoData && STATE.autoData.guruList) || [];
       const rows = [
-        { jabatan: 'Ketua Komite', nama: p.ketuaKomite || '', level: 'Pimpinan' },
+        { jabatan: 'Ketua Yayasan', nama: p.ketuaYayasan || '', level: 'Koordinasi' },
+        { jabatan: 'Komite Madrasah', nama: p.ketuaKomite || '', level: 'Koordinasi' },
         { jabatan: 'Kepala Madrasah', nama: p.kepalaMadrasah || '', level: 'Pimpinan' }
       ];
       g.forEach(item => {
+        const jab = String(item.jabatan || 'Dewan Guru');
+        const jabLow = jab.toLowerCase();
+        let lvl = 'Guru';
+        if (jabLow.includes('tu') || jabLow.includes('tata usaha') || jabLow.includes('bendahara')) lvl = 'Administrasi';
+        else if (jabLow.includes('waka') || jabLow.includes('wakil')) lvl = 'Koordinator';
+        else if (jabLow.includes('perpus') || jabLow.includes('lab') || jabLow.includes('uks') || jabLow.includes('bk')) lvl = 'Unit';
         rows.push({
-          jabatan: item.jabatan || 'Dewan Guru',
+          jabatan: jab,
           nama: item.nama || '',
-          level: 'Guru'
+          level: lvl
         });
       });
       STATE.docs.struktur = rows;
@@ -654,10 +755,12 @@
           <td class="p-2"><input type="text" value="${esc(row.nama)}" oninput="STATE.docs.struktur[${i}].nama=this.value;renderDoc();" placeholder="Nama lengkap & gelar" class="w-full rounded border border-slate-300 px-2 py-1 text-xs" /></td>
           <td class="p-2">
             <select onchange="STATE.docs.struktur[${i}].level=this.value;renderDoc();" class="w-full rounded border border-slate-300 px-2 py-1 text-xs bg-white">
-              <option value="Pimpinan" ${row.level==='Pimpinan'?'selected':''}>Pimpinan</option>
-              <option value="Koordinator" ${row.level==='Koordinator'?'selected':''}>Koordinator / Waka</option>
+              <option value="Koordinasi" ${row.level==='Koordinasi'?'selected':''}>Koordinasi (Yayasan/Komite)</option>
+              <option value="Pimpinan" ${row.level==='Pimpinan'?'selected':''}>Pimpinan (Kepala)</option>
               <option value="Administrasi" ${row.level==='Administrasi'?'selected':''}>Administrasi / TU</option>
-              <option value="Guru" ${row.level==='Guru'?'selected':''}>Dewan Guru</option>
+              <option value="Koordinator" ${row.level==='Koordinator'?'selected':''}>Koordinator / Waka</option>
+              <option value="Unit" ${row.level==='Unit'?'selected':''}>Unit (Perpus/Lab/UKS/BK)</option>
+              <option value="Guru" ${row.level==='Guru'?'selected':''}>Dewan Guru &amp; Wali Kelas</option>
             </select>
           </td>
           <td class="p-2 text-center">
@@ -770,26 +873,49 @@
             <tbody>${rows}</tbody>
           </table>${ttdHtml()}</div>`;
       } else if (ACTIVE_TAB === 'pengembangan' && ACTIVE_SUB.pengembangan === 'struktur') {
-        const groups = ['Pimpinan', 'Koordinator', 'Administrasi', 'Guru'];
-        const baganHtml = groups.map(g => {
-          const items = STATE.docs.struktur.filter(s => s.level === g);
-          if (!items.length) return '';
-          return `<div style="margin:12px 0;">
-            <div style="text-align:center;font-size:8.5pt;font-weight:bold;text-transform:uppercase;color:#475569;margin-bottom:6px;">${esc(g)}</div>
-            <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:12px;">
-              ${items.map(it => `<div class="org-box"><div class="jabatan">${esc(it.jabatan)}</div><div>${esc(it.nama || '........................')}</div></div>`).join('')}
-            </div>
+        const getBy = lvl => STATE.docs.struktur.filter(s => s.level === lvl);
+        const koord = getBy('Koordinasi');
+        const pimp = getBy('Pimpinan');
+        const adm = getBy('Administrasi');
+        const waka = getBy('Koordinator');
+        const unit = getBy('Unit');
+        const guru = getBy('Guru');
+
+        const box = (it, cls = '') => `<div class="org-node ${cls}">
+          <div class="jabatan">${esc(it.jabatan)}</div>
+          <div>${esc(it.nama || '....................')}</div>
+        </div>`;
+
+        const rowPuncak = `
+          <div class="org-row">
+            ${koord[0] ? `${box(koord[0], 'koordinasi')}<div class="h-line-dashed"></div>` : ''}
+            ${pimp.map(p => box(p, 'pimpinan')).join('')}
+            ${koord[1] ? `<div class="h-line-dashed"></div>${box(koord[1], 'koordinasi')}` : ''}
           </div>`;
-        }).join('');
+
+        const rowAdm = adm.length ? `<div class="v-line"></div><div class="org-row">${adm.map(a => box(a)).join('')}</div>` : '';
+        const rowWaka = waka.length ? `<div class="v-line"></div><div class="branch-wrap">${waka.map(w => `<div class="branch-item">${box(w)}</div>`).join('')}</div>` : '';
+        const rowUnit = unit.length ? `<div class="v-line"></div><div class="branch-wrap">${unit.map(u => `<div class="branch-item">${box(u)}</div>`).join('')}</div>` : '';
+        const rowGuru = guru.length ? `<div class="v-line"></div><div class="org-wide-box"><div class="jabatan">Dewan Guru &amp; Wali Kelas</div><div>${guru.map(g => esc(g.nama || g.jabatan)).join(' • ')}</div></div>` : '';
+        const rowSiswa = `<div class="v-line"></div><div class="org-wide-box" style="background:#f8fafc;border-style:dashed;width:60%;"><div class="jabatan" style="color:#334155;">Peserta Didik / Siswa</div></div>`;
+
         content = `<div class="paper-f4">${kopHtml()}
-          <div class="doc-title">STRUKTUR ORGANISASI MADRASAH<br>TAHUN ${esc(tahun)}</div>
-          ${baganHtml}
-          <div style="margin-top:18px;">
+          <div class="doc-title">BAGAN STRUKTUR ORGANISASI MADRASAH<br>TAHUN ${esc(tahun)}</div>
+          <div class="org-tree">
+            ${rowPuncak}
+            ${rowAdm}
+            ${rowWaka}
+            ${rowUnit}
+            ${rowGuru}
+            ${rowSiswa}
+          </div>
+          <div style="margin-top:20px;">
             <table class="doc-table">
               <thead><tr><th style="width:36px;">No</th><th>Jabatan</th><th>Nama Pejabat</th><th style="width:120px;">Kelompok</th></tr></thead>
               <tbody>${STATE.docs.struktur.map((r,i)=>`<tr><td style="text-align:center;">${i+1}</td><td>${esc(r.jabatan)}</td><td>${esc(r.nama || '-')}</td><td style="text-align:center;">${esc(r.level)}</td></tr>`).join('')}</tbody>
             </table>
-          </div>${ttdHtml()}</div>`;
+          </div>
+          ${ttdHtml()}</div>`;
       } else if (ACTIVE_TAB === 'pengembangan' && ACTIVE_SUB.pengembangan === 'rkm') {
         const rows = STATE.docs.rkm.map((r, i) => `<tr>
           <td style="text-align:center;">${i+1}</td>

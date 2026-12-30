@@ -352,6 +352,23 @@
           <div class="card-title" id="formAngTitle">Tambah / Edit Rencana Anggaran (RKAM)</div>
           <button class="btn btn-outline btn-sm" onclick="resetFormAnggaran()">Reset Form</button>
         </div>
+        <!-- Asisten AI & Upload CSV RKAM (Tanpa API Key) -->
+        <div style="background:#e6f4f0; border:1px dashed #0e7a5f; border-radius:10px; padding:12px; margin-bottom:14px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+            <strong style="font-size:13px; color:#095945;">📥 Import Massal RKAM via CSV / AI (Tanpa API Key)</strong>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button type="button" class="btn btn-primary btn-sm" onclick="salinPromptRkamCsv()">1. Salin Prompt CSV RKAM</button>
+              <label class="btn btn-outline btn-sm" style="cursor:pointer; margin:0;">
+                2. Upload File .CSV
+                <input type="file" id="csvFileInput" accept=".csv,text/csv" style="display:none;" onchange="muatFileCsvRkam(event)" />
+              </label>
+              <button type="button" class="btn btn-outline btn-sm" onclick="terapkanCsvRkam()">3. Simpan Massal CSV</button>
+            </div>
+          </div>
+          <textarea id="aiCsvInput" rows="4" placeholder='Tempel hasil CSV dari AI di sini (atau klik Upload File .CSV). Format header: jenis,sumberDana,uraian,volume,satuan,hargaSatuan' style="font-family:monospace; font-size:12px; background:#fff;"></textarea>
+          <small style="color:#475569; display:block; margin-top:4px;">Tips: Klik <b>1. Salin Prompt CSV RKAM</b>, paste ke Gemini bersama PDF RKAM, lalu tempel teks CSV hasilnya ke kotak di atas (atau simpan jadi file <code>.csv</code> lalu upload) dan klik <b>3. Simpan Massal CSV</b>. Mendukung pemisah koma (<code>,</code>) maupun titik koma (<code>;</code>).</small>
+        </div>
+
         <form id="formAnggaran" onsubmit="submitAnggaran(event)">
           <input type="hidden" id="angId" />
           <div class="form-grid">
@@ -778,6 +795,173 @@
         showToast(res.message);
         loadAllData();
       }
+    }
+
+    // === Import Massal RKAM via CSV / AI (Tanpa API Key) ===
+    function salinPromptRkamCsv() {
+      const tahun = document.getElementById('filterTahun').value || '2026/2027';
+      const namaMadrasah = (STATE.profil && STATE.profil.namaMadrasah) ? STATE.profil.namaMadrasah : 'Madrasah';
+
+      const prompt = [
+        `Anda adalah konsultan keuangan madrasah di Indonesia.`,
+        `Berdasarkan dokumen RKAM terlampir, ekstrak seluruh rincian Pendapatan dan Belanja untuk ${namaMadrasah} Tahun Ajaran ${tahun}.`,
+        ``,
+        `Balas HANYA dalam format CSV valid (tanpa teks pembuka/penutup, tanpa tanda markdown) dengan urutan kolom persis berikut:`,
+        `jenis,sumberDana,uraian,volume,satuan,hargaSatuan`,
+        ``,
+        `Aturan pengisian:`,
+        `- Kolom "jenis" hanya boleh: Pendapatan atau Belanja`,
+        `- Kolom "sumberDana" hanya boleh: BOS, Komite, Yayasan, atau Lainnya`,
+        `- Kolom "uraian" jangan mengandung koma tanpa tanda kutip ganda (gunakan "..." jika ada koma)`,
+        `- Kolom "volume" berupa angka bulat`,
+        `- Kolom "hargaSatuan" berupa angka bulat tanpa titik/Rp`,
+        ``,
+        `Contoh format baris (ganti dengan data asli dari PDF RKAM):`,
+        `Pendapatan,BOS,"Penerimaan Dana BOS Reguler",1,Thn,0`,
+        `Belanja,BOS,"Contoh uraian belanja",1,Keg,0`
+      ].join('\n');
+
+      navigator.clipboard.writeText(prompt)
+        .then(() => showToast('Prompt CSV RKAM disalin! Paste ke Gemini bersama PDF RKAM.'))
+        .catch(() => {
+          document.getElementById('aiCsvInput').value = prompt;
+          showToast('Prompt ditampilkan di kotak teks (silakan salin manual).', true);
+        });
+    }
+
+    function muatFileCsvRkam(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        document.getElementById('aiCsvInput').value = e.target.result || '';
+        showToast(`File "${file.name}" berhasil dimuat. Silakan tinjau lalu klik 3. Simpan Massal CSV.`);
+      };
+      reader.onerror = function() {
+        showToast('Gagal membaca file CSV.', true);
+      };
+      reader.readAsText(file, 'UTF-8');
+      event.target.value = '';
+    }
+
+    function parseCsvLine(line, delimiter) {
+      const result = [];
+      let cur = '';
+      let inQuotes = false;
+      for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        if (ch === '"') {
+          if (inQuotes && line[i + 1] === '"') {
+            cur += '"';
+            i++;
+          } else {
+            inQuotes = !inQuotes;
+          }
+        } else if (ch === delimiter && !inQuotes) {
+          result.push(cur.trim());
+          cur = '';
+        } else {
+          cur += ch;
+        }
+      }
+      result.push(cur.trim());
+      return result;
+    }
+
+    async function terapkanCsvRkam() {
+      let raw = document.getElementById('aiCsvInput').value.trim();
+      if (!raw) {
+        showToast('Tempel teks CSV atau upload file .CSV terlebih dahulu.', true);
+        return;
+      }
+      // Bersihkan blok markdown ```csv ... ``` jika ikut tersalin
+      raw = raw.replace(/^```(?:csv)?\s*/i, '').replace(/\s*```$/i, '').trim();
+
+      const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(l => l.length > 0);
+      if (!lines.length) {
+        showToast('Data CSV kosong.', true);
+        return;
+      }
+
+      // Deteksi otomatis pemisah koma atau titik koma (Excel Indonesia biasanya ;)
+      const firstLine = lines[0];
+      const delimiter = (firstLine.split(';').length > firstLine.split(',').length) ? ';' : ',';
+
+      const parsedRows = [];
+      for (let i = 0; i < lines.length; i++) {
+        const cols = parseCsvLine(lines[i], delimiter);
+        if (cols.length < 3) continue;
+
+        // Lewati baris header jika terdeteksi
+        const c0 = (cols[0] || '').toLowerCase();
+        if (i === 0 && (c0 === 'jenis' || c0.includes('jenis'))) continue;
+
+        const jenisRaw = (cols[0] || '').toLowerCase();
+        const jenis = jenisRaw.includes('pendapatan') ? 'Pendapatan' : 'Belanja';
+        const sumberRaw = (cols[1] || 'BOS').trim();
+        const sumberDana = ['BOS', 'Komite', 'Yayasan', 'Lainnya'].includes(sumberRaw) ? sumberRaw : 'BOS';
+        const uraian = (cols[2] || '').trim();
+        if (!uraian) continue;
+
+        const volume = Math.max(1, Number(String(cols[3] || '1').replace(/[^0-9.,-]/g, '').replace(',', '.')) || 1);
+        const satuan = (cols[4] || 'Keg').trim() || 'Keg';
+        const hargaSatuan = Math.max(0, Number(String(cols[5] || '0').replace(/[^0-9]/g, '')) || 0);
+
+        parsedRows.push({
+          idAnggaran: '',
+          tahunAjaran: document.getElementById('filterTahun').value || '2026/2027',
+          jenis,
+          sumberDana,
+          uraian,
+          volume,
+          satuan,
+          hargaSatuan,
+          idRkmRef: ''
+        });
+      }
+
+      if (!parsedRows.length) {
+        showToast('Tidak ada baris data valid yang bisa dibaca dari CSV.', true);
+        return;
+      }
+
+      const existing = (STATE.anggaranList || []);
+      let replaceMode = false;
+      if (existing.length > 0) {
+        replaceMode = confirm(
+          `Ditemukan ${parsedRows.length} baris anggaran baru dari CSV, dan saat ini sudah ada ${existing.length} data di database.\n\n` +
+          `• Klik OK untuk MENIMPA (hapus data anggaran lama lalu simpan yang baru)\n` +
+          `• Klik Cancel untuk MENAMBAHKAN saja (tanpa menghapus data lama)`
+        );
+      } else {
+        if (!confirm(`Ditemukan ${parsedRows.length} baris anggaran dari CSV. Simpan semuanya ke database sekarang?`)) return;
+      }
+
+      let berhasil = 0;
+      showLoading(true);
+      try {
+        if (replaceMode) {
+          for (const oldItem of existing) {
+            if (oldItem && oldItem.idAnggaran) {
+              await callBackend('deleteRkmAnggaranRecord', [oldItem.idAnggaran]);
+            }
+          }
+        }
+        for (const payload of parsedRows) {
+          const res = await callBackend('saveRkmAnggaranRecord', [payload]);
+          if (res && res.ok) berhasil++;
+        }
+      } finally {
+        showLoading(false);
+      }
+
+      showToast(
+        replaceMode
+          ? `Data lama berhasil diganti! ${berhasil} dari ${parsedRows.length} item anggaran baru disimpan.`
+          : `${berhasil} dari ${parsedRows.length} item anggaran berhasil ditambahkan!`
+      );
+      document.getElementById('aiCsvInput').value = '';
+      loadAllData();
     }
 
     function autoIsiPendapatanBos() {

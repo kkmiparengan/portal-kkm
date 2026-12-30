@@ -40,176 +40,41 @@
     .main-tab.active { background: var(--surface); color: var(--forest-deep); }
     .container { max-width: 1300px; margin: 18px auto 0; padding: 0 20px; }
 
-    /* TAMPILAN BANK BUKU & REFERENSI (PERSIS SEPERTI DI RPE) */
-    .rpe-bank-card {
-      background: #ffffff;
-      border: 1px solid #d7e2ec;
-      border-radius: 16px;
-      padding: 20px 22px;
-      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.05);
-      margin-bottom: 18px;
-    }
-    .rpe-bank-top {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 12px;
-      margin-bottom: 16px;
-    }
-    .rpe-bank-title {
-      margin: 0;
-      font-size: 17px;
-      font-weight: 800;
-      color: #0f172a;
-    }
-    .rpe-bank-sub {
-      margin: 4px 0 0;
-      font-size: 12.5px;
-      color: #475569;
-    }
-    .rpe-bank-sub a {
-      color: #2563eb;
-      font-weight: 700;
-      text-decoration: none;
-    }
-    .rpe-bank-sub code {
-      font-family: 'IBM Plex Mono', monospace;
-      font-size: 11.5px;
-      color: #334155;
-    }
-    .rpe-top-btns {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-    .rpe-btn-green {
-      background: #059669;
-      color: #fff;
-      border: none;
-      border-radius: 8px;
-      padding: 9px 14px;
-      font-size: 12.5px;
-      font-weight: 700;
-      cursor: pointer;
-    }
+    /* BANK BUKU & REFERENSI (RPE STYLE) */
+    .rpe-bank-card { background: #ffffff; border: 1px solid #d7e2ec; border-radius: 16px; padding: 20px 22px; box-shadow: 0 6px 20px rgba(15, 23, 42, 0.05); margin-bottom: 18px; }
+    .rpe-bank-top { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+    .rpe-bank-title { margin: 0; font-size: 17px; font-weight: 800; color: #0f172a; }
+    .rpe-bank-sub { margin: 4px 0 0; font-size: 12.5px; color: #475569; }
+    .rpe-bank-sub a { color: #2563eb; font-weight: 700; text-decoration: none; }
+    .rpe-bank-sub code { font-family: 'IBM Plex Mono', monospace; font-size: 11.5px; color: #334155; }
+    .rpe-top-btns { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .rpe-status-pill { font-size: 11.5px; font-weight: 700; padding: 6px 11px; border-radius: 999px; background: #eef2ff; color: #3730a3; }
+    .rpe-status-pill.ok { background: #dcfce7; color: #166534; }
+    .rpe-status-pill.warn { background: #fef3c7; color: #92400e; }
+    .rpe-btn-green { background: #059669; color: #fff; border: none; border-radius: 8px; padding: 9px 14px; font-size: 12.5px; font-weight: 700; cursor: pointer; }
     .rpe-btn-green:hover { background: #047857; }
-    .rpe-btn-dark {
-      background: #1e293b;
-      color: #fff;
-      border: none;
-      border-radius: 8px;
-      padding: 9px 14px;
-      font-size: 12.5px;
-      font-weight: 700;
-      cursor: pointer;
-    }
+    .rpe-btn-dark { background: #1e293b; color: #fff; border: none; border-radius: 8px; padding: 9px 14px; font-size: 12.5px; font-weight: 700; cursor: pointer; }
     .rpe-btn-dark:hover { background: #0f172a; }
-    .rpe-boxes {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 16px;
-      margin-bottom: 18px;
-    }
+    .rpe-boxes { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 18px; }
     @media (max-width: 820px) { .rpe-boxes { grid-template-columns: 1fr; } }
-    .rpe-box-left {
-      border: 1px solid #bfdbfe;
-      background: #f5f8ff;
-      border-radius: 12px;
-      padding: 16px;
-    }
-    .rpe-box-right {
-      border: 1px solid #e2e8f0;
-      background: #ffffff;
-      border-radius: 12px;
-      padding: 16px;
-    }
-    .rpe-box-heading {
-      margin: 0 0 8px;
-      font-size: 14px;
-      font-weight: 800;
-    }
+    .rpe-box-left { border: 1px solid #bfdbfe; background: #f5f8ff; border-radius: 12px; padding: 16px; }
+    .rpe-box-right { border: 1px solid #e2e8f0; background: #ffffff; border-radius: 12px; padding: 16px; }
+    .rpe-box-heading { margin: 0 0 8px; font-size: 14px; font-weight: 800; }
     .rpe-box-left .rpe-box-heading { color: #1d4ed8; }
     .rpe-box-right .rpe-box-heading { color: #0f172a; }
-    .rpe-box-note {
-      margin: 0 0 12px;
-      font-size: 12px;
-      color: #3b5998;
-    }
-    .rpe-box-note code { font-family: 'IBM Plex Mono', monospace; }
-    .rpe-file-row {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-      margin-bottom: 12px;
-    }
-    .rpe-file-btn {
-      background: #4f46e5;
-      color: #fff;
-      border: none;
-      border-radius: 7px;
-      padding: 8px 13px;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-    }
+    .rpe-box-note { margin: 0 0 12px; font-size: 12px; color: #3b5998; }
+    .rpe-file-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+    .rpe-file-btn { background: #4f46e5; color: #fff; border: none; border-radius: 7px; padding: 8px 13px; font-size: 12px; font-weight: 700; cursor: pointer; }
     .rpe-file-name { font-size: 12px; color: #475569; }
-    .rpe-btn-indigo {
-      background: #5b5ce6;
-      color: #fff;
-      border: none;
-      border-radius: 8px;
-      padding: 9px 15px;
-      font-size: 12.5px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .rpe-input {
-      width: 100%;
-      height: 38px;
-      border: 1px solid #cbd5e1;
-      border-radius: 8px;
-      padding: 0 12px;
-      font-size: 12.5px;
-      color: #0f172a;
-      background: #fff;
-      margin-bottom: 10px;
-      outline: none;
-    }
+    .rpe-btn-indigo { background: #5b5ce6; color: #fff; border: none; border-radius: 8px; padding: 9px 15px; font-size: 12.5px; font-weight: 700; cursor: pointer; }
+    .rpe-input { width: 100%; height: 38px; border: 1px solid #cbd5e1; border-radius: 8px; padding: 0 12px; font-size: 12.5px; color: #0f172a; background: #fff; margin-bottom: 10px; outline: none; }
     .rpe-input:focus { border-color: #059669; }
-    .rpe-table-wrap {
-      overflow-x: auto;
-      border-top: 1px solid #e2e8f0;
-    }
-    .rpe-table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 12.5px;
-    }
-    .rpe-table th {
-      background: #f1f5f9;
-      color: #475569;
-      font-size: 11px;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      padding: 10px 12px;
-      text-align: left;
-      border-bottom: 1px solid #e2e8f0;
-    }
-    .rpe-table td {
-      padding: 11px 12px;
-      border-bottom: 1px solid #eef2f6;
-      vertical-align: middle;
-    }
+    .rpe-table-wrap { overflow-x: auto; border-top: 1px solid #e2e8f0; }
+    .rpe-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    .rpe-table th { background: #f1f5f9; color: #475569; font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; padding: 10px 12px; text-align: left; border-bottom: 1px solid #e2e8f0; }
+    .rpe-table td { padding: 11px 12px; border-bottom: 1px solid #eef2f6; vertical-align: middle; }
     .rpe-table tr.active-row { background: #ecfdf5; }
-    .rpe-link-a {
-      color: #6d28d9;
-      text-decoration: none;
-      word-break: break-all;
-      font-size: 12px;
-    }
+    .rpe-link-a { color: #6d28d9; text-decoration: none; word-break: break-all; font-size: 12px; }
     .rpe-aksi { display: flex; gap: 6px; justify-content: flex-end; flex-wrap: wrap; }
     .btn-pakai { background: #059669; color: #fff; border: none; border-radius: 6px; padding: 6px 11px; font-size: 11.5px; font-weight: 700; cursor: pointer; }
     .btn-pakai.dipakai { background: #065f46; }
@@ -233,11 +98,23 @@
     .section-label { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; font-weight: 800; color: var(--forest-deep); margin-bottom: 12px; }
     .step-left { display: flex; align-items: center; gap: 8px; }
     .step-badge { width: 22px; height: 22px; border-radius: 999px; background: var(--forest); color: #fff; font-size: 11px; display: inline-grid; place-items: center; }
+    .visual-switch { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; background: var(--forest-soft); border: 1px solid rgba(14,84,62,0.22); border-radius: 14px; padding: 10px 14px; margin-bottom: 16px; }
+    .visual-pills { display: inline-flex; gap: 4px; background: #fff; padding: 3px; border-radius: 999px; }
+    .visual-pill { height: 30px; padding: 0 14px; border-radius: 999px; border: none; background: transparent; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .visual-pill.active { background: var(--forest); color: #fff; }
+    .preset-row { display: flex; flex-wrap: wrap; gap: 6px; }
+    .preset-btn { height: 26px; padding: 0 10px; border-radius: 999px; border: 1px solid var(--line-strong); background: #fff; font-size: 11px; font-weight: 700; cursor: pointer; }
+    .preset-btn.active { background: var(--forest); color: #fff; border-color: var(--forest); }
     .field-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 12px; margin-bottom: 12px; }
     .field label { display: block; font-size: 11.5px; font-weight: 700; color: var(--ink-soft); margin-bottom: 5px; }
     .field input, .field select, .field textarea { width: 100%; border: 1px solid var(--line); border-radius: var(--radius-md); background: #fff; color: var(--ink); font-size: 13px; font-weight: 600; outline: none; }
     .field input, .field select { height: 42px; padding: 0 12px; }
     .field textarea { padding: 12px 13px; min-height: 114px; resize: vertical; }
+    .bab-bar { height: 8px; border-radius: 999px; background: var(--line); overflow: hidden; display: flex; margin-bottom: 12px; }
+    .bab-seg { height: 100%; background: var(--forest); }
+    .bab-row { display: flex; align-items: center; gap: 6px; background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 6px; margin-bottom: 6px; }
+    .bab-row input[type="text"] { flex: 1; height: 34px; padding: 0 10px; border: 1px solid var(--line); border-radius: 8px; font-size: 12px; }
+    .bab-row input[type="number"] { width: 64px; height: 34px; text-align: center; border: 1px solid var(--line); border-radius: 8px; font-size: 12px; }
     .prompt-frame { border: 1px solid var(--forest-deep); border-radius: var(--radius-lg); overflow: hidden; background: #0d1f18; }
     .prompt-frame-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 14px; background: #081510; border-bottom: 1px solid rgba(217, 176, 90, 0.24); font-size: 11.5px; font-weight: 700; color: #e4efe9; }
     .lock-chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 11px; border-radius: 999px; font-size: 11px; font-weight: 800; background: rgba(217, 176, 90, 0.16); color: #f3d695; }
@@ -245,10 +122,16 @@
     .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
     .btn { height: 42px; padding: 0 16px; border-radius: var(--radius-md); border: 1px solid transparent; font-size: 12.5px; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 7px; }
     .btn-primary { background: var(--forest); color: #fff; }
+    .btn-soft { background: var(--forest-soft); color: var(--forest-deep); border-color: rgba(14,84,62,0.24); }
     .btn-ghost { background: #fff; color: var(--ink-soft); border-color: var(--line-strong); }
     .btn-dark-ghost { background: rgba(255,255,255,0.08); color: #fff; border-color: rgba(255,255,255,0.2); }
     .btn-gemini { background: linear-gradient(135deg, var(--forest-deep) 0%, #1c765a 100%); color: #fff; }
     .meta-foot { margin-top: 11px; font-size: 11.5px; color: var(--muted); display: flex; justify-content: space-between; gap: 8px; }
+    .table-wrap { border: 1px solid var(--line); border-radius: var(--radius-lg); overflow-x: auto; margin-top: 16px; }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    th, td { padding: 10px 12px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+    th { background: var(--surface-2); font-size: 10.5px; text-transform: uppercase; color: var(--forest-deep); }
+    .empty-cell { text-align: center; color: var(--muted); padding: 24px; }
     .hidden { display: none !important; }
     #toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(12px); background: var(--forest-deep); color: #fff; padding: 11px 22px; border-radius: 999px; font-size: 12.5px; font-weight: 700; opacity: 0; pointer-events: none; transition: .2s; z-index: 90; }
     #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
@@ -274,7 +157,7 @@
   </header>
 
   <main class="container">
-    <!-- TAMPILAN PERSIS SEPERTI DI RPE -->
+    <!-- BANK BUKU & REFERENSI (RPE + SHEET/DRIVE FALLBACK LOCALSTORAGE) -->
     <section class="rpe-bank-card" id="bank-buku-rpe-section">
       <div class="rpe-bank-top">
         <div>
@@ -286,7 +169,8 @@
           </p>
         </div>
         <div class="rpe-top-btns">
-          <button type="button" class="rpe-btn-green" onclick="muatDaftarBankBuku()">Muat Daftar dari Drive</button>
+          <span class="rpe-status-pill" id="sheet-conn-status">Mode Lokal (Fallback)</span>
+          <button type="button" class="rpe-btn-green" onclick="muatDaftarBankBuku(true)">Muat Daftar dari Drive</button>
           <button type="button" class="rpe-btn-dark" onclick="fokusKePengaturanSoal()">Lanjut ke 2. Buat Soal →</button>
         </div>
       </div>
@@ -302,7 +186,7 @@
             <button type="button" class="rpe-file-btn" onclick="document.getElementById('rpe-file-input').click()">Choose File</button>
             <span class="rpe-file-name" id="rpe-file-label">No file chosen</span>
           </div>
-          <button type="button" class="rpe-btn-indigo" onclick="simpanFileKeDaftarLokal()">Upload ke Bank Buku</button>
+          <button type="button" class="rpe-btn-indigo" id="btn-upload-buku" onclick="uploadBukuKeBank()">Upload ke Bank Buku</button>
         </div>
 
         <div class="rpe-box-right">
@@ -346,16 +230,44 @@
           </div>
         </div>
 
+        <div id="subtab-bar" class="visual-switch hidden">
+          <strong style="font-size:12px;color:var(--forest-deep);">Gaya Soal</strong>
+          <div class="visual-pills">
+            <button type="button" id="vis-gambar" class="visual-pill active" onclick="setVisualMode('gambar')">Pakai Gambar</button>
+            <button type="button" id="vis-teks" class="visual-pill" onclick="setVisualMode('teks')">Hanya Teks</button>
+          </div>
+        </div>
+
         <div class="section-card">
-          <div class="section-label"><span class="step-left"><span class="step-badge">1</span> Pengaturan Ujian</span></div>
+          <div class="section-label">
+            <span class="step-left"><span class="step-badge">1</span> Pengaturan Ujian</span>
+            <div class="preset-row">
+              <button type="button" class="preset-btn" onclick="setJumlahPreset(20)">20</button>
+              <button type="button" class="preset-btn" onclick="setJumlahPreset(30)">30</button>
+              <button type="button" class="preset-btn active" onclick="setJumlahPreset(40)">40</button>
+              <button type="button" class="preset-btn" onclick="setJumlahPreset(50)">50</button>
+            </div>
+          </div>
           <div class="field-grid">
             <div class="field"><label for="f-kelas">Kelas</label><select id="f-kelas" onchange="renderPrompt()"><option>Kelas 1 MI</option><option>Kelas 2 MI</option><option>Kelas 3 MI</option><option>Kelas 4 MI</option><option selected>Kelas 5 MI</option><option>Kelas 6 MI</option></select></div>
             <div class="field"><label for="f-mapel">Mata Pelajaran</label><input type="text" id="f-mapel" placeholder="Contoh: Fiqih" oninput="renderPrompt()" /></div>
             <div class="field"><label for="f-semester">Semester</label><select id="f-semester" onchange="renderPrompt()"><option>Ganjil</option><option>Genap</option></select></div>
             <div class="field"><label for="f-jumlah">Jumlah Soal</label><input type="number" id="f-jumlah" value="40" min="1" max="120" oninput="renderPrompt()" /></div>
             <div class="field"><label for="f-opsi">Pilihan Ganda</label><select id="f-opsi" onchange="renderPrompt()"><option value="3">3 (A, B, C)</option><option value="4" selected>4 (A, B, C, D)</option><option value="5">5 (A, B, C, D, E)</option></select></div>
+            <div class="field"><label for="f-mode-bab">Pembagian Bab</label><select id="f-mode-bab" onchange="onModeBabChange()"><option value="bobot" selected>Bobot Materi</option><option value="manual">Manual (%)</option></select></div>
+            <div class="field"><label for="f-kemiripan">Kemiripan Materi</label><select id="f-kemiripan" onchange="renderPrompt()"><option value="75">Dekat Buku (~75%)</option><option value="50" selected>Seimbang (~50%)</option><option value="25">Kontekstual (~25%)</option></select></div>
             <div class="field"><label for="f-link">Link Acuan Aktif</label><input type="url" id="f-link" placeholder="Otomatis terisi saat klik Pakai Link" oninput="renderPrompt()" /></div>
           </div>
+
+          <div id="box-manual-bab" class="section-card hidden" style="background:#fff;">
+            <div class="section-label">
+              <span>Distribusi Bab (%)</span>
+              <button type="button" class="btn btn-ghost" style="height:28px;padding:0 10px;font-size:11px;" onclick="addBabRow()">+ Bab</button>
+            </div>
+            <div id="bab-bar" class="bab-bar"></div>
+            <div id="list-bab"></div>
+          </div>
+
           <div class="field" style="margin-bottom:0;"><label for="f-catatan">Catatan / Rentang Bab (Opsional)</label><input type="text" id="f-catatan" oninput="renderPrompt()" /></div>
         </div>
 
@@ -380,34 +292,108 @@
         <div class="actions">
           <button type="button" id="btn-salin-prompt" class="btn btn-primary" onclick="salinPrompt()">Salin</button>
           <button type="button" id="btn-buka-gemini" class="btn btn-gemini" onclick="bukaGemini()">Salin &amp; Buka Gemini</button>
+          <button type="button" id="btn-open-convert" class="btn btn-soft" onclick="toggleConvertDrawer()">Convert JSON</button>
           <button type="button" class="btn btn-ghost" onclick="resetOtomatis()">Reset</button>
         </div>
         <div class="meta-foot"><span id="prompt-stats">0 karakter</span><span id="prompt-hint">Format JSON</span></div>
+      </div>
+    </section>
+
+    <section id="view-convert" class="panel hidden">
+      <div class="panel-head">
+        <div><div class="panel-kicker">Ekspor Dokumen</div><h2 class="panel-title">Convert JSON ke Word</h2></div>
+        <button type="button" class="btn btn-ghost" onclick="toggleConvertDrawer()">Tutup</button>
+      </div>
+      <div class="field">
+        <label for="raw-json">Tempel JSON</label>
+        <textarea id="raw-json" style="min-height:132px;font-family:'IBM Plex Mono',monospace;font-size:12px;" oninput="muatJsonKeTabel()"></textarea>
+      </div>
+      <div class="actions">
+        <button type="button" class="btn btn-primary" onclick="unduhImportDoc()">Unduh Import_Soal.doc</button>
+        <button type="button" class="btn btn-soft" onclick="unduhKisiDoc()">Unduh Kisi_Kisi.doc</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>No</th><th>Bab</th><th>Level</th><th>Soal &amp; Opsi</th><th>Kunci</th></tr></thead>
+          <tbody id="tbody-soal"><tr><td colspan="5" class="empty-cell">Belum ada soal.</td></tr></tbody>
+        </table>
       </div>
     </section>
   </main>
 
   <script>
     const RPE_BANK_KEY = 'rpe_bank_buku_links';
-    const STATE = { tab: 'tab1', manual: { tab1: false, tab2: false, tab3: false }, custom: { tab1: '', tab2: '', tab3: '' } };
+    const STATE = {
+      tab: 'tab1',
+      convertOpen: false,
+      visual: { tab2: 'gambar', tab3: 'gambar' },
+      manual: { tab1: false, tab2: false, tab3: false },
+      custom: { tab1: '', tab2: '', tab3: '' },
+      babs: [
+        { title: 'Bab 1', persen: 25 },
+        { title: 'Bab 2', persen: 25 },
+        { title: 'Bab 3', persen: 25 },
+        { title: 'Bab 4', persen: 25 }
+      ],
+      items: []
+    };
     let BUKU_LIST = [];
     let ACUAN_AKTIF = null;
     let PICKED_FILE = null;
 
     function esc(v) { return String(v ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
-    function toast(msg) { const el = document.getElementById('toast'); el.textContent = msg; el.classList.add('show'); clearTimeout(window._t); window._t = setTimeout(() => el.classList.remove('show'), 2200); }
+    function toast(msg) { const el = document.getElementById('toast'); el.textContent = msg; el.classList.add('show'); clearTimeout(window._t); window._t = setTimeout(() => el.classList.remove('show'), 2400); }
     function navigatePage(k) { window.location.href = k; }
+    function fokusKePengaturanSoal() { document.getElementById('panel-pengaturan').scrollIntoView({ behavior: 'smooth' }); }
 
     function switchTab(tab) {
       STATE.tab = tab;
       ['tab1','tab2','tab3'].forEach(k => document.getElementById('nav-'+k).classList.toggle('active', k === tab));
+      document.getElementById('subtab-bar').classList.toggle('hidden', tab === 'tab1');
       document.getElementById('box-materi').classList.toggle('hidden', tab !== 'tab1');
+      document.getElementById('btn-open-convert').classList.toggle('hidden', tab !== 'tab1');
       document.getElementById('prompt-mode-summary').textContent = tab === 'tab1' ? 'JSON Convert' : (tab === 'tab2' ? 'Upload / Link' : 'Cari Materi');
+      if (tab !== 'tab1') { STATE.convertOpen = false; document.getElementById('view-convert').classList.add('hidden'); }
       renderPrompt();
     }
 
-    function fokusKePengaturanSoal() {
-      document.getElementById('panel-pengaturan').scrollIntoView({ behavior: 'smooth' });
+    function setVisualMode(m) {
+      STATE.visual[STATE.tab] = m;
+      document.getElementById('vis-gambar').classList.toggle('active', m === 'gambar');
+      document.getElementById('vis-teks').classList.toggle('active', m === 'teks');
+      renderPrompt();
+    }
+
+    function setJumlahPreset(n) {
+      document.getElementById('f-jumlah').value = n;
+      document.querySelectorAll('.preset-btn').forEach(b => b.classList.toggle('active', Number(b.textContent) === n));
+      renderPrompt();
+    }
+
+    function toggleConvertDrawer() {
+      if (STATE.tab !== 'tab1') return;
+      STATE.convertOpen = !STATE.convertOpen;
+      document.getElementById('view-convert').classList.toggle('hidden', !STATE.convertOpen);
+    }
+
+    function onModeBabChange() {
+      const manual = document.getElementById('f-mode-bab').value === 'manual';
+      document.getElementById('box-manual-bab').classList.toggle('hidden', !manual);
+      if (manual) renderBabInputs();
+      renderPrompt();
+    }
+
+    function addBabRow() { STATE.babs.push({ title: `Bab ${STATE.babs.length + 1}`, persen: 0 }); renderBabInputs(); }
+    function renderBabInputs() {
+      const total = Math.max(100, STATE.babs.reduce((a,b) => a + (Number(b.persen)||0), 0));
+      document.getElementById('bab-bar').innerHTML = STATE.babs.map(b => `<div class="bab-seg" style="width:${((Number(b.persen)||0)/total)*100}%"></div>`).join('');
+      document.getElementById('list-bab').innerHTML = STATE.babs.map((b,i) => `
+        <div class="bab-row">
+          <input type="text" value="${esc(b.title)}" oninput="STATE.babs[${i}].title=this.value;renderPrompt();" />
+          <input type="number" value="${Number(b.persen)||0}" min="0" max="100" oninput="STATE.babs[${i}].persen=Math.max(0,Number(this.value)||0);renderBabInputs();renderPrompt();" />
+          <span style="font-size:11px;font-weight:700;">%</span>
+        </div>
+      `).join('');
     }
 
     function onRpeFilePicked(e) {
@@ -415,36 +401,11 @@
       document.getElementById('rpe-file-label').textContent = PICKED_FILE ? PICKED_FILE.name : 'No file chosen';
     }
 
-    function simpanFileKeDaftarLokal() {
-      if (!PICKED_FILE) return toast('Pilih file buku terlebih dahulu.');
-      const item = {
-        id: 'file_' + Date.now(),
-        name: PICKED_FILE.name,
-        url: 'https://drive.google.com/drive/folders/1_Z9ZySbF0ypT5cdELYuoYEVF71N9g1x_'
-      };
-      BUKU_LIST.unshift(item);
-      simpanStorageBuku();
-      renderTabelBuku();
-      toast('Berkas ditambahkan ke daftar Bank Buku');
-    }
-
-    function simpanLinkManual() {
-      const name = (document.getElementById('rpe-judul-input').value || '').trim() || 'Buku Referensi';
-      const url = (document.getElementById('rpe-link-input').value || '').trim();
-      if (!url) return toast('Masukkan link Google Drive buku.');
-      BUKU_LIST.unshift({ id: 'link_' + Date.now(), name, url });
-      simpanStorageBuku();
-      document.getElementById('rpe-judul-input').value = '';
-      document.getElementById('rpe-link-input').value = '';
-      renderTabelBuku();
-      toast('Link buku disimpan');
-    }
-
     function simpanStorageBuku() {
       try { localStorage.setItem(RPE_BANK_KEY, JSON.stringify(BUKU_LIST)); } catch (e) {}
     }
 
-    function muatDaftarBankBuku() {
+    function muatDariLocalStorage() {
       try {
         const raw = localStorage.getItem(RPE_BANK_KEY);
         const parsed = raw ? JSON.parse(raw) : [];
@@ -461,11 +422,86 @@
             url: 'https://drive.google.com/file/d/1_JhIExIWj7Kf_Rumywa-t9r9jyQM4BVK/view?usp=drivesdk'
           }];
         }
+      } catch (e) { BUKU_LIST = []; }
+    }
+
+    async function callGasSafe(action, args = []) {
+      if (typeof callBackend !== 'function') throw new Error('callBackend tidak tersedia');
+      const res = callBackend(action, args);
+      return (res && typeof res.then === 'function') ? await res : res;
+    }
+
+    function setConnBadge(text, cls) {
+      const el = document.getElementById('sheet-conn-status');
+      el.textContent = text;
+      el.className = 'rpe-status-pill ' + (cls || '');
+    }
+
+    async function muatDaftarBankBuku(notify = false) {
+      let connected = false;
+      try {
+        const res = await callGasSafe('listBukuDariDrive', []);
+        const rows = Array.isArray(res) ? res : (res?.items || res?.data || []);
+        if (Array.isArray(rows) && rows.length) {
+          BUKU_LIST = rows.map((b, i) => ({
+            id: b.id || ('drive_' + i),
+            name: b.name || b.judul || b.title || ('Buku ' + (i + 1)),
+            url: String(b.url || b.link || '').trim()
+          })).filter(b => b.url);
+          simpanStorageBuku();
+          connected = true;
+        }
       } catch (e) {
-        BUKU_LIST = [];
+        // Fallback ke localStorage agar tidak blank saat Sheet/GAS belum siap
+      }
+      if (!connected) {
+        muatDariLocalStorage();
+        setConnBadge('Mode Lokal (Fallback)', 'warn');
+      } else {
+        setConnBadge('Terhubung Drive/Sheet', 'ok');
       }
       renderTabelBuku();
-      toast('Daftar Bank Buku dimuat');
+      if (notify) toast(connected ? 'Daftar dimuat dari Drive/Sheet' : 'Fallback ke daftar lokal (localStorage)');
+    }
+
+    async function uploadBukuKeBank() {
+      if (!PICKED_FILE) return toast('Pilih file buku terlebih dahulu.');
+      const btn = document.getElementById('btn-upload-buku');
+      btn.disabled = true;
+      try {
+        const base64 = await new Promise((resolve, reject) => {
+          const r = new FileReader();
+          r.onload = () => resolve(String(r.result || '').split(',')[1] || '');
+          r.onerror = reject;
+          r.readAsDataURL(PICKED_FILE);
+        });
+        const res = await callGasSafe('uploadBukuKeDrive', [{ name: PICKED_FILE.name, mimeType: PICKED_FILE.type || 'application/pdf', base64 }]);
+        const url = res?.url || 'https://drive.google.com/drive/folders/1_Z9ZySbF0ypT5cdELYuoYEVF71N9g1x_';
+        BUKU_LIST.unshift({ id: res?.id || ('up_' + Date.now()), name: PICKED_FILE.name, url });
+        simpanStorageBuku();
+        setConnBadge('Terhubung Drive/Sheet', 'ok');
+        toast('Berhasil upload ke Drive');
+      } catch (e) {
+        BUKU_LIST.unshift({ id: 'file_' + Date.now(), name: PICKED_FILE.name, url: 'https://drive.google.com/drive/folders/1_Z9ZySbF0ypT5cdELYuoYEVF71N9g1x_' });
+        simpanStorageBuku();
+        setConnBadge('Mode Lokal (Fallback)', 'warn');
+        toast('Disimpan lokal (GAS belum terhubung)');
+      } finally {
+        btn.disabled = false;
+        renderTabelBuku();
+      }
+    }
+
+    function simpanLinkManual() {
+      const name = (document.getElementById('rpe-judul-input').value || '').trim() || 'Buku Referensi';
+      const url = (document.getElementById('rpe-link-input').value || '').trim();
+      if (!url) return toast('Masukkan link Google Drive buku.');
+      BUKU_LIST.unshift({ id: 'link_' + Date.now(), name, url });
+      simpanStorageBuku();
+      document.getElementById('rpe-judul-input').value = '';
+      document.getElementById('rpe-link-input').value = '';
+      renderTabelBuku();
+      toast('Link buku disimpan');
     }
 
     function pakaiLinkBuku(id) {
@@ -478,11 +514,7 @@
       toast('Acuan aktif: ' + item.name);
     }
 
-    function salinLinkBuku(url) {
-      navigator.clipboard?.writeText(url || '');
-      toast('Link disalin');
-    }
-
+    function salinLinkBuku(url) { navigator.clipboard?.writeText(url || ''); toast('Link disalin'); }
     function hapusBuku(id) {
       BUKU_LIST = BUKU_LIST.filter(b => b.id !== id);
       if (ACUAN_AKTIF?.id === id) ACUAN_AKTIF = null;
@@ -503,13 +535,11 @@
         return `<tr class="${aktif ? 'active-row' : ''}">
           <td style="font-weight:700;color:#0f172a;">${esc(b.name)}</td>
           <td><a class="rpe-link-a" href="${esc(b.url)}" target="_blank" rel="noopener">${esc(b.url)}</a></td>
-          <td>
-            <div class="rpe-aksi">
-              <button type="button" class="btn-pakai ${aktif ? 'dipakai' : ''}" onclick="pakaiLinkBuku('${esc(b.id)}')">${aktif ? 'Dipakai' : 'Pakai Link'}</button>
-              <button type="button" class="btn-salin" onclick="salinLinkBuku('${esc(b.url)}')">Salin</button>
-              <button type="button" class="btn-hapus" onclick="hapusBuku('${esc(b.id)}')">Hapus</button>
-            </div>
-          </td>
+          <td><div class="rpe-aksi">
+            <button type="button" class="btn-pakai ${aktif ? 'dipakai' : ''}" onclick="pakaiLinkBuku('${esc(b.id)}')">${aktif ? 'Dipakai' : 'Pakai Link'}</button>
+            <button type="button" class="btn-salin" onclick="salinLinkBuku('${esc(b.url)}')">Salin</button>
+            <button type="button" class="btn-hapus" onclick="hapusBuku('${esc(b.id)}')">Hapus</button>
+          </div></td>
         </tr>`;
       }).join('');
     }
@@ -520,12 +550,17 @@
       const semester = document.getElementById('f-semester').value;
       const jumlah = Math.max(1, Number(document.getElementById('f-jumlah').value) || 40);
       const opsi = Math.max(3, Number(document.getElementById('f-opsi').value) || 4);
+      const modeBab = document.getElementById('f-mode-bab').value;
+      const kemiripan = document.getElementById('f-kemiripan').value;
       const link = (document.getElementById('f-link').value || '').trim();
       const catatan = (document.getElementById('f-catatan').value || '').trim();
+      const babLines = modeBab === 'manual' ? STATE.babs.map(b => `  - ${b.title}: ${b.persen}%`) : [`  - Bagi ${jumlah} soal sesuai bobot materi`];
       const lines = [
         'PERAN: Penyusun bank soal madrasah.',
         `IDENTITAS: ${kelas} | ${mapel} | Semester ${semester} | ${jumlah} soal | ${opsi} opsi`,
         link ? `ACUAN BUKU (WAJIB): ${ACUAN_AKTIF?.name ? ACUAN_AKTIF.name + ' - ' : ''}${link}` : 'ACUAN BUKU: Belum dipilih',
+        'PROPORSI BAB:', ...babLines,
+        `KEMIRIPAN MATERI: ~${kemiripan}%`,
         catatan ? `CATATAN: ${catatan}` : null
       ].filter(Boolean);
       if (tabKey === 'tab1') {
@@ -533,7 +568,8 @@
         if (materi) lines.push('--- MATERI ---', materi.slice(0, 6000));
         lines.push('KELUARAN: HANYA JSON murni.');
       } else {
-        lines.push('KELUARAN: 2 file .docx terpisah.');
+        const vis = STATE.visual[tabKey] || 'gambar';
+        lines.push(`VISUAL: ${vis === 'gambar' ? 'Pakai gambar bila perlu' : 'Hanya teks'}`, 'KELUARAN: 2 file .docx terpisah.');
       }
       return lines.join('
 ');
@@ -567,8 +603,44 @@
     function salinPrompt() { navigator.clipboard?.writeText(document.getElementById('prompt-output').value || ''); toast('Tersalin'); }
     function bukaGemini() { salinPrompt(); window.open('https://gemini.google.com/app', '_blank', 'noopener,noreferrer'); }
 
+    function muatJsonKeTabel() {
+      const raw = document.getElementById('raw-json').value.trim().replace(/^```json\s*/i,'').replace(/```$/i,'').trim();
+      if (!raw) return;
+      try {
+        const p = JSON.parse(raw);
+        STATE.items = Array.isArray(p) ? p : (Array.isArray(p.items) ? p.items : []);
+      } catch (e) { return; }
+      const letters = ['A','B','C','D','E'];
+      document.getElementById('tbody-soal').innerHTML = STATE.items.map((it,i) => `
+        <tr><td>${it.no||i+1}</td><td>${esc(it.bab||'-')}</td><td>${esc(it.level||'L1')}</td>
+        <td><strong>${esc(it.soal||'')}</strong><br>${(it.opsi||[]).map((o,idx)=>`${letters[idx]||idx+1}. ${esc(o)}`).join('<br>')}</td>
+        <td><strong>${letters[it.kunci_index]||'A'}</strong></td></tr>
+      `).join('');
+    }
+
+    function downloadDoc(filename, bodyHtml) {
+      const blob = new Blob([`<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"></head><body>${bodyHtml}</body></html>`], { type: 'application/msword' });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = filename; a.click();
+    }
+    function unduhImportDoc() {
+      if (!STATE.items.length) return toast('Belum ada soal.');
+      let rows = '<tr><th>No</th><th>Jenis</th><th>Isi</th><th>Jawaban</th></tr>';
+      STATE.items.forEach((it,i) => {
+        rows += `<tr><td>${it.no||i+1}</td><td>SOAL</td><td>${esc(it.soal)}</td><td></td></tr>`;
+        (it.opsi||[]).forEach((o,idx) => { rows += `<tr><td></td><td>JAWABAN</td><td>${esc(o)}</td><td>${idx===Number(it.kunci_index)?1:0}</td></tr>`; });
+      });
+      downloadDoc('Import_Soal.doc', `<table border="1" cellspacing="0" cellpadding="6">${rows}</table>`);
+    }
+    function unduhKisiDoc() {
+      if (!STATE.items.length) return toast('Belum ada kisi-kisi.');
+      let rows = '<tr><th>No</th><th>Bab</th><th>Level</th><th>Kunci</th></tr>';
+      const letters = ['A','B','C','D','E'];
+      STATE.items.forEach((it,i) => { rows += `<tr><td>${it.no||i+1}</td><td>${esc(it.bab||'-')}</td><td>${esc(it.level||'L1')}</td><td>${letters[it.kunci_index]||'A'}</td></tr>`; });
+      downloadDoc('Kisi_Kisi.doc', `<table border="1" cellspacing="0" cellpadding="6">${rows}</table>`);
+    }
+
     window.addEventListener('DOMContentLoaded', () => {
-      muatDaftarBankBuku();
+      muatDaftarBankBuku(false);
       switchTab('tab1');
       renderPrompt();
     });

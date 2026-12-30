@@ -284,20 +284,6 @@
       setTimeout(() => box.classList.add('hidden'), 4500);
     }
 
-    async function callBackend(fnName, ...args) {
-      if (typeof window.apiCall === 'function') {
-        return await window.apiCall(fnName, args);
-      }
-      if (typeof google !== 'undefined' && google.script && google.script.run) {
-        return new Promise((resolve, reject) => {
-          google.script.run
-            .withSuccessHandler(resolve)
-            .withFailureHandler(reject)[fnName](...args);
-        });
-      }
-      throw new Error('Koneksi backend Apps Script / js/api.js belum tersedia.');
-    }
-
     function fillDatalistGuru(guruList) {
       const dl = document.getElementById('dl-guru-pkkm');
       const badge = document.getElementById('guruCountBadge');
@@ -391,7 +377,7 @@
     async function loadData() {
       const tahun = document.getElementById('tahunSelect').value;
       try {
-        const res = await callBackend('getPkkmData', tahun);
+        const res = await callBackend('getPkkmData', [tahun]);
         if (!res || !res.ok) {
           showStatus((res && res.message) || 'Gagal memuat data PKKM.', true);
           return;
@@ -405,7 +391,6 @@
           state.struktur = state.docs.struktur;
         } else {
           state.struktur = JSON.parse(JSON.stringify(DEFAULT_STRUKTUR));
-          // Isi otomatis Kepala & Komite dari Profil jika tersedia
           state.struktur.forEach(r => {
             if (r.jabatan === 'Kepala Madrasah' && state.profil.kepalaMadrasah) r.nama = state.profil.kepalaMadrasah;
             if (r.jabatan === 'Komite Madrasah' && state.profil.ketuaKomite) r.nama = state.profil.ketuaKomite;
@@ -436,7 +421,7 @@
       const tahun = document.getElementById('tahunSelect').value;
       const val = document.getElementById(textareaId).value;
       try {
-        const res = await callBackend('savePkkmDokumen', tahun, docKey, val);
+        const res = await callBackend('savePkkmDokumen', [tahun, docKey, val]);
         showStatus(res.message || 'Dokumen tersimpan.', !res.ok);
       } catch (err) {
         showStatus('Gagal menyimpan: ' + (err.message || err), true);
@@ -501,7 +486,7 @@
     document.getElementById('btnSaveStruktur').addEventListener('click', async () => {
       const tahun = document.getElementById('tahunSelect').value;
       try {
-        const res = await callBackend('savePkkmDokumen', tahun, 'struktur', state.struktur);
+        const res = await callBackend('savePkkmDokumen', [tahun, 'struktur', state.struktur]);
         showStatus(res.message || 'Struktur organisasi berhasil disimpan.', !res.ok);
       } catch (err) {
         showStatus('Gagal menyimpan struktur: ' + (err.message || err), true);
@@ -516,14 +501,17 @@
     document.getElementById('btnSaveCeklis').addEventListener('click', async () => {
       const tahun = document.getElementById('tahunSelect').value;
       try {
-        const res = await callBackend('savePkkmCeklis', tahun, state.ceklis);
+        const res = await callBackend('savePkkmCeklis', [tahun, state.ceklis]);
         showStatus(res.message || 'Ceklis berhasil disimpan.', !res.ok);
       } catch (err) {
         showStatus('Gagal menyimpan ceklis: ' + (err.message || err), true);
       }
     });
 
-    document.addEventListener('DOMContentLoaded', loadData);
+    document.addEventListener('DOMContentLoaded', () => {
+      if (typeof wajibLogin === 'function') wajibLogin();
+      loadData();
+    });
   </script>
 </body>
 </html>

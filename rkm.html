@@ -537,7 +537,17 @@
             showToast('JSON Array kosong.', true);
             return;
           }
-          if (!confirm(`Ditemukan ${parsed.length} program kerja RKM dari AI. Simpan semuanya ke database sekarang?`)) return;
+          const existing = (STATE.rkmList || []);
+          let replaceMode = false;
+          if (existing.length > 0) {
+            replaceMode = confirm(
+              `Ditemukan ${parsed.length} program kerja baru dari AI, dan saat ini sudah ada ${existing.length} data di database.\n\n` +
+              `• Klik OK untuk MENIMPA (hapus data lama lalu simpan yang baru)\n` +
+              `• Klik Cancel untuk MENAMBAHKAN saja (tanpa menghapus data lama)`
+            );
+          } else {
+            if (!confirm(`Ditemukan ${parsed.length} program kerja RKM dari AI. Simpan semuanya ke database sekarang?`)) return;
+          }
 
           const tahun = document.getElementById('filterTahun').value || '2026/2027';
           const defaultSnp = document.getElementById('rkmSnp').value || 'SNP-1';
@@ -545,6 +555,13 @@
 
           showLoading(true);
           try {
+            if (replaceMode) {
+              for (const oldItem of existing) {
+                if (oldItem && oldItem.idRkm) {
+                  await callBackend('deleteRkmRecord', [oldItem.idRkm]);
+                }
+              }
+            }
             for (const d of parsed) {
               const payload = {
                 idRkm: '',
@@ -567,7 +584,11 @@
             showLoading(false);
           }
 
-          showToast(`${berhasil} dari ${parsed.length} program kerja berhasil disimpan!`);
+          showToast(
+            replaceMode
+              ? `Data lama berhasil diganti! ${berhasil} dari ${parsed.length} program kerja baru disimpan.`
+              : `${berhasil} dari ${parsed.length} program kerja berhasil ditambahkan!`
+          );
           document.getElementById('aiJsonInput').value = '';
           loadAllData();
           return;

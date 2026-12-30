@@ -278,6 +278,72 @@
       font-size: 8pt;
     }
 
+    /* Format Resmi SK Kemenag (Menimbang, Mengingat, MEMUTUSKAN, KESATU-KEEMPAT + Lampiran) */
+    table.sk-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 10pt;
+      line-height: 1.38;
+      margin: 6px 0;
+    }
+    table.sk-table td {
+      border: none !important;
+      padding: 2.5px 0;
+      vertical-align: top;
+    }
+    table.sk-table td.sk-lbl {
+      width: 105px;
+      font-weight: normal;
+      white-space: nowrap;
+    }
+    table.sk-table td.sk-sep {
+      width: 16px;
+      text-align: center;
+    }
+    table.sk-table td.sk-val {
+      text-align: justify;
+    }
+    table.sk-table ol.sk-ol, table.sk-table ul.sk-ul {
+      margin: 0 0 2px 18px;
+      padding: 0;
+    }
+    table.sk-table ol.sk-ol li, table.sk-table ul.sk-ul li {
+      margin-bottom: 2px;
+      text-align: justify;
+    }
+    .sk-memutuskan {
+      text-align: center;
+      font-weight: bold;
+      letter-spacing: 0.8px;
+      margin: 10px 0 6px;
+      font-size: 10.5pt;
+    }
+    .sk-head-block {
+      text-align: center;
+      line-height: 1.35;
+      margin: 6px 0 10px;
+      font-size: 10.5pt;
+    }
+    .sk-lamp-head {
+      display: flex;
+      justify-content: flex-end;
+      margin-bottom: 10px;
+    }
+    .sk-lamp-box {
+      width: 340px;
+      font-size: 9.5pt;
+      line-height: 1.35;
+    }
+    .sk-lamp-box table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    .sk-lamp-box td {
+      border: none !important;
+      padding: 1px 0;
+      vertical-align: top;
+    }
+
     /* Format Naskah Dinas Profesional (setara Microsoft Word) */
     table.meta-table {
       border-collapse: collapse;
@@ -1446,10 +1512,131 @@ ATURAN WAJIB (AGAR SIAP CETAK & TIDAK DOBEL):
             </div>
           </div>`;
 
+          // Ekstrak tahun pelajaran & tanggal rapat untuk SK
+          const tglSaja = String(SO_META.tglRapat || '13 Juli 2026').replace(/^[A-Za-z]+,\s*/, '');
+          const kotaSk = p.kota || 'Tuban';
+          const namaMadrasahSk = (p.namaMadrasah || getNamaLembaga() || 'MIS SUNAN BONANG').toUpperCase();
+          const yayasanSk = (p.yayasan || 'YAYASAN PENDIDIKAN ISLAM').toUpperCase();
+          const nipSk = p.nipKepala ? `NIP/NUPTK. ${esc(p.nipKepala)}` : 'NIP/NUPTK. ...........................';
+
           const hal4Sk = `<div class="paper-f4 page-break-before">${kopHtml()}
-            <div class="doc-title" style="margin:6px 0 8px;">SURAT KEPUTUSAN KEPALA MADRASAH<br>Nomor: ${esc(SO_META.noSk)}</div>
-            ${formatNaskahPro(skText, 'sk')}
-            ${ttdHtml()}
+            <div class="sk-head-block">
+              <b>KEPUTUSAN KEPALA ${esc(namaMadrasahSk)}</b><br>
+              Nomor: ${esc(SO_META.noSk)}<br><br>
+              <b>TENTANG</b><br>
+              <b>PENETAPAN STRUKTUR ORGANISASI MADRASAH</b><br>
+              <b>TAHUN PELAJARAN ${tpStr}</b>
+            </div>
+            <div style="text-align:center;font-weight:bold;margin:8px 0 6px;font-size:10pt;">KEPALA ${esc(namaMadrasahSk)},</div>
+            <table class="sk-table">
+              <tbody>
+                <tr>
+                  <td class="sk-lbl">Menimbang</td>
+                  <td class="sk-sep">:</td>
+                  <td class="sk-val">
+                    <table style="width:100%;border-collapse:collapse;">
+                      <tr><td style="width:18px;padding:0 0 3px;">a.</td><td style="padding:0 0 3px;text-align:justify;">bahwa dalam rangka memperlancar pelaksanaan proses belajar mengajar, administrasi, dan tata kelola manajerial di ${esc(p.namaMadrasah || 'Madrasah')} Tahun Pelajaran ${tpStr}, dipandang perlu menetapkan Struktur Organisasi Madrasah;</td></tr>
+                      <tr><td style="width:18px;padding:0 0 3px;">b.</td><td style="padding:0 0 3px;text-align:justify;">bahwa personel yang namanya tercantum dalam lampiran keputusan ini dipandang cakap dan memenuhi syarat untuk melaksanakan tugas sesuai jabatan masing-masing;</td></tr>
+                      <tr><td style="width:18px;padding:0;">c.</td><td style="padding:0;text-align:justify;">bahwa berdasarkan pertimbangan sebagaimana dimaksud pada huruf a dan huruf b, perlu menetapkan Keputusan Kepala ${esc(p.namaMadrasah || 'Madrasah')} tentang Penetapan Struktur Organisasi Madrasah Tahun Pelajaran ${tpStr}.</td></tr>
+                    </table>
+                  </td>
+                </tr>
+                <tr><td colspan="3" style="height:6px;"></td></tr>
+                <tr>
+                  <td class="sk-lbl">Mengingat</td>
+                  <td class="sk-sep">:</td>
+                  <td class="sk-val">
+                    <ol class="sk-ol">
+                      <li>Undang-Undang Nomor 20 Tahun 2003 tentang Sistem Pendidikan Nasional;</li>
+                      <li>Peraturan Pemerintah Nomor 4 Tahun 2022 tentang Perubahan atas Peraturan Pemerintah Nomor 57 Tahun 2021 tentang Standar Nasional Pendidikan;</li>
+                      <li>Peraturan Menteri Agama (PMA) Nomor 90 Tahun 2013 tentang Penyelenggaraan Pendidikan Madrasah sebagaimana telah diubah terakhir dengan PMA Nomor 66 Tahun 2016;</li>
+                      <li>Keputusan Menteri Agama (KMA) Nomor 450 Tahun 2024 tentang Pedoman Implementasi Kurikulum pada Raudhatul Athfal, Madrasah Ibtidaiyah, Madrasah Tsanawiyah, Madrasah Aliyah, dan Madrasah Aliyah Kejuruan;</li>
+                      <li>Hasil Rapat Dewan Guru dan Pengurus ${esc(yayasanSk)} tanggal ${esc(tglSaja)}.</li>
+                    </ol>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+            <div class="sk-memutuskan">MEMUTUSKAN:</div>
+            <table class="sk-table">
+              <tbody>
+                <tr>
+                  <td class="sk-lbl">Menetapkan</td>
+                  <td class="sk-sep">:</td>
+                  <td class="sk-val"><b>KEPUTUSAN KEPALA MADRASAH TENTANG PENETAPAN STRUKTUR ORGANISASI ${esc(namaMadrasahSk)} TAHUN PELAJARAN ${tpStr}.</b></td>
+                </tr>
+                <tr><td colspan="3" style="height:4px;"></td></tr>
+                <tr>
+                  <td class="sk-lbl"><b>KESATU</b></td>
+                  <td class="sk-sep">:</td>
+                  <td class="sk-val">Menetapkan Susunan Struktur Organisasi ${esc(p.namaMadrasah || 'Madrasah')} Tahun Pelajaran ${tpStr} sebagaimana tercantum dalam Lampiran yang merupakan bagian tidak terpisahkan dari Keputusan ini.</td>
+                </tr>
+                <tr>
+                  <td class="sk-lbl"><b>KEDUA</b></td>
+                  <td class="sk-sep">:</td>
+                  <td class="sk-val">Masing-masing personalia yang tercantum dalam struktur organisasi melaksanakan tugas pokok dan fungsinya dengan penuh tanggung jawab serta melaporkan hasilnya kepada Kepala Madrasah.</td>
+                </tr>
+                <tr>
+                  <td class="sk-lbl"><b>KETIGA</b></td>
+                  <td class="sk-sep">:</td>
+                  <td class="sk-val">Segala biaya yang timbul akibat ditetapkannya Keputusan ini dibebankan pada anggaran madrasah yang sesuai (BOS/Komite/Yayasan).</td>
+                </tr>
+                <tr>
+                  <td class="sk-lbl"><b>KEEMPAT</b></td>
+                  <td class="sk-sep">:</td>
+                  <td class="sk-val">Keputusan ini berlaku sejak tanggal ditetapkan, dan apabila di kemudian hari terdapat kekeliruan akan diadakan perbaikan sebagaimana mestinya.</td>
+                </tr>
+              </tbody>
+            </table>
+            <div class="ttd-row" style="margin-top:26px;">
+              <div class="ttd-box" style="width:240px;">
+                <table style="width:100%;border-collapse:collapse;font-size:10pt;">
+                  <tr><td style="width:82px;border:none;padding:1px 0;">Ditetapkan di</td><td style="width:10px;border:none;padding:1px 0;">:</td><td style="border:none;padding:1px 0;">${esc(kotaSk)}</td></tr>
+                  <tr><td style="border:none;padding:1px 0;">Pada tanggal</td><td style="border:none;padding:1px 0;">:</td><td style="border:none;padding:1px 0;">${esc(tglSaja)}</td></tr>
+                </table>
+                <div style="margin-top:6px;">Kepala Madrasah,</div>
+                <div class="ttd-space"></div>
+                <b><u>${esc(p.kepalaMadrasah || '..............................')}</u></b><br>
+                ${nipSk}
+              </div>
+            </div>
+          </div>`;
+
+          const hal4bLampiran = `<div class="paper-f4 page-break-before">${kopHtml()}
+            <div class="sk-lamp-head">
+              <div class="sk-lamp-box">
+                <table>
+                  <tr><td style="width:68px;"><b>LAMPIRAN</b></td><td style="width:10px;">:</td><td><b>KEPUTUSAN KEPALA ${esc(namaMadrasahSk)}</b></td></tr>
+                  <tr><td>Nomor</td><td>:</td><td>${esc(SO_META.noSk)}</td></tr>
+                  <tr><td>Tanggal</td><td>:</td><td>${esc(tglSaja)}</td></tr>
+                  <tr><td>Tentang</td><td>:</td><td>Penetapan Struktur Organisasi Madrasah Tahun Pelajaran ${tpStr}</td></tr>
+                </table>
+              </div>
+            </div>
+            <div class="doc-title" style="margin:6px 0 10px;">SUSUNAN STRUKTUR ORGANISASI<br>${esc(namaMadrasahSk)}<br>TAHUN PELAJARAN ${tpStr}</div>
+            <table class="doc-table" style="font-size:9.5pt;">
+              <thead>
+                <tr>
+                  <th style="width:32px;">No</th>
+                  <th style="width:190px;">Jabatan dalam Struktur</th>
+                  <th>Nama Lengkap &amp; Gelar</th>
+                  <th style="width:160px;">Keterangan / Kelompok</th>
+                </tr>
+              </thead>
+              <tbody>${STATE.docs.struktur.map((r,i)=>`<tr><td style="text-align:center;">${i+1}</td><td>${esc(r.jabatan)}</td><td>${esc(r.nama || '-')}</td><td style="text-align:center;">${esc(labelKelompok(r.level))}</td></tr>`).join('')}</tbody>
+            </table>
+            <div class="ttd-row" style="margin-top:20px;">
+              <div class="ttd-box" style="width:240px;">
+                <table style="width:100%;border-collapse:collapse;font-size:10pt;">
+                  <tr><td style="width:82px;border:none;padding:1px 0;">Ditetapkan di</td><td style="width:10px;border:none;padding:1px 0;">:</td><td style="border:none;padding:1px 0;">${esc(kotaSk)}</td></tr>
+                  <tr><td style="border:none;padding:1px 0;">Pada tanggal</td><td style="border:none;padding:1px 0;">:</td><td style="border:none;padding:1px 0;">${esc(tglSaja)}</td></tr>
+                </table>
+                <div style="margin-top:6px;">Kepala Madrasah,</div>
+                <div class="ttd-space"></div>
+                <b><u>${esc(p.kepalaMadrasah || '..............................')}</u></b><br>
+                ${nipSk}
+              </div>
+            </div>
           </div>`;
 
           const imgBox = (src, cap) => `<div style="border:1.5px solid #94a3b8;border-radius:6px;padding:8px;text-align:center;margin-bottom:14px;">
@@ -1464,7 +1651,7 @@ ATURAN WAJIB (AGAR SIAP CETAK & TIDAK DOBEL):
           </div>`;
 
           const baganWithBreak = baganPage.replace('class="paper-f4-landscape"', 'class="paper-f4-landscape page-break-before"');
-          content = hal1Undangan + hal2Hadir + hal3Notulen + hal4Sk + baganWithBreak + personilPage + hal7Foto;
+          content = hal1Undangan + hal2Hadir + hal3Notulen + hal4Sk + hal4bLampiran + baganWithBreak + hal7Foto;
         }
       } else if (ACTIVE_TAB === 'pengembangan' && ACTIVE_SUB.pengembangan === 'rkm') {
         const rows = STATE.docs.rkm.map((r, i) => `<tr>

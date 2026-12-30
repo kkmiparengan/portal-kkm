@@ -456,8 +456,19 @@
       return 'Rp ' + (Number(n) || 0).toLocaleString('id-ID');
     }
 
-    function showLoading(show) {
-      document.getElementById('loadingOverlay').style.display = show ? 'flex' : 'none';
+    function showLoading(show, text) {
+      const ov = document.getElementById('loadingOverlay');
+      const box = ov ? ov.querySelector('.loader-box') : null;
+      if (box) box.textContent = text || 'Memproses data...';
+      if (ov) ov.style.display = show ? 'flex' : 'none';
+    }
+
+    function normalisasiSumberDana(val) {
+      const s = String(val || '').toLowerCase();
+      if (s.includes('bos')) return 'BOS';
+      if (s.includes('komite')) return 'Komite';
+      if (s.includes('yayasan')) return 'Yayasan';
+      return 'Lainnya';
     }
 
     function showToast(msg, isErr) {
@@ -613,7 +624,7 @@
         const jenisRaw = (cols[1] || 'Belanja').toLowerCase();
         const jenis = jenisRaw.includes('pendapatan') ? 'Pendapatan' : 'Belanja';
         const sumberRaw = (cols[2] || 'BOS').trim();
-        const sumberDana = ['BOS', 'Komite', 'Yayasan', 'Lainnya'].includes(sumberRaw) ? sumberRaw : 'BOS';
+        const sumberDana = normalisasiSumberDana(sumberRaw);
         const programKerja = (cols[3] || 'Program Kerja RKM').trim();
         const uraian = (cols[4] || '-').trim();
         const volume = Math.max(1, Number(String(cols[5] || '1').replace(/[^0-9.,-]/g, '').replace(',', '.')) || 1);
@@ -713,29 +724,58 @@ Lanjutkan?`
       }
 
       let okRkm = 0, okAng = 0;
-      showLoading(true);
+      let usedBatch = false;
+      showLoading(true, 'Mengirim data massal (Batch) ke server...');
       try {
-        if (replaceMode) {
-          for (const oldR of existingRkm) {
-            if (oldR && oldR.idRkm) await callBackend('deleteRkmRecord', [oldR.idRkm]);
+        // Coba mode SUPER CEPAT (Batch 1x kirim ke kode.gs)
+        try {
+          const batchRes = await callBackend('saveRkmTerpaduBatch', [{
+            tahunAjaran: tahun,
+            replaceMode,
+            rkmRows,
+            anggaranRows
+          }]);
+          if (batchRes && batchRes.ok) {
+            okRkm = batchRes.savedRkm || rkmRows.length;
+            okAng = batchRes.savedAnggaran || anggaranRows.length;
+            usedBatch = true;
           }
-          for (const oldA of existingAng) {
-            if (oldA && oldA.idAnggaran) await callBackend('deleteRkmAnggaranRecord', [oldA.idAnggaran]);
+        } catch (batchErr) {
+          // Jika kode.gs belum memiliki fungsi saveRkmTerpaduBatch, otomatis pakai mode fallback dengan progres
+          usedBatch = false;
+        }
+
+        if (!usedBatch) {
+          if (replaceMode) {
+            const totalHapus = existingRkm.length + existingAng.length;
+            let h = 0;
+            for (const oldR of existingRkm) {
+              h++;
+              showLoading(true, `Menghapus data lama: ${h} / ${totalHapus}...`);
+              if (oldR && oldR.idRkm) await callBackend('deleteRkmRecord', [oldR.idRkm]);
+            }
+            for (const oldA of existingAng) {
+              h++;
+              showLoading(true, `Menghapus data lama: ${h} / ${totalHapus}...`);
+              if (oldA && oldA.idAnggaran) await callBackend('deleteRkmAnggaranRecord', [oldA.idAnggaran]);
+            }
           }
-        }
-        for (const rPayload of rkmRows) {
-          const res = await callBackend('saveRkmRecord', [rPayload]);
-          if (res && res.ok) okRkm++;
-        }
-        for (const aPayload of anggaranRows) {
-          const res = await callBackend('saveRkmAnggaranRecord', [aPayload]);
-          if (res && res.ok) okAng++;
+          for (let i = 0; i < rkmRows.length; i++) {
+            showLoading(true, `Menyimpan Tab 1 (RKM): ${i + 1} / ${rkmRows.length}...`);
+            const res = await callBackend('saveRkmRecord', [rkmRows[i]]);
+            if (res && res.ok) okRkm++;
+          }
+          for (let i = 0; i < anggaranRows.length; i++) {
+            showLoading(true, `Menyimpan Tab 3 (RKAM): ${i + 1} / ${anggaranRows.length}...`);
+            const res = await callBackend('saveRkmAnggaranRecord', [anggaranRows[i]]);
+            if (res && res.ok) okAng++;
+          }
         }
       } finally {
         showLoading(false);
       }
 
-      showToast(`Selesai! Tab 1: ${okRkm} program & Tab 3: ${okAng} anggaran berhasil disimpan.`);
+      showToast(`Selesai${usedBatch ? ' (Mode Batch Cepat)' : ''}! Tab 1: ${okRkm} program & Tab 3: ${okAng} anggaran berhasil disimpan.`);
       document.getElementById('aiJsonInput').value = '';
       loadAllData();
     }
@@ -1153,7 +1193,7 @@ Lanjutkan?`
         const jenisRaw = (cols[0] || '').toLowerCase();
         const jenis = jenisRaw.includes('pendapatan') ? 'Pendapatan' : 'Belanja';
         const sumberRaw = (cols[1] || 'BOS').trim();
-        const sumberDana = ['BOS', 'Komite', 'Yayasan', 'Lainnya'].includes(sumberRaw) ? sumberRaw : 'BOS';
+        const sumberDana = normalisasiSumberDana(sumberRaw);
         const uraian = (cols[2] || '').trim();
         if (!uraian) continue;
 

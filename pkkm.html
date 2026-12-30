@@ -1346,7 +1346,17 @@ ATURAN OUTPUT (WAJIB):
     "kedua": "...",
     "ketiga": "...",
     "keempat": "..."
-  }
+  },
+  "tupoksi": [
+    {
+      "jabatan": "Nama Jabatan sesuai daftar personil",
+      "uraian": [
+        "Uraian tugas pokok dan fungsi poin 1...",
+        "Uraian tugas pokok dan fungsi poin 2...",
+        "Uraian tugas pokok dan fungsi poin 3..."
+      ]
+    }
+  ]
 }`;
       ta.value = prompt;
       if (el('soPromptMeta')) {
@@ -2332,7 +2342,7 @@ ATURAN OUTPUT (WAJIB):
             <div class="sk-lamp-head" style="margin-bottom:6px;">
               <div class="sk-lamp-box" style="width:370px;font-size:9pt;line-height:1.25;">
                 <table>
-                  <tr><td style="width:66px;"><b>LAMPIRAN</b></td><td style="width:10px;">:</td><td><b>KEPUTUSAN KEPALA ${esc(namaMadrasahSk)}</b></td></tr>
+                  <tr><td style="width:76px;"><b>LAMPIRAN I</b></td><td style="width:10px;">:</td><td><b>KEPUTUSAN KEPALA ${esc(namaMadrasahSk)}</b></td></tr>
                   <tr><td>Nomor</td><td>:</td><td>${esc(SO_META.noSk)}</td></tr>
                   <tr><td>Tanggal</td><td>:</td><td>${esc(tglSaja)}</td></tr>
                   <tr><td>Tentang</td><td>:</td><td>Penetapan Struktur Organisasi Madrasah Tahun Pelajaran ${tpStr}</td></tr>
@@ -2376,8 +2386,55 @@ ATURAN OUTPUT (WAJIB):
             ${imgBox(SO_META.foto2, SO_META.cap2)}
           </div>`;
 
+          const tupoksiList = Array.isArray(j.tupoksi) ? j.tupoksi : [];
+          const hal4cTupoksi = tupoksiList.length ? `<div class="paper-f4 page-break-before">${kopHtml()}
+            <div class="sk-lamp-head" style="margin-bottom:6px;">
+              <div class="sk-lamp-box" style="width:370px;font-size:9pt;line-height:1.25;">
+                <table>
+                  <tr><td style="width:82px;"><b>LAMPIRAN II</b></td><td style="width:10px;">:</td><td><b>KEPUTUSAN KEPALA ${esc(namaMadrasahSk)}</b></td></tr>
+                  <tr><td>Nomor</td><td>:</td><td>${esc(SO_META.noSk)}</td></tr>
+                  <tr><td>Tanggal</td><td>:</td><td>${esc(tglSaja)}</td></tr>
+                  <tr><td>Tentang</td><td>:</td><td>Uraian Tugas / Job Deskripsi Struktur Organisasi TP ${tpStr}</td></tr>
+                </table>
+              </div>
+            </div>
+            <div class="doc-title" style="margin:4px 0 8px;font-size:10.5pt;line-height:1.25;">URAIAN TUGAS POKOK DAN FUNGSI (TUPOKSI)<br>${esc(namaMadrasahSk)}<br>TAHUN PELAJARAN ${tpStr}</div>
+            <table class="doc-table" style="font-size:9pt;line-height:1.28;margin-top:4px;">
+              <thead>
+                <tr>
+                  <th style="width:28px;padding:4px 5px;">No</th>
+                  <th style="width:155px;padding:4px 5px;">Jabatan</th>
+                  <th style="padding:4px 5px;">Uraian Tugas / Job Deskripsi</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${tupoksiList.map((tp, idx) => `<tr>
+                  <td style="text-align:center;padding:4px 5px;">${idx + 1}</td>
+                  <td style="font-weight:bold;padding:4px 5px;">${esc(tp.jabatan || '-')}</td>
+                  <td style="padding:4px 6px;">
+                    <ol style="margin:0 0 0 16px;padding:0;text-align:justify;">
+                      ${(Array.isArray(tp.uraian) ? tp.uraian : [tp.uraian || '-']).map(u => `<li style="margin-bottom:2px;">${esc(u)}</li>`).join('')}
+                    </ol>
+                  </td>
+                </tr>`).join('')}
+              </tbody>
+            </table>
+            <div class="ttd-row" style="margin-top:16px;">
+              <div class="ttd-box" style="width:235px;font-size:10pt;line-height:1.25;">
+                <table style="width:100%;border-collapse:collapse;font-size:10pt;">
+                  <tr><td style="width:82px;border:none;padding:1px 0;">Ditetapkan di</td><td style="width:10px;border:none;padding:1px 0;">:</td><td style="border:none;padding:1px 0;">${esc(kotaSk)}</td></tr>
+                  <tr><td style="border:none;padding:1px 0;">Pada tanggal</td><td style="border:none;padding:1px 0;">:</td><td style="border:none;padding:1px 0;">${esc(tglSaja)}</td></tr>
+                </table>
+                <div style="margin-top:4px;">Kepala Madrasah,</div>
+                <div class="ttd-space" style="height:40px;"></div>
+                <b><u>${esc(p.kepalaMadrasah || '..............................')}</u></b><br>
+                ${nipSk}
+              </div>
+            </div>
+          </div>` : '';
+
           const baganWithBreak = baganPage.replace('class="paper-f4-landscape"', 'class="paper-f4-landscape page-break-before"');
-          content = hal1Undangan + hal2Hadir + hal3Notulen + hal4Sk + hal4bLampiran + baganWithBreak + hal7Foto;
+          content = hal1Undangan + hal2Hadir + hal3Notulen + hal4Sk + hal4bLampiran + hal4cTupoksi + baganWithBreak + hal7Foto;
         }
       } else if (ACTIVE_TAB === 'pengembangan' && ACTIVE_SUB.pengembangan === 'rkm') {
         const p = STATE.profil || {};

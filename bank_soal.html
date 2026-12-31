@@ -238,7 +238,7 @@
 
         <div class="section-card">
           <div class="section-label">
-            <span class="step-left"><span class="step-badge">1</span> Pengaturan Ujian</span>
+            <span class="step-left"><span class="step-badge">1</span> Pengaturan Ujian <span style="font-size:11px;font-weight:600;color:var(--muted);">(Otomatis terisi dari judul link, tetap bisa diubah)</span></span>
             <div class="preset-row">
               <button type="button" class="preset-btn" onclick="setJumlahPreset(20)">20</button>
               <button type="button" class="preset-btn" onclick="setJumlahPreset(30)">30</button>
@@ -246,10 +246,19 @@
               <button type="button" class="preset-btn" onclick="setJumlahPreset(50)">50</button>
             </div>
           </div>
-          <div class="field-grid">
+          <div id="identitas-auto-bar" class="visual-switch hidden" style="margin-bottom:12px;">
+            <div>
+              <strong style="font-size:12px;color:var(--forest-deep);">Identitas Terdeteksi Otomatis:</strong>
+              <span id="identitas-auto-summary" style="font-size:12px;color:var(--ink-soft);margin-left:6px;">-</span>
+            </div>
+            <button type="button" class="btn btn-ghost" style="height:30px;padding:0 12px;font-size:11.5px;" onclick="toggleIdentitasManual(true)">Ubah Manual</button>
+          </div>
+          <div id="box-identitas-fields" class="field-grid">
             <div class="field"><label for="f-kelas">Kelas</label><select id="f-kelas" onchange="renderPrompt()"><option>Kelas 1 MI</option><option>Kelas 2 MI</option><option>Kelas 3 MI</option><option>Kelas 4 MI</option><option selected>Kelas 5 MI</option><option>Kelas 6 MI</option></select></div>
-            <div class="field"><label for="f-mapel">Mata Pelajaran</label><input type="text" id="f-mapel" placeholder="Contoh: Fiqih" oninput="renderPrompt()" / value="ipas"></div>
+            <div class="field"><label for="f-mapel">Mata Pelajaran</label><input type="text" id="f-mapel" placeholder="Contoh: Fiqih" oninput="renderPrompt()" value="ipas"></div>
             <div class="field"><label for="f-semester">Semester</label><select id="f-semester" onchange="renderPrompt()"><option>Ganjil</option><option>Genap</option></select></div>
+          </div>
+          <div class="field-grid">
             <div class="field"><label for="f-jumlah">Jumlah Soal</label><input type="number" id="f-jumlah" value="40" min="1" max="120" oninput="renderPrompt()" /></div>
             <div class="field"><label for="f-opsi">Pilihan Ganda</label><select id="f-opsi" onchange="renderPrompt()"><option value="3">3 (A, B, C)</option><option value="4" selected>4 (A, B, C, D)</option><option value="5">5 (A, B, C, D, E)</option></select></div>
             <div class="field"><label for="f-mode-bab">Pembagian Bab</label><select id="f-mode-bab" onchange="onModeBabChange()"><option value="bobot" selected>Bobot Materi</option><option value="manual">Manual (%)</option></select></div>
@@ -505,20 +514,117 @@
       toast('Link buku disimpan');
     }
 
+    function deteksiIdentitasDariJudul(judul) {
+      const t = String(judul || '').toLowerCase();
+      let kelas = null;
+      const mKelas = t.match(/kelas\s*([1-6])(?:\s*(mi|sd))?/i);
+      if (mKelas) {
+        const jenjang = (mKelas[2] || 'mi').toUpperCase();
+        kelas = `Kelas ${mKelas[1]} ${jenjang}`;
+      }
+
+      const mapelRules = [
+        { re: /\b(ipas|ipa\s*dan\s*ips|ilmu\s*pengetahuan\s*alam\s*dan\s*sosial)\b/i, val: 'ipas' },
+        { re: /\b(matematika|mtk)\b/i, val: 'Matematika' },
+        { re: /\b(bahasa\s*indonesia|b\.?\s*indo)\b/i, val: 'Bahasa Indonesia' },
+        { re: /\b(bahasa\s*inggris|english)\b/i, val: 'Bahasa Inggris' },
+        { re: /\b(bahasa\s*arab)\b/i, val: 'Bahasa Arab' },
+        { re: /\b(fiqih|fikih)\b/i, val: 'Fiqih' },
+        { re: /\b(aqidah\s*akhlak|akidah|akhlak)\b/i, val: 'Aqidah Akhlak' },
+        { re: /\b(ski|sejarah\s*kebudayaan\s*islam)\b/i, val: 'SKI' },
+        { re: /\b(quran\s*hadits|al-?quran\s*hadits|qurdis)\b/i, val: "Al-Qur'an Hadits" },
+        { re: /\b(pancasila|ppkn|pkn)\b/i, val: 'Pendidikan Pancasila' },
+        { re: /\b(pjok|penjas|olahraga)\b/i, val: 'PJOK' },
+        { re: /\b(seni\s*budaya|sbdp)\b/i, val: 'Seni Budaya' },
+        { re: /\b(ipa)\b/i, val: 'IPA' },
+        { re: /\b(ips)\b/i, val: 'IPS' }
+      ];
+      let mapel = null;
+      for (const r of mapelRules) {
+        if (r.re.test(t)) { mapel = r.val; break; }
+      }
+
+      let semester = null;
+      if (/\b(semester\s*2|genap|smt\s*2)\b/i.test(t)) semester = 'Genap';
+      else if (/\b(semester\s*1|ganjil|smt\s*1)\b/i.test(t)) semester = 'Ganjil';
+
+      return { kelas, mapel, semester };
+    }
+
+    let IDENTITAS_MANUAL_OVERRIDE = false;
+
+    function syncIdentitasVisibility(detected = null) {
+      const bar = document.getElementById('identitas-auto-bar');
+      const fields = document.getElementById('box-identitas-fields');
+      const summary = document.getElementById('identitas-auto-summary');
+      if (!bar || !fields) return;
+
+      const kelas = document.getElementById('f-kelas')?.value || '-';
+      const mapel = (document.getElementById('f-mapel')?.value || '').trim() || '-';
+      const sem = document.getElementById('f-semester')?.value || '-';
+      const completeAuto = Boolean(
+        ACUAN_AKTIF &&
+        !IDENTITAS_MANUAL_OVERRIDE &&
+        detected &&
+        detected.kelas &&
+        detected.mapel &&
+        detected.semester
+      );
+
+      if (completeAuto) {
+        bar.classList.remove('hidden');
+        fields.classList.add('hidden');
+        if (summary) summary.textContent = `${kelas} · ${mapel} · Semester ${sem}`;
+      } else {
+        bar.classList.add('hidden');
+        fields.classList.remove('hidden');
+      }
+    }
+
+    function toggleIdentitasManual(forceManual = false) {
+      IDENTITAS_MANUAL_OVERRIDE = Boolean(forceManual);
+      syncIdentitasVisibility(null);
+      document.getElementById('f-mapel')?.focus();
+    }
+
     function pakaiLinkBuku(id) {
       const item = BUKU_LIST.find(b => b.id === id);
       if (!item) return;
       ACUAN_AKTIF = item;
+      IDENTITAS_MANUAL_OVERRIDE = false;
       document.getElementById('f-link').value = item.url;
+
+      const detected = deteksiIdentitasDariJudul(item.name);
+      const selKelas = document.getElementById('f-kelas');
+      const inpMapel = document.getElementById('f-mapel');
+      const selSem = document.getElementById('f-semester');
+      const notes = [];
+
+      if (detected.kelas && selKelas) {
+        const opt = Array.from(selKelas.options).find(o => o.value === detected.kelas || o.text === detected.kelas);
+        if (opt) { selKelas.value = opt.value; notes.push(detected.kelas); }
+      }
+      if (detected.mapel && inpMapel) {
+        inpMapel.value = detected.mapel;
+        notes.push(detected.mapel);
+      }
+      if (detected.semester && selSem) {
+        selSem.value = detected.semester;
+        notes.push('Sem. ' + detected.semester);
+      }
+
+      syncIdentitasVisibility(detected);
       renderTabelBuku();
       renderPrompt();
-      toast('Acuan aktif: ' + item.name);
+      toast(notes.length
+        ? `Acuan aktif: ${item.name} (Auto: ${notes.join(' · ')})`
+        : 'Acuan aktif: ' + item.name + ' — silakan isi identitas manual');
     }
 
     function salinLinkBuku(url) { navigator.clipboard?.writeText(url || ''); toast('Link disalin'); }
     function hapusBuku(id) {
       BUKU_LIST = BUKU_LIST.filter(b => b.id !== id);
-      if (ACUAN_AKTIF?.id === id) ACUAN_AKTIF = null;
+      if (ACUAN_AKTIF?.id === id) { ACUAN_AKTIF = null; IDENTITAS_MANUAL_OVERRIDE = false; syncIdentitasVisibility(null); }
       simpanStorageBuku();
       renderTabelBuku();
       renderPrompt();

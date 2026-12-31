@@ -149,9 +149,7 @@
         </div>
       </div>
       <nav class="main-tabs">
-        <button type="button" id="nav-tab1" class="main-tab active" onclick="switchTab('tab1')">JSON Convert</button>
-        <button type="button" id="nav-tab2" class="main-tab" onclick="switchTab('tab2')">Upload / Link</button>
-        <button type="button" id="nav-tab3" class="main-tab" onclick="switchTab('tab3')">Cari Materi</button>
+        <button type="button" id="nav-tab2" class="main-tab active" onclick="switchTab('tab2')">Upload / Link</button>
       </nav>
     </div>
   </header>
@@ -225,12 +223,12 @@
       <div class="panel" id="panel-pengaturan">
         <div class="panel-head">
           <div>
-            <div class="panel-kicker" id="kicker-mode">JSON Convert</div>
+            <div class="panel-kicker" id="kicker-mode">Upload / Link</div>
             <h2 class="panel-title" id="title-mode">Prompt + Konversi Word</h2>
           </div>
         </div>
 
-        <div id="subtab-bar" class="visual-switch hidden">
+        <div id="subtab-bar" class="visual-switch">
           <strong style="font-size:12px;color:var(--forest-deep);">Gaya Soal</strong>
           <div class="visual-pills">
             <button type="button" id="vis-gambar" class="visual-pill active" onclick="setVisualMode('gambar')">Pakai Gambar</button>
@@ -284,7 +282,7 @@
         </div>
         <div class="prompt-frame">
           <div class="prompt-frame-bar">
-            <span id="prompt-mode-summary">JSON Convert</span>
+            <span id="prompt-mode-summary">Upload / Link</span>
             <button type="button" class="btn btn-dark-ghost" style="height:30px;padding:0 11px;font-size:11px;" id="btn-unlock" onclick="toggleUnlockPrompt()">Edit Manual</button>
           </div>
           <textarea id="prompt-output" class="prompt-preview" readonly oninput="onManualPromptInput()"></textarea>
@@ -349,13 +347,14 @@
     function fokusKePengaturanSoal() { document.getElementById('panel-pengaturan').scrollIntoView({ behavior: 'smooth' }); }
 
     function switchTab(tab) {
-      STATE.tab = tab;
-      ['tab1','tab2','tab3'].forEach(k => document.getElementById('nav-'+k).classList.toggle('active', k === tab));
-      document.getElementById('subtab-bar').classList.toggle('hidden', tab === 'tab1');
-      document.getElementById('box-materi').classList.toggle('hidden', tab !== 'tab1');
-      document.getElementById('btn-open-convert').classList.toggle('hidden', tab !== 'tab1');
-      document.getElementById('prompt-mode-summary').textContent = tab === 'tab1' ? 'JSON Convert' : (tab === 'tab2' ? 'Upload / Link' : 'Cari Materi');
-      if (tab !== 'tab1') { STATE.convertOpen = false; document.getElementById('view-convert').classList.add('hidden'); }
+      STATE.tab = tab || 'tab2';
+      const nav2 = document.getElementById('nav-tab2');
+      if (nav2) nav2.classList.toggle('active', STATE.tab === 'tab2');
+      document.getElementById('subtab-bar')?.classList.remove('hidden');
+      document.getElementById('box-materi')?.classList.toggle('hidden', STATE.tab !== 'tab1');
+      document.getElementById('btn-open-convert')?.classList.toggle('hidden', STATE.tab !== 'tab1');
+      document.getElementById('prompt-mode-summary').textContent = STATE.tab === 'tab1' ? 'JSON Convert' : (STATE.tab === 'tab3' ? 'Cari Materi' : 'Upload / Link');
+      if (STATE.tab !== 'tab1') { STATE.convertOpen = false; document.getElementById('view-convert')?.classList.add('hidden'); }
       renderPrompt();
     }
 
@@ -879,7 +878,7 @@
 
     window.addEventListener('DOMContentLoaded', () => {
       muatDaftarBankBuku(false);
-      switchTab('tab1');
+      switchTab('tab2');
       renderPrompt();
     });
   </script>

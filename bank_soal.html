@@ -768,7 +768,13 @@
 
       const visual = tabKey === 'tab1' ? 'gambar' : (STATE.visual[tabKey] || 'gambar');
       const visualBlock = visual === 'gambar'
-        ? 'VISUAL: pasang gambar hanya pada butir yang butuh ilustrasi/diagram/tabel.'
+        ? [
+            'VISUAL (WAJIB BERGAMBAR):',
+            '- WAJIB membuat dan menyisipkan gambar asli (BUKAN teks/ASCII/placeholder) minimal pada 6–10 butir soal yang membutuhkan ilustrasi, diagram, denah, grafik, atau tabel visual.',
+            '- Gunakan Python (matplotlib / Pillow) untuk menggambar ilustrasi PNG yang rapi, beresolusi jelas (DPI ≥ 150), teks mudah dibaca, lalu tanamkan langsung ke dalam file .docx (minimal pada file Naskah_Soal_PAS.docx dan Kunci_dan_Pembahasan.docx).',
+            '- Pada file Import_Soal.docx, beri keterangan singkat di akhir soal seperti "[Gambar: soal_no_X.png]" atau sisipkan gambar langsung jika sistem mendukung.',
+            '- Di Kisi-Kisi, cantumkan keterangan "(Disajikan gambar ...)" pada kolom Indikator Soal untuk nomor yang bergambar.'
+          ].join('\n')
         : 'VISUAL: hanya teks, tanpa gambar maupun placeholder.';
 
       const sumberBlock = link
@@ -793,10 +799,13 @@
         `1. Daftar bab/sub-bab yang berhasil ditemukan di dalam file untuk cakupan Semester ${semester}.`,
         `2. Usulan proporsi pembagian ${jumlah} soal per bab/sub-bab berdasarkan bobot materi.`,
         '3. Setelah itu, BERHENTI dan ajukan pertanyaan:',
-        '   "Apakah daftar bab dan pembagian soal di atas sudah sesuai? Jika sudah benar, silakan balas \'Lanjut\' agar saya mulai membuat 4 file .docx siap unduh."',
+        '   "Apakah daftar bab dan pembagian soal di atas sudah sesuai? Jika sudah benar, silakan balas 'Lanjut' agar saya mulai membuat 4 file .docx siap unduh."',
         '',
         '=== TAHAP 2: GENERATE 4 FILE .DOCX SIAP UNDUH (TUNGGU KONFIRMASI) ===',
-        'Setelah saya konfirmasi, buat dan berikan tautan/lampiran **4 file .docx asli yang siap diunduh langsung (downloadable files)** secara terpisah — JANGAN digabung dalam 1 file dan JANGAN hanya ditampilkan sebagai teks/pratinjau Google Docs.',
+        'Setelah saya konfirmasi, WAJIB eksekusi kode Python (python-docx + matplotlib/Pillow) untuk menghasilkan dan melampirkan **4 file .docx asli yang langsung bisa diunduh (downloadable attachment / file link)** secara terpisah.',
+        '- DILARANG menggabung ke 1 file.',
+        '- DILARANG hanya menampilkan isi soal sebagai teks biasa, tabel chat, atau pratinjau Google Docs.',
+        '- Pastikan setiap file .docx tersimpan di direktori kerja dan diberikan tautan/lampiran unduhan langsung agar bisa saya klik & download.',
         '',
         'ATURAN KERAPIAN TATA LETAK (WAJIB UNTUK SEMUA FILE):',
         '- Ukuran kertas: A4, margin rapi (atas/bawah 1,5 cm, kiri/kanan 1,5 cm).',

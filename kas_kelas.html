@@ -275,7 +275,7 @@
         document.getElementById('nav-' + k).classList.toggle('active', k === t);
       });
     }
-    function navigatePage(p) { window.location.href = (!p || p === 'index') ? 'index.php' : (p + '.html'); }
+    function navigatePage(p) { window.location.href = (!p || p === 'index') ? 'index.html' : (p + '.html'); }
     function rp(n) { return 'Rp ' + (Number(n) || 0).toLocaleString('id-ID'); }
     function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
     function toast(m) {

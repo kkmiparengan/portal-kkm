@@ -110,21 +110,6 @@
     .field input, .field select, .field textarea { width: 100%; border: 1px solid var(--line); border-radius: var(--radius-md); background: #fff; color: var(--ink); font-size: 13px; font-weight: 600; outline: none; }
     .field input, .field select { height: 42px; padding: 0 12px; }
     .field textarea { padding: 12px 13px; min-height: 114px; resize: vertical; }
-    .peta-bab-card { border: 1px dashed rgba(14,84,62,0.38); background: #f8fbf9; border-radius: 14px; padding: 12px 14px; margin-top: 10px; }
-    .peta-bab-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
-    .peta-bab-title { font-size: 12px; font-weight: 800; color: var(--forest-deep); }
-    .peta-bab-note { font-size: 11px; color: var(--muted); }
-    .peta-bab-list { display: grid; gap: 6px; margin-top: 8px; }
-    .peta-bab-item { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 7px 10px; font-size: 12px; }
-    .peta-bab-checks { display: flex; align-items: center; gap: 10px; font-weight: 700; }
-    .peta-bab-checks label { display: inline-flex; align-items: center; gap: 4px; cursor: pointer; font-size: 11.5px; }
-    .peta-bab-badge { font-size: 10.5px; font-weight: 800; padding: 3px 8px; border-radius: 999px; background: var(--forest-soft); color: var(--forest); }
-    .peta-bab-badge.warn { background: var(--gold-soft); color: var(--gold); }
-
-    .step2-banner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 10px 13px; margin-bottom: 10px; }
-    .step2-status { font-size: 12px; font-weight: 700; color: var(--forest-deep); }
-    .step2-actions { display: flex; flex-wrap: wrap; gap: 6px; }
-    .step2-editor-wrap { border: 1px solid var(--line); border-radius: 12px; background: #fff; padding: 10px 12px; }
 
     .bab-bar { height: 8px; border-radius: 999px; background: var(--line); overflow: hidden; display: flex; margin-bottom: 12px; }
     .bab-seg { height: 100%; background: var(--forest); }
@@ -290,7 +275,7 @@
             </div>
             <div class="field">
               <label for="f-semester">Semester</label>
-              <select id="f-semester" onchange="onSemesterChange()">
+              <select id="f-semester" onchange="renderPrompt()">
                 <option value="" selected>Pilih Semester</option>
                 <option value="Ganjil">Ganjil</option>
                 <option value="Genap">Genap</option>
@@ -309,33 +294,13 @@
             </div>
           </div>
 
-          <div id="box-manual-bab" class="section-card hidden" style="background:#fff;">
+          <div id="box-manual-bab" class="section-card hidden" style="background:#fff;margin-bottom:0;">
             <div class="section-label">
               <span>Distribusi Bab (%)</span>
               <button type="button" class="btn btn-ghost" style="height:28px;padding:0 10px;font-size:11px;" onclick="addBabRow()">+ Bab</button>
             </div>
             <div id="bab-bar" class="bab-bar"></div>
             <div id="list-bab"></div>
-          </div>
-
-          <div id="peta-bab-panel" class="peta-bab-card">
-            <div class="peta-bab-head">
-              <div>
-                <div class="peta-bab-title">Langkah 1: Cek &amp; Edit Daftar Bab</div>
-                <div class="peta-bab-note" id="peta-bab-status">Lengkapi Kelas, Mapel, Semester, dan Link Acuan untuk menyalin Prompt Bab.</div>
-              </div>
-              <div class="step2-actions">
-                <button type="button" id="btn-salin-prompt-bab" class="btn btn-soft" style="height:30px;padding:0 11px;font-size:11px;" onclick="salinPromptCekBab()" disabled>1. Salin Prompt Bab</button>
-                <button type="button" class="btn btn-primary" style="height:30px;padding:0 12px;font-size:11px;" onclick="lanjutKeLangkah2Soal()">Sudah Pas → Langkah 2</button>
-              </div>
-            </div>
-            <div class="step2-editor-wrap">
-              <textarea id="f-paste-bab" oninput="onBabLangkah1Input()" placeholder="Tempel daftar bab dari Gemini di sini (edit bila perlu)..." style="width:100%;min-height:84px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:12px;background:#fff;"></textarea>
-              <div class="step2-banner" style="margin-top:8px;margin-bottom:0;">
-                <span class="step2-status" id="langkah2-lock-status">Langkah 2: Lengkapi data terlebih dahulu</span>
-                <button type="button" class="btn btn-ghost" style="height:28px;padding:0 10px;font-size:11px;" onclick="resetBabLangkah1()">Kosongkan</button>
-              </div>
-            </div>
           </div>
         </div>
 
@@ -362,7 +327,7 @@
           <button type="button" id="btn-buka-gemini" class="btn btn-gemini" onclick="bukaGemini()" disabled>Salin &amp; Buka Gemini</button>
           <button type="button" id="btn-reset-prompt" class="btn btn-ghost" onclick="resetOtomatis()">Reset</button>
         </div>
-        <div class="meta-foot"><span id="prompt-stats">0 karakter</span><span id="prompt-hint">Output 3 File .docx</span></div>
+        <div class="meta-foot"><span id="prompt-stats">0 karakter</span><span id="prompt-hint">Output 4 File .docx</span></div>
       </div>
     </section>
 
@@ -391,7 +356,7 @@
   <script>
     const RPE_BANK_KEY = 'rpe_bank_buku_links';
     const STATE = {
-      tab: 'tab1',
+      tab: 'tab2',
       convertOpen: false,
       visual: { tab2: 'gambar', tab3: 'gambar' },
       manual: { tab1: false, tab2: false, tab3: false },
@@ -644,126 +609,6 @@
       document.getElementById('f-mapel')?.focus();
     }
 
-    const PETA_BAB_STORAGE_KEY = 'madrasah_peta_bab_v1';
-    let PETA_BAB_MAP = (() => {
-      try { return JSON.parse(localStorage.getItem(PETA_BAB_STORAGE_KEY) || '{}') || {}; }
-      catch (e) { return {}; }
-    })();
-    let PETA_BAB_AKTIF = [];
-    let BAB_TERKUNCI_TEKS = '';
-
-    function getBukuKey() {
-      const link = (document.getElementById('f-link')?.value || ACUAN_AKTIF?.url || '').trim();
-      const sem = document.getElementById('f-semester')?.value || '';
-      const name = (ACUAN_AKTIF?.name || document.getElementById('f-mapel')?.value || '').trim().toLowerCase();
-      return `${link || name || 'default_buku'}__${sem || 'none'}`;
-    }
-
-    function simpanPetaBabStorage() {
-      try { localStorage.setItem(PETA_BAB_STORAGE_KEY, JSON.stringify(PETA_BAB_MAP)); } catch (e) {}
-    }
-
-    function muatPetaBabUntukBuku() {
-      const key = getBukuKey();
-      const saved = PETA_BAB_MAP[key];
-      BAB_TERKUNCI_TEKS = typeof saved === 'string' ? saved : (Array.isArray(saved) ? saved.map(x => x.judul || x).join('\n') : '');
-      const ta = document.getElementById('f-paste-bab');
-      if (ta) ta.value = BAB_TERKUNCI_TEKS;
-      sinkronBabKeStateDariTeks(BAB_TERKUNCI_TEKS);
-      renderPetaBabUI();
-    }
-
-    function salinPromptCekBab() {
-      const mapel = (document.getElementById('f-mapel')?.value || '').trim();
-      const kelas = document.getElementById('f-kelas')?.value || '';
-      const sem = document.getElementById('f-semester')?.value || '';
-      const link = (document.getElementById('f-link')?.value || '').trim();
-
-      if (!kelas || !mapel || !sem || !link) {
-        return toast('Lengkapi Kelas, Mata Pelajaran, Semester, dan Link Acuan dulu.');
-      }
-
-      const promptCek = [
-        `Tolong berikan HANYA data daftar bab dan sub-bab untuk mata pelajaran ${mapel} (${kelas}, Semester ${sem}) berdasarkan buku/berkas pada link berikut:`,
-        `${link}`,
-        '',
-        'ATURAN FORMAT OUTPUT (WAJIB):',
-        '1. Tampilkan seluruh hasilnya di dalam SATU kotak kode (code block Markdown ```text ... ```) agar muncul tombol Copy bawaan Gemini untuk langsung saya paste.',
-        '2. Jangan menambahkan kalimat pembuka, penjelasan, atau penutup di dalam kotak kode.',
-        '3. Gunakan format satu baris per bab seperti contoh berikut:',
-        '* Bab 1: Judul Bab (Sub-bab 1, Sub-bab 2)',
-        '* Bab 2: Judul Bab (Sub-bab 1, Sub-bab 2)'
-      ].join('\n');
-
-      navigator.clipboard?.writeText(promptCek);
-      toast('Prompt Bab berhasil disalin! Silakan paste di Gemini.');
-    }
-
-    function sinkronBabKeStateDariTeks(teks) {
-      const lines = String(teks || '').split(/\r?\n/).map(l => l.trim()).filter(Boolean);
-      PETA_BAB_AKTIF = lines.map((judul, i) => ({ id: `bab_${i + 1}`, judul, semester: document.getElementById('f-semester')?.value || 'Ganjil', aktif: true }));
-      if (!lines.length) return;
-      const count = lines.length;
-      const base = Math.floor(100 / count);
-      let rem = 100 - (base * count);
-      STATE.babs = lines.map((title) => {
-        const extra = rem > 0 ? 1 : 0;
-        if (rem > 0) rem--;
-        return { title, persen: base + extra };
-      });
-      if (document.getElementById('f-mode-bab')?.value === 'manual') renderBabInputs();
-    }
-
-    function onBabLangkah1Input() {
-      BAB_TERKUNCI_TEKS = (document.getElementById('f-paste-bab')?.value || '').trim();
-      sinkronBabKeStateDariTeks(BAB_TERKUNCI_TEKS);
-      simpanPetaBabAktif(false);
-      renderPrompt();
-    }
-
-    function simpanPetaBabAktif(notify = true) {
-      BAB_TERKUNCI_TEKS = (document.getElementById('f-paste-bab')?.value || '').trim();
-      const key = getBukuKey();
-      PETA_BAB_MAP[key] = BAB_TERKUNCI_TEKS;
-      simpanPetaBabStorage();
-      sinkronBabKeStateDariTeks(BAB_TERKUNCI_TEKS);
-      renderPetaBabUI();
-      renderPrompt();
-      if (notify) toast('Catatan bab disimpan.');
-    }
-
-    function resetBabLangkah1() {
-      BAB_TERKUNCI_TEKS = '';
-      const ta = document.getElementById('f-paste-bab');
-      if (ta) ta.value = '';
-      simpanPetaBabAktif(false);
-      toast('Catatan bab dikosongkan.');
-    }
-
-    function lanjutKeLangkah2Soal() {
-      simpanPetaBabAktif(false);
-      const out = document.getElementById('prompt-output');
-      out?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      toast(BAB_TERKUNCI_TEKS ? 'Langkah 2 siap: bab terkunci di prompt kisi-kisi & soal.' : 'Langkah 2 siap: memakai filter semester aktif.');
-    }
-
-    function renderPetaBabUI() {
-      const statusEl = document.getElementById('peta-bab-status');
-      const lockEl = document.getElementById('langkah2-lock-status');
-      const semAktif = document.getElementById('f-semester')?.value || '';
-      const lines = BAB_TERKUNCI_TEKS ? BAB_TERKUNCI_TEKS.split(/\r?\n/).map(l => l.trim()).filter(Boolean) : [];
-      if (statusEl) {
-        statusEl.textContent = lines.length
-          ? `${lines.length} baris bab siap dipakai untuk Semester ${semAktif || '-'} (bisa diedit langsung).`
-          : 'Lengkapi Kelas, Mapel, Semester, dan Link Acuan untuk menyalin Prompt Bab.';
-      }
-      if (lockEl) {
-        lockEl.textContent = lines.length
-          ? `Langkah 2 Terkunci: ${lines.length} bab Semester ${semAktif || '-'}`
-          : (semAktif ? `Langkah 2: Mengikuti Semester ${semAktif} (belum dikunci bab khusus)` : 'Langkah 2: Pilih semester terlebih dahulu');
-      }
-    }
-
     function deteksiBabDariKonteks(judul, catatan, semester) {
       const gabungan = `${judul || ''} ${catatan || ''}`.trim();
       const t = gabungan.toLowerCase();
@@ -803,21 +648,6 @@
       };
     }
 
-    function terapkanDeteksiBabKeState(info) {
-      if (!info || !info.babTerdeteksi || !info.babTerdeteksi.length) return;
-      const count = info.babTerdeteksi.length;
-      const base = Math.floor(100 / count);
-      let rem = 100 - (base * count);
-      STATE.babs = info.babTerdeteksi.map((title) => {
-        const extra = rem > 0 ? 1 : 0;
-        if (rem > 0) rem--;
-        return { title, persen: base + extra };
-      });
-      if (document.getElementById('f-mode-bab')?.value === 'manual') {
-        renderBabInputs();
-      }
-    }
-
     function updateNamaBukuAktifUI() {
       const el = document.getElementById('f-nama-buku-aktif');
       if (!el) return;
@@ -855,9 +685,6 @@
         notes.push('Sem. ' + detected.semester);
       }
 
-      muatPetaBabUntukBuku();
-      const babInfo = deteksiBabDariKonteks(item.name, '', document.getElementById('f-semester')?.value || '');
-      if (!PETA_BAB_AKTIF.length) terapkanDeteksiBabKeState(babInfo);
       syncIdentitasVisibility(detected);
       renderTabelBuku();
       renderPrompt();
@@ -911,7 +738,6 @@
       const modeBab = document.getElementById('f-mode-bab').value;
       const kemiripan = Number(document.getElementById('f-kemiripan')?.value || 50);
       const link = (document.getElementById('f-link').value || '').trim();
-      const catatan = '';
       const materi = (document.getElementById('f-materi').value || '').trim();
       const slugMapel = mapel.replace(/[^a-zA-Z0-9]+/g, '').replace(/^$/, 'Mapel');
       const slugKelas = kelas.replace(/\s+/g, '');
@@ -934,24 +760,10 @@
           ]
         : [`PROPORSI BAB: bagi ${jumlah} soal sesuai bobot materi.`];
 
-      const babLock = deteksiBabDariKonteks(ACUAN_AKTIF?.name || '', catatan, document.getElementById('f-semester').value || '');
-      const babTerkunciLines = BAB_TERKUNCI_TEKS ? BAB_TERKUNCI_TEKS.split(/\r?\n/).map(l => l.trim()).filter(Boolean) : [];
-      const cakupanTeks = babTerkunciLines.length ? babTerkunciLines.join(' | ') : babLock.ringkasan;
+      const babLock = deteksiBabDariKonteks(ACUAN_AKTIF?.name || '', '', document.getElementById('f-semester').value || '');
       const filterSemesterRule = [
-        `KUNCI CAKUPAN & BAB (PRIORITAS TERTINGGI): Fokus WAJIB pada Semester ${semester} (${cakupanTeks}).`,
-        `LARANGAN KERAS (SCOPE LOCK): DILARANG mengambil soal/indikator dari ${babLock.luarSemester} atau bab di luar cakupan. Jika daftar bab kosong & batas bab pada file 1 tahun penuh ambigu, utamakan catatan rentang bab lalu tulis daftar bab yang dipakai di awal jawaban.`
-      ];
-
-      const identitas = [
-        'IDENTITAS:',
-        `- ${kelas} | ${mapel} | Semester ${semester} | ${jumlah} soal | ${opsi} opsi (${letters})`,
-        catatan ? `- Catatan / Rentang Bab: ${catatan}` : null
-      ].filter(Boolean);
-
-      const aturanNoKolom = [
-        'ATURAN IMPORT_SOAL:',
-        '- Nomor soal hanya di baris SOAL; baris JAWABAN kosongkan No.',
-        '- Jawaban: baris SOAL kosong, baris JAWABAN isi 1 (benar) / 0 (pengecoh).'
+        `KUNCI CAKUPAN & BAB (PRIORITAS TERTINGGI): Fokus WAJIB pada Semester ${semester}.`,
+        `LARANGAN KERAS (SCOPE LOCK): DILARANG mengambil soal/indikator dari ${babLock.luarSemester} atau bab di luar cakupan.`
       ];
 
       const visual = tabKey === 'tab1' ? 'gambar' : (STATE.visual[tabKey] || 'gambar');
@@ -959,49 +771,57 @@
         ? 'VISUAL: pasang gambar hanya pada butir yang butuh ilustrasi/diagram/tabel.'
         : 'VISUAL: hanya teks, tanpa gambar maupun placeholder.';
 
-      let sumberBlock = 'SUMBER: file terlampir.';
-      if (tabKey === 'tab1') {
-        sumberBlock = link ? `SUMBER: ${link} dan/atau file terlampir.` : 'SUMBER: file terlampir.';
-      } else if (tabKey === 'tab2') {
-        sumberBlock = link ? `SUMBER: ${link} dan/atau file terlampir.` : 'SUMBER: file terlampir.';
-      } else {
-        sumberBlock = link
-          ? `SUMBER: susun materi sesuai CP/kurikulum madrasah aktif (acuan: ${link}).`
-          : 'SUMBER: susun materi sesuai CP/kurikulum madrasah aktif.';
-      }
+      const sumberBlock = link
+        ? `${link} (dan/atau file terlampir)`
+        : 'file terlampir';
 
       const cuplikan = (tabKey === 'tab1' && materi)
         ? ['', '--- RINGKASAN MATERI ---', materi.slice(0, 6000), '--- AKHIR ---']
         : [];
 
-      const extraJsonNote = (tabKey === 'tab1' && STATE.items && STATE.items.length)
-        ? [`CATATAN KONVERSI: Acukan juga ${STATE.items.length} butir soal yang sudah dimuat di panel JSON bila relevan.`]
-        : [];
-
       return [
         'PERAN: Penyusun naskah ujian & kisi-kisi madrasah siap pakai.',
-        'KELUARAN WAJIB: 3 file .docx terpisah (jangan digabung dalam 1 file). Jika memberi ringkasan/teks salinan, bungkus dalam blok kode agar mudah di-copy.',
+        '',
+        'ATURAN ALUR KERJA (WAJIB 2 TAHAP):',
+        '- Jangan langsung membuat file .docx pada respons pertama.',
+        '- Kerjakan TAHAP 1 terlebih dahulu, lalu BERHENTI dan minta konfirmasi saya.',
+        '- Lanjutkan ke TAHAP 2 HANYA setelah saya menjawab "Ya / Lanjut / Sudah benar".',
+        '',
+        '=== TAHAP 1: CEK & KONFIRMASI BAB (KERJAKAN SEKARANG) ===',
+        `Baca sumber: ${sumberBlock}.`,
+        'Tampilkan secara ringkas:',
+        `1. Daftar bab/sub-bab yang berhasil ditemukan di dalam file untuk cakupan Semester ${semester}.`,
+        `2. Usulan proporsi pembagian ${jumlah} soal per bab/sub-bab berdasarkan bobot materi.`,
+        '3. Setelah itu, BERHENTI dan ajukan pertanyaan:',
+        '   "Apakah daftar bab dan pembagian soal di atas sudah sesuai? Jika sudah benar, silakan balas \'Lanjut\' agar saya mulai membuat 4 file .docx."',
+        '',
+        '=== TAHAP 2: GENERATE 4 FILE .DOCX (TUNGGU KONFIRMASI) ===',
+        'Setelah saya konfirmasi, buat 4 file .docx terpisah (jangan digabung dalam 1 file). Jika memberi ringkasan/teks salinan, bungkus dalam blok kode agar mudah di-copy.',
         '',
         `1. KISI-KISI: ${slugMapel}_${slugKelas}_Kisi_Kisi.docx`,
         '   - Tabel resmi: No | Bab/Capaian | Topik/Materi | Indikator Soal | Level Kognitif (L1/L2/L3) | Kunci Jawaban.',
+        '',
         `2. TEMPLATE IMPORT SOAL (FORMAT LAMA/SISTEM): ${slugMapel}_${slugKelas}_Import_Soal.docx`,
         '   - Tabel: No | Jenis | Isi | Jawaban',
         '   - Nomor soal hanya di baris SOAL; baris JAWABAN kosongkan No.',
         '   - Jawaban: baris SOAL kosong, baris JAWABAN isi 1 (benar) / 0 (pengecoh).',
+        '',
         `3. NASKAH SOAL CETAK SISWA (2-KOLOM): ${slugMapel}_${slugKelas}_Naskah_Soal_PAS.docx`,
         '   - Kop atas: PENILAIAN AKHIR SEMESTER (PAS) / ASESMEN SUMATIF, MADRASAH IBTIDAIYAH ..., TAHUN AJARAN 2026 / 2027 (garis ganda di bawah).',
         '   - Blok identitas (Mata Pelajaran, Kelas/Semester, Nama Siswa, Hari/Tanggal, Waktu/Pukul, No. Absen) + kotak NILAI di kanan.',
-        '   - Petunjuk: "Pilihlah salah satu jawaban yang paling tepat dengan memberi tanda silang (X) pada huruf A, B, C, atau D!"',
+        `   - Petunjuk: "Pilihlah salah satu jawaban yang paling tepat dengan memberi tanda silang (X) pada huruf ${letters}!"`,
         '   - Isi soal 2 kolom (kiri-kanan) hemat kertas; opsi berdampingan bila muat.',
         '',
-        ...identitas,
-        sumberBlock,
+        `4. KUNCI JAWABAN & PEMBAHASAN: ${slugMapel}_${slugKelas}_Kunci_dan_Pembahasan.docx`,
+        '   - Tabel ringkas kunci jawaban (No | Kunci) di halaman awal agar mudah dipakai mengoreksi.',
+        '   - Dilanjutkan pembahasan lengkap tiap nomor (No | Kunci | Langkah Penyelesaian / Alasan Singkat) yang runtut, jelas, dan mudah dipahami guru maupun siswa.',
+        '',
+        'IDENTITAS & ATURAN SOAL:',
+        `- ${kelas} | ${mapel} | Semester ${semester} | ${jumlah} soal | ${opsi} opsi (${letters})`,
         ...babRule,
         ...filterSemesterRule,
         ...kemiripanRule,
         visualBlock,
-        ...aturanNoKolom,
-        ...extraJsonNote,
         ...cuplikan
       ].join('\n');
     }
@@ -1011,30 +831,22 @@
       const mapel = (document.getElementById('f-mapel')?.value || '').trim();
       const semester = (document.getElementById('f-semester')?.value || '').trim();
       const link = (document.getElementById('f-link')?.value || '').trim();
-      const daftarBab = (document.getElementById('f-paste-bab')?.value || '').trim();
 
-      const dataDasarLengkap = Boolean(kelas && mapel && semester && link);
-      const dataSoalLengkap = Boolean(dataDasarLengkap && daftarBab);
-
-      const btnBab = document.getElementById('btn-salin-prompt-bab');
-      if (btnBab) btnBab.disabled = !dataDasarLengkap;
+      const dataLengkap = Boolean(kelas && mapel && semester && link);
 
       const btnSalin = document.getElementById('btn-salin-prompt');
-      if (btnSalin) btnSalin.disabled = !dataSoalLengkap;
+      if (btnSalin) btnSalin.disabled = !dataLengkap;
 
       const btnGemini = document.getElementById('btn-buka-gemini');
-      if (btnGemini) btnGemini.disabled = !dataSoalLengkap;
+      if (btnGemini) btnGemini.disabled = !dataLengkap;
 
       const ready = document.getElementById('chip-ready');
       if (ready) {
-        if (!dataDasarLengkap) {
+        if (!dataLengkap) {
           ready.textContent = 'Lengkapi Kelas, Mapel, Semester & Link';
           ready.className = 'spec-chip warn';
-        } else if (!daftarBab) {
-          ready.textContent = 'Isi Daftar Bab dulu';
-          ready.className = 'spec-chip warn';
         } else {
-          ready.textContent = 'Siap disalin';
+          ready.textContent = 'Siap disalin (2 Tahap)';
           ready.className = 'spec-chip accent';
         }
       }
@@ -1057,11 +869,6 @@
       cekValidasiTombol();
     }
 
-    function onSemesterChange() {
-      muatPetaBabUntukBuku();
-      renderPrompt();
-    }
-
     function toggleUnlockPrompt() {
       const t = STATE.tab;
       STATE.manual[t] = !STATE.manual[t];
@@ -1080,13 +887,10 @@
       document.getElementById('f-mapel').value = '';
       document.getElementById('f-semester').value = '';
       document.getElementById('f-link').value = '';
-      document.getElementById('f-paste-bab').value = '';
-      BAB_TERKUNCI_TEKS = '';
       ACUAN_AKTIF = null;
       IDENTITAS_MANUAL_OVERRIDE = false;
       syncIdentitasVisibility(null);
       renderTabelBuku();
-      renderPetaBabUI();
       renderPrompt();
       toast('Direset');
     }
@@ -1308,7 +1112,6 @@
 
     window.addEventListener('DOMContentLoaded', () => {
       muatDaftarBankBuku(false);
-      muatPetaBabUntukBuku();
       switchTab('tab2');
       renderPrompt();
     });

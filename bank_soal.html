@@ -546,20 +546,20 @@
       }
 
       const mapelRules = [
-        { re: /\b(ipas|ipa\s*dan\s*ips|ilmu\s*pengetahuan\s*alam\s*dan\s*sosial)\b/i, val: 'ipas' },
-        { re: /\b(matematika|mtk)\b/i, val: 'Matematika' },
-        { re: /\b(bahasa\s*indonesia|b\.?\s*indo)\b/i, val: 'Bahasa Indonesia' },
-        { re: /\b(bahasa\s*inggris|english)\b/i, val: 'Bahasa Inggris' },
-        { re: /\b(bahasa\s*arab)\b/i, val: 'Bahasa Arab' },
-        { re: /\b(fiqih|fikih)\b/i, val: 'Fiqih' },
-        { re: /\b(aqidah\s*akhlak|akidah|akhlak)\b/i, val: 'Aqidah Akhlak' },
-        { re: /\b(ski|sejarah\s*kebudayaan\s*islam)\b/i, val: 'SKI' },
-        { re: /\b(quran\s*hadits|al-?quran\s*hadits|qurdis)\b/i, val: "Al-Qur'an Hadits" },
-        { re: /\b(pancasila|ppkn|pkn)\b/i, val: 'Pendidikan Pancasila' },
-        { re: /\b(pjok|penjas|olahraga)\b/i, val: 'PJOK' },
-        { re: /\b(seni\s*budaya|sbdp)\b/i, val: 'Seni Budaya' },
-        { re: /\b(ipa)\b/i, val: 'IPA' },
-        { re: /\b(ips)\b/i, val: 'IPS' }
+        { re: / (ipas|ipa\s*dan\s*ips|ilmu\s*pengetahuan\s*alam\s*dan\s*sosial) /i, val: 'ipas' },
+        { re: / (matematika|mtk) /i, val: 'Matematika' },
+        { re: / (bahasa\s*indonesia|b\.?\s*indo) /i, val: 'Bahasa Indonesia' },
+        { re: / (bahasa\s*inggris|english) /i, val: 'Bahasa Inggris' },
+        { re: / (bahasa\s*arab) /i, val: 'Bahasa Arab' },
+        { re: / (fiqih|fikih) /i, val: 'Fiqih' },
+        { re: / (aqidah\s*akhlak|akidah|akhlak) /i, val: 'Aqidah Akhlak' },
+        { re: / (ski|sejarah\s*kebudayaan\s*islam) /i, val: 'SKI' },
+        { re: / (quran\s*hadits|al-?quran\s*hadits|qurdis) /i, val: "Al-Qur'an Hadits" },
+        { re: / (pancasila|ppkn|pkn) /i, val: 'Pendidikan Pancasila' },
+        { re: / (pjok|penjas|olahraga) /i, val: 'PJOK' },
+        { re: / (seni\s*budaya|sbdp) /i, val: 'Seni Budaya' },
+        { re: / (ipa) /i, val: 'IPA' },
+        { re: / (ips) /i, val: 'IPS' }
       ];
       let mapel = null;
       for (const r of mapelRules) {
@@ -567,8 +567,8 @@
       }
 
       let semester = null;
-      if (/\b(semester\s*2|genap|smt\s*2)\b/i.test(t)) semester = 'Genap';
-      else if (/\b(semester\s*1|ganjil|smt\s*1)\b/i.test(t)) semester = 'Ganjil';
+      if (/ (semester\s*2|genap|smt\s*2) /i.test(t)) semester = 'Genap';
+      else if (/ (semester\s*1|ganjil|smt\s*1) /i.test(t)) semester = 'Ganjil';
 
       return { kelas, mapel, semester };
     }
@@ -607,45 +607,6 @@
       IDENTITAS_MANUAL_OVERRIDE = Boolean(forceManual);
       syncIdentitasVisibility(null);
       document.getElementById('f-mapel')?.focus();
-    }
-
-    function deteksiBabDariKonteks(judul, catatan, semester) {
-      const gabungan = `${judul || ''} ${catatan || ''}`.trim();
-      const t = gabungan.toLowerCase();
-      const babTerdeteksi = [];
-
-      const mRange = t.match(/bab\s*(\d+)\s*(?:-|–|—|s\.?d\.?|sampai|to)\s*bab?\s*(\d+)/i);
-      if (mRange) {
-        const start = Math.min(Number(mRange[1]), Number(mRange[2]));
-        const end = Math.max(Number(mRange[1]), Number(mRange[2]));
-        for (let i = start; i <= end; i++) babTerdeteksi.push(`Bab ${i}`);
-      }
-
-      if (!babTerdeteksi.length) {
-        const matches = [...t.matchAll(/ bab\s*(\d+) /gi)];
-        const nums = [...new Set(matches.map(m => Number(m[1])).filter(n => n > 0))];
-        nums.forEach(n => babTerdeteksi.push(`Bab ${n}`));
-      }
-
-      let isBukuSatuTahun = / (1\s*tahun|satu\s*tahun|ganjil\s*[&/,-]?\s*genap|full\s*year|lengkap) /i.test(t);
-      if (!babTerdeteksi.length && isBukuSatuTahun) {
-        if (semester === 'Genap') {
-          babTerdeteksi.push('Bab 5', 'Bab 6', 'Bab 7', 'Bab 8');
-        } else if (semester === 'Ganjil') {
-          babTerdeteksi.push('Bab 1', 'Bab 2', 'Bab 3', 'Bab 4');
-        }
-      }
-
-      const luarSemester = semester === 'Genap'
-        ? 'Bab 1–4 / materi Semester Ganjil'
-        : 'Bab 5–8 / materi Semester Genap';
-
-      return {
-        babTerdeteksi,
-        isBukuSatuTahun,
-        luarSemester,
-        ringkasan: babTerdeteksi.length ? babTerdeteksi.join(', ') : (semester ? `Mengikuti Semester ${semester}` : '-')
-      };
     }
 
     function updateNamaBukuAktifUI() {
@@ -758,23 +719,22 @@
               return `  - ${b.title}: ${p}% (~${est} soal)`;
             })
           ]
-        : [`PROPORSI BAB: bagi ${jumlah} soal sesuai bobot materi.`];
+        : [`PROPORSI BAB: bagi ${jumlah} soal sesuai bobot materi dari seluruh bab yang relevan.`];
 
-      const babLock = deteksiBabDariKonteks(ACUAN_AKTIF?.name || '', '', document.getElementById('f-semester').value || '');
       const filterSemesterRule = [
-        `KUNCI CAKUPAN & BAB (PRIORITAS TERTINGGI): Fokus WAJIB pada Semester ${semester}.`,
-        `LARANGAN KERAS (SCOPE LOCK): DILARANG mengambil soal/indikator dari ${babLock.luarSemester} atau bab di luar cakupan.`
+        `CAKUPAN MATERI: Fokus pada materi Semester ${semester} berdasarkan isi file sumber yang dibaca.`,
+        'VERIFIKASI BAB (FLEKSIBEL): Jangan mengunci atau membatasi nomor bab secara kaku. Cek dulu seluruh bab yang ada di dalam file pada TAHAP 1 dan tanyakan ke saya bab mana saja yang dipakai.'
       ];
 
       const visual = tabKey === 'tab1' ? 'gambar' : (STATE.visual[tabKey] || 'gambar');
       const visualBlock = visual === 'gambar'
         ? [
-            'VISUAL (WAJIB BERGAMBAR):',
-            '- WAJIB membuat dan menyisipkan gambar asli (BUKAN teks/ASCII/placeholder) minimal pada 6–10 butir soal yang membutuhkan ilustrasi, diagram, denah, grafik, atau tabel visual.',
-            '- Gunakan Python (matplotlib / Pillow) untuk menggambar ilustrasi PNG yang rapi, beresolusi jelas (DPI ≥ 150), teks mudah dibaca, lalu tanamkan langsung ke dalam file .docx (minimal pada file Naskah_Soal_PAS.docx dan Kunci_dan_Pembahasan.docx).',
-            '- Pada file Import_Soal.docx, beri keterangan singkat di akhir soal seperti "[Gambar: soal_no_X.png]" atau sisipkan gambar langsung jika sistem mendukung.',
-            '- Di Kisi-Kisi, cantumkan keterangan "(Disajikan gambar ...)" pada kolom Indikator Soal untuk nomor yang bergambar.'
-          ].join('\n')
+            'VISUAL (WAJIB PAKAI GAMBAR):',
+            '- WAJIB sertakan minimal 5–8 soal yang memiliki gambar/diagram/grafik/ilustrasi/tabel nyata.',
+            '- Buat gambar secara nyata (misalnya menggunakan Python matplotlib/Pillow atau SVG/diagram vektor yang rapi) lalu tanamkan (embed) langsung ke dalam file .docx (Naskah Soal & Import Soal).',
+            '- JANGAN hanya menulis teks deskripsi seperti "[Gambar jam]" atau placeholder kosong.'
+          ].join('
+')
         : 'VISUAL: hanya teks, tanpa gambar maupun placeholder.';
 
       const sumberBlock = link
@@ -796,16 +756,13 @@
         '=== TAHAP 1: CEK & KONFIRMASI BAB (KERJAKAN SEKARANG) ===',
         `Baca sumber: ${sumberBlock}.`,
         'Tampilkan secara ringkas:',
-        `1. Daftar bab/sub-bab yang berhasil ditemukan di dalam file untuk cakupan Semester ${semester}.`,
+        `1. Seluruh daftar bab/sub-bab yang berhasil ditemukan di dalam file untuk cakupan Semester ${semester}.`,
         `2. Usulan proporsi pembagian ${jumlah} soal per bab/sub-bab berdasarkan bobot materi.`,
         '3. Setelah itu, BERHENTI dan ajukan pertanyaan:',
         '   "Apakah daftar bab dan pembagian soal di atas sudah sesuai? Jika sudah benar, silakan balas 'Lanjut' agar saya mulai membuat 4 file .docx siap unduh."',
         '',
         '=== TAHAP 2: GENERATE 4 FILE .DOCX SIAP UNDUH (TUNGGU KONFIRMASI) ===',
-        'Setelah saya konfirmasi, WAJIB eksekusi kode Python (python-docx + matplotlib/Pillow) untuk menghasilkan dan melampirkan **4 file .docx asli yang langsung bisa diunduh (downloadable attachment / file link)** secara terpisah.',
-        '- DILARANG menggabung ke 1 file.',
-        '- DILARANG hanya menampilkan isi soal sebagai teks biasa, tabel chat, atau pratinjau Google Docs.',
-        '- Pastikan setiap file .docx tersimpan di direktori kerja dan diberikan tautan/lampiran unduhan langsung agar bisa saya klik & download.',
+        'Setelah saya konfirmasi, buat dan berikan tautan/lampiran **4 file .docx asli yang siap diunduh langsung (downloadable files)** secara terpisah — JANGAN digabung dalam 1 file dan JANGAN hanya ditampilkan sebagai teks/pratinjau Google Docs.',
         '',
         'ATURAN KERAPIAN TATA LETAK (WAJIB UNTUK SEMUA FILE):',
         '- Ukuran kertas: A4, margin rapi (atas/bawah 1,5 cm, kiri/kanan 1,5 cm).',
@@ -845,7 +802,8 @@
         ...kemiripanRule,
         visualBlock,
         ...cuplikan
-      ].join('\n');
+      ].join('
+');
     }
 
     function cekValidasiTombol() {

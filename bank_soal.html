@@ -171,60 +171,6 @@
   </header>
 
   <main class="container">
-    <!-- BANK BUKU & REFERENSI (RPE + SHEET/DRIVE FALLBACK LOCALSTORAGE) -->
-    <section class="rpe-bank-card" id="bank-buku-rpe-section">
-      <div class="rpe-bank-top">
-        <div>
-          <h2 class="rpe-bank-title">Bank Buku &amp; Referensi (Google Drive Khusus)</h2>
-          <p class="rpe-bank-sub">
-            Langkah pertama: unggah atau siapkan link buku sumber. Folder tujuan:
-            <a href="https://drive.google.com/drive/folders/1_Z9ZySbF0ypT5cdELYuoYEVF71N9g1x_" target="_blank" rel="noopener">Buka Folder Bank Buku ↗</a>
-            <code>(ID: 1_Z9ZySbF0ypT5cdELYuoYEVF71N9g1x_)</code>
-          </p>
-        </div>
-        <div class="rpe-top-btns">
-          <span class="rpe-status-pill" id="sheet-conn-status">Mode Lokal (Fallback)</span>
-          <button type="button" class="rpe-btn-green" onclick="muatDaftarBankBuku(true)">Muat Daftar dari Drive</button>
-          <button type="button" class="rpe-btn-dark" onclick="fokusKePengaturanSoal()">Lanjut ke 2. Buat Soal →</button>
-        </div>
-      </div>
-
-      <div class="rpe-boxes">
-        <div class="rpe-box-left">
-          <h3 class="rpe-box-heading">1. Upload File Buku ke Folder Drive</h3>
-          <p class="rpe-box-note">
-            Pastikan akun utama pemilik <code>Kode.gs</code> sudah jadi <strong>Editor</strong> di folder Drive tujuan. Disarankan ukuran &le; 15 MB per file.
-          </p>
-          <div class="rpe-file-row">
-            <input type="file" id="rpe-file-input" accept=".pdf,.doc,.docx,.txt,.md" style="display:none;" onchange="onRpeFilePicked(event)" />
-            <button type="button" class="rpe-file-btn" onclick="document.getElementById('rpe-file-input').click()">Choose File</button>
-            <span class="rpe-file-name" id="rpe-file-label">No file chosen</span>
-          </div>
-          <button type="button" class="rpe-btn-indigo" id="btn-upload-buku" onclick="uploadBukuKeBank()">Upload ke Bank Buku</button>
-        </div>
-
-        <div class="rpe-box-right">
-          <h3 class="rpe-box-heading">2. Tambah Link Buku Manual (Dari Akun Lain)</h3>
-          <input type="text" id="rpe-judul-input" class="rpe-input" placeholder="Nama Buku (misal: Matematika Kelas 4)" />
-          <input type="url" id="rpe-link-input" class="rpe-input" placeholder="https://drive.google.com/file/d/..." />
-          <button type="button" class="rpe-btn-green" onclick="simpanLinkManual()">+ Simpan Link Buku</button>
-        </div>
-      </div>
-
-      <div class="rpe-table-wrap">
-        <table class="rpe-table">
-          <thead>
-            <tr>
-              <th style="width:28%;">NAMA BUKU / BERKAS</th>
-              <th>LINK GOOGLE DRIVE</th>
-              <th style="width:210px;text-align:right;">AKSI</th>
-            </tr>
-          </thead>
-          <tbody id="rpe-tbody"></tbody>
-        </table>
-      </div>
-    </section>
-
     <div class="spec-strip">
       <div class="spec-chips">
         <span class="spec-chip accent" id="chip-kelas">Kelas 5 MI</span>
@@ -279,7 +225,13 @@
             <div class="field"><label for="f-opsi">Pilihan Ganda</label><select id="f-opsi" onchange="renderPrompt()"><option value="3">3 (A, B, C)</option><option value="4" selected>4 (A, B, C, D)</option><option value="5">5 (A, B, C, D, E)</option></select></div>
             <div class="field"><label for="f-mode-bab">Pembagian Bab</label><select id="f-mode-bab" onchange="onModeBabChange()"><option value="bobot" selected>Bobot Materi</option><option value="manual">Manual (%)</option></select></div>
             <div class="field"><label for="f-kemiripan">Kemiripan Materi</label><select id="f-kemiripan" onchange="renderPrompt()"><option value="75">Dekat Buku (~75%)</option><option value="50" selected>Seimbang (~50%)</option><option value="25">Kontekstual (~25%)</option></select></div>
-            <div class="field"><label for="f-link">Link Acuan Aktif</label><input type="url" id="f-link" placeholder="Otomatis terisi saat klik Pakai Link" oninput="renderPrompt()" /></div>
+            <div class="field">
+              <label for="f-link">Link Acuan Aktif (Pilih dari Bank Buku)</label>
+              <select id="f-buku-select" onchange="pilihBukuDariDropdown(this.value)" style="margin-bottom:6px;height:36px;font-size:12px;">
+                <option value="">-- Pilih buku tersimpan (opsional) --</option>
+              </select>
+              <input type="url" id="f-link" placeholder="Atau tempel link Google Drive / pilih di atas" oninput="renderPrompt()" />
+            </div>
           </div>
 
           <div id="box-manual-bab" class="section-card hidden" style="background:#fff;">
@@ -340,6 +292,60 @@
           <button type="button" class="btn btn-ghost" onclick="resetOtomatis()">Reset</button>
         </div>
         <div class="meta-foot"><span id="prompt-stats">0 karakter</span><span id="prompt-hint">Output 3 File .docx</span></div>
+      </div>
+    </section>
+
+    <!-- BANK BUKU & REFERENSI (RPE + SHEET/DRIVE FALLBACK LOCALSTORAGE) -->
+    <section class="rpe-bank-card" id="bank-buku-rpe-section">
+      <div class="rpe-bank-top">
+        <div>
+          <h2 class="rpe-bank-title">Bank Buku &amp; Referensi (Google Drive Khusus)</h2>
+          <p class="rpe-bank-sub">
+            Langkah pertama: unggah atau siapkan link buku sumber. Folder tujuan:
+            <a href="https://drive.google.com/drive/folders/1_Z9ZySbF0ypT5cdELYuoYEVF71N9g1x_" target="_blank" rel="noopener">Buka Folder Bank Buku ↗</a>
+            <code>(ID: 1_Z9ZySbF0ypT5cdELYuoYEVF71N9g1x_)</code>
+          </p>
+        </div>
+        <div class="rpe-top-btns">
+          <span class="rpe-status-pill" id="sheet-conn-status">Mode Lokal (Fallback)</span>
+          <button type="button" class="rpe-btn-green" onclick="muatDaftarBankBuku(true)">Muat Daftar dari Drive</button>
+          <button type="button" class="rpe-btn-dark" onclick="fokusKePengaturanSoal()">Lanjut ke 2. Buat Soal →</button>
+        </div>
+      </div>
+
+      <div class="rpe-boxes">
+        <div class="rpe-box-left">
+          <h3 class="rpe-box-heading">1. Upload File Buku ke Folder Drive</h3>
+          <p class="rpe-box-note">
+            Pastikan akun utama pemilik <code>Kode.gs</code> sudah jadi <strong>Editor</strong> di folder Drive tujuan. Disarankan ukuran &le; 15 MB per file.
+          </p>
+          <div class="rpe-file-row">
+            <input type="file" id="rpe-file-input" accept=".pdf,.doc,.docx,.txt,.md" style="display:none;" onchange="onRpeFilePicked(event)" />
+            <button type="button" class="rpe-file-btn" onclick="document.getElementById('rpe-file-input').click()">Choose File</button>
+            <span class="rpe-file-name" id="rpe-file-label">No file chosen</span>
+          </div>
+          <button type="button" class="rpe-btn-indigo" id="btn-upload-buku" onclick="uploadBukuKeBank()">Upload ke Bank Buku</button>
+        </div>
+
+        <div class="rpe-box-right">
+          <h3 class="rpe-box-heading">2. Tambah Link Buku Manual (Dari Akun Lain)</h3>
+          <input type="text" id="rpe-judul-input" class="rpe-input" placeholder="Nama Buku (misal: Matematika Kelas 4)" />
+          <input type="url" id="rpe-link-input" class="rpe-input" placeholder="https://drive.google.com/file/d/..." />
+          <button type="button" class="rpe-btn-green" onclick="simpanLinkManual()">+ Simpan Link Buku</button>
+        </div>
+      </div>
+
+      <div class="rpe-table-wrap">
+        <table class="rpe-table">
+          <thead>
+            <tr>
+              <th style="width:28%;">NAMA BUKU / BERKAS</th>
+              <th>LINK GOOGLE DRIVE</th>
+              <th style="width:210px;text-align:right;">AKSI</th>
+            </tr>
+          </thead>
+          <tbody id="rpe-tbody"></tbody>
+        </table>
       </div>
     </section>
 
@@ -845,8 +851,23 @@
       const tb = document.getElementById('rpe-tbody');
       if (!BUKU_LIST.length) {
         tb.innerHTML = '<tr><td colspan="3" style="text-align:center;color:#64748b;padding:18px;">Belum ada buku tersimpan.</td></tr>';
+        syncDropdownBuku();
         return;
       }
+    function syncDropdownBuku() {
+      const sel = document.getElementById('f-buku-select');
+      if (!sel) return;
+      const currentId = ACUAN_AKTIF?.id || '';
+      sel.innerHTML = '<option value="">-- Pilih buku tersimpan (opsional) --</option>' +
+        BUKU_LIST.map(b => `<option value="${esc(b.id)}" ${b.id === currentId ? 'selected' : ''}>${esc(b.name)}</option>`).join('');
+    }
+
+    function pilihBukuDariDropdown(id) {
+      if (!id) return;
+      pakaiLinkBuku(id);
+    }
+
+      syncDropdownBuku();
       tb.innerHTML = BUKU_LIST.map(b => {
         const aktif = ACUAN_AKTIF && ACUAN_AKTIF.id === b.id;
         return `<tr class="${aktif ? 'active-row' : ''}">

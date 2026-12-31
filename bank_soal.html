@@ -426,11 +426,18 @@
             url: String(b.url || b.link || b.href || '').trim()
           })).filter(b => b.url);
         } else {
-          BUKU_LIST = [{
-            id: 'contoh_1',
-            name: 'Ringkasan_Matematika_Kelas_6_Kurikulum_Merdeka.pdf',
-            url: 'https://drive.google.com/file/d/1_JhIExIWj7Kf_Rumywa-t9r9jyQM4BVK/view?usp=drivesdk'
-          }];
+          BUKU_LIST = [
+            {
+              id: 'buku_bindo_5',
+              name: 'Ringkasan_Materi_Bahasa_Indonesia_Kelas_5_Kurikulum_Merdeka.pdf',
+              url: 'https://drive.google.com/file/d/1ipzfrSnWLtD9qE7yVk8tfrr3ENLw1d-Z/view?usp=drivesdk'
+            },
+            {
+              id: 'buku_mtk_6',
+              name: 'Ringkasan_Matematika_Kelas_6_Kurikulum_Merdeka.pdf',
+              url: 'https://drive.google.com/file/d/1_JhIExIWj7Kf_Rumywa-t9r9jyQM4BVK/view?usp=drivesdk'
+            }
+          ];
         }
       } catch (e) { BUKU_LIST = []; }
     }

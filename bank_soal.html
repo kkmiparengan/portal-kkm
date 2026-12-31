@@ -137,6 +137,7 @@
     textarea.prompt-preview { display: block; width: 100%; height: 410px; border: none; background: #0d1f18; color: #e5f0ea; padding: 15px 16px; font-family: 'IBM Plex Mono', monospace; font-size: 12px; line-height: 1.7; resize: vertical; outline: none; }
     .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
     .btn { height: 42px; padding: 0 16px; border-radius: var(--radius-md); border: 1px solid transparent; font-size: 12.5px; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 7px; }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; filter: grayscale(40%); pointer-events: none; }
     .btn-primary { background: var(--forest); color: #fff; }
     .btn-soft { background: var(--forest-soft); color: var(--forest-deep); border-color: rgba(14,84,62,0.24); }
     .btn-ghost { background: #fff; color: var(--ink-soft); border-color: var(--line-strong); }
@@ -151,6 +152,7 @@
     .hidden { display: none !important; }
     #toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(12px); background: var(--forest-deep); color: #fff; padding: 11px 22px; border-radius: 999px; font-size: 12.5px; font-weight: 700; opacity: 0; pointer-events: none; transition: .2s; z-index: 90; }
     #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    .nama-buku-aktif { font-size: 11.5px; color: var(--forest); font-weight: 700; margin-top: 5px; word-break: break-word; }
   </style>
 </head>
 <body>
@@ -227,12 +229,12 @@
 
     <div class="spec-strip">
       <div class="spec-chips">
-        <span class="spec-chip accent" id="chip-kelas">Kelas 5 MI</span>
+        <span class="spec-chip accent" id="chip-kelas">Pilih Kelas</span>
         <span class="spec-chip" id="chip-mapel">Mapel belum diisi</span>
         <span class="spec-chip" id="chip-paket">40 Soal · 4 Opsi</span>
         <span class="spec-chip" id="chip-acuan">Acuan: -</span>
       </div>
-      <span class="spec-chip warn" id="chip-ready">Isi Mapel dulu</span>
+      <span class="spec-chip warn" id="chip-ready">Lengkapi data dulu</span>
     </div>
 
     <section id="view-studio" class="grid-studio">
@@ -270,16 +272,41 @@
             <button type="button" class="btn btn-ghost" style="height:30px;padding:0 12px;font-size:11.5px;" onclick="toggleIdentitasManual(true)">Ubah Manual</button>
           </div>
           <div id="box-identitas-fields" class="field-grid">
-            <div class="field"><label for="f-kelas">Kelas</label><select id="f-kelas" onchange="renderPrompt()"><option>Kelas 1 MI</option><option>Kelas 2 MI</option><option>Kelas 3 MI</option><option>Kelas 4 MI</option><option selected>Kelas 5 MI</option><option>Kelas 6 MI</option></select></div>
-            <div class="field"><label for="f-mapel">Mata Pelajaran</label><input type="text" id="f-mapel" placeholder="Contoh: Fiqih" oninput="renderPrompt()" value="ipas"></div>
-            <div class="field"><label for="f-semester">Semester</label><select id="f-semester" onchange="onSemesterChange()"><option>Ganjil</option><option>Genap</option></select></div>
+            <div class="field">
+              <label for="f-kelas">Kelas</label>
+              <select id="f-kelas" onchange="renderPrompt()">
+                <option value="" selected>Pilih Kelas</option>
+                <option value="Kelas 1 MI">Kelas 1 MI</option>
+                <option value="Kelas 2 MI">Kelas 2 MI</option>
+                <option value="Kelas 3 MI">Kelas 3 MI</option>
+                <option value="Kelas 4 MI">Kelas 4 MI</option>
+                <option value="Kelas 5 MI">Kelas 5 MI</option>
+                <option value="Kelas 6 MI">Kelas 6 MI</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="f-mapel">Mata Pelajaran</label>
+              <input type="text" id="f-mapel" placeholder="Contoh: Fiqih / Matematika" oninput="renderPrompt()" value="" />
+            </div>
+            <div class="field">
+              <label for="f-semester">Semester</label>
+              <select id="f-semester" onchange="onSemesterChange()">
+                <option value="" selected>Pilih Semester</option>
+                <option value="Ganjil">Ganjil</option>
+                <option value="Genap">Genap</option>
+              </select>
+            </div>
           </div>
           <div class="field-grid">
             <div class="field"><label for="f-jumlah">Jumlah Soal</label><input type="number" id="f-jumlah" value="40" min="1" max="120" oninput="renderPrompt()" /></div>
             <div class="field"><label for="f-opsi">Pilihan Ganda</label><select id="f-opsi" onchange="renderPrompt()"><option value="3">3 (A, B, C)</option><option value="4" selected>4 (A, B, C, D)</option><option value="5">5 (A, B, C, D, E)</option></select></div>
             <div class="field"><label for="f-mode-bab">Pembagian Bab</label><select id="f-mode-bab" onchange="onModeBabChange()"><option value="bobot" selected>Bobot Materi</option><option value="manual">Manual (%)</option></select></div>
             <div class="field"><label for="f-kemiripan">Kemiripan Materi</label><select id="f-kemiripan" onchange="renderPrompt()"><option value="75">Dekat Buku (~75%)</option><option value="50" selected>Seimbang (~50%)</option><option value="25">Kontekstual (~25%)</option></select></div>
-            <div class="field"><label for="f-link">Link Acuan Aktif</label><input type="url" id="f-link" placeholder="Otomatis terisi saat klik Pakai Link" oninput="renderPrompt()" /></div>
+            <div class="field">
+              <label for="f-link">Link Acuan Aktif</label>
+              <input type="url" id="f-link" placeholder="Otomatis terisi saat klik Pakai Link" oninput="renderPrompt()" />
+              <div id="f-nama-buku-aktif" class="nama-buku-aktif">Belum ada buku/berkas dipilih</div>
+            </div>
           </div>
 
           <div id="box-manual-bab" class="section-card hidden" style="background:#fff;">
@@ -295,17 +322,17 @@
             <div class="peta-bab-head">
               <div>
                 <div class="peta-bab-title">Langkah 1: Cek &amp; Edit Daftar Bab</div>
-                <div class="peta-bab-note" id="peta-bab-status">Salin prompt, tempel hasil dari Gemini, edit jika perlu, lalu lanjut ke Langkah 2.</div>
+                <div class="peta-bab-note" id="peta-bab-status">Lengkapi Kelas, Mapel, Semester, dan Link Acuan untuk menyalin Prompt Bab.</div>
               </div>
               <div class="step2-actions">
-                <button type="button" class="btn btn-soft" style="height:30px;padding:0 11px;font-size:11px;" onclick="salinPromptCekBab()">1. Salin Prompt Bab</button>
+                <button type="button" id="btn-salin-prompt-bab" class="btn btn-soft" style="height:30px;padding:0 11px;font-size:11px;" onclick="salinPromptCekBab()" disabled>1. Salin Prompt Bab</button>
                 <button type="button" class="btn btn-primary" style="height:30px;padding:0 12px;font-size:11px;" onclick="lanjutKeLangkah2Soal()">Sudah Pas → Langkah 2</button>
               </div>
             </div>
             <div class="step2-editor-wrap">
               <textarea id="f-paste-bab" oninput="onBabLangkah1Input()" placeholder="Tempel daftar bab dari Gemini di sini (edit bila perlu)..." style="width:100%;min-height:84px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:12px;background:#fff;"></textarea>
               <div class="step2-banner" style="margin-top:8px;margin-bottom:0;">
-                <span class="step2-status" id="langkah2-lock-status">Langkah 2: Mengikuti Semester aktif</span>
+                <span class="step2-status" id="langkah2-lock-status">Langkah 2: Lengkapi data terlebih dahulu</span>
                 <button type="button" class="btn btn-ghost" style="height:28px;padding:0 10px;font-size:11px;" onclick="resetBabLangkah1()">Kosongkan</button>
               </div>
             </div>
@@ -331,13 +358,9 @@
           <textarea id="prompt-output" class="prompt-preview" readonly oninput="onManualPromptInput()"></textarea>
         </div>
         <div class="actions">
-          <button type="button" id="btn-salin-prompt" class="btn btn-primary" onclick="salinPrompt()">Salin</button>
-          <button type="button" id="btn-buka-gemini" class="btn btn-gemini" onclick="bukaGemini()">Salin &amp; Buka Gemini</button>
-          <button type="button" id="btn-export-docx-naskah" class="btn btn-soft" onclick="unduhNaskahPasDoc()">Generate Naskah PAS (.docx)</button>
-          <button type="button" id="btn-export-docx-soal" class="btn btn-soft" onclick="unduhImportDoc()">Generate Import Soal (.docx)</button>
-          <button type="button" id="btn-export-docx-kisi" class="btn btn-soft" onclick="unduhKisiDoc()">Generate Kisi-Kisi (.docx)</button>
-          <button type="button" id="btn-open-convert" class="btn btn-ghost" onclick="toggleConvertDrawer()">Convert JSON</button>
-          <button type="button" class="btn btn-ghost" onclick="resetOtomatis()">Reset</button>
+          <button type="button" id="btn-salin-prompt" class="btn btn-primary" onclick="salinPrompt()" disabled>Copy</button>
+          <button type="button" id="btn-buka-gemini" class="btn btn-gemini" onclick="bukaGemini()" disabled>Salin &amp; Buka Gemini</button>
+          <button type="button" id="btn-reset-prompt" class="btn btn-ghost" onclick="resetOtomatis()">Reset</button>
         </div>
         <div class="meta-foot"><span id="prompt-stats">0 karakter</span><span id="prompt-hint">Output 3 File .docx</span></div>
       </div>
@@ -396,7 +419,6 @@
       if (nav2) nav2.classList.toggle('active', STATE.tab === 'tab2');
       document.getElementById('subtab-bar')?.classList.remove('hidden');
       document.getElementById('box-materi')?.classList.toggle('hidden', STATE.tab !== 'tab1');
-      document.getElementById('btn-open-convert')?.classList.toggle('hidden', STATE.tab !== 'tab1');
       document.getElementById('prompt-mode-summary').textContent = STATE.tab === 'tab1' ? 'JSON Convert' : (STATE.tab === 'tab3' ? 'Cari Materi' : 'Upload / Link');
       if (STATE.tab !== 'tab1') { STATE.convertOpen = false; document.getElementById('view-convert')?.classList.add('hidden'); }
       renderPrompt();
@@ -497,7 +519,7 @@
           connected = true;
         }
       } catch (e) {
-        // Fallback ke localStorage agar tidak blank saat Sheet/GAS belum siap
+        // Fallback ke localStorage
       }
       if (!connected) {
         muatDariLocalStorage();
@@ -622,7 +644,6 @@
       document.getElementById('f-mapel')?.focus();
     }
 
-
     const PETA_BAB_STORAGE_KEY = 'madrasah_peta_bab_v1';
     let PETA_BAB_MAP = (() => {
       try { return JSON.parse(localStorage.getItem(PETA_BAB_STORAGE_KEY) || '{}') || {}; }
@@ -633,9 +654,9 @@
 
     function getBukuKey() {
       const link = (document.getElementById('f-link')?.value || ACUAN_AKTIF?.url || '').trim();
-      const sem = document.getElementById('f-semester')?.value || 'Ganjil';
+      const sem = document.getElementById('f-semester')?.value || '';
       const name = (ACUAN_AKTIF?.name || document.getElementById('f-mapel')?.value || '').trim().toLowerCase();
-      return `${link || name || 'default_buku'}__${sem}`;
+      return `${link || name || 'default_buku'}__${sem || 'none'}`;
     }
 
     function simpanPetaBabStorage() {
@@ -653,21 +674,29 @@
     }
 
     function salinPromptCekBab() {
-      const kelas = document.getElementById('f-kelas')?.value || 'Kelas MI';
-      const mapel = (document.getElementById('f-mapel')?.value || '').trim() || 'Mapel';
-      const sem = document.getElementById('f-semester')?.value || 'Ganjil';
+      const mapel = (document.getElementById('f-mapel')?.value || '').trim();
+      const kelas = document.getElementById('f-kelas')?.value || '';
+      const sem = document.getElementById('f-semester')?.value || '';
       const link = (document.getElementById('f-link')?.value || '').trim();
-      const nama = ACUAN_AKTIF?.name || mapel;
+
+      if (!kelas || !mapel || !sem || !link) {
+        return toast('Lengkapi Kelas, Mata Pelajaran, Semester, dan Link Acuan dulu.');
+      }
+
       const promptCek = [
-        `Langkah 1 - Daftar Bab Semester ${sem}:`,
-        `Baca buku berikut dan keluarkan HANYA daftar bab/sub-materi yang masuk Semester ${sem} (abaikan semester lain).`,
-        `Buku: ${nama} (${kelas} - ${mapel})`,
-        link ? `Link/Acuan: ${link}` : 'Sumber: file terlampir',
-        'WAJIB tampilkan hasilnya di dalam satu blok kode (```text ... ```) agar ada tombol Copy bawaan Gemini, tanpa pembuka/penutup panjang:',
-        'Format tiap baris: Bab X: Judul Bab (subtopik singkat)'
+        `Tolong berikan HANYA data daftar bab dan sub-bab untuk mata pelajaran ${mapel} (${kelas}, Semester ${sem}) berdasarkan buku/berkas pada link berikut:`,
+        `${link}`,
+        '',
+        'ATURAN FORMAT OUTPUT (WAJIB):',
+        '1. Tampilkan seluruh hasilnya di dalam SATU kotak kode (code block Markdown ```text ... ```) agar muncul tombol Copy bawaan Gemini untuk langsung saya paste.',
+        '2. Jangan menambahkan kalimat pembuka, penjelasan, atau penutup di dalam kotak kode.',
+        '3. Gunakan format satu baris per bab seperti contoh berikut:',
+        '* Bab 1: Judul Bab (Sub-bab 1, Sub-bab 2)',
+        '* Bab 2: Judul Bab (Sub-bab 1, Sub-bab 2)'
       ].join('\n');
+
       navigator.clipboard?.writeText(promptCek);
-      toast('Prompt Langkah 1 disalin. Tempel hasilnya lalu cek/edit jika perlu.');
+      toast('Prompt Bab berhasil disalin! Silakan paste di Gemini.');
     }
 
     function sinkronBabKeStateDariTeks(teks) {
@@ -721,17 +750,17 @@
     function renderPetaBabUI() {
       const statusEl = document.getElementById('peta-bab-status');
       const lockEl = document.getElementById('langkah2-lock-status');
-      const semAktif = document.getElementById('f-semester')?.value || 'Ganjil';
+      const semAktif = document.getElementById('f-semester')?.value || '';
       const lines = BAB_TERKUNCI_TEKS ? BAB_TERKUNCI_TEKS.split(/\r?\n/).map(l => l.trim()).filter(Boolean) : [];
       if (statusEl) {
         statusEl.textContent = lines.length
-          ? `${lines.length} baris bab siap dipakai untuk Semester ${semAktif} (bisa diedit langsung).`
-          : 'Tempel hasil dari Gemini, edit jika ada yang salah, lalu klik Sudah Pas → Langkah 2 (Soal).';
+          ? `${lines.length} baris bab siap dipakai untuk Semester ${semAktif || '-'} (bisa diedit langsung).`
+          : 'Lengkapi Kelas, Mapel, Semester, dan Link Acuan untuk menyalin Prompt Bab.';
       }
       if (lockEl) {
         lockEl.textContent = lines.length
-          ? `Langkah 2 Terkunci: ${lines.length} bab Semester ${semAktif}`
-          : `Langkah 2: Mengikuti Semester ${semAktif} (belum dikunci bab khusus)`;
+          ? `Langkah 2 Terkunci: ${lines.length} bab Semester ${semAktif || '-'}`
+          : (semAktif ? `Langkah 2: Mengikuti Semester ${semAktif} (belum dikunci bab khusus)` : 'Langkah 2: Pilih semester terlebih dahulu');
       }
     }
 
@@ -740,7 +769,6 @@
       const t = gabungan.toLowerCase();
       const babTerdeteksi = [];
 
-      // Explicit ranges like "bab 1-4", "bab 1 s.d 3", "bab 5–8"
       const mRange = t.match(/bab\s*(\d+)\s*(?:-|–|—|s\.?d\.?|sampai|to)\s*bab?\s*(\d+)/i);
       if (mRange) {
         const start = Math.min(Number(mRange[1]), Number(mRange[2]));
@@ -748,24 +776,21 @@
         for (let i = start; i <= end; i++) babTerdeteksi.push(`Bab ${i}`);
       }
 
-      // Single or comma-separated chapters like "bab 1, 2, 3"
       if (!babTerdeteksi.length) {
         const matches = [...t.matchAll(/ bab\s*(\d+) /gi)];
         const nums = [...new Set(matches.map(m => Number(m[1])).filter(n => n > 0))];
         nums.forEach(n => babTerdeteksi.push(`Bab ${n}`));
       }
 
-      // Fallback from semester if book title/notes imply full-year book
       let isBukuSatuTahun = / (1\s*tahun|satu\s*tahun|ganjil\s*[&/,-]?\s*genap|full\s*year|lengkap) /i.test(t);
       if (!babTerdeteksi.length && isBukuSatuTahun) {
         if (semester === 'Genap') {
           babTerdeteksi.push('Bab 5', 'Bab 6', 'Bab 7', 'Bab 8');
-        } else {
+        } else if (semester === 'Ganjil') {
           babTerdeteksi.push('Bab 1', 'Bab 2', 'Bab 3', 'Bab 4');
         }
       }
 
-      // Range hint for outside semester (negative constraint)
       const luarSemester = semester === 'Genap'
         ? 'Bab 1–4 / materi Semester Ganjil'
         : 'Bab 5–8 / materi Semester Genap';
@@ -774,7 +799,7 @@
         babTerdeteksi,
         isBukuSatuTahun,
         luarSemester,
-        ringkasan: babTerdeteksi.length ? babTerdeteksi.join(', ') : `Mengikuti Semester ${semester}`
+        ringkasan: babTerdeteksi.length ? babTerdeteksi.join(', ') : (semester ? `Mengikuti Semester ${semester}` : '-')
       };
     }
 
@@ -793,12 +818,23 @@
       }
     }
 
+    function updateNamaBukuAktifUI() {
+      const el = document.getElementById('f-nama-buku-aktif');
+      if (!el) return;
+      if (ACUAN_AKTIF && ACUAN_AKTIF.name) {
+        el.textContent = `Berkas: ${ACUAN_AKTIF.name}`;
+      } else {
+        el.textContent = 'Belum ada buku/berkas dipilih';
+      }
+    }
+
     function pakaiLinkBuku(id) {
       const item = BUKU_LIST.find(b => b.id === id);
       if (!item) return;
       ACUAN_AKTIF = item;
       IDENTITAS_MANUAL_OVERRIDE = false;
       document.getElementById('f-link').value = item.url;
+      updateNamaBukuAktifUI();
 
       const detected = deteksiIdentitasDariJudul(item.name);
       const selKelas = document.getElementById('f-kelas');
@@ -820,9 +856,8 @@
       }
 
       muatPetaBabUntukBuku();
-      const babInfo = deteksiBabDariKonteks(item.name, '', document.getElementById('f-semester')?.value || 'Ganjil');
+      const babInfo = deteksiBabDariKonteks(item.name, '', document.getElementById('f-semester')?.value || '');
       if (!PETA_BAB_AKTIF.length) terapkanDeteksiBabKeState(babInfo);
-      else terapkanPetaBabKePembagian(false);
       syncIdentitasVisibility(detected);
       renderTabelBuku();
       renderPrompt();
@@ -834,7 +869,13 @@
     function salinLinkBuku(url) { navigator.clipboard?.writeText(url || ''); toast('Link disalin'); }
     function hapusBuku(id) {
       BUKU_LIST = BUKU_LIST.filter(b => b.id !== id);
-      if (ACUAN_AKTIF?.id === id) { ACUAN_AKTIF = null; IDENTITAS_MANUAL_OVERRIDE = false; syncIdentitasVisibility(null); }
+      if (ACUAN_AKTIF?.id === id) {
+        ACUAN_AKTIF = null;
+        IDENTITAS_MANUAL_OVERRIDE = false;
+        document.getElementById('f-link').value = '';
+        updateNamaBukuAktifUI();
+        syncIdentitasVisibility(null);
+      }
       simpanStorageBuku();
       renderTabelBuku();
       renderPrompt();
@@ -862,9 +903,9 @@
     }
 
     function buildPrompt(tabKey) {
-      const kelas = document.getElementById('f-kelas').value;
-      const mapel = (document.getElementById('f-mapel').value || '').trim() || 'ipas';
-      const semester = document.getElementById('f-semester').value;
+      const kelas = document.getElementById('f-kelas').value || '[Pilih Kelas]';
+      const mapel = (document.getElementById('f-mapel').value || '').trim() || '[Isi Mata Pelajaran]';
+      const semester = document.getElementById('f-semester').value || '[Pilih Semester]';
       const jumlah = Math.max(1, Number(document.getElementById('f-jumlah').value) || 40);
       const opsi = Math.max(3, Number(document.getElementById('f-opsi').value) || 4);
       const modeBab = document.getElementById('f-mode-bab').value;
@@ -893,7 +934,7 @@
           ]
         : [`PROPORSI BAB: bagi ${jumlah} soal sesuai bobot materi.`];
 
-      const babLock = deteksiBabDariKonteks(ACUAN_AKTIF?.name || '', catatan, semester);
+      const babLock = deteksiBabDariKonteks(ACUAN_AKTIF?.name || '', catatan, document.getElementById('f-semester').value || '');
       const babTerkunciLines = BAB_TERKUNCI_TEKS ? BAB_TERKUNCI_TEKS.split(/\r?\n/).map(l => l.trim()).filter(Boolean) : [];
       const cakupanTeks = babTerkunciLines.length ? babTerkunciLines.join(' | ') : babLock.ringkasan;
       const filterSemesterRule = [
@@ -965,45 +1006,55 @@
       ].join('\n');
     }
 
+    function cekValidasiTombol() {
+      const kelas = (document.getElementById('f-kelas')?.value || '').trim();
+      const mapel = (document.getElementById('f-mapel')?.value || '').trim();
+      const semester = (document.getElementById('f-semester')?.value || '').trim();
+      const link = (document.getElementById('f-link')?.value || '').trim();
+      const daftarBab = (document.getElementById('f-paste-bab')?.value || '').trim();
+
+      const dataDasarLengkap = Boolean(kelas && mapel && semester && link);
+      const dataSoalLengkap = Boolean(dataDasarLengkap && daftarBab);
+
+      const btnBab = document.getElementById('btn-salin-prompt-bab');
+      if (btnBab) btnBab.disabled = !dataDasarLengkap;
+
+      const btnSalin = document.getElementById('btn-salin-prompt');
+      if (btnSalin) btnSalin.disabled = !dataSoalLengkap;
+
+      const btnGemini = document.getElementById('btn-buka-gemini');
+      if (btnGemini) btnGemini.disabled = !dataSoalLengkap;
+
+      const ready = document.getElementById('chip-ready');
+      if (ready) {
+        if (!dataDasarLengkap) {
+          ready.textContent = 'Lengkapi Kelas, Mapel, Semester & Link';
+          ready.className = 'spec-chip warn';
+        } else if (!daftarBab) {
+          ready.textContent = 'Isi Daftar Bab dulu';
+          ready.className = 'spec-chip warn';
+        } else {
+          ready.textContent = 'Siap disalin';
+          ready.className = 'spec-chip accent';
+        }
+      }
+    }
+
     function renderPrompt() {
       const t = STATE.tab;
       const out = document.getElementById('prompt-output');
       out.value = STATE.manual[t] ? (STATE.custom[t] || '') : buildPrompt(t);
       document.getElementById('prompt-stats').textContent = `${out.value.length} karakter`;
-      document.getElementById('chip-kelas').textContent = document.getElementById('f-kelas').value;
-      const mapel = (document.getElementById('f-mapel').value || '').trim();
-      document.getElementById('chip-mapel').textContent = mapel || 'Mapel belum diisi';
+
+      const kelasVal = document.getElementById('f-kelas').value;
+      const mapelVal = (document.getElementById('f-mapel').value || '').trim();
+      document.getElementById('chip-kelas').textContent = kelasVal || 'Pilih Kelas';
+      document.getElementById('chip-mapel').textContent = mapelVal || 'Mapel belum diisi';
       document.getElementById('chip-paket').textContent = `${document.getElementById('f-jumlah').value} Soal · ${document.getElementById('f-opsi').value} Opsi`;
       document.getElementById('chip-acuan').textContent = ACUAN_AKTIF ? `Acuan: ${ACUAN_AKTIF.name}` : 'Acuan: -';
-      const semVal = document.getElementById('f-semester')?.value || 'Ganjil';
-      const catVal = '';
-      const babInfo = deteksiBabDariKonteks(ACUAN_AKTIF?.name || '', catVal, semVal);
 
-
-      const ready = document.getElementById('chip-ready');
-      ready.textContent = mapel ? 'Siap disalin' : 'Isi Mapel dulu';
-      ready.className = mapel ? 'spec-chip accent' : 'spec-chip warn';
-    }
-
-    function onCatatanBabInput() {
-      const semVal = document.getElementById('f-semester')?.value || 'Ganjil';
-      const catVal = '';
-      const babInfo = deteksiBabDariKonteks(ACUAN_AKTIF?.name || '', catVal, semVal);
-      if (babInfo.babTerdeteksi.length) terapkanDeteksiBabKeState(babInfo);
-      renderPrompt();
-    }
-
-    function sinkronkanBabManual() {
-      const semVal = document.getElementById('f-semester')?.value || 'Ganjil';
-      const catVal = '';
-      const babInfo = deteksiBabDariKonteks(ACUAN_AKTIF?.name || '', catVal, semVal);
-      if (!babInfo.babTerdeteksi.length) {
-        return toast('Tulis rentang bab dulu di Catatan (misal: Bab 1-4)');
-      }
-      terapkanDeteksiBabKeState(babInfo);
-      document.getElementById('f-mode-bab').value = 'manual';
-      onModeBabChange();
-      toast('Pembagian bab disinkronkan: ' + babInfo.babTerdeteksi.join(', '));
+      updateNamaBukuAktifUI();
+      cekValidasiTombol();
     }
 
     function onSemesterChange() {
@@ -1020,7 +1071,25 @@
       renderPrompt();
     }
     function onManualPromptInput() { if (STATE.manual[STATE.tab]) STATE.custom[STATE.tab] = document.getElementById('prompt-output').value; }
-    function resetOtomatis() { STATE.manual[STATE.tab] = false; STATE.custom[STATE.tab] = ''; document.getElementById('prompt-output').readOnly = true; document.getElementById('lock-chip').textContent = 'Otomatis'; renderPrompt(); toast('Direset'); }
+    function resetOtomatis() {
+      STATE.manual[STATE.tab] = false;
+      STATE.custom[STATE.tab] = '';
+      document.getElementById('prompt-output').readOnly = true;
+      document.getElementById('lock-chip').textContent = 'Otomatis';
+      document.getElementById('f-kelas').value = '';
+      document.getElementById('f-mapel').value = '';
+      document.getElementById('f-semester').value = '';
+      document.getElementById('f-link').value = '';
+      document.getElementById('f-paste-bab').value = '';
+      BAB_TERKUNCI_TEKS = '';
+      ACUAN_AKTIF = null;
+      IDENTITAS_MANUAL_OVERRIDE = false;
+      syncIdentitasVisibility(null);
+      renderTabelBuku();
+      renderPetaBabUI();
+      renderPrompt();
+      toast('Direset');
+    }
     function salinPrompt() { navigator.clipboard?.writeText(document.getElementById('prompt-output').value || ''); toast('Tersalin'); }
     function bukaGemini() { salinPrompt(); window.open('https://gemini.google.com/app', '_blank', 'noopener,noreferrer'); }
 
@@ -1041,7 +1110,7 @@
 
     function getDocMeta() {
       const kelas = document.getElementById('f-kelas').value;
-      const mapel = (document.getElementById('f-mapel').value || '').trim() || 'ipas';
+      const mapel = (document.getElementById('f-mapel').value || '').trim() || 'Mapel';
       const semester = document.getElementById('f-semester').value;
       const jumlah = Math.max(1, Number(document.getElementById('f-jumlah').value) || 40);
       const opsi = Math.max(3, Number(document.getElementById('f-opsi').value) || 4);
@@ -1154,10 +1223,9 @@
       ev.setUint16(10, entries.length, true);
       ev.setUint32(12, centralSize, true);
       ev.setUint32(16, offset, true);
-      const blob = new Blob([...localParts, ...centralParts, eocd], {
+      return new Blob([...localParts, ...centralParts, eocd], {
         type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
       });
-      return blob;
     }
 
     function buildDocxXml(title, headers, rows) {
@@ -1193,96 +1261,6 @@
       a.href = URL.createObjectURL(blob);
       a.download = filename;
       a.click();
-    }
-
-
-    function buildNaskahPasDocxXml(meta, items) {
-      const letters = ['A', 'B', 'C', 'D', 'E'].slice(0, meta.opsi);
-      const half = Math.ceil(items.length / 2);
-      const leftItems = items.slice(0, half);
-      const rightItems = items.slice(half);
-
-      const borderAll = `<w:tcBorders><w:top w:val="single" w:sz="6" w:space="0" w:color="0F172A"/><w:left w:val="single" w:sz="6" w:space="0" w:color="0F172A"/><w:bottom w:val="single" w:sz="6" w:space="0" w:color="0F172A"/><w:right w:val="single" w:sz="6" w:space="0" w:color="0F172A"/></w:tcBorders>`;
-      const borderNone = `<w:tcBorders><w:top w:val="none"/><w:left w:val="none"/><w:bottom w:val="none"/><w:right w:val="none"/></w:tcBorders>`;
-
-      const kopXml = [
-        `<w:p><w:pPr><w:jc w:val="center"/><w:spacing w:after="20"/></w:pPr><w:r><w:rPr><w:b/><w:sz w:val="26"/></w:rPr><w:t>PENILAIAN AKHIR SEMESTER (PAS) / ASESMEN SUMATIF</w:t></w:r></w:p>`,
-        `<w:p><w:pPr><w:jc w:val="center"/><w:spacing w:after="20"/></w:pPr><w:r><w:rPr><w:b/><w:sz w:val="24"/></w:rPr><w:t>MADRASAH IBTIDAIYAH ..........................................................</w:t></w:r></w:p>`,
-        `<w:p><w:pPr><w:jc w:val="center"/><w:spacing w:after="100"/><w:pBdr><w:bottom w:val="double" w:sz="12" w:space="4" w:color="0F172A"/></w:pBdr></w:pPr><w:r><w:rPr><w:b/><w:sz w:val="22"/></w:rPr><w:t>TAHUN AJARAN 2026 / 2027</w:t></w:r></w:p>`
-      ].join('');
-
-      const identTbl = `
-        <w:tbl>
-          <w:tblPr><w:tblW w:w="0" w:type="auto"/></w:tblPr>
-          <w:tr>
-            <w:tc><w:tcPr>${borderNone}</w:tcPr>
-              <w:p><w:r><w:rPr><w:b/></w:rPr><w:t xml:space="preserve">Mata Pelajaran : ${xmlEsc(meta.mapel)}</w:t></w:r></w:p>
-              <w:p><w:r><w:rPr><w:b/></w:rPr><w:t xml:space="preserve">Kelas / Semester : ${xmlEsc(meta.kelas)} / ${xmlEsc(meta.semester)}</w:t></w:r></w:p>
-              <w:p><w:r><w:rPr><w:b/></w:rPr><w:t xml:space="preserve">Nama Siswa : ..............................</w:t></w:r></w:p>
-            </w:tc>
-            <w:tc><w:tcPr>${borderNone}</w:tcPr>
-              <w:p><w:r><w:rPr><w:b/></w:rPr><w:t xml:space="preserve">Hari / Tanggal : .........................</w:t></w:r></w:p>
-              <w:p><w:r><w:rPr><w:b/></w:rPr><w:t xml:space="preserve">Waktu / Pukul : ...... menit (...... - ...... WIB)</w:t></w:r></w:p>
-              <w:p><w:r><w:rPr><w:b/></w:rPr><w:t xml:space="preserve">No. Absen : ................</w:t></w:r></w:p>
-            </w:tc>
-            <w:tc><w:tcPr>${borderAll}<w:tcW w:w="2200" w:type="dxa"/></w:tcPr>
-              <w:p><w:pPr><w:jc w:val="center"/></w:pPr><w:r><w:rPr><w:b/></w:rPr><w:t>NILAI</w:t></w:r></w:p>
-              <w:p><w:t> </w:t></w:p>
-              <w:p><w:t> </w:t></w:p>
-            </w:tc>
-          </w:tr>
-        </w:tbl>
-        <w:p><w:pPr><w:spacing w:before="80" w:after="100"/><w:pBdr><w:bottom w:val="single" w:sz="6" w:space="4" w:color="0F172A"/></w:pBdr></w:pPr><w:r><w:rPr><w:i/></w:rPr><w:t>Petunjuk: Pilihlah salah satu jawaban yang paling tepat dengan memberi tanda silang (X) pada huruf A, B, C, atau D!</w:t></w:r></w:p>
-      `;
-
-      const renderCol = (list, offsetIdx) => list.map((it, idx) => {
-        const no = it.no || (offsetIdx + idx + 1);
-        const opts = (it.opsi || []).slice(0, meta.opsi).map((o, i) => `${letters[i]}. ${o}`).join('   ');
-        return [
-          `<w:p><w:pPr><w:spacing w:after="30"/></w:pPr><w:r><w:t xml:space="preserve">${no}. ${xmlEsc(it.soal || '')}</w:t></w:r></w:p>`,
-          `<w:p><w:pPr><w:ind w:left="260"/><w:spacing w:after="100"/></w:pPr><w:r><w:t xml:space="preserve">${xmlEsc(opts)}</w:t></w:r></w:p>`
-        ].join('');
-      }).join('');
-
-      const twoColTbl = `
-        <w:tbl>
-          <w:tblPr><w:tblW w:w="0" w:type="auto"/></w:tblPr>
-          <w:tr>
-            <w:tc><w:tcPr>${borderNone}<w:tcMar><w:right w:w="180" w:type="dxa"/></w:tcMar></w:tcPr>${renderCol(leftItems, 0)}</w:tc>
-            <w:tc><w:tcPr>${borderNone}<w:tcMar><w:left w:w="180" w:type="dxa"/></w:tcMar></w:tcPr>${renderCol(rightItems, half)}</w:tc>
-          </w:tr>
-        </w:tbl>
-      `;
-
-      return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>${kopXml}${identTbl}${twoColTbl}</w:body></w:document>`;
-    }
-
-    function unduhNaskahPasDoc() {
-      const meta = getDocMeta();
-      const items = buildEffectiveItems(meta);
-      const filename = `${meta.slugMapel}_${meta.slugKelas}_Naskah_Soal_PAS.docx`;
-      const docXml = buildNaskahPasDocxXml(meta, items);
-      const contentTypes = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
-  <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
-  <Default Extension="xml" ContentType="application/xml"/>
-  <Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>
-</Types>`;
-      const rels = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
-  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/>
-</Relationships>`;
-      const blob = makeZip([
-        { name: '[Content_Types].xml', content: contentTypes },
-        { name: '_rels/.rels', content: rels },
-        { name: 'word/document.xml', content: docXml }
-      ]);
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = filename;
-      a.click();
-      toast(`Diunduh: ${filename}`);
     }
 
     function unduhImportDoc() {

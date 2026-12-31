@@ -121,6 +121,11 @@
     .peta-bab-badge { font-size: 10.5px; font-weight: 800; padding: 3px 8px; border-radius: 999px; background: var(--forest-soft); color: var(--forest); }
     .peta-bab-badge.warn { background: var(--gold-soft); color: var(--gold); }
 
+    .step2-banner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 10px 13px; margin-bottom: 10px; }
+    .step2-status { font-size: 12px; font-weight: 700; color: var(--forest-deep); }
+    .step2-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+    .step2-editor-wrap { border: 1px solid var(--line); border-radius: 12px; background: #fff; padding: 10px 12px; }
+
     .bab-bar { height: 8px; border-radius: 999px; background: var(--line); overflow: hidden; display: flex; margin-bottom: 12px; }
     .bab-seg { height: 100%; background: var(--forest); }
     .bab-row { display: flex; align-items: center; gap: 6px; background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 6px; margin-bottom: 6px; }
@@ -297,17 +302,25 @@
           <div id="peta-bab-panel" class="peta-bab-card">
             <div class="peta-bab-head">
               <div>
-                <div class="peta-bab-title">Peta Bab Ganjil–Genap (Opsional · Tersimpan per Buku)</div>
-                <div class="peta-bab-note" id="peta-bab-status">Belum ada peta bab tersimpan — boleh langsung lanjut tanpa peta bab.</div>
+                <div class="peta-bab-title">Langkah 1: Cek &amp; Edit Daftar Bab (Tanpa Aturan Format Ketat)</div>
+                <div class="peta-bab-note" id="peta-bab-status">Tempel hasil dari Gemini, edit jika ada yang salah, lalu klik Pas &amp; Lanjut ke Langkah 2.</div>
               </div>
-              <div style="display:flex;flex-wrap:wrap;gap:6px;">
-                <button type="button" class="btn btn-soft" style="height:30px;padding:0 11px;font-size:11px;" onclick="salinPromptCekBab()">Salin Prompt Cek Bab</button>
-                <button type="button" class="btn btn-ghost" style="height:30px;padding:0 11px;font-size:11px;" onclick="parsePetaBabDariPaste()">Baca Daftar Bab</button>
-                <button type="button" class="btn btn-ghost" style="height:30px;padding:0 11px;font-size:11px;" onclick="simpanPetaBabAktif()">Simpan Peta</button>
+              <div class="step2-actions">
+                <button type="button" class="btn btn-soft" style="height:30px;padding:0 11px;font-size:11px;" onclick="salinPromptCekBab()">1. Salin Prompt Bab</button>
+                <button type="button" class="btn btn-primary" style="height:30px;padding:0 12px;font-size:11px;" onclick="lanjutKeLangkah2Soal()">Sudah Pas → Langkah 2 (Soal)</button>
               </div>
             </div>
-            <textarea id="f-paste-bab" placeholder="Opsional: tempel daftar bab dari Gemini di sini (contoh: Bab 1 ..., Bab 2 ..., Bab 5 ...), lalu klik Baca Daftar Bab." style="width:100%;min-height:66px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:12px;background:#fff;"></textarea>
-            <div id="peta-bab-list" class="peta-bab-list"></div>
+            <div class="step2-editor-wrap">
+              <textarea id="f-paste-bab" oninput="onBabLangkah1Input()" placeholder="Tempel hasil daftar bab dari Gemini di sini (bebas format, 1 baris per bab) atau edit langsung bab yang tampil. Boleh dikosongkan jika ingin langsung pakai semester." style="width:100%;min-height:84px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:12px;background:#fff;"></textarea>
+              <div class="step2-banner" style="margin-top:8px;margin-bottom:0;">
+                <span class="step2-status" id="langkah2-lock-status">Langkah 2: Mengikuti Semester aktif (belum dikunci bab khusus)</span>
+                <div class="step2-actions">
+                  <button type="button" class="btn btn-ghost" style="height:28px;padding:0 10px;font-size:11px;" onclick="simpanPetaBabAktif()">Simpan Catatan Bab</button>
+                  <button type="button" class="btn btn-ghost" style="height:28px;padding:0 10px;font-size:11px;" onclick="resetBabLangkah1()">Kosongkan</button>
+                </div>
+              </div>
+            </div>
+            <div id="peta-bab-list" class="peta-bab-list" style="display:none;"></div>
           </div>
         </div>
 
@@ -628,11 +641,13 @@
       catch (e) { return {}; }
     })();
     let PETA_BAB_AKTIF = [];
+    let BAB_TERKUNCI_TEKS = '';
 
     function getBukuKey() {
       const link = (document.getElementById('f-link')?.value || ACUAN_AKTIF?.url || '').trim();
+      const sem = document.getElementById('f-semester')?.value || 'Ganjil';
       const name = (ACUAN_AKTIF?.name || document.getElementById('f-mapel')?.value || '').trim().toLowerCase();
-      return link || name || 'default_buku';
+      return `${link || name || 'default_buku'}__${sem}`;
     }
 
     function simpanPetaBabStorage() {
@@ -642,132 +657,92 @@
     function muatPetaBabUntukBuku() {
       const key = getBukuKey();
       const saved = PETA_BAB_MAP[key];
-      PETA_BAB_AKTIF = Array.isArray(saved) ? saved.map((x, i) => ({
-        id: x.id || `bab_${i + 1}`,
-        judul: x.judul || `Bab ${i + 1}`,
-        semester: x.semester === 'Genap' ? 'Genap' : 'Ganjil',
-        aktif: x.aktif !== false
-      })) : [];
+      BAB_TERKUNCI_TEKS = typeof saved === 'string' ? saved : (Array.isArray(saved) ? saved.map(x => x.judul || x).join('\n') : '');
+      const ta = document.getElementById('f-paste-bab');
+      if (ta) ta.value = BAB_TERKUNCI_TEKS;
+      sinkronBabKeStateDariTeks(BAB_TERKUNCI_TEKS);
       renderPetaBabUI();
     }
 
     function salinPromptCekBab() {
       const kelas = document.getElementById('f-kelas')?.value || 'Kelas MI';
       const mapel = (document.getElementById('f-mapel')?.value || '').trim() || 'Mapel';
+      const sem = document.getElementById('f-semester')?.value || 'Ganjil';
       const link = (document.getElementById('f-link')?.value || '').trim();
       const nama = ACUAN_AKTIF?.name || mapel;
       const promptCek = [
-        'Tolong bacakan daftar bab/unit utama dari buku/sumber berikut secara ringkas (1 baris per bab):',
+        `Langkah 1 - Daftar Bab Semester ${sem}:`,
+        `Tolong tuliskan daftar bab/materi yang masuk Semester ${sem} saja dari buku berikut (1 baris per bab, singkat):`,
         `Buku: ${nama} (${kelas} - ${mapel})`,
-        link ? `Link/Acuan: ${link}` : 'Sumber: file terlampir',
-        'Format keluaran: "Bab 1: ... (Ganjil/Genap)" tanpa penjelasan panjang.'
+        link ? `Link/Acuan: ${link}` : 'Sumber: file terlampir'
       ].join('\n');
       navigator.clipboard?.writeText(promptCek);
-      toast('Prompt Cek Daftar Bab disalin. Tempel hasilnya di kotak Peta Bab.');
+      toast('Prompt Langkah 1 disalin. Tempel hasilnya lalu cek/edit jika perlu.');
     }
 
-    function parsePetaBabDariPaste() {
-      const raw = (document.getElementById('f-paste-bab')?.value || '').trim();
-      if (!raw) return toast('Tempel daftar bab dari Gemini terlebih dahulu.');
-      const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
-      const semAktif = document.getElementById('f-semester')?.value || 'Ganjil';
-      const parsed = [];
-      lines.forEach((line, idx) => {
-        const mBab = line.match(/bab\s*(\d+)/i);
-        const noBab = mBab ? Number(mBab[1]) : (idx + 1);
-        let sem = semAktif;
-        if (/\bgenap\b/i.test(line)) sem = 'Genap';
-        else if (/\bganjil\b/i.test(line)) sem = 'Ganjil';
-        else if (mBab) sem = noBab >= 5 ? 'Genap' : 'Ganjil';
-        parsed.push({
-          id: `bab_${noBab}_${idx}`,
-          judul: line.replace(/\((?:ganjil|genap)\)/ig, '').trim() || `Bab ${noBab}`,
-          semester: sem,
-          aktif: sem === semAktif
-        });
+    function sinkronBabKeStateDariTeks(teks) {
+      const lines = String(teks || '').split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      PETA_BAB_AKTIF = lines.map((judul, i) => ({ id: `bab_${i + 1}`, judul, semester: document.getElementById('f-semester')?.value || 'Ganjil', aktif: true }));
+      if (!lines.length) return;
+      const count = lines.length;
+      const base = Math.floor(100 / count);
+      let rem = 100 - (base * count);
+      STATE.babs = lines.map((title) => {
+        const extra = rem > 0 ? 1 : 0;
+        if (rem > 0) rem--;
+        return { title, persen: base + extra };
       });
-      PETA_BAB_AKTIF = parsed;
-      simpanPetaBabAktif(false);
-      renderPetaBabUI();
-      terapkanPetaBabKePembagian(false);
-      renderPrompt();
-      toast(`Terbaca ${parsed.length} bab. Centang Ganjil/Genap bila perlu.`);
+      if (document.getElementById('f-mode-bab')?.value === 'manual') renderBabInputs();
     }
 
-    function setPetaBabSemester(idx, sem) {
-      if (!PETA_BAB_AKTIF[idx]) return;
-      const semAktif = document.getElementById('f-semester')?.value || 'Ganjil';
-      PETA_BAB_AKTIF[idx].semester = sem;
-      PETA_BAB_AKTIF[idx].aktif = (sem === semAktif);
+    function onBabLangkah1Input() {
+      BAB_TERKUNCI_TEKS = (document.getElementById('f-paste-bab')?.value || '').trim();
+      sinkronBabKeStateDariTeks(BAB_TERKUNCI_TEKS);
       simpanPetaBabAktif(false);
-      renderPetaBabUI();
-      terapkanPetaBabKePembagian(false);
-      renderPrompt();
-    }
-
-    function togglePetaBabAktif(idx, checked) {
-      if (!PETA_BAB_AKTIF[idx]) return;
-      PETA_BAB_AKTIF[idx].aktif = Boolean(checked);
-      simpanPetaBabAktif(false);
-      renderPetaBabUI();
-      terapkanPetaBabKePembagian(false);
       renderPrompt();
     }
 
     function simpanPetaBabAktif(notify = true) {
+      BAB_TERKUNCI_TEKS = (document.getElementById('f-paste-bab')?.value || '').trim();
       const key = getBukuKey();
-      PETA_BAB_MAP[key] = PETA_BAB_AKTIF;
+      PETA_BAB_MAP[key] = BAB_TERKUNCI_TEKS;
       simpanPetaBabStorage();
+      sinkronBabKeStateDariTeks(BAB_TERKUNCI_TEKS);
       renderPetaBabUI();
-      if (notify) toast('Peta bab disimpan untuk buku ini.');
+      renderPrompt();
+      if (notify) toast('Catatan bab disimpan.');
     }
 
-    function terapkanPetaBabKePembagian(notify = false) {
-      const semAktif = document.getElementById('f-semester')?.value || 'Ganjil';
-      const terpilih = PETA_BAB_AKTIF.filter(b => b.aktif && b.semester === semAktif);
-      if (!terpilih.length) return;
-      const count = terpilih.length;
-      const base = Math.floor(100 / count);
-      let rem = 100 - (base * count);
-      STATE.babs = terpilih.map((b) => {
-        const extra = rem > 0 ? 1 : 0;
-        if (rem > 0) rem--;
-        return { title: b.judul, persen: base + extra };
-      });
-      if (document.getElementById('f-mode-bab')?.value === 'manual') renderBabInputs();
-      if (notify) toast(`Pembagian bab memakai ${count} bab Semester ${semAktif}.`);
+    function resetBabLangkah1() {
+      BAB_TERKUNCI_TEKS = '';
+      const ta = document.getElementById('f-paste-bab');
+      if (ta) ta.value = '';
+      simpanPetaBabAktif(false);
+      toast('Catatan bab dikosongkan.');
+    }
+
+    function lanjutKeLangkah2Soal() {
+      simpanPetaBabAktif(false);
+      const out = document.getElementById('prompt-output');
+      out?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      toast(BAB_TERKUNCI_TEKS ? 'Langkah 2 siap: bab terkunci di prompt kisi-kisi & soal.' : 'Langkah 2 siap: memakai filter semester aktif.');
     }
 
     function renderPetaBabUI() {
-      const listEl = document.getElementById('peta-bab-list');
       const statusEl = document.getElementById('peta-bab-status');
-      if (!listEl || !statusEl) return;
+      const lockEl = document.getElementById('langkah2-lock-status');
       const semAktif = document.getElementById('f-semester')?.value || 'Ganjil';
-
-      if (!PETA_BAB_AKTIF.length) {
-        statusEl.textContent = 'Belum ada peta bab tersimpan — boleh langsung lanjut tanpa peta bab.';
-        statusEl.className = 'peta-bab-note';
-        listEl.innerHTML = '';
-        return;
+      const lines = BAB_TERKUNCI_TEKS ? BAB_TERKUNCI_TEKS.split(/\r?\n/).map(l => l.trim()).filter(Boolean) : [];
+      if (statusEl) {
+        statusEl.textContent = lines.length
+          ? `${lines.length} baris bab siap dipakai untuk Semester ${semAktif} (bisa diedit langsung).`
+          : 'Tempel hasil dari Gemini, edit jika ada yang salah, lalu klik Sudah Pas → Langkah 2 (Soal).';
       }
-
-      const masukSem = PETA_BAB_AKTIF.filter(b => b.aktif && b.semester === semAktif);
-      statusEl.textContent = `Tersimpan ${PETA_BAB_AKTIF.length} bab · Masuk Semester ${semAktif}: ${masukSem.length} bab`;
-      statusEl.className = 'peta-bab-note';
-
-      listEl.innerHTML = PETA_BAB_AKTIF.map((b, i) => `
-        <div class="peta-bab-item">
-          <div style="display:flex;align-items:center;gap:8px;min-width:0;">
-            <input type="checkbox" ${b.aktif ? 'checked' : ''} onchange="togglePetaBabAktif(${i}, this.checked)" />
-            <span style="font-weight:700;color:var(--ink);">${esc(b.judul)}</span>
-          </div>
-          <div class="peta-bab-checks">
-            <label><input type="radio" name="sem_bab_${i}" ${b.semester === 'Ganjil' ? 'checked' : ''} onchange="setPetaBabSemester(${i}, 'Ganjil')" /> Ganjil</label>
-            <label><input type="radio" name="sem_bab_${i}" ${b.semester === 'Genap' ? 'checked' : ''} onchange="setPetaBabSemester(${i}, 'Genap')" /> Genap</label>
-            <span class="peta-bab-badge ${b.semester === semAktif ? '' : 'warn'}">${b.semester === semAktif ? 'Dipakai' : 'Diblokir'}</span>
-          </div>
-        </div>
-      `).join('');
+      if (lockEl) {
+        lockEl.textContent = lines.length
+          ? `Langkah 2 Terkunci: ${lines.length} bab Semester ${semAktif}`
+          : `Langkah 2: Mengikuti Semester ${semAktif} (belum dikunci bab khusus)`;
+      }
     }
 
     function deteksiBabDariKonteks(judul, catatan, semester) {
@@ -928,14 +903,12 @@
           ]
         : [`PROPORSI BAB: bagi ${jumlah} soal sesuai bobot materi.`];
 
-      const petaMasuk = PETA_BAB_AKTIF.filter(b => b.aktif && b.semester === semester).map(b => b.judul);
-      const petaDiblokir = PETA_BAB_AKTIF.filter(b => b.semester !== semester).map(b => b.judul);
       const babLock = deteksiBabDariKonteks(ACUAN_AKTIF?.name || '', catatan, semester);
-      const cakupanTeks = petaMasuk.length ? petaMasuk.join('; ') : babLock.ringkasan;
-      const blokirTeks = petaDiblokir.length ? petaDiblokir.join('; ') : babLock.luarSemester;
+      const babTerkunciLines = BAB_TERKUNCI_TEKS ? BAB_TERKUNCI_TEKS.split(/\r?\n/).map(l => l.trim()).filter(Boolean) : [];
+      const cakupanTeks = babTerkunciLines.length ? babTerkunciLines.join(' | ') : babLock.ringkasan;
       const filterSemesterRule = [
         `KUNCI CAKUPAN & BAB (PRIORITAS TERTINGGI): Fokus WAJIB pada Semester ${semester} (${cakupanTeks}).`,
-        `LARANGAN KERAS (SCOPE LOCK): DILARANG mengambil soal/indikator dari ${blokirTeks} atau bab di luar cakupan. Jika peta bab kosong & batas bab pada file 1 tahun penuh ambigu, utamakan catatan rentang bab lalu cantumkan daftar bab yang dipakai di awal jawaban.`
+        `LARANGAN KERAS (SCOPE LOCK): DILARANG mengambil soal/indikator dari ${babLock.luarSemester} atau bab di luar cakupan. Jika daftar bab kosong & batas bab pada file 1 tahun penuh ambigu, utamakan catatan rentang bab lalu tulis daftar bab yang dipakai di awal jawaban.`
       ];
 
       const identitas = [
@@ -1047,13 +1020,7 @@
     }
 
     function onSemesterChange() {
-      const semAktif = document.getElementById('f-semester')?.value || 'Ganjil';
-      if (PETA_BAB_AKTIF.length) {
-        PETA_BAB_AKTIF = PETA_BAB_AKTIF.map(b => ({ ...b, aktif: b.semester === semAktif }));
-        simpanPetaBabAktif(false);
-        renderPetaBabUI();
-        terapkanPetaBabKePembagian(false);
-      }
+      muatPetaBabUntukBuku();
       renderPrompt();
     }
 

@@ -546,20 +546,20 @@
       }
 
       const mapelRules = [
-        { re: / (ipas|ipa\s*dan\s*ips|ilmu\s*pengetahuan\s*alam\s*dan\s*sosial) /i, val: 'ipas' },
-        { re: / (matematika|mtk) /i, val: 'Matematika' },
-        { re: / (bahasa\s*indonesia|b\.?\s*indo) /i, val: 'Bahasa Indonesia' },
-        { re: / (bahasa\s*inggris|english) /i, val: 'Bahasa Inggris' },
-        { re: / (bahasa\s*arab) /i, val: 'Bahasa Arab' },
-        { re: / (fiqih|fikih) /i, val: 'Fiqih' },
-        { re: / (aqidah\s*akhlak|akidah|akhlak) /i, val: 'Aqidah Akhlak' },
-        { re: / (ski|sejarah\s*kebudayaan\s*islam) /i, val: 'SKI' },
-        { re: / (quran\s*hadits|al-?quran\s*hadits|qurdis) /i, val: "Al-Qur'an Hadits" },
-        { re: / (pancasila|ppkn|pkn) /i, val: 'Pendidikan Pancasila' },
-        { re: / (pjok|penjas|olahraga) /i, val: 'PJOK' },
-        { re: / (seni\s*budaya|sbdp) /i, val: 'Seni Budaya' },
-        { re: / (ipa) /i, val: 'IPA' },
-        { re: / (ips) /i, val: 'IPS' }
+        { re: /\b(ipas|ipa\s*dan\s*ips|ilmu\s*pengetahuan\s*alam\s*dan\s*sosial)\b/i, val: 'ipas' },
+        { re: /\b(matematika|mtk)\b/i, val: 'Matematika' },
+        { re: /\b(bahasa\s*indonesia|b\.?\s*indo)\b/i, val: 'Bahasa Indonesia' },
+        { re: /\b(bahasa\s*inggris|english)\b/i, val: 'Bahasa Inggris' },
+        { re: /\b(bahasa\s*arab)\b/i, val: 'Bahasa Arab' },
+        { re: /\b(fiqih|fikih)\b/i, val: 'Fiqih' },
+        { re: /\b(aqidah\s*akhlak|akidah|akhlak)\b/i, val: 'Aqidah Akhlak' },
+        { re: /\b(ski|sejarah\s*kebudayaan\s*islam)\b/i, val: 'SKI' },
+        { re: /\b(quran\s*hadits|al-?quran\s*hadits|qurdis)\b/i, val: "Al-Qur'an Hadits" },
+        { re: /\b(pancasila|ppkn|pkn)\b/i, val: 'Pendidikan Pancasila' },
+        { re: /\b(pjok|penjas|olahraga)\b/i, val: 'PJOK' },
+        { re: /\b(seni\s*budaya|sbdp)\b/i, val: 'Seni Budaya' },
+        { re: /\b(ipa)\b/i, val: 'IPA' },
+        { re: /\b(ips)\b/i, val: 'IPS' }
       ];
       let mapel = null;
       for (const r of mapelRules) {
@@ -567,8 +567,8 @@
       }
 
       let semester = null;
-      if (/ (semester\s*2|genap|smt\s*2) /i.test(t)) semester = 'Genap';
-      else if (/ (semester\s*1|ganjil|smt\s*1) /i.test(t)) semester = 'Ganjil';
+      if (/\b(semester\s*2|genap|smt\s*2)\b/i.test(t)) semester = 'Genap';
+      else if (/\b(semester\s*1|ganjil|smt\s*1)\b/i.test(t)) semester = 'Ganjil';
 
       return { kelas, mapel, semester };
     }
@@ -733,8 +733,7 @@
             '- WAJIB sertakan minimal 5–8 soal yang memiliki gambar/diagram/grafik/ilustrasi/tabel nyata.',
             '- Buat gambar secara nyata (misalnya menggunakan Python matplotlib/Pillow atau SVG/diagram vektor yang rapi) lalu tanamkan (embed) langsung ke dalam file .docx (Naskah Soal & Import Soal).',
             '- JANGAN hanya menulis teks deskripsi seperti "[Gambar jam]" atau placeholder kosong.'
-          ].join('
-')
+          ].join('\n')
         : 'VISUAL: hanya teks, tanpa gambar maupun placeholder.';
 
       const sumberBlock = link
@@ -759,7 +758,7 @@
         `1. Seluruh daftar bab/sub-bab yang berhasil ditemukan di dalam file untuk cakupan Semester ${semester}.`,
         `2. Usulan proporsi pembagian ${jumlah} soal per bab/sub-bab berdasarkan bobot materi.`,
         '3. Setelah itu, BERHENTI dan ajukan pertanyaan:',
-        '   "Apakah daftar bab dan pembagian soal di atas sudah sesuai? Jika sudah benar, silakan balas 'Lanjut' agar saya mulai membuat 4 file .docx siap unduh."',
+        '   "Apakah daftar bab dan pembagian soal di atas sudah sesuai? Jika sudah benar, silakan balas \'Lanjut\' agar saya mulai membuat 4 file .docx siap unduh."',
         '',
         '=== TAHAP 2: GENERATE 4 FILE .DOCX SIAP UNDUH (TUNGGU KONFIRMASI) ===',
         'Setelah saya konfirmasi, buat dan berikan tautan/lampiran **4 file .docx asli yang siap diunduh langsung (downloadable files)** secara terpisah — JANGAN digabung dalam 1 file dan JANGAN hanya ditampilkan sebagai teks/pratinjau Google Docs.',
@@ -802,8 +801,7 @@
         ...kemiripanRule,
         visualBlock,
         ...cuplikan
-      ].join('
-');
+      ].join('\n');
     }
 
     function cekValidasiTombol() {

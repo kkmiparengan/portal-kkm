@@ -171,32 +171,13 @@
         </div>
         <div class="rpe-top-btns">
           <span class="rpe-status-pill" id="sheet-conn-status">Mode Lokal (Fallback)</span>
+          <a href="https://kkmiparengan.github.io/portal-kkm/rpe.html" target="_blank" rel="noopener" class="rpe-btn-indigo" style="text-decoration:none;display:inline-flex;align-items:center;">+ Upload Buku</a>
           <button type="button" class="rpe-btn-green" onclick="muatDaftarBankBuku(true)">Muat Daftar dari Drive</button>
           <button type="button" class="rpe-btn-dark" onclick="fokusKePengaturanSoal()">Lanjut ke 2. Buat Soal →</button>
         </div>
       </div>
 
-      <div class="rpe-boxes">
-        <div class="rpe-box-left">
-          <h3 class="rpe-box-heading">1. Upload File Buku ke Folder Drive</h3>
-          <p class="rpe-box-note">
-            Pastikan akun utama pemilik <code>Kode.gs</code> sudah jadi <strong>Editor</strong> di folder Drive tujuan. Disarankan ukuran &le; 15 MB per file.
-          </p>
-          <div class="rpe-file-row">
-            <input type="file" id="rpe-file-input" accept=".pdf,.doc,.docx,.txt,.md" style="display:none;" onchange="onRpeFilePicked(event)" />
-            <button type="button" class="rpe-file-btn" onclick="document.getElementById('rpe-file-input').click()">Choose File</button>
-            <span class="rpe-file-name" id="rpe-file-label">No file chosen</span>
-          </div>
-          <button type="button" class="rpe-btn-indigo" id="btn-upload-buku" onclick="uploadBukuKeBank()">Upload ke Bank Buku</button>
-        </div>
 
-        <div class="rpe-box-right">
-          <h3 class="rpe-box-heading">2. Tambah Link Buku Manual (Dari Akun Lain)</h3>
-          <input type="text" id="rpe-judul-input" class="rpe-input" placeholder="Nama Buku (misal: Matematika Kelas 4)" />
-          <input type="url" id="rpe-link-input" class="rpe-input" placeholder="https://drive.google.com/file/d/..." />
-          <button type="button" class="rpe-btn-green" onclick="simpanLinkManual()">+ Simpan Link Buku</button>
-        </div>
-      </div>
 
       <div class="rpe-table-wrap">
         <table class="rpe-table">

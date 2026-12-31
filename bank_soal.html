@@ -250,7 +250,7 @@
           </div>
           <div class="field-grid">
             <div class="field"><label for="f-kelas">Kelas</label><select id="f-kelas" onchange="renderPrompt()"><option>Kelas 1 MI</option><option>Kelas 2 MI</option><option>Kelas 3 MI</option><option>Kelas 4 MI</option><option selected>Kelas 5 MI</option><option>Kelas 6 MI</option></select></div>
-            <div class="field"><label for="f-mapel">Mata Pelajaran</label><input type="text" id="f-mapel" placeholder="Contoh: Fiqih" oninput="renderPrompt()" /></div>
+            <div class="field"><label for="f-mapel">Mata Pelajaran</label><input type="text" id="f-mapel" placeholder="Contoh: Fiqih" oninput="renderPrompt()" / value="ipas"></div>
             <div class="field"><label for="f-semester">Semester</label><select id="f-semester" onchange="renderPrompt()"><option>Ganjil</option><option>Genap</option></select></div>
             <div class="field"><label for="f-jumlah">Jumlah Soal</label><input type="number" id="f-jumlah" value="40" min="1" max="120" oninput="renderPrompt()" /></div>
             <div class="field"><label for="f-opsi">Pilihan Ganda</label><select id="f-opsi" onchange="renderPrompt()"><option value="3">3 (A, B, C)</option><option value="4" selected>4 (A, B, C, D)</option><option value="5">5 (A, B, C, D, E)</option></select></div>
@@ -292,10 +292,12 @@
         <div class="actions">
           <button type="button" id="btn-salin-prompt" class="btn btn-primary" onclick="salinPrompt()">Salin</button>
           <button type="button" id="btn-buka-gemini" class="btn btn-gemini" onclick="bukaGemini()">Salin &amp; Buka Gemini</button>
-          <button type="button" id="btn-open-convert" class="btn btn-soft" onclick="toggleConvertDrawer()">Convert JSON</button>
+          <button type="button" id="btn-export-docx-soal" class="btn btn-soft" onclick="unduhImportDoc()">Generate Soal (.docx)</button>
+          <button type="button" id="btn-export-docx-kisi" class="btn btn-soft" onclick="unduhKisiDoc()">Generate Kisi-Kisi (.docx)</button>
+          <button type="button" id="btn-open-convert" class="btn btn-ghost" onclick="toggleConvertDrawer()">Convert JSON</button>
           <button type="button" class="btn btn-ghost" onclick="resetOtomatis()">Reset</button>
         </div>
-        <div class="meta-foot"><span id="prompt-stats">0 karakter</span><span id="prompt-hint">Wajib JSON Murni</span></div>
+        <div class="meta-foot"><span id="prompt-stats">0 karakter</span><span id="prompt-hint">Output 2 File .docx</span></div>
       </div>
     </section>
 
@@ -309,8 +311,8 @@
         <textarea id="raw-json" style="min-height:132px;font-family:'IBM Plex Mono',monospace;font-size:12px;" oninput="muatJsonKeTabel()"></textarea>
       </div>
       <div class="actions">
-        <button type="button" class="btn btn-primary" onclick="unduhImportDoc()">Unduh Import_Soal.doc</button>
-        <button type="button" class="btn btn-soft" onclick="unduhKisiDoc()">Unduh Kisi_Kisi.doc</button>
+        <button type="button" class="btn btn-primary" onclick="unduhImportDoc()">Unduh Import_Soal.docx</button>
+        <button type="button" class="btn btn-soft" onclick="unduhKisiDoc()">Unduh Kisi_Kisi.docx</button>
       </div>
       <div class="table-wrap">
         <table>
@@ -546,7 +548,7 @@
 
     function buildPrompt(tabKey) {
       const kelas = document.getElementById('f-kelas').value;
-      const mapel = (document.getElementById('f-mapel').value || '').trim() || '[Nama Mapel]';
+      const mapel = (document.getElementById('f-mapel').value || '').trim() || 'ipas';
       const semester = document.getElementById('f-semester').value;
       const jumlah = Math.max(1, Number(document.getElementById('f-jumlah').value) || 40);
       const opsi = Math.max(3, Number(document.getElementById('f-opsi').value) || 4);
@@ -592,36 +594,29 @@
         '- Jawaban: baris SOAL kosong, baris JAWABAN isi 1 (benar) / 0 (pengecoh).'
       ];
 
-      if (tabKey === 'tab1') {
-        const sumber = link ? `Link: ${link}` : 'Materi terlampir.';
-        const cuplikan = materi ? ['--- MATERI ---', materi.slice(0, 6000), '--- AKHIR ---'] : [];
-        return [
-          'PERAN: Penyusun bank soal madrasah untuk konversi JSON.',
-          'KELUARAN: HANYA JSON murni (tanpa ```json, tanpa markdown, tanpa teks pembuka/penutup).',
-          'WAJIB: Kembalikan output valid JSON yang bisa langsung di-JSON.parse() pada objek {"items":[...]}.',
-          '',
-          ...identitas,
-          `SUMBER: ${sumber}`,
-          ...babRule,
-          ...filterSemesterRule,
-          ...kemiripanRule,
-          ...aturanNoKolom,
-          'ATURAN JSON:',
-          '- Kunci utama WAJIB "items" berisi array objek soal.',
-          '- Setiap item WAJIB memiliki: no (angka), bab (string), topik (string), indikator (string), level ("L1"/"L2"/"L3"), perlu_gambar (boolean), gambar_prompt (string), soal (string), opsi (array string sepanjang ' + opsi + '), kunci_index (angka 0..' + (opsi - 1) + '), alasan_pengecoh (string).',
-          'SKEMA: {"items":[{"no":1,"bab":"Bab 1","topik":"","indikator":"","level":"L2","perlu_gambar":true,"gambar_prompt":"","soal":"","opsi":[],"kunci_index":0,"alasan_pengecoh":""}]}',
-          '',
-          ...cuplikan
-        ].join('\n');
-      }
-
-      const visual = STATE.visual[tabKey] || 'gambar';
-      const sumberBlock = tabKey === 'tab2'
-        ? (link ? `SUMBER: ${link} dan/atau file terlampir.` : 'SUMBER: file terlampir.')
-        : 'SUMBER: susun materi sesuai CP/kurikulum madrasah aktif.';
+      const visual = tabKey === 'tab1' ? 'gambar' : (STATE.visual[tabKey] || 'gambar');
       const visualBlock = visual === 'gambar'
         ? 'VISUAL: pasang gambar hanya pada butir yang butuh ilustrasi/diagram/tabel.'
         : 'VISUAL: hanya teks, tanpa gambar maupun placeholder.';
+
+      let sumberBlock = 'SUMBER: file terlampir.';
+      if (tabKey === 'tab1') {
+        sumberBlock = link ? `SUMBER: ${link} dan/atau file terlampir.` : 'SUMBER: file terlampir.';
+      } else if (tabKey === 'tab2') {
+        sumberBlock = link ? `SUMBER: ${link} dan/atau file terlampir.` : 'SUMBER: file terlampir.';
+      } else {
+        sumberBlock = link
+          ? `SUMBER: susun materi sesuai CP/kurikulum madrasah aktif (acuan: ${link}).`
+          : 'SUMBER: susun materi sesuai CP/kurikulum madrasah aktif.';
+      }
+
+      const cuplikan = (tabKey === 'tab1' && materi)
+        ? ['', '--- RINGKASAN MATERI ---', materi.slice(0, 6000), '--- AKHIR ---']
+        : [];
+
+      const extraJsonNote = (tabKey === 'tab1' && STATE.items && STATE.items.length)
+        ? [`CATATAN KONVERSI: Acukan juga ${STATE.items.length} butir soal yang sudah dimuat di panel JSON bila relevan.`]
+        : [];
 
       return [
         'PERAN: Penyusun naskah ujian & kisi-kisi madrasah siap pakai.',
@@ -634,7 +629,9 @@
         ...kemiripanRule,
         visualBlock,
         ...aturanNoKolom,
-        `FILE: ${slugMapel}_${slugKelas}_Import_Soal.docx & ${slugMapel}_${slugKelas}_Kisi_Kisi.docx`
+        ...extraJsonNote,
+        `FILE: ${slugMapel}_${slugKelas}_Import_Soal.docx & ${slugMapel}_${slugKelas}_Kisi_Kisi.docx`,
+        ...cuplikan
       ].join('\n');
     }
 
@@ -681,25 +678,203 @@
       `).join('');
     }
 
-    function downloadDoc(filename, bodyHtml) {
-      const blob = new Blob([`<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"></head><body>${bodyHtml}</body></html>`], { type: 'application/msword' });
-      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = filename; a.click();
+    function getDocMeta() {
+      const kelas = document.getElementById('f-kelas').value;
+      const mapel = (document.getElementById('f-mapel').value || '').trim() || 'ipas';
+      const semester = document.getElementById('f-semester').value;
+      const jumlah = Math.max(1, Number(document.getElementById('f-jumlah').value) || 40);
+      const opsi = Math.max(3, Number(document.getElementById('f-opsi').value) || 4);
+      const link = (document.getElementById('f-link').value || '').trim();
+      const catatan = (document.getElementById('f-catatan').value || '').trim();
+      const slugMapel = mapel.replace(/[^a-zA-Z0-9]+/g, '').replace(/^$/, 'Mapel');
+      const slugKelas = kelas.replace(/\s+/g, '');
+      return { kelas, mapel, semester, jumlah, opsi, link, catatan, slugMapel, slugKelas };
     }
-    function unduhImportDoc() {
-      if (!STATE.items.length) return toast('Belum ada soal.');
-      let rows = '<tr><th>No</th><th>Jenis</th><th>Isi</th><th>Jawaban</th></tr>';
-      STATE.items.forEach((it,i) => {
-        rows += `<tr><td>${it.no||i+1}</td><td>SOAL</td><td>${esc(it.soal)}</td><td></td></tr>`;
-        (it.opsi||[]).forEach((o,idx) => { rows += `<tr><td></td><td>JAWABAN</td><td>${esc(o)}</td><td>${idx===Number(it.kunci_index)?1:0}</td></tr>`; });
+
+    function buildEffectiveItems(meta) {
+      if (Array.isArray(STATE.items) && STATE.items.length) return STATE.items;
+      const modeBab = document.getElementById('f-mode-bab').value;
+      const babs = (modeBab === 'manual' && STATE.babs.length)
+        ? STATE.babs
+        : [{ title: 'Bab 1 (Semester ' + meta.semester + ')', persen: 100 }];
+      const totalPct = Math.max(1, babs.reduce((s, b) => s + (Number(b.persen) || 0), 0));
+      const letters = ['A', 'B', 'C', 'D', 'E'].slice(0, meta.opsi);
+      const out = [];
+      let no = 1;
+      babs.forEach((b, bi) => {
+        const count = (bi === babs.length - 1)
+          ? Math.max(0, meta.jumlah - out.length)
+          : Math.round(((Number(b.persen) || 0) / totalPct) * meta.jumlah);
+        for (let k = 0; k < count; k++) {
+          const opsiArr = letters.map((L, idx) =>
+            idx === 0 ? `Pernyataan benar sesuai konsep ${b.title}` : `Pengecoh ${L} terkait ${b.title}`
+          );
+          out.push({
+            no: no++,
+            bab: b.title || `Bab ${bi + 1}`,
+            topik: meta.catatan || `Materi ${meta.mapel} Semester ${meta.semester}`,
+            indikator: `Menganalisis konsep pada ${b.title || 'Bab ' + (bi + 1)}`,
+            level: (no % 3 === 0) ? 'L3' : ((no % 2 === 0) ? 'L2' : 'L1'),
+            soal: `Soal ${no - 1} (${meta.mapel} ${meta.kelas} - ${b.title || 'Bab ' + (bi + 1)}): Jelaskan penerapan konsep berdasarkan sumber aktif.`,
+            opsi: opsiArr,
+            kunci_index: 0
+          });
+        }
       });
-      downloadDoc('Import_Soal.doc', `<table border="1" cellspacing="0" cellpadding="6">${rows}</table>`);
+      return out;
     }
+
+    function xmlEsc(v) {
+      return String(v ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&apos;');
+    }
+
+    function crc32(buf) {
+      let c = -1;
+      for (let i = 0; i < buf.length; i++) {
+        c = (c >>> 8) ^ CRC_TABLE[(c ^ buf[i]) & 0xff];
+      }
+      return (c ^ -1) >>> 0;
+    }
+    const CRC_TABLE = (() => {
+      const t = new Uint32Array(256);
+      for (let n = 0; n < 256; n++) {
+        let c = n;
+        for (let k = 0; k < 8; k++) c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1);
+        t[n] = c >>> 0;
+      }
+      return t;
+    })();
+
+    function makeZip(entries) {
+      const enc = new TextEncoder();
+      const localParts = [];
+      const centralParts = [];
+      let offset = 0;
+      for (const e of entries) {
+        const nameBytes = enc.encode(e.name);
+        const dataBytes = enc.encode(e.content);
+        const crc = crc32(dataBytes);
+        const lh = new Uint8Array(30 + nameBytes.length);
+        const lv = new DataView(lh.buffer);
+        lv.setUint32(0, 0x04034b50, true);
+        lv.setUint16(4, 20, true);
+        lv.setUint16(8, 0, true);
+        lv.setUint32(14, crc, true);
+        lv.setUint32(18, dataBytes.length, true);
+        lv.setUint32(22, dataBytes.length, true);
+        lv.setUint16(26, nameBytes.length, true);
+        lh.set(nameBytes, 30);
+        localParts.push(lh, dataBytes);
+
+        const ch = new Uint8Array(46 + nameBytes.length);
+        const cv = new DataView(ch.buffer);
+        cv.setUint32(0, 0x02014b50, true);
+        cv.setUint16(4, 20, true);
+        cv.setUint16(6, 20, true);
+        cv.setUint32(16, crc, true);
+        cv.setUint32(20, dataBytes.length, true);
+        cv.setUint32(24, dataBytes.length, true);
+        cv.setUint16(28, nameBytes.length, true);
+        cv.setUint32(42, offset, true);
+        ch.set(nameBytes, 46);
+        centralParts.push(ch);
+        offset += lh.length + dataBytes.length;
+      }
+      const centralSize = centralParts.reduce((s, p) => s + p.length, 0);
+      const eocd = new Uint8Array(22);
+      const ev = new DataView(eocd.buffer);
+      ev.setUint32(0, 0x06054b50, true);
+      ev.setUint16(8, entries.length, true);
+      ev.setUint16(10, entries.length, true);
+      ev.setUint32(12, centralSize, true);
+      ev.setUint32(16, offset, true);
+      const blob = new Blob([...localParts, ...centralParts, eocd], {
+        type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+      });
+      return blob;
+    }
+
+    function buildDocxXml(title, headers, rows) {
+      const cellXml = (txt, bold = false) =>
+        `<w:tc><w:tcPr><w:tcBorders><w:top w:val="single" w:sz="4" w:space="0" w:color="CBD5E1"/><w:left w:val="single" w:sz="4" w:space="0" w:color="CBD5E1"/><w:bottom w:val="single" w:sz="4" w:space="0" w:color="CBD5E1"/><w:right w:val="single" w:sz="4" w:space="0" w:color="CBD5E1"/></w:tcBorders></w:tcPr><w:p><w:r>${bold ? '<w:rPr><w:b/></w:rPr>' : ''}<w:t xml:space="preserve">${xmlEsc(txt)}</w:t></w:p></w:tc>`;
+      const trXml = (cols, bold = false) => `<w:tr>${cols.map(c => cellXml(c, bold)).join('')}</w:tr>`;
+      const body = [
+        `<w:p><w:r><w:rPr><w:b/><w:sz w:val="28"/></w:rPr><w:t>${xmlEsc(title)}</w:t></w:r></w:p>`,
+        `<w:tbl><w:tblPr><w:tblW w:w="0" w:type="auto"/></w:tblPr>${trXml(headers, true)}${rows.map(r => trXml(r, false)).join('')}</w:tbl>`
+      ].join('');
+      return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>${body}</w:body></w:document>`;
+    }
+
+    function downloadDocx(filename, title, headers, rows) {
+      const docXml = buildDocxXml(title, headers, rows);
+      const contentTypes = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
+  <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
+  <Default Extension="xml" ContentType="application/xml"/>
+  <Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>
+</Types>`;
+      const rels = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/>
+</Relationships>`;
+      const blob = makeZip([
+        { name: '[Content_Types].xml', content: contentTypes },
+        { name: '_rels/.rels', content: rels },
+        { name: 'word/document.xml', content: docXml }
+      ]);
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = filename;
+      a.click();
+    }
+
+    function unduhImportDoc() {
+      const meta = getDocMeta();
+      const items = buildEffectiveItems(meta);
+      const rows = [];
+      items.forEach((it, i) => {
+        const no = it.no || (i + 1);
+        rows.push([String(no), 'SOAL', String(it.soal || ''), '']);
+        (it.opsi || []).forEach((o, idx) => {
+          rows.push(['', 'JAWABAN', String(o || ''), idx === Number(it.kunci_index) ? '1' : '0']);
+        });
+      });
+      const filename = `${meta.slugMapel}_${meta.slugKelas}_Import_Soal.docx`;
+      downloadDocx(
+        filename,
+        `Import Soal - ${meta.mapel} ${meta.kelas} (Semester ${meta.semester})`,
+        ['No', 'Jenis', 'Isi', 'Jawaban'],
+        rows
+      );
+      toast(`Diunduh: ${filename}`);
+    }
+
     function unduhKisiDoc() {
-      if (!STATE.items.length) return toast('Belum ada kisi-kisi.');
-      let rows = '<tr><th>No</th><th>Bab</th><th>Level</th><th>Kunci</th></tr>';
-      const letters = ['A','B','C','D','E'];
-      STATE.items.forEach((it,i) => { rows += `<tr><td>${it.no||i+1}</td><td>${esc(it.bab||'-')}</td><td>${esc(it.level||'L1')}</td><td>${letters[it.kunci_index]||'A'}</td></tr>`; });
-      downloadDoc('Kisi_Kisi.doc', `<table border="1" cellspacing="0" cellpadding="6">${rows}</table>`);
+      const meta = getDocMeta();
+      const items = buildEffectiveItems(meta);
+      const letters = ['A', 'B', 'C', 'D', 'E'];
+      const rows = items.map((it, i) => [
+        String(it.no || (i + 1)),
+        String(it.bab || '-'),
+        String(it.topik || meta.mapel),
+        String(it.indikator || '-'),
+        String(it.level || 'L1'),
+        letters[Number(it.kunci_index)] || 'A'
+      ]);
+      const filename = `${meta.slugMapel}_${meta.slugKelas}_Kisi_Kisi.docx`;
+      downloadDocx(
+        filename,
+        `Kisi-Kisi - ${meta.mapel} ${meta.kelas} (Semester ${meta.semester})`,
+        ['No', 'Bab', 'Topik', 'Indikator', 'Level', 'Kunci'],
+        rows
+      );
+      toast(`Diunduh: ${filename}`);
     }
 
     window.addEventListener('DOMContentLoaded', () => {

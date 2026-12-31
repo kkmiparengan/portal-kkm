@@ -291,36 +291,24 @@
             <div id="list-bab"></div>
           </div>
 
-          <div class="field" style="margin-bottom:8px;"><label for="f-catatan">Catatan / Rentang Bab (Prioritas Utama Filter Semester)</label><input type="text" id="f-catatan" placeholder="Contoh: Bab 1-4 saja (Semester Ganjil) atau Bab 5-8" oninput="onCatatanBabInput()" /></div>
-          <div id="bab-detect-bar" class="visual-switch" style="margin-bottom:0;">
-            <div>
-              <strong style="font-size:12px;color:var(--forest-deep);">Deteksi Bab Aktif:</strong>
-              <span id="bab-detect-summary" style="font-size:12px;color:var(--ink-soft);margin-left:6px;">Mengikuti Semester Ganjil</span>
-            </div>
-            <button type="button" class="btn btn-ghost" style="height:28px;padding:0 11px;font-size:11px;" onclick="sinkronkanBabManual()">Terapkan ke Pembagian Bab</button>
-          </div>
           <div id="peta-bab-panel" class="peta-bab-card">
             <div class="peta-bab-head">
               <div>
-                <div class="peta-bab-title">Langkah 1: Cek &amp; Edit Daftar Bab (Tanpa Aturan Format Ketat)</div>
-                <div class="peta-bab-note" id="peta-bab-status">Tempel hasil dari Gemini, edit jika ada yang salah, lalu klik Pas &amp; Lanjut ke Langkah 2.</div>
+                <div class="peta-bab-title">Langkah 1: Cek &amp; Edit Daftar Bab</div>
+                <div class="peta-bab-note" id="peta-bab-status">Salin prompt, tempel hasil dari Gemini, edit jika perlu, lalu lanjut ke Langkah 2.</div>
               </div>
               <div class="step2-actions">
                 <button type="button" class="btn btn-soft" style="height:30px;padding:0 11px;font-size:11px;" onclick="salinPromptCekBab()">1. Salin Prompt Bab</button>
-                <button type="button" class="btn btn-primary" style="height:30px;padding:0 12px;font-size:11px;" onclick="lanjutKeLangkah2Soal()">Sudah Pas → Langkah 2 (Soal)</button>
+                <button type="button" class="btn btn-primary" style="height:30px;padding:0 12px;font-size:11px;" onclick="lanjutKeLangkah2Soal()">Sudah Pas → Langkah 2</button>
               </div>
             </div>
             <div class="step2-editor-wrap">
-              <textarea id="f-paste-bab" oninput="onBabLangkah1Input()" placeholder="Tempel hasil daftar bab dari Gemini di sini (bebas format, 1 baris per bab) atau edit langsung bab yang tampil. Boleh dikosongkan jika ingin langsung pakai semester." style="width:100%;min-height:84px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:12px;background:#fff;"></textarea>
+              <textarea id="f-paste-bab" oninput="onBabLangkah1Input()" placeholder="Tempel daftar bab dari Gemini di sini (edit bila perlu)..." style="width:100%;min-height:84px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:12px;background:#fff;"></textarea>
               <div class="step2-banner" style="margin-top:8px;margin-bottom:0;">
-                <span class="step2-status" id="langkah2-lock-status">Langkah 2: Mengikuti Semester aktif (belum dikunci bab khusus)</span>
-                <div class="step2-actions">
-                  <button type="button" class="btn btn-ghost" style="height:28px;padding:0 10px;font-size:11px;" onclick="simpanPetaBabAktif()">Simpan Catatan Bab</button>
-                  <button type="button" class="btn btn-ghost" style="height:28px;padding:0 10px;font-size:11px;" onclick="resetBabLangkah1()">Kosongkan</button>
-                </div>
+                <span class="step2-status" id="langkah2-lock-status">Langkah 2: Mengikuti Semester aktif</span>
+                <button type="button" class="btn btn-ghost" style="height:28px;padding:0 10px;font-size:11px;" onclick="resetBabLangkah1()">Kosongkan</button>
               </div>
             </div>
-            <div id="peta-bab-list" class="peta-bab-list" style="display:none;"></div>
           </div>
         </div>
 
@@ -672,9 +660,11 @@
       const nama = ACUAN_AKTIF?.name || mapel;
       const promptCek = [
         `Langkah 1 - Daftar Bab Semester ${sem}:`,
-        `Tolong tuliskan daftar bab/materi yang masuk Semester ${sem} saja dari buku berikut (1 baris per bab, singkat):`,
+        `Baca buku berikut dan keluarkan HANYA daftar bab/sub-materi yang masuk Semester ${sem} (abaikan semester lain).`,
         `Buku: ${nama} (${kelas} - ${mapel})`,
-        link ? `Link/Acuan: ${link}` : 'Sumber: file terlampir'
+        link ? `Link/Acuan: ${link}` : 'Sumber: file terlampir',
+        'WAJIB tampilkan hasilnya di dalam satu blok kode (```text ... ```) agar ada tombol Copy bawaan Gemini, tanpa pembuka/penutup panjang:',
+        'Format tiap baris: Bab X: Judul Bab (subtopik singkat)'
       ].join('\n');
       navigator.clipboard?.writeText(promptCek);
       toast('Prompt Langkah 1 disalin. Tempel hasilnya lalu cek/edit jika perlu.');
@@ -830,7 +820,7 @@
       }
 
       muatPetaBabUntukBuku();
-      const babInfo = deteksiBabDariKonteks(item.name, document.getElementById('f-catatan')?.value || '', document.getElementById('f-semester')?.value || 'Ganjil');
+      const babInfo = deteksiBabDariKonteks(item.name, '', document.getElementById('f-semester')?.value || 'Ganjil');
       if (!PETA_BAB_AKTIF.length) terapkanDeteksiBabKeState(babInfo);
       else terapkanPetaBabKePembagian(false);
       syncIdentitasVisibility(detected);
@@ -880,7 +870,7 @@
       const modeBab = document.getElementById('f-mode-bab').value;
       const kemiripan = Number(document.getElementById('f-kemiripan')?.value || 50);
       const link = (document.getElementById('f-link').value || '').trim();
-      const catatan = (document.getElementById('f-catatan').value || '').trim();
+      const catatan = '';
       const materi = (document.getElementById('f-materi').value || '').trim();
       const slugMapel = mapel.replace(/[^a-zA-Z0-9]+/g, '').replace(/^$/, 'Mapel');
       const slugKelas = kelas.replace(/\s+/g, '');
@@ -949,7 +939,7 @@
 
       return [
         'PERAN: Penyusun naskah ujian & kisi-kisi madrasah siap pakai.',
-        'KELUARAN WAJIB: 3 file .docx terpisah (jangan digabung dalam 1 file).',
+        'KELUARAN WAJIB: 3 file .docx terpisah (jangan digabung dalam 1 file). Jika memberi ringkasan/teks salinan, bungkus dalam blok kode agar mudah di-copy.',
         '',
         `1. KISI-KISI: ${slugMapel}_${slugKelas}_Kisi_Kisi.docx`,
         '   - Tabel resmi: No | Bab/Capaian | Topik/Materi | Indikator Soal | Level Kognitif (L1/L2/L3) | Kunci Jawaban.',
@@ -986,12 +976,9 @@
       document.getElementById('chip-paket').textContent = `${document.getElementById('f-jumlah').value} Soal · ${document.getElementById('f-opsi').value} Opsi`;
       document.getElementById('chip-acuan').textContent = ACUAN_AKTIF ? `Acuan: ${ACUAN_AKTIF.name}` : 'Acuan: -';
       const semVal = document.getElementById('f-semester')?.value || 'Ganjil';
-      const catVal = document.getElementById('f-catatan')?.value || '';
+      const catVal = '';
       const babInfo = deteksiBabDariKonteks(ACUAN_AKTIF?.name || '', catVal, semVal);
-      const babSumEl = document.getElementById('bab-detect-summary');
-      if (babSumEl) {
-        babSumEl.textContent = `${babInfo.ringkasan} · Blokir: ${babInfo.luarSemester}`;
-      }
+
 
       const ready = document.getElementById('chip-ready');
       ready.textContent = mapel ? 'Siap disalin' : 'Isi Mapel dulu';
@@ -1000,7 +987,7 @@
 
     function onCatatanBabInput() {
       const semVal = document.getElementById('f-semester')?.value || 'Ganjil';
-      const catVal = document.getElementById('f-catatan')?.value || '';
+      const catVal = '';
       const babInfo = deteksiBabDariKonteks(ACUAN_AKTIF?.name || '', catVal, semVal);
       if (babInfo.babTerdeteksi.length) terapkanDeteksiBabKeState(babInfo);
       renderPrompt();
@@ -1008,7 +995,7 @@
 
     function sinkronkanBabManual() {
       const semVal = document.getElementById('f-semester')?.value || 'Ganjil';
-      const catVal = document.getElementById('f-catatan')?.value || '';
+      const catVal = '';
       const babInfo = deteksiBabDariKonteks(ACUAN_AKTIF?.name || '', catVal, semVal);
       if (!babInfo.babTerdeteksi.length) {
         return toast('Tulis rentang bab dulu di Catatan (misal: Bab 1-4)');
@@ -1059,7 +1046,7 @@
       const jumlah = Math.max(1, Number(document.getElementById('f-jumlah').value) || 40);
       const opsi = Math.max(3, Number(document.getElementById('f-opsi').value) || 4);
       const link = (document.getElementById('f-link').value || '').trim();
-      const catatan = (document.getElementById('f-catatan').value || '').trim();
+      const catatan = '';
       const slugMapel = mapel.replace(/[^a-zA-Z0-9]+/g, '').replace(/^$/, 'Mapel');
       const slugKelas = kelas.replace(/\s+/g, '');
       return { kelas, mapel, semester, jumlah, opsi, link, catatan, slugMapel, slugKelas };

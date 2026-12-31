@@ -299,12 +299,13 @@
         <div class="actions">
           <button type="button" id="btn-salin-prompt" class="btn btn-primary" onclick="salinPrompt()">Salin</button>
           <button type="button" id="btn-buka-gemini" class="btn btn-gemini" onclick="bukaGemini()">Salin &amp; Buka Gemini</button>
-          <button type="button" id="btn-export-docx-soal" class="btn btn-soft" onclick="unduhImportDoc()">Generate Soal (.docx)</button>
+          <button type="button" id="btn-export-docx-naskah" class="btn btn-soft" onclick="unduhNaskahPasDoc()">Generate Naskah PAS (.docx)</button>
+          <button type="button" id="btn-export-docx-soal" class="btn btn-soft" onclick="unduhImportDoc()">Generate Import Soal (.docx)</button>
           <button type="button" id="btn-export-docx-kisi" class="btn btn-soft" onclick="unduhKisiDoc()">Generate Kisi-Kisi (.docx)</button>
           <button type="button" id="btn-open-convert" class="btn btn-ghost" onclick="toggleConvertDrawer()">Convert JSON</button>
           <button type="button" class="btn btn-ghost" onclick="resetOtomatis()">Reset</button>
         </div>
-        <div class="meta-foot"><span id="prompt-stats">0 karakter</span><span id="prompt-hint">Output 2 File .docx</span></div>
+        <div class="meta-foot"><span id="prompt-stats">0 karakter</span><span id="prompt-hint">Output 3 File .docx</span></div>
       </div>
     </section>
 
@@ -725,7 +726,19 @@
 
       return [
         'PERAN: Penyusun naskah ujian & kisi-kisi madrasah siap pakai.',
-        'KELUARAN: 2 file .docx terpisah.',
+        'KELUARAN WAJIB: 3 file .docx terpisah (jangan digabung dalam 1 file).',
+        '',
+        `1. KISI-KISI: ${slugMapel}_${slugKelas}_Kisi_Kisi.docx`,
+        '   - Tabel resmi: No | Bab/Capaian | Topik/Materi | Indikator Soal | Level Kognitif (L1/L2/L3) | Kunci Jawaban.',
+        `2. TEMPLATE IMPORT SOAL (FORMAT LAMA/SISTEM): ${slugMapel}_${slugKelas}_Import_Soal.docx`,
+        '   - Tabel: No | Jenis | Isi | Jawaban',
+        '   - Nomor soal hanya di baris SOAL; baris JAWABAN kosongkan No.',
+        '   - Jawaban: baris SOAL kosong, baris JAWABAN isi 1 (benar) / 0 (pengecoh).',
+        `3. NASKAH SOAL CETAK SISWA (2-KOLOM): ${slugMapel}_${slugKelas}_Naskah_Soal_PAS.docx`,
+        '   - Kop atas: PENILAIAN AKHIR SEMESTER (PAS) / ASESMEN SUMATIF, MADRASAH IBTIDAIYAH ..., TAHUN AJARAN 2026 / 2027 (garis ganda di bawah).',
+        '   - Blok identitas (Mata Pelajaran, Kelas/Semester, Nama Siswa, Hari/Tanggal, Waktu/Pukul, No. Absen) + kotak NILAI di kanan.',
+        '   - Petunjuk: "Pilihlah salah satu jawaban yang paling tepat dengan memberi tanda silang (X) pada huruf A, B, C, atau D!"',
+        '   - Isi soal 2 kolom (kiri-kanan) hemat kertas; opsi berdampingan bila muat.',
         '',
         ...identitas,
         sumberBlock,
@@ -735,7 +748,6 @@
         visualBlock,
         ...aturanNoKolom,
         ...extraJsonNote,
-        `FILE: ${slugMapel}_${slugKelas}_Import_Soal.docx & ${slugMapel}_${slugKelas}_Kisi_Kisi.docx`,
         ...cuplikan
       ].join('\n');
     }
@@ -937,6 +949,96 @@
       a.href = URL.createObjectURL(blob);
       a.download = filename;
       a.click();
+    }
+
+
+    function buildNaskahPasDocxXml(meta, items) {
+      const letters = ['A', 'B', 'C', 'D', 'E'].slice(0, meta.opsi);
+      const half = Math.ceil(items.length / 2);
+      const leftItems = items.slice(0, half);
+      const rightItems = items.slice(half);
+
+      const borderAll = `<w:tcBorders><w:top w:val="single" w:sz="6" w:space="0" w:color="0F172A"/><w:left w:val="single" w:sz="6" w:space="0" w:color="0F172A"/><w:bottom w:val="single" w:sz="6" w:space="0" w:color="0F172A"/><w:right w:val="single" w:sz="6" w:space="0" w:color="0F172A"/></w:tcBorders>`;
+      const borderNone = `<w:tcBorders><w:top w:val="none"/><w:left w:val="none"/><w:bottom w:val="none"/><w:right w:val="none"/></w:tcBorders>`;
+
+      const kopXml = [
+        `<w:p><w:pPr><w:jc w:val="center"/><w:spacing w:after="20"/></w:pPr><w:r><w:rPr><w:b/><w:sz w:val="26"/></w:rPr><w:t>PENILAIAN AKHIR SEMESTER (PAS) / ASESMEN SUMATIF</w:t></w:r></w:p>`,
+        `<w:p><w:pPr><w:jc w:val="center"/><w:spacing w:after="20"/></w:pPr><w:r><w:rPr><w:b/><w:sz w:val="24"/></w:rPr><w:t>MADRASAH IBTIDAIYAH ..........................................................</w:t></w:r></w:p>`,
+        `<w:p><w:pPr><w:jc w:val="center"/><w:spacing w:after="100"/><w:pBdr><w:bottom w:val="double" w:sz="12" w:space="4" w:color="0F172A"/></w:pBdr></w:pPr><w:r><w:rPr><w:b/><w:sz w:val="22"/></w:rPr><w:t>TAHUN AJARAN 2026 / 2027</w:t></w:r></w:p>`
+      ].join('');
+
+      const identTbl = `
+        <w:tbl>
+          <w:tblPr><w:tblW w:w="0" w:type="auto"/></w:tblPr>
+          <w:tr>
+            <w:tc><w:tcPr>${borderNone}</w:tcPr>
+              <w:p><w:r><w:rPr><w:b/></w:rPr><w:t xml:space="preserve">Mata Pelajaran : ${xmlEsc(meta.mapel)}</w:t></w:r></w:p>
+              <w:p><w:r><w:rPr><w:b/></w:rPr><w:t xml:space="preserve">Kelas / Semester : ${xmlEsc(meta.kelas)} / ${xmlEsc(meta.semester)}</w:t></w:r></w:p>
+              <w:p><w:r><w:rPr><w:b/></w:rPr><w:t xml:space="preserve">Nama Siswa : ..............................</w:t></w:r></w:p>
+            </w:tc>
+            <w:tc><w:tcPr>${borderNone}</w:tcPr>
+              <w:p><w:r><w:rPr><w:b/></w:rPr><w:t xml:space="preserve">Hari / Tanggal : .........................</w:t></w:r></w:p>
+              <w:p><w:r><w:rPr><w:b/></w:rPr><w:t xml:space="preserve">Waktu / Pukul : ...... menit (...... - ...... WIB)</w:t></w:r></w:p>
+              <w:p><w:r><w:rPr><w:b/></w:rPr><w:t xml:space="preserve">No. Absen : ................</w:t></w:r></w:p>
+            </w:tc>
+            <w:tc><w:tcPr>${borderAll}<w:tcW w:w="2200" w:type="dxa"/></w:tcPr>
+              <w:p><w:pPr><w:jc w:val="center"/></w:pPr><w:r><w:rPr><w:b/></w:rPr><w:t>NILAI</w:t></w:r></w:p>
+              <w:p><w:t> </w:t></w:p>
+              <w:p><w:t> </w:t></w:p>
+            </w:tc>
+          </w:tr>
+        </w:tbl>
+        <w:p><w:pPr><w:spacing w:before="80" w:after="100"/><w:pBdr><w:bottom w:val="single" w:sz="6" w:space="4" w:color="0F172A"/></w:pBdr></w:pPr><w:r><w:rPr><w:i/></w:rPr><w:t>Petunjuk: Pilihlah salah satu jawaban yang paling tepat dengan memberi tanda silang (X) pada huruf A, B, C, atau D!</w:t></w:r></w:p>
+      `;
+
+      const renderCol = (list, offsetIdx) => list.map((it, idx) => {
+        const no = it.no || (offsetIdx + idx + 1);
+        const opts = (it.opsi || []).slice(0, meta.opsi).map((o, i) => `${letters[i]}. ${o}`).join('   ');
+        return [
+          `<w:p><w:pPr><w:spacing w:after="30"/></w:pPr><w:r><w:t xml:space="preserve">${no}. ${xmlEsc(it.soal || '')}</w:t></w:r></w:p>`,
+          `<w:p><w:pPr><w:ind w:left="260"/><w:spacing w:after="100"/></w:pPr><w:r><w:t xml:space="preserve">${xmlEsc(opts)}</w:t></w:r></w:p>`
+        ].join('');
+      }).join('');
+
+      const twoColTbl = `
+        <w:tbl>
+          <w:tblPr><w:tblW w:w="0" w:type="auto"/></w:tblPr>
+          <w:tr>
+            <w:tc><w:tcPr>${borderNone}<w:tcMar><w:right w:w="180" w:type="dxa"/></w:tcMar></w:tcPr>${renderCol(leftItems, 0)}</w:tc>
+            <w:tc><w:tcPr>${borderNone}<w:tcMar><w:left w:w="180" w:type="dxa"/></w:tcMar></w:tcPr>${renderCol(rightItems, half)}</w:tc>
+          </w:tr>
+        </w:tbl>
+      `;
+
+      return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>${kopXml}${identTbl}${twoColTbl}</w:body></w:document>`;
+    }
+
+    function unduhNaskahPasDoc() {
+      const meta = getDocMeta();
+      const items = buildEffectiveItems(meta);
+      const filename = `${meta.slugMapel}_${meta.slugKelas}_Naskah_Soal_PAS.docx`;
+      const docXml = buildNaskahPasDocxXml(meta, items);
+      const contentTypes = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
+  <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
+  <Default Extension="xml" ContentType="application/xml"/>
+  <Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>
+</Types>`;
+      const rels = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/>
+</Relationships>`;
+      const blob = makeZip([
+        { name: '[Content_Types].xml', content: contentTypes },
+        { name: '_rels/.rels', content: rels },
+        { name: 'word/document.xml', content: docXml }
+      ]);
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = filename;
+      a.click();
+      toast(`Diunduh: ${filename}`);
     }
 
     function unduhImportDoc() {

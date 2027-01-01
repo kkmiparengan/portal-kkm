@@ -1442,7 +1442,7 @@
       const tgl = document.getElementById('absTanggal').value || '';
       const tp = document.getElementById('globalTP').value || '';
       const sem = document.getElementById('globalSem').value || '';
-      setText('guruModalSub', `${formatTanggalIndonesia(tgl)} · TP ${tp} (${sem}) · Klik nama guru untuk H I S A L N`);
+      setText('guruModalSub', `${formatTanggalIndonesia(tgl)} · TP ${tp} (${sem}) ·`);
       renderGuruPopupList();
       document.getElementById('guruPopupModal').classList.add('show');
     }

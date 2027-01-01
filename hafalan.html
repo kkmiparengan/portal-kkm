@@ -6,7 +6,7 @@
   <title>Monitoring Hafalan Juz Amma</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
   <script src="js/api.js"></script>
   <style>
     :root {
@@ -193,7 +193,7 @@
     .ttd-space { height: 40px; }
     .ttd-name { font-weight: 800; text-decoration: underline; }
 
-    /* === PIAGAM FULL-PAGE LATAR PUTIH (A4 & F4/FOLIO LANDSCAPE) === */
+    /* === PIAGAM FULL-PAGE LATAR PUTIH (DIPERBAIKI SAJA) === */
     .cert-meta-bar {
       display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
       gap: 8px; font-size: 12px; color: var(--muted); margin-bottom: 10px;
@@ -207,8 +207,8 @@
       position: relative;
       background: #ffffff;
       color: #0f172a;
-      border: 3px solid #064e3b;
-      border-radius: 6px;
+      border: 2.5px solid #064e3b;
+      border-radius: 4px;
       margin: 0 auto;
       overflow: hidden;
       -webkit-print-color-adjust: exact;
@@ -218,20 +218,20 @@
       width: 100%;
       max-width: 1040px;
       aspect-ratio: 297 / 210;
-      padding: 14px;
+      padding: 12px;
     }
     .certificate.paper-folio {
       width: 100%;
       max-width: 1140px;
       aspect-ratio: 330 / 215;
-      padding: 14px;
+      padding: 12px;
     }
     .cert-inner-frame {
       position: relative;
       width: 100%;
       height: 100%;
-      border: 2px solid #b45309;
-      padding: 20px 28px;
+      border: 1.25px solid #b45309;
+      padding: 18px 28px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
@@ -239,32 +239,17 @@
     }
     .cert-corner {
       position: absolute;
-      width: 28px;
-      height: 28px;
+      width: 24px;
+      height: 24px;
       border-color: #064e3b;
       border-style: solid;
       pointer-events: none;
     }
-    .cert-corner.tl { top: -2px; left: -2px; border-width: 4px 0 0 4px; }
-    .cert-corner.tr { top: -2px; right: -2px; border-width: 4px 4px 0 0; }
-    .cert-corner.bl { bottom: -2px; left: -2px; border-width: 0 0 4px 4px; }
-    .cert-corner.br { bottom: -2px; right: -2px; border-width: 0 4px 4px 0; }
+    .cert-corner.tl { top: -2px; left: -2px; border-width: 3px 0 0 3px; }
+    .cert-corner.tr { top: -2px; right: -2px; border-width: 3px 3px 0 0; }
+    .cert-corner.bl { bottom: -2px; left: -2px; border-width: 0 0 3px 3px; }
+    .cert-corner.br { bottom: -2px; right: -2px; border-width: 0 3px 3px 0; }
 
-    .cert-watermark {
-      position: absolute;
-      inset: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      pointer-events: none;
-      opacity: 0.055;
-      z-index: 0;
-    }
-    .cert-watermark img {
-      width: 250px;
-      height: 250px;
-      object-fit: contain;
-    }
     .cert-content {
       position: relative;
       z-index: 1;
@@ -274,25 +259,40 @@
       justify-content: space-between;
       text-align: center;
     }
+    /* Logo sejajar di kiri, identitas madrasah rapi & seimbang */
     .cert-head {
       display: flex;
       align-items: center;
-      justify-content: center;
       gap: 16px;
-      border-bottom: 1.5px solid #e2e8f0;
-      padding-bottom: 10px;
+      border-bottom: 2px solid #064e3b;
+      padding-bottom: 9px;
+      position: relative;
+    }
+    .cert-head::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -4px;
+      height: 1px;
+      background: #d9c38c;
     }
     .cert-logo {
-      width: 58px;
-      height: 58px;
+      width: 60px;
+      height: 60px;
       object-fit: contain;
       flex-shrink: 0;
     }
+    .cert-head-text {
+      flex: 1;
+      text-align: left;
+    }
     .cert-school-title {
-      font-size: 16px;
-      font-weight: 800;
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: 16.5px;
+      font-weight: 700;
       color: #064e3b;
-      letter-spacing: 0.4px;
+      letter-spacing: 0.6px;
       margin: 0;
     }
     .cert-school-meta {
@@ -303,40 +303,45 @@
     }
     .cert-ribbon {
       display: inline-block;
-      margin: 8px auto 2px;
-      padding: 4px 18px;
-      border-top: 1.5px solid #b45309;
-      border-bottom: 1.5px solid #b45309;
-      color: #92400e;
-      font-size: 11px;
+      margin: 8px auto 3px;
+      padding: 2px 14px;
+      color: #b45309;
+      font-size: 10.5px;
       font-weight: 800;
-      letter-spacing: 2.5px;
+      letter-spacing: 2.4px;
       text-transform: uppercase;
     }
+    /* Judul piagam sengaja dibuat lebih kalem & kecil agar tidak bersaing dengan nama */
     .certificate h2 {
-      font-size: clamp(22px, 3vw, 34px);
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: clamp(18px, 2.2vw, 24px);
       color: #064e3b;
-      margin: 4px 0 2px;
-      letter-spacing: 3px;
-      font-weight: 800;
+      margin: 2px 0 4px;
+      letter-spacing: 2.5px;
+      font-weight: 700;
     }
     .cert-lead {
-      font-size: 13px;
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-style: italic;
+      font-size: 15px;
       color: #475569;
-      margin: 4px 0;
+      margin: 4px 0 2px;
     }
+    /* Nama penerima sebagai fokus utama */
     .certificate .student-name {
-      font-size: clamp(22px, 3.2vw, 34px);
-      font-weight: 800;
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: clamp(28px, 4vw, 44px);
+      font-weight: 700;
       color: #0f172a;
-      margin: 6px auto 4px;
-      padding: 0 24px 6px;
-      border-bottom: 2px solid #b45309;
+      line-height: 1.05;
+      margin: 4px auto 4px;
+      padding: 0 26px 5px;
+      border-bottom: 1.5px solid #b45309;
       display: inline-block;
       letter-spacing: 0.5px;
     }
     .cert-identity {
-      font-size: 12.5px;
+      font-size: 12px;
       color: #334155;
       margin: 4px 0 8px;
       font-weight: 700;
@@ -344,7 +349,7 @@
     .cert-desc {
       max-width: 740px;
       margin: 0 auto;
-      font-size: 13.5px;
+      font-size: 13px;
       line-height: 1.6;
       color: #1e293b;
     }
@@ -353,9 +358,9 @@
       margin-top: 8px;
       padding: 4px 14px;
       border-radius: 999px;
-      border: 1px solid #0d7a5f;
+      border: 1px solid #b45309;
       color: #064e3b;
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 800;
       background: #ffffff;
     }
@@ -373,11 +378,11 @@
       color: #0f172a;
       line-height: 1.4;
     }
-    .cert-sig-space { height: 50px; }
+    .cert-sig-space { height: 48px; }
     .cert-sig-name {
       font-weight: 800;
       text-decoration: underline;
-      font-size: 13px;
+      font-size: 12.5px;
     }
 
     .toast {
@@ -402,8 +407,10 @@
       .rapor-meta-summary { border-left: none; padding-left: 0; border-top: 1px dashed #64748b; padding-top: 8px; }
       .surah-print-2col { grid-template-columns: 1fr; }
       .ttd-row { grid-template-columns: 1fr; gap: 24px; }
-      .certificate.paper-a4, .certificate.paper-folio { aspect-ratio: auto; padding: 14px; }
+      .certificate.paper-a4, .certificate.paper-folio { aspect-ratio: auto; padding: 12px; }
       .cert-inner-frame { padding: 14px; }
+      .cert-head { flex-direction: column; text-align: center; }
+      .cert-head-text { text-align: center; }
       .cert-footer { grid-template-columns: 1fr; gap: 18px; padding: 0; }
     }
 
@@ -434,7 +441,7 @@
         width: 100% !important;
         height: 100% !important;
         aspect-ratio: auto !important;
-        border: 3px solid #064e3b !important;
+        border: 2.5px solid #064e3b !important;
         padding: 4mm !important;
         page-break-inside: avoid;
         break-inside: avoid;
@@ -442,7 +449,7 @@
       body.print-piagam .cert-inner-frame {
         width: 100% !important;
         height: 100% !important;
-        border: 2px solid #b45309 !important;
+        border: 1.25px solid #b45309 !important;
         padding: 12mm 16mm !important;
       }
       body.print-piagam .cert-footer { grid-template-columns: 1fr 1fr !important; gap: 48px !important; padding: 0 18px !important; }
@@ -1315,14 +1322,17 @@
       const paperClass = size === 'folio' ? 'paper-folio' : 'paper-a4';
       const pct = st.totalSurah ? Math.round((st.totalHafal / st.totalSurah) * 100) : 0;
       const logo = SCHOOL_INFO.logoUrl ? `<img src="${esc(SCHOOL_INFO.logoUrl)}" alt="Logo" class="cert-logo" onerror="this.style.display='none';">` : '';
-      const watermark = SCHOOL_INFO.logoUrl ? `<div class="cert-watermark"><img src="${esc(SCHOOL_INFO.logoUrl)}" alt="" onerror="this.parentElement.style.display='none';"></div>` : '';
       const waliKelas = getWaliKelasForClass(st.kelas);
       const kepsekName = (document.getElementById('penandatanganPiagam').value || SCHOOL_INFO.kepsek).trim();
       const predikat = (document.getElementById('predikatPiagam').value || 'Tahfidz Juz Amma Terbaik').trim();
+      const metaParts = [
+        SCHOOL_INFO.nsm ? `NSM: ${esc(SCHOOL_INFO.nsm)}` : '',
+        SCHOOL_INFO.npsn ? `NPSN: ${esc(SCHOOL_INFO.npsn)}` : '',
+        SCHOOL_INFO.alamat ? esc(SCHOOL_INFO.alamat) : ''
+      ].filter(Boolean).join(' &bull; ');
 
       area.innerHTML = `
         <div class="certificate ${paperClass}">
-          ${watermark}
           <div class="cert-inner-frame">
             <span class="cert-corner tl"></span>
             <span class="cert-corner tr"></span>
@@ -1331,9 +1341,9 @@
             <div class="cert-content">
               <div class="cert-head">
                 ${logo}
-                <div style="text-align:left;">
+                <div class="cert-head-text">
                   <p class="cert-school-title">${esc(SCHOOL_INFO.nama)}</p>
-                  <p class="cert-school-meta">NSM: ${esc(SCHOOL_INFO.nsm || '-')} &bull; NPSN: ${esc(SCHOOL_INFO.npsn || '-')}${SCHOOL_INFO.alamat ? ' &bull; ' + esc(SCHOOL_INFO.alamat) : ''}</p>
+                  <p class="cert-school-meta">${metaParts || '-'}</p>
                 </div>
               </div>
 

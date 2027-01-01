@@ -26,6 +26,8 @@
       --belum-bg: #fef9c3;
       --belum-border: #eab308;
       --belum-text: #713f12;
+      --gold: #b45309;
+      --gold-soft: #d97706;
     }
 
     *, *::before, *::after {
@@ -129,6 +131,7 @@
     }
     .bottom-bar-inner { max-width: 1180px; margin: 0 auto; display: flex; gap: 8px; align-items: center; }
 
+    /* === RAPORT (TIDAK DIUBAH) === */
     @page { size: folio portrait; margin: 8mm 10mm; }
     .rapor-sheet { background: #fff; color: #0f172a; max-width: 860px; margin: 0 auto; }
     .rapor-header { display: flex; align-items: center; gap: 14px; border-bottom: 3px double #0f172a; padding-bottom: 8px; margin-bottom: 10px; }
@@ -190,10 +193,194 @@
     .ttd-space { height: 40px; }
     .ttd-name { font-weight: 800; text-decoration: underline; }
 
-    .certificate { border: 8px double #b45309; background: #fffdf7; padding: 24px 18px; text-align: center; border-radius: 14px; max-width: 820px; margin: 0 auto; }
-    .cert-logo { width: 72px; height: 72px; object-fit: contain; margin: 0 auto 8px; display: block; }
-    .certificate h2 { font-size: 1.5rem; color: #92400e; margin: 6px 0; letter-spacing: 1.5px; }
-    .certificate .student-name { font-size: 1.45rem; font-weight: 800; color: #0f172a; margin: 10px 0; text-decoration: underline; }
+    /* === PIAGAM FORMAL LATAR PUTIH (A4 & FOLIO LANDSCAPE) === */
+    .cert-meta-bar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 8px; font-size: 12px; color: var(--muted); margin-bottom: 10px;
+    }
+    .cert-stage {
+      width: 100%;
+      overflow-x: auto;
+      padding: 6px 0;
+    }
+    .certificate {
+      position: relative;
+      background: #ffffff;
+      color: #0f172a;
+      border: 2px solid #064e3b;
+      outline: 5px solid #ffffff;
+      box-shadow: 0 0 0 7px #b45309, 0 14px 32px rgba(15, 23, 42, 0.08);
+      border-radius: 4px;
+      margin: 0 auto;
+      overflow: hidden;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    .certificate.paper-a4 {
+      width: 100%;
+      max-width: 1040px;
+      aspect-ratio: 297 / 210;
+      padding: 28px 36px;
+    }
+    .certificate.paper-folio {
+      width: 100%;
+      max-width: 1120px;
+      aspect-ratio: 330 / 215;
+      padding: 28px 40px;
+    }
+    .cert-inner-frame {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border: 1.5px solid #d97706;
+      padding: 18px 28px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background: #ffffff;
+    }
+    .cert-corner {
+      position: absolute;
+      width: 28px;
+      height: 28px;
+      border-color: #064e3b;
+      border-style: solid;
+      pointer-events: none;
+    }
+    .cert-corner.tl { top: -2px; left: -2px; border-width: 4px 0 0 4px; }
+    .cert-corner.tr { top: -2px; right: -2px; border-width: 4px 4px 0 0; }
+    .cert-corner.bl { bottom: -2px; left: -2px; border-width: 0 0 4px 4px; }
+    .cert-corner.br { bottom: -2px; right: -2px; border-width: 0 4px 4px 0; }
+
+    .cert-watermark {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      opacity: 0.055;
+      z-index: 0;
+    }
+    .cert-watermark img {
+      width: 250px;
+      height: 250px;
+      object-fit: contain;
+    }
+    .cert-content {
+      position: relative;
+      z-index: 1;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      text-align: center;
+    }
+    .cert-head {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      border-bottom: 1.5px solid #e2e8f0;
+      padding-bottom: 10px;
+    }
+    .cert-logo {
+      width: 58px;
+      height: 58px;
+      object-fit: contain;
+      flex-shrink: 0;
+    }
+    .cert-school-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: #064e3b;
+      letter-spacing: 0.4px;
+      margin: 0;
+    }
+    .cert-school-meta {
+      font-size: 11px;
+      color: #475569;
+      margin: 2px 0 0;
+      font-weight: 600;
+    }
+    .cert-ribbon {
+      display: inline-block;
+      margin: 8px auto 2px;
+      padding: 4px 18px;
+      border-top: 1.5px solid #b45309;
+      border-bottom: 1.5px solid #b45309;
+      color: #92400e;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 2.5px;
+      text-transform: uppercase;
+    }
+    .certificate h2 {
+      font-size: clamp(22px, 3vw, 34px);
+      color: #064e3b;
+      margin: 4px 0 2px;
+      letter-spacing: 3px;
+      font-weight: 800;
+    }
+    .cert-lead {
+      font-size: 13px;
+      color: #475569;
+      margin: 4px 0;
+    }
+    .certificate .student-name {
+      font-size: clamp(22px, 3.2vw, 34px);
+      font-weight: 800;
+      color: #0f172a;
+      margin: 6px auto 4px;
+      padding: 0 24px 6px;
+      border-bottom: 2px solid #b45309;
+      display: inline-block;
+      letter-spacing: 0.5px;
+    }
+    .cert-identity {
+      font-size: 12.5px;
+      color: #334155;
+      margin: 4px 0 8px;
+      font-weight: 700;
+    }
+    .cert-desc {
+      max-width: 740px;
+      margin: 0 auto;
+      font-size: 13.5px;
+      line-height: 1.6;
+      color: #1e293b;
+    }
+    .cert-score-pill {
+      display: inline-block;
+      margin-top: 8px;
+      padding: 4px 14px;
+      border-radius: 999px;
+      border: 1px solid #0d7a5f;
+      color: #064e3b;
+      font-size: 12px;
+      font-weight: 800;
+      background: #ffffff;
+    }
+    .cert-footer {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 40px;
+      align-items: end;
+      margin-top: 10px;
+      padding: 0 18px;
+    }
+    .cert-sig {
+      text-align: center;
+      font-size: 12px;
+      color: #0f172a;
+      line-height: 1.4;
+    }
+    .cert-sig-space { height: 50px; }
+    .cert-sig-name {
+      font-weight: 800;
+      text-decoration: underline;
+      font-size: 13px;
+    }
 
     .toast {
       position: fixed; top: 16px; left: 50%; transform: translateX(-50%);
@@ -217,6 +404,9 @@
       .rapor-meta-summary { border-left: none; padding-left: 0; border-top: 1px dashed #64748b; padding-top: 8px; }
       .surah-print-2col { grid-template-columns: 1fr; }
       .ttd-row { grid-template-columns: 1fr; gap: 24px; }
+      .certificate.paper-a4, .certificate.paper-folio { aspect-ratio: auto; padding: 14px; }
+      .cert-inner-frame { padding: 14px; }
+      .cert-footer { grid-template-columns: 1fr; gap: 18px; padding: 0; }
     }
 
     @media print {
@@ -224,13 +414,29 @@
       body { background: #fff !important; padding: 0 !important; margin: 0 !important; }
       .main { max-width: 100% !important; margin: 0 !important; padding: 0 !important; }
       .card { border: none !important; box-shadow: none !important; padding: 0 !important; margin: 0 !important; }
-      .rapor-header { flex-direction: row !important; text-align: center !important; }
-      .rapor-meta-card { grid-template-columns: 1.5fr 1fr !important; }
-      .rapor-meta-summary { border-left: 1px dashed #64748b !important; padding-left: 12px !important; border-top: none !important; padding-top: 0 !important; }
-      .surah-print-2col { grid-template-columns: 1fr 1fr !important; }
-      .ttd-row { grid-template-columns: 1fr 1fr !important; gap: 48px !important; }
+
+      body.print-piagam.paper-a4 { size: A4 landscape; }
+      body.print-piagam.paper-folio { size: 330mm 215mm landscape; }
+      body.print-piagam .certificate {
+        box-shadow: 0 0 0 5px #b45309 !important;
+        max-width: 100% !important;
+        width: 100% !important;
+        height: 100% !important;
+        aspect-ratio: auto !important;
+        page-break-inside: avoid;
+      }
+      body.print-piagam .certificate.paper-a4 { padding: 8mm !important; }
+      body.print-piagam .certificate.paper-folio { padding: 8mm !important; }
+      body.print-piagam .cert-footer { grid-template-columns: 1fr 1fr !important; gap: 48px !important; }
+
+      body:not(.print-piagam) .rapor-header { flex-direction: row !important; text-align: center !important; }
+      body:not(.print-piagam) .rapor-meta-card { grid-template-columns: 1.5fr 1fr !important; }
+      body:not(.print-piagam) .rapor-meta-summary { border-left: 1px dashed #64748b !important; padding-left: 12px !important; border-top: none !important; padding-top: 0 !important; }
+      body:not(.print-piagam) .surah-print-2col { grid-template-columns: 1fr 1fr !important; }
+      body:not(.print-piagam) .ttd-row { grid-template-columns: 1fr 1fr !important; gap: 48px !important; }
     }
   </style>
+  <style id="dynamicPageSizeStyle"></style>
 </head>
 <body>
   <header class="app-header no-print">
@@ -321,7 +527,7 @@
           <input type="search" id="searchCetakSiswa" class="input-ctrl" style="min-width:165px;" placeholder="🔍 Cari siswa..." oninput="onCetakSearchChange()" />
           <select id="cetakSiswa" style="flex:1 1 200px;" onchange="renderPrintView()"></select>
         </div>
-        <button type="button" class="btn btn-primary" onclick="window.print()">🖨️ Cetak PDF</button>
+        <button type="button" class="btn btn-primary" onclick="printRaport()">🖨️ Cetak PDF</button>
       </div>
       <div id="printArea"></div>
     </section>
@@ -329,14 +535,24 @@
     <section id="tab-piagam" class="card hidden">
       <div class="toolbar no-print">
         <div style="display:flex; gap:8px; flex-wrap:wrap; flex:1;">
-          <input type="search" id="searchPiagamSiswa" class="input-ctrl" style="min-width:165px;" placeholder="🔍 Cari siswa..." oninput="onPiagamSearchChange()" />
-          <select id="selectSiswaPiagam" style="flex:1 1 200px;" onchange="renderCertificate()"></select>
-          <input type="text" id="predikatPiagam" class="input-ctrl" style="flex:1 1 180px;" value="Tahfidz Juz Amma Terbaik" oninput="renderCertificate()" placeholder="Predikat" />
-          <input type="text" id="penandatanganPiagam" class="input-ctrl" style="flex:1 1 180px;" value="Nama Kepala Madrasah" oninput="onKepsekManualInput()" placeholder="Kepala Madrasah" />
+          <input type="search" id="searchPiagamSiswa" class="input-ctrl" style="min-width:155px;" placeholder="🔍 Cari siswa..." oninput="onPiagamSearchChange()" />
+          <select id="selectSiswaPiagam" style="flex:1 1 190px;" onchange="renderCertificate()"></select>
+          <select id="ukuranKertasPiagam" onchange="onPaperSizeChange()" title="Ukuran kertas permanen piagam">
+            <option value="a4">Kertas: A4 (Landscape)</option>
+            <option value="folio">Kertas: Folio (Landscape)</option>
+          </select>
+          <input type="text" id="predikatPiagam" class="input-ctrl" style="flex:1 1 170px;" value="Tahfidz Juz Amma Terbaik" oninput="renderCertificate()" placeholder="Predikat" />
+          <input type="text" id="penandatanganPiagam" class="input-ctrl" style="flex:1 1 170px;" value="Nama Kepala Madrasah" oninput="onKepsekManualInput()" placeholder="Kepala Madrasah" />
         </div>
-        <button type="button" class="btn btn-primary" onclick="window.print()">🏆 Cetak</button>
+        <button type="button" class="btn btn-primary" onclick="printPiagam()">🏆 Cetak</button>
       </div>
-      <div id="certificateArea"></div>
+      <div class="cert-meta-bar no-print">
+        <span id="certPaperInfo">Setingan permanen: <b>A4 Landscape (297 × 210 mm)</b></span>
+        <span>Latar putih formal • Tersimpan otomatis</span>
+      </div>
+      <div class="cert-stage">
+        <div id="certificateArea"></div>
+      </div>
     </section>
   </main>
 
@@ -358,6 +574,72 @@
     let waliKelasDariSheet = {};
     let isSaving = false;
     let kepsekEditedManually = false;
+
+    function getCertPaperKey() {
+      return 'hafalan_cert_paper_' + (ACTIVE_TENANT_ID || 'default');
+    }
+
+    function readCertPaperSize() {
+      try {
+        const val = String(localStorage.getItem(getCertPaperKey()) || '').toLowerCase();
+        return (val === 'folio') ? 'folio' : 'a4';
+      } catch (e) {
+        return 'a4';
+      }
+    }
+
+    function saveCertPaperSize(size) {
+      try {
+        localStorage.setItem(getCertPaperKey(), size === 'folio' ? 'folio' : 'a4');
+      } catch (e) {}
+    }
+
+    function applyPaperSizeRule(forPiagamPrint) {
+      const size = readCertPaperSize();
+      const sel = document.getElementById('ukuranKertasPiagam');
+      if (sel && sel.value !== size) sel.value = size;
+
+      const info = document.getElementById('certPaperInfo');
+      if (info) {
+        info.innerHTML = size === 'folio'
+          ? 'Setingan permanen: <b>Folio Landscape (330 × 215 mm)</b>'
+          : 'Setingan permanen: <b>A4 Landscape (297 × 210 mm)</b>';
+      }
+
+      const styleEl = document.getElementById('dynamicPageSizeStyle');
+      if (!styleEl) return;
+      if (forPiagamPrint) {
+        const pageSpec = size === 'folio' ? '330mm 215mm landscape' : 'A4 landscape';
+        styleEl.textContent = `@media print { @page { size: ${pageSpec}; margin: 6mm; } }`;
+      } else {
+        styleEl.textContent = `@media print { @page { size: folio portrait; margin: 8mm 10mm; } }`;
+      }
+    }
+
+    function onPaperSizeChange() {
+      const size = document.getElementById('ukuranKertasPiagam').value === 'folio' ? 'folio' : 'a4';
+      saveCertPaperSize(size);
+      applyPaperSizeRule(false);
+      renderCertificate();
+      showToast(size === 'folio' ? 'Setingan permanen: Folio Landscape' : 'Setingan permanen: A4 Landscape');
+    }
+
+    function printRaport() {
+      document.body.classList.remove('print-piagam', 'paper-a4', 'paper-folio');
+      applyPaperSizeRule(false);
+      window.print();
+    }
+
+    function printPiagam() {
+      const size = readCertPaperSize();
+      document.body.classList.add('print-piagam', size === 'folio' ? 'paper-folio' : 'paper-a4');
+      applyPaperSizeRule(true);
+      window.print();
+      setTimeout(() => {
+        document.body.classList.remove('print-piagam', 'paper-a4', 'paper-folio');
+        applyPaperSizeRule(false);
+      }, 400);
+    }
 
     function normText(s) {
       return String(s || '')
@@ -634,6 +916,7 @@
         document.getElementById('nav-' + t)?.classList.toggle('active', t === tabName);
       });
       document.getElementById('hafalanBottomBar').style.display = (tabName === 'hafalan') ? 'block' : 'none';
+      applyPaperSizeRule(tabName === 'piagam' && document.body.classList.contains('print-piagam'));
       if (tabName === 'cetak') renderPrintView();
       if (tabName === 'piagam') renderCertificate();
       if (tabName === 'hafalan') loadStudentSurahs();
@@ -658,6 +941,7 @@
     }
 
     function initApp() {
+      applyPaperSizeRule(false);
       if (!ACTIVE_TENANT_ID) {
         showToast('Sesi lembaga tidak ditemukan. Silakan login ulang dari Beranda.', true);
         return;
@@ -719,8 +1003,7 @@
 
       const lastEdited = readLastEditedStudent();
       const hafalanSel = document.getElementById('selectSiswaHafalan');
-      const preferredHafalan = hafalanSel.value || lastEdited;
-      populateHafalanDropdown(preferredHafalan);
+      populateHafalanDropdown(hafalanSel.value || lastEdited);
 
       const piagamSel = document.getElementById('selectSiswaPiagam');
       populatePiagamDropdown(piagamSel.value || lastEdited);
@@ -1009,18 +1292,62 @@
       const st = allStudents.find(s => Number(s.rowNumber) === Number(document.getElementById('selectSiswaPiagam').value));
       const area = document.getElementById('certificateArea');
       if (!st) { area.innerHTML = '<div style="color:var(--muted);">Pilih siswa untuk menampilkan piagam.</div>'; return; }
+
+      const size = readCertPaperSize();
+      const paperClass = size === 'folio' ? 'paper-folio' : 'paper-a4';
+      const pct = st.totalSurah ? Math.round((st.totalHafal / st.totalSurah) * 100) : 0;
       const logo = SCHOOL_INFO.logoUrl ? `<img src="${esc(SCHOOL_INFO.logoUrl)}" alt="Logo" class="cert-logo" onerror="this.style.display='none';">` : '';
+      const watermark = SCHOOL_INFO.logoUrl ? `<div class="cert-watermark"><img src="${esc(SCHOOL_INFO.logoUrl)}" alt="" onerror="this.parentElement.style.display='none';"></div>` : '';
+      const waliKelas = getWaliKelasForClass(st.kelas);
+      const kepsekName = (document.getElementById('penandatanganPiagam').value || SCHOOL_INFO.kepsek).trim();
+      const predikat = (document.getElementById('predikatPiagam').value || 'Tahfidz Juz Amma Terbaik').trim();
+
       area.innerHTML = `
-        <div class="certificate">
-          ${logo}
-          <div style="font-size:12px;font-weight:700;color:#78350f;">${esc(SCHOOL_INFO.nama)} • NSM: ${esc(SCHOOL_INFO.nsm)}</div>
-          <h2>PIAGAM PENGHARGAAN</h2>
-          <p style="margin:6px 0;">Diberikan dengan bangga kepada:</p>
-          <div class="student-name">${esc(st.nama)}</div>
-          <p style="margin:4px 0;">NIS: <b>${esc(st.nis || '-')}</b> &nbsp;|&nbsp; Kelas: <b>${esc(st.kelas || '-')}</b></p>
-          <p style="max-width:600px;margin:12px auto;line-height:1.55;">Atas capaian dan ketekunannya menghafalkan Al-Qur'an Juz Amma sebanyak <b>${st.totalHafal} dari ${st.totalSurah} surah</b> dengan predikat <b>"${esc(document.getElementById('predikatPiagam').value)}"</b>.</p>
-          <div style="margin-top:24px;display:flex;justify-content:flex-end;padding-right:24px;">
-            <div style="text-align:center;"><div>${esc(getFormattedDateToday())}</div><div style="margin-bottom:52px;">Kepala Madrasah,</div><b style="text-decoration:underline;">${esc(document.getElementById('penandatanganPiagam').value)}</b></div>
+        <div class="certificate ${paperClass}">
+          ${watermark}
+          <div class="cert-inner-frame">
+            <span class="cert-corner tl"></span>
+            <span class="cert-corner tr"></span>
+            <span class="cert-corner bl"></span>
+            <span class="cert-corner br"></span>
+            <div class="cert-content">
+              <div class="cert-head">
+                ${logo}
+                <div style="text-align:left;">
+                  <p class="cert-school-title">${esc(SCHOOL_INFO.nama)}</p>
+                  <p class="cert-school-meta">NSM: ${esc(SCHOOL_INFO.nsm || '-')} &bull; NPSN: ${esc(SCHOOL_INFO.npsn || '-')}${SCHOOL_INFO.alamat ? ' &bull; ' + esc(SCHOOL_INFO.alamat) : ''}</p>
+                </div>
+              </div>
+
+              <div>
+                <div class="cert-ribbon">Program Tahfidz Al-Qur'an</div>
+                <h2>PIAGAM PENGHARGAAN</h2>
+                <p class="cert-lead">Diberikan dengan bangga kepada:</p>
+                <div class="student-name">${esc(st.nama)}</div>
+                <div class="cert-identity">NIS: ${esc(st.nis || '-')} &nbsp;&bull;&nbsp; Kelas: ${esc(st.kelas || '-')}</div>
+                <p class="cert-desc">
+                  Atas capaian, ketekunan, dan kedisiplinan dalam menghafalkan Al-Qur'an Juz Amma sebanyak
+                  <b>${st.totalHafal} dari ${st.totalSurah} surah</b> dengan predikat
+                  <b>&ldquo;${esc(predikat)}&rdquo;</b>.
+                </p>
+                <div class="cert-score-pill">Capaian: ${st.totalHafal} / ${st.totalSurah} Surah (${pct}%)</div>
+              </div>
+
+              <div class="cert-footer">
+                <div class="cert-sig">
+                  <div>&nbsp;</div>
+                  <div>Penguji / Wali Kelas,</div>
+                  <div class="cert-sig-space"></div>
+                  <div class="cert-sig-name">${esc(waliKelas)}</div>
+                </div>
+                <div class="cert-sig">
+                  <div>${esc(getFormattedDateToday())}</div>
+                  <div>Kepala Madrasah,</div>
+                  <div class="cert-sig-space"></div>
+                  <div class="cert-sig-name">${esc(kepsekName)}</div>
+                </div>
+              </div>
+            </div>
           </div>
         </div>`;
     }

@@ -312,7 +312,7 @@
 
     .stats-strip {
       display: grid;
-      grid-template-columns: repeat(5, 1fr);
+      grid-template-columns: repeat(6, 1fr);
       gap: 8px;
       margin-bottom: 14px;
     }
@@ -427,6 +427,7 @@
     .st-btn.active[data-st="S"] { background: #2563eb; border-color: #2563eb; color: #fff; }
     .st-btn.active[data-st="A"] { background: #dc2626; border-color: #dc2626; color: #fff; }
     .st-btn.active[data-st="L"] { background: #475569; border-color: #475569; color: #fff; }
+    .st-btn.active[data-st="N"] { background: #0f766e; border-color: #0f766e; color: #fff; }
 
     .time-cell {
       display: flex;
@@ -478,6 +479,7 @@
     .code-S { color: #1d4ed8; font-weight: 700; background: #eff6ff; }
     .code-A { color: #b91c1c; font-weight: 700; background: #fef2f2; }
     .code-L { color: #475569; font-weight: 700; background: #eef2f6; }
+    .code-N { color: #0f766e; font-weight: 700; background: #f0fdfa; }
 
     /* Elemen khusus mobile (disembunyikan di desktop) */
     .mobile-card-head { display: flex; flex-direction: column; }
@@ -769,7 +771,7 @@
         </label>
       </div>
       <div style="font-size:11.5px; color:var(--ink-muted); margin-top:8px;">
-        Kode: <b>H</b> Hadir · <b>I</b> Izin · <b>S</b> Sakit · <b>A</b> Alpha · <b>L</b> Libur (Jumat otomatis <b>L</b>)
+        Kode: <b>H</b> Hadir · <b>I</b> Izin · <b>S</b> Sakit · <b>A</b> Alpha · <b>L</b> Libur (Jumat otomatis <b>L</b>) · <b>N</b> Non-jadwal (bukan wali kelas &amp; tidak ada jam)
       </div>
     </div>
 
@@ -802,6 +804,7 @@
         <div class="stat-card"><span class="stat-name">Sakit</span><span class="stat-num" id="cntS">0</span></div>
         <div class="stat-card"><span class="stat-name">Alpha</span><span class="stat-num" id="cntA">0</span></div>
         <div class="stat-card"><span class="stat-name">Libur</span><span class="stat-num" id="cntL">0</span></div>
+        <div class="stat-card"><span class="stat-name">Non-Jadwal</span><span class="stat-num" id="cntN">0</span></div>
       </div>
 
       <div id="liburBanner" class="alert-libur" style="display:none;"></div>
@@ -818,6 +821,7 @@
               <th class="col-st">S</th>
               <th class="col-st">A</th>
               <th class="col-st">L</th>
+              <th class="col-st">N</th>
               <th style="width:148px;">Jam Datang</th>
               <th style="width:148px;">Jam Pulang</th>
               <th style="min-width:160px;">Keterangan</th>
@@ -901,6 +905,7 @@
               <th style="text-align:center;">I</th>
               <th style="text-align:center;">S</th>
               <th style="text-align:center;">A</th>
+              <th style="text-align:center;">N</th>
               <th style="text-align:center;">D/P</th>
               <th style="text-align:center;">%</th>
             </tr>
@@ -1154,12 +1159,12 @@
     function renderAttendanceTable() {
       const tbody = document.getElementById('absTbody');
       if (!CURRENT_ITEMS.length) {
-        tbody.innerHTML = '<tr><td colspan="11" style="text-align:center; color:#5f6c7b; padding:18px;">Belum ada data guru di Input_Data_Guru.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="12" style="text-align:center; color:#5f6c7b; padding:18px;">Belum ada data guru di Input_Data_Guru.</td></tr>';
         updateCounters();
         return;
       }
 
-      const codes = ['H', 'I', 'S', 'A', 'L'];
+      const codes = ['H', 'I', 'S', 'A', 'L', 'N'];
       tbody.innerHTML = CURRENT_ITEMS.map((item, idx) => `
         <tr>
           <td class="td-no" style="text-align:center;">${idx + 1}</td>
@@ -1252,7 +1257,7 @@
     }
 
     function updateCounters() {
-      const cnt = { H: 0, I: 0, S: 0, A: 0, L: 0 };
+      const cnt = { H: 0, I: 0, S: 0, A: 0, L: 0, N: 0 };
       CURRENT_ITEMS.forEach(i => {
         if (i && Object.prototype.hasOwnProperty.call(cnt, i.status)) cnt[i.status]++;
       });
@@ -1347,6 +1352,7 @@
           <th class="col-sum">I</th>
           <th class="col-sum">S</th>
           <th class="col-sum">A</th>
+          <th class="col-sum">N</th>
           ${mode === 'datang_pulang' ? '<th class="col-sum">D/P</th>' : ''}
           <th class="col-sum">%</th>
         </tr>
@@ -1370,10 +1376,11 @@
           <td class="col-sum">${r.I}</td>
           <td class="col-sum">${r.S}</td>
           <td class="col-sum">${r.A}</td>
+          <td class="col-sum">${r.N || 0}</td>
           ${mode === 'datang_pulang' ? `<td class="col-sum">${r.lengkapDatangPulang}</td>` : ''}
           <td class="col-sum">${esc(r.pct)}</td>
         </tr>
-      `).join('') || '<tr><td colspan="38" style="text-align:center; color:#5f6c7b;">Tidak ada data.</td></tr>';
+      `).join('') || '<tr><td colspan="39" style="text-align:center; color:#5f6c7b;">Tidak ada data.</td></tr>';
     }
 
     function renderSummaryRecap(rows) {
@@ -1386,10 +1393,11 @@
           <td style="text-align:center;">${r.I}</td>
           <td style="text-align:center;">${r.S}</td>
           <td style="text-align:center;">${r.A}</td>
+          <td style="text-align:center;">${r.N || 0}</td>
           <td style="text-align:center;">${r.lengkapDatangPulang}</td>
           <td style="text-align:center;"><b>${esc(r.pct)}</b></td>
         </tr>
-      `).join('') || '<tr><td colspan="8" style="text-align:center; color:#5f6c7b;">Tidak ada data.</td></tr>';
+      `).join('') || '<tr><td colspan="9" style="text-align:center; color:#5f6c7b;">Tidak ada data.</td></tr>';
     }
 
     window.addEventListener('DOMContentLoaded', initApp);

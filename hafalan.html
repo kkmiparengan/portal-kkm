@@ -193,7 +193,7 @@
     .ttd-space { height: 40px; }
     .ttd-name { font-weight: 800; text-decoration: underline; }
 
-    /* === PIAGAM FORMAL LATAR PUTIH (A4 & FOLIO LANDSCAPE) === */
+    /* === PIAGAM FULL-PAGE LATAR PUTIH (A4 & F4/FOLIO LANDSCAPE) === */
     .cert-meta-bar {
       display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
       gap: 8px; font-size: 12px; color: var(--muted); margin-bottom: 10px;
@@ -207,10 +207,8 @@
       position: relative;
       background: #ffffff;
       color: #0f172a;
-      border: 2px solid #064e3b;
-      outline: 5px solid #ffffff;
-      box-shadow: 0 0 0 7px #b45309, 0 14px 32px rgba(15, 23, 42, 0.08);
-      border-radius: 4px;
+      border: 3px solid #064e3b;
+      border-radius: 6px;
       margin: 0 auto;
       overflow: hidden;
       -webkit-print-color-adjust: exact;
@@ -220,20 +218,20 @@
       width: 100%;
       max-width: 1040px;
       aspect-ratio: 297 / 210;
-      padding: 28px 36px;
+      padding: 14px;
     }
     .certificate.paper-folio {
       width: 100%;
-      max-width: 1120px;
+      max-width: 1140px;
       aspect-ratio: 330 / 215;
-      padding: 28px 40px;
+      padding: 14px;
     }
     .cert-inner-frame {
       position: relative;
       width: 100%;
       height: 100%;
-      border: 1.5px solid #d97706;
-      padding: 18px 28px;
+      border: 2px solid #b45309;
+      padding: 20px 28px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
@@ -411,23 +409,43 @@
 
     @media print {
       .app-header, .bottom-bar, .no-print, .toast { display: none !important; }
-      body { background: #fff !important; padding: 0 !important; margin: 0 !important; }
+      html, body {
+        background: #fff !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        width: 100% !important;
+        height: 100% !important;
+      }
       .main { max-width: 100% !important; margin: 0 !important; padding: 0 !important; }
       .card { border: none !important; box-shadow: none !important; padding: 0 !important; margin: 0 !important; }
+      .cert-stage { padding: 0 !important; margin: 0 !important; overflow: visible !important; }
 
-      body.print-piagam.paper-a4 { size: A4 landscape; }
-      body.print-piagam.paper-folio { size: 330mm 215mm landscape; }
+      body.print-piagam #certificateArea {
+        width: 100vw !important;
+        height: 100vh !important;
+        display: flex !important;
+        align-items: stretch !important;
+        justify-content: stretch !important;
+      }
       body.print-piagam .certificate {
-        box-shadow: 0 0 0 5px #b45309 !important;
-        max-width: 100% !important;
+        box-shadow: none !important;
+        outline: none !important;
+        max-width: none !important;
         width: 100% !important;
         height: 100% !important;
         aspect-ratio: auto !important;
+        border: 3px solid #064e3b !important;
+        padding: 4mm !important;
         page-break-inside: avoid;
+        break-inside: avoid;
       }
-      body.print-piagam .certificate.paper-a4 { padding: 8mm !important; }
-      body.print-piagam .certificate.paper-folio { padding: 8mm !important; }
-      body.print-piagam .cert-footer { grid-template-columns: 1fr 1fr !important; gap: 48px !important; }
+      body.print-piagam .cert-inner-frame {
+        width: 100% !important;
+        height: 100% !important;
+        border: 2px solid #b45309 !important;
+        padding: 12mm 16mm !important;
+      }
+      body.print-piagam .cert-footer { grid-template-columns: 1fr 1fr !important; gap: 48px !important; padding: 0 18px !important; }
 
       body:not(.print-piagam) .rapor-header { flex-direction: row !important; text-align: center !important; }
       body:not(.print-piagam) .rapor-meta-card { grid-template-columns: 1.5fr 1fr !important; }
@@ -539,7 +557,7 @@
           <select id="selectSiswaPiagam" style="flex:1 1 190px;" onchange="renderCertificate()"></select>
           <select id="ukuranKertasPiagam" onchange="onPaperSizeChange()" title="Ukuran kertas permanen piagam">
             <option value="a4">Kertas: A4 (Landscape)</option>
-            <option value="folio">Kertas: Folio (Landscape)</option>
+            <option value="folio">Kertas: F4 / Folio (Landscape)</option>
           </select>
           <input type="text" id="predikatPiagam" class="input-ctrl" style="flex:1 1 170px;" value="Tahfidz Juz Amma Terbaik" oninput="renderCertificate()" placeholder="Predikat" />
           <input type="text" id="penandatanganPiagam" class="input-ctrl" style="flex:1 1 170px;" value="Nama Kepala Madrasah" oninput="onKepsekManualInput()" placeholder="Kepala Madrasah" />
@@ -602,7 +620,7 @@
       const info = document.getElementById('certPaperInfo');
       if (info) {
         info.innerHTML = size === 'folio'
-          ? 'Setingan permanen: <b>Folio Landscape (330 × 215 mm)</b>'
+          ? 'Setingan permanen: <b>F4 / Folio Landscape (330 × 215 mm)</b>'
           : 'Setingan permanen: <b>A4 Landscape (297 × 210 mm)</b>';
       }
 
@@ -610,7 +628,7 @@
       if (!styleEl) return;
       if (forPiagamPrint) {
         const pageSpec = size === 'folio' ? '330mm 215mm landscape' : 'A4 landscape';
-        styleEl.textContent = `@media print { @page { size: ${pageSpec}; margin: 6mm; } }`;
+        styleEl.textContent = `@media print { @page { size: ${pageSpec}; margin: 5mm; } }`;
       } else {
         styleEl.textContent = `@media print { @page { size: folio portrait; margin: 8mm 10mm; } }`;
       }
@@ -621,7 +639,7 @@
       saveCertPaperSize(size);
       applyPaperSizeRule(false);
       renderCertificate();
-      showToast(size === 'folio' ? 'Setingan permanen: Folio Landscape' : 'Setingan permanen: A4 Landscape');
+      showToast(size === 'folio' ? 'Setingan permanen: F4 / Folio Landscape' : 'Setingan permanen: A4 Landscape');
     }
 
     function printRaport() {

@@ -90,6 +90,7 @@
       background: #f8fafc; color: var(--ink); font-size: 13px; font-weight: 600; outline: none;
     }
     .input-ctrl:focus, select:focus { border-color: var(--primary); background: #fff; }
+    .result-counter { font-size: 11.5px; font-weight: 700; color: var(--muted); margin-top: 8px; }
     .btn {
       height: 38px; padding: 0 14px; border: none; border-radius: 11px; cursor: pointer;
       font-weight: 800; font-size: 12.5px; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
@@ -267,6 +268,7 @@
             <option value="">Semua Kelas</option>
           </select>
         </div>
+        <div id="siswaCounter" class="result-counter">Memuat data siswa...</div>
       </div>
 
       <div class="table-box">
@@ -289,8 +291,14 @@
 
     <section id="tab-hafalan" class="hidden">
       <div class="card" style="padding:12px;">
+        <div class="toolbar" style="margin:0 0 8px;">
+          <select id="filterKelasHafalan" style="min-width:130px;" onchange="onHafalanFilterChange()">
+            <option value="">Semua Kelas</option>
+          </select>
+          <input type="search" id="searchHafalanSiswa" class="input-ctrl" style="flex:1 1 180px;" placeholder="🔍 Cari nama atau NIS..." oninput="onHafalanFilterChange()" />
+        </div>
         <div class="toolbar" style="margin:0;">
-          <select id="selectSiswaHafalan" style="flex:1 1 220px;" onchange="loadStudentSurahs()"></select>
+          <select id="selectSiswaHafalan" style="flex:1 1 220px;" onchange="onSelectSiswaHafalanChange()"></select>
           <div style="display:flex; gap:6px; flex-wrap:wrap;">
             <span id="ringkasanHafalan" class="badge badge-ok">0 / 38 Hafal</span>
             <span class="badge badge-no">Kuning = Belum hafal</span>
@@ -310,6 +318,7 @@
           <select id="cetakKelas" onchange="onCetakKelasChange()">
             <option value="">Semua Kelas</option>
           </select>
+          <input type="search" id="searchCetakSiswa" class="input-ctrl" style="min-width:165px;" placeholder="🔍 Cari siswa..." oninput="onCetakSearchChange()" />
           <select id="cetakSiswa" style="flex:1 1 200px;" onchange="renderPrintView()"></select>
         </div>
         <button type="button" class="btn btn-primary" onclick="window.print()">🖨️ Cetak PDF</button>
@@ -320,6 +329,7 @@
     <section id="tab-piagam" class="card hidden">
       <div class="toolbar no-print">
         <div style="display:flex; gap:8px; flex-wrap:wrap; flex:1;">
+          <input type="search" id="searchPiagamSiswa" class="input-ctrl" style="min-width:165px;" placeholder="🔍 Cari siswa..." oninput="onPiagamSearchChange()" />
           <select id="selectSiswaPiagam" style="flex:1 1 200px;" onchange="renderCertificate()"></select>
           <input type="text" id="predikatPiagam" class="input-ctrl" style="flex:1 1 180px;" value="Tahfidz Juz Amma Terbaik" oninput="renderCertificate()" placeholder="Predikat" />
           <input type="text" id="penandatanganPiagam" class="input-ctrl" style="flex:1 1 180px;" value="Nama Kepala Madrasah" oninput="onKepsekManualInput()" placeholder="Kepala Madrasah" />
@@ -348,6 +358,45 @@
     let waliKelasDariSheet = {};
     let isSaving = false;
     let kepsekEditedManually = false;
+
+    function normText(s) {
+      return String(s || '')
+        .toLowerCase()
+        .normalize('NFKD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/[^a-z0-9]+/g, ' ')
+        .trim();
+    }
+
+    function matchesQuery(student, query) {
+      const q = normText(query);
+      if (!q) return true;
+      const hay = normText(`${student.nama || ''} ${student.nis || ''} ${student.kelas || ''}`);
+      return q.split(/\s+/).every(tok => hay.includes(tok));
+    }
+
+    function compareKelasNatural(a, b) {
+      return String(a || '').localeCompare(String(b || ''), 'id', { numeric: true, sensitivity: 'base' });
+    }
+
+    function getLastEditedStudentKey() {
+      return 'hafalan_last_student_' + (ACTIVE_TENANT_ID || 'default');
+    }
+
+    function saveLastEditedStudent(rowNum) {
+      try {
+        if (!rowNum) return;
+        localStorage.setItem(getLastEditedStudentKey(), String(rowNum));
+      } catch (e) {}
+    }
+
+    function readLastEditedStudent() {
+      try {
+        return localStorage.getItem(getLastEditedStudentKey()) || '';
+      } catch (e) {
+        return '';
+      }
+    }
 
     function resolveLogoUrlFromConfig(cfg) {
       const c = cfg || {};
@@ -635,32 +684,93 @@
       }).catch(handleServerError);
     }
 
+    function fillStudentSelect(selectEl, list, preferredRowNum) {
+      if (!selectEl) return;
+      if (!list.length) {
+        selectEl.innerHTML = '<option value="">-- Tidak ada siswa cocok --</option>';
+        return;
+      }
+      selectEl.innerHTML = list.map(s =>
+        `<option value="${Number(s.rowNumber)}">${esc(s.nama)} (${esc(s.kelas || '-')}) — ${s.totalHafal}/${s.totalSurah}</option>`
+      ).join('');
+      const target = String(preferredRowNum || '');
+      if (target && list.some(s => String(s.rowNumber) === target)) {
+        selectEl.value = target;
+      } else {
+        selectEl.value = String(list[0].rowNumber);
+      }
+    }
+
     function populateFiltersAndDropdowns() {
-      const classes = [...new Set(allStudents.map(s => s.kelas).filter(Boolean))].sort();
+      const classes = [...new Set(allStudents.map(s => s.kelas).filter(Boolean))].sort(compareKelasNatural);
       const optsKelas = '<option value="">Semua Kelas</option>' + classes.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
+
+      const prevFilterKelas = document.getElementById('filterKelas').value;
+      const prevHafalanKelas = document.getElementById('filterKelasHafalan').value;
+      const prevCetakKelas = document.getElementById('cetakKelas').value;
+
       document.getElementById('filterKelas').innerHTML = optsKelas;
+      document.getElementById('filterKelasHafalan').innerHTML = optsKelas;
       document.getElementById('cetakKelas').innerHTML = optsKelas;
 
-      const optsAllSiswa = allStudents.length
-        ? allStudents.map(s => `<option value="${Number(s.rowNumber)}">${esc(s.nama)} (${esc(s.kelas || '-')}) — ${s.totalHafal}/${s.totalSurah}</option>`).join('')
-        : '<option value="">-- Belum ada siswa --</option>';
-      document.getElementById('selectSiswaHafalan').innerHTML = optsAllSiswa;
-      document.getElementById('selectSiswaPiagam').innerHTML = optsAllSiswa;
+      if (prevFilterKelas && classes.includes(prevFilterKelas)) document.getElementById('filterKelas').value = prevFilterKelas;
+      if (prevHafalanKelas && classes.includes(prevHafalanKelas)) document.getElementById('filterKelasHafalan').value = prevHafalanKelas;
+      if (prevCetakKelas && classes.includes(prevCetakKelas)) document.getElementById('cetakKelas').value = prevCetakKelas;
+
+      const lastEdited = readLastEditedStudent();
+      const hafalanSel = document.getElementById('selectSiswaHafalan');
+      const preferredHafalan = hafalanSel.value || lastEdited;
+      populateHafalanDropdown(preferredHafalan);
+
+      const piagamSel = document.getElementById('selectSiswaPiagam');
+      populatePiagamDropdown(piagamSel.value || lastEdited);
+
       populateCetakSiswaDropdown();
     }
 
-    function populateCetakSiswaDropdown() {
+    function populateHafalanDropdown(preferredRowNum) {
+      const kelas = document.getElementById('filterKelasHafalan').value;
+      const query = document.getElementById('searchHafalanSiswa').value;
+      const list = allStudents.filter(s => (!kelas || s.kelas === kelas) && matchesQuery(s, query));
+      fillStudentSelect(document.getElementById('selectSiswaHafalan'), list, preferredRowNum);
+    }
+
+    function onHafalanFilterChange() {
+      const currentVal = document.getElementById('selectSiswaHafalan').value;
+      populateHafalanDropdown(currentVal);
+      loadStudentSurahs();
+    }
+
+    function onSelectSiswaHafalanChange() {
+      const val = document.getElementById('selectSiswaHafalan').value;
+      if (val) saveLastEditedStudent(val);
+      loadStudentSurahs();
+    }
+
+    function populatePiagamDropdown(preferredRowNum) {
+      const query = document.getElementById('searchPiagamSiswa').value;
+      const list = allStudents.filter(s => matchesQuery(s, query));
+      fillStudentSelect(document.getElementById('selectSiswaPiagam'), list, preferredRowNum);
+    }
+
+    function onPiagamSearchChange() {
+      const currentVal = document.getElementById('selectSiswaPiagam').value;
+      populatePiagamDropdown(currentVal);
+      renderCertificate();
+    }
+
+    function populateCetakSiswaDropdown(preferredRowNum) {
       const kelasFilter = document.getElementById('cetakKelas').value;
-      const list = allStudents.filter(s => !kelasFilter || s.kelas === kelasFilter);
-      const selectEl = document.getElementById('cetakSiswa');
-      selectEl.innerHTML = list.length
-        ? list.map(s => `<option value="${Number(s.rowNumber)}">${esc(s.nama)} (${esc(s.kelas || '-')}) — ${s.totalHafal}/${s.totalSurah}</option>`).join('')
-        : '<option value="">-- Tidak ada siswa di kelas ini --</option>';
+      const query = document.getElementById('searchCetakSiswa').value;
+      const list = allStudents.filter(s => (!kelasFilter || s.kelas === kelasFilter) && matchesQuery(s, query));
+      fillStudentSelect(document.getElementById('cetakSiswa'), list, preferredRowNum);
     }
 
     function onModeCetakChange() {
       const mode = document.getElementById('modeCetak').value;
-      document.getElementById('cetakSiswa').classList.toggle('hidden', mode === 'rekap_kelas');
+      const isRekap = mode === 'rekap_kelas';
+      document.getElementById('cetakSiswa').classList.toggle('hidden', isRekap);
+      document.getElementById('searchCetakSiswa').classList.toggle('hidden', isRekap);
       renderPrintView();
     }
 
@@ -669,13 +779,23 @@
       renderPrintView();
     }
 
+    function onCetakSearchChange() {
+      const currentVal = document.getElementById('cetakSiswa').value;
+      populateCetakSiswaDropdown(currentVal);
+      renderPrintView();
+    }
+
     function renderStudentsTable() {
-      const q = (document.getElementById('searchSiswa').value || '').toLowerCase();
+      const q = document.getElementById('searchSiswa').value || '';
       const k = document.getElementById('filterKelas').value;
       const tbody = document.getElementById('studentsTableBody');
-      const filtered = allStudents.filter(s =>
-        (String(s.nama || '').toLowerCase().includes(q) || String(s.nis || '').toLowerCase().includes(q)) && (!k || s.kelas === k)
-      );
+      const counter = document.getElementById('siswaCounter');
+
+      const filtered = allStudents.filter(s => (!k || s.kelas === k) && matchesQuery(s, q));
+      if (counter) {
+        counter.textContent = `Menampilkan ${filtered.length} dari ${allStudents.length} siswa`;
+      }
+
       if (!filtered.length) {
         tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:var(--muted);">Tidak ada data cocok.</td></tr>';
         return;
@@ -703,7 +823,10 @@
     }
 
     function goEditHafalan(rowNum) {
-      document.getElementById('selectSiswaHafalan').value = String(rowNum);
+      saveLastEditedStudent(rowNum);
+      document.getElementById('filterKelasHafalan').value = '';
+      document.getElementById('searchHafalanSiswa').value = '';
+      populateHafalanDropdown(rowNum);
       switchTab('hafalan');
     }
 
@@ -711,8 +834,9 @@
       const st = allStudents.find(s => Number(s.rowNumber) === Number(rowNum));
       document.getElementById('modeCetak').value = 'detail_siswa';
       document.getElementById('cetakKelas').value = (st && st.kelas) ? st.kelas : '';
-      populateCetakSiswaDropdown();
-      document.getElementById('cetakSiswa').value = String(rowNum);
+      document.getElementById('searchCetakSiswa').value = '';
+      populateCetakSiswaDropdown(rowNum);
+      document.getElementById('searchCetakSiswa').classList.remove('hidden');
       document.getElementById('cetakSiswa').classList.remove('hidden');
       switchTab('cetak');
     }
@@ -730,6 +854,7 @@
       const st = allStudents.find(s => Number(s.rowNumber) === Number(document.getElementById('selectSiswaHafalan').value));
       const grid = document.getElementById('surahEditorGrid');
       if (!st) { grid.innerHTML = '<div style="color:var(--muted);padding:12px;">Pilih siswa terlebih dahulu.</div>'; return; }
+      saveLastEditedStudent(st.rowNumber);
       document.getElementById('ringkasanHafalan').textContent = `${st.totalHafal} / ${st.totalSurah} Hafal`;
       grid.innerHTML = surahList.map(s => {
         const info = (st.surahs && st.surahs[s.index]) || { status: 'Belum hafal', note: '' };
@@ -752,6 +877,7 @@
       if (isSaving) return;
       const st = allStudents.find(s => Number(s.rowNumber) === Number(document.getElementById('selectSiswaHafalan').value));
       if (!st) return;
+      saveLastEditedStudent(st.rowNumber);
       isSaving = true;
       showToast('Menyimpan hafalan...');
       const updatedSurahs = {};
@@ -776,10 +902,12 @@
       const mode = document.getElementById('modeCetak').value;
       const kelasFilter = document.getElementById('cetakKelas').value;
       const cetakSiswaSelect = document.getElementById('cetakSiswa');
+      const searchCetakInput = document.getElementById('searchCetakSiswa');
       const area = document.getElementById('printArea');
 
       if (mode === 'rekap_kelas') {
         cetakSiswaSelect.classList.add('hidden');
+        searchCetakInput.classList.add('hidden');
         const list = allStudents.filter(s => !kelasFilter || s.kelas === kelasFilter);
         area.innerHTML = `
           <div class="rapor-sheet">
@@ -819,6 +947,7 @@
       }
 
       cetakSiswaSelect.classList.remove('hidden');
+      searchCetakInput.classList.remove('hidden');
       const st = allStudents.find(s => Number(s.rowNumber) === Number(cetakSiswaSelect.value));
       if (!st) { area.innerHTML = '<div style="color:var(--muted);padding:12px;">Pilih siswa untuk mencetak raport.</div>'; return; }
 

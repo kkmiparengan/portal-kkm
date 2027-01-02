@@ -1,5 +1,5 @@
 <?php
-// index.html - Portal KKM Madrasah (Nuansa Hijau Madrasah + Menu Lengkap + Mode KKM + Feature Gating)
+// index.html - Portal KKM Madrasah (Nuansa Hijau Madrasah + Menu Terkelompok + Mode KKM + Feature Gating)
 header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
 header('Pragma: no-cache');
 ?>
@@ -200,12 +200,44 @@ header('Pragma: no-cache');
     .sec-title h2 { margin: 0; font-size: 14.5px; font-weight: 800; color: var(--primary-dark); display: flex; align-items: center; gap: 7px; }
     .sec-title h2::before { content: ''; display: inline-block; width: 5px; height: 16px; border-radius: 999px; background: linear-gradient(180deg, var(--primary), var(--gold)); }
     .sec-title span { font-size: 11px; font-weight: 700; color: var(--primary-dark); background: var(--primary-soft); padding: 2px 9px; border-radius: 999px; border: 1px solid var(--line); }
+
+    /* ===== MENU CARD & KELOMPOK ===== */
     .menu-card-box {
       background: linear-gradient(180deg, #ffffff 0%, #f1faf5 100%); border-radius: var(--radius);
-      padding: 18px 10px; box-shadow: var(--shadow); border: 1.5px solid var(--line); margin-bottom: 18px;
+      padding: 16px 12px 18px; box-shadow: var(--shadow); border: 1.5px solid var(--line); margin-bottom: 18px;
+    }
+    .menu-group {
+      margin-bottom: 18px;
+    }
+    .menu-group:last-child {
+      margin-bottom: 0;
+    }
+    .menu-group-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 10px;
+      margin-bottom: 12px;
+      border-radius: 10px;
+      background: linear-gradient(90deg, rgba(6, 111, 71, 0.1), rgba(212, 155, 26, 0.08));
+      border-left: 3.5px solid var(--primary);
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--primary-dark);
+      letter-spacing: 0.01em;
+    }
+    .menu-group-header small {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--muted);
+      background: rgba(255, 255, 255, 0.75);
+      padding: 1px 7px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
     }
     .menu-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 16px 8px; }
-    .app-item { background: none; border: none; padding: 2px; display: flex; flex-direction: column; align-items: center; gap: 7px; cursor: pointer; color: var(--ink); }
+    .app-item { background: none; border: none; padding: 2px; display: flex; flex-direction: column; align-items: center; gap: 7px; cursor: pointer; color: var(--ink); transition: transform 0.12s ease; }
+    .app-item:active { transform: scale(0.95); }
     .app-squircle {
       width: 54px; height: 54px; border-radius: 17px; display: grid; place-items: center; font-size: 24px;
       box-shadow: 0 4px 12px rgba(3, 65, 43, 0.11); border: 1.5px solid rgba(255, 255, 255, 0.9);
@@ -219,6 +251,24 @@ header('Pragma: no-cache');
     .app-item[data-theme="amber"] .app-squircle   { background: linear-gradient(135deg, #fef0bd, #f5d36b); }
     .app-item[data-theme="rose"] .app-squircle    { background: linear-gradient(135deg, #e7f6e6, #b8e2b5); }
     .app-label { font-size: 11px; font-weight: 700; line-height: 1.2; text-align: center; color: #0e3828; max-width: 82px; }
+
+    /* Penanda link eksternal (↗) mirip RDM */
+    .app-badge-ext {
+      position: absolute;
+      top: -4px;
+      right: -4px;
+      font-size: 10px;
+      font-weight: 800;
+      background: #066f47;
+      color: #fff;
+      width: 17px;
+      height: 17px;
+      border-radius: 999px;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.22);
+      border: 1.5px solid #fff;
+    }
 
     /* Penanda menu terkunci (ikon tetap terlihat) */
     .app-item.is-locked .app-squircle { opacity: 0.65; filter: grayscale(0.25); }
@@ -235,6 +285,14 @@ header('Pragma: no-cache');
       line-height: 1;
     }
     .app-item.is-locked .app-label { color: var(--muted); }
+
+    .empty-state {
+      text-align: center;
+      padding: 24px 12px;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 700;
+    }
 
     .recap-tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 10px; scrollbar-width: none; }
     .tab-pill { flex: 0 0 auto; padding: 6px 13px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--muted); font-size: 11.5px; font-weight: 700; cursor: pointer; }
@@ -420,39 +478,89 @@ header('Pragma: no-cache');
           <div class="kpi-card"><div class="kpi-icon">📈</div><div class="kpi-val" id="stat-hadir-pct">0%</div><div class="kpi-lbl">Hadir</div><div class="kpi-lp" id="stat-hadir-sub">Semester</div></div>
         </section>
 
-        <div class="sec-title"><h2>Menu Layanan</h2><span id="menu-count-label">23 modul</span></div>
-        <section class="menu-card-box">
-          <div class="menu-grid" id="menuGrid">
-            <button type="button" class="app-item" data-menu="input_data" data-theme="teal" data-keywords="input data siswa guru induk excel" onclick="navigatePage('input_data')"><div class="app-squircle">📝</div><span class="app-label">Input Data</span></button>
-            <button type="button" class="app-item" data-menu="absensi" data-theme="emerald" data-keywords="absensi kehadiran siswa rekap bulanan semester libur" onclick="navigatePage('absensi')"><div class="app-squircle">📋</div><span class="app-label">Absensi</span></button>
-            <button type="button" class="app-item" data-menu="absensi_guru" data-theme="emerald" data-keywords="absensi kehadiran guru datang pulang" onclick="navigatePage('absensi_guru')"><div class="app-squircle">🕒</div><span class="app-label">Absen Guru</span></button>
-            <button type="button" class="app-item" data-menu="sk-pembagian-tugas" data-theme="sage" data-keywords="sk pembagian tugas guru tendik mengajar tambahan piket surat keputusan" onclick="navigatePage('sk-pembagian-tugas')"><div class="app-squircle">📜</div><span class="app-label">SK Tugas</span></button>
-            <button type="button" class="app-item" data-menu="kaldik" data-theme="emerald" data-keywords="kaldik kalender pendidikan agenda libur ujian semester" onclick="navigatePage('kaldik')"><div class="app-squircle">📅</div><span class="app-label">Kaldik</span></button>
-            <button type="button" class="app-item" data-menu="AdmGuru" data-theme="sage" data-keywords="adm guru administrasi rpe cp tp atp prota promes modul ajar kktp" onclick="navigatePage('AdmGuru')"><div class="app-squircle">📚</div><span class="app-label">Adm Guru</span></button>
-            <button type="button" class="app-item" data-menu="hafalan" data-theme="emerald" data-keywords="hafalan juz amma surah setoran tahfidz" onclick="navigatePage('hafalan')"><div class="app-squircle">📖</div><span class="app-label">Hafalan</span></button>
-            <button type="button" class="app-item" data-menu="raport" data-theme="blue" data-keywords="raport tpq ngaji nilai profil cetak semester" onclick="navigatePage('raport')"><div class="app-squircle">📄</div><span class="app-label">TPQ</span></button>
-            <button type="button" class="app-item" data-theme="indigo" data-keywords="rdm raport digital madrasah kemenag nilai" onclick="bukaRdmMadrasah()"><div class="app-squircle">🌐</div><span class="app-label">RDM Madrasah</span></button>
-            <button type="button" class="app-item" data-menu="kartu_pelajar" data-theme="indigo" data-keywords="kartu pelajar id card cetak nisn" onclick="navigatePage('kartu_pelajar')"><div class="app-squircle">🪪</div><span class="app-label">Kartu Pelajar</span></button>
-            <button type="button" class="app-item" data-menu="tabungan" data-theme="amber" data-keywords="tabungan setor tarik saldo siswa" onclick="navigatePage('tabungan')"><div class="app-squircle">💰</div><span class="app-label">Tabungan</span></button>
-            <button type="button" class="app-item" data-menu="kas_kelas" data-theme="amber" data-keywords="kas kelas pemasukan pengeluaran saldo rombel" onclick="navigatePage('kas_kelas')"><div class="app-squircle">🧾</div><span class="app-label">Kas Kelas</span></button>
-            <button type="button" class="app-item" data-menu="kuitansi_bos" data-theme="amber" data-keywords="kuitansi kwitansi bos rkam bukti pembayaran" onclick="navigatePage('kuitansi_bos')"><div class="app-squircle">💵</div><span class="app-label">Kuitansi BOS</span></button>
-            <button type="button" class="app-item" data-menu="prestasi_pelanggaran" data-theme="rose" data-keywords="prestasi pelanggaran poin catatan sikap siswa" onclick="navigatePage('prestasi_pelanggaran')"><div class="app-squircle">🏅</div><span class="app-label">Prestasi</span></button>
-            <button type="button" class="app-item" data-menu="supervisi" data-theme="blue" data-keywords="supervisi guru observasi kelas kbm nilai" onclick="navigatePage('supervisi')"><div class="app-squircle">🧑‍🏫</div><span class="app-label">Supervisi</span></button>
-            <button type="button" class="app-item" data-menu="arisan" data-theme="teal" data-keywords="arisan undian siswa guru kocok" onclick="navigatePage('arisan')"><div class="app-squircle">🎲</div><span class="app-label">Arisan</span></button>
-            <button type="button" class="app-item" data-menu="porseni" data-theme="teal" data-keywords="porseni lomba olahraga seni juara skor 2027" onclick="navigatePage('porseni')"><div class="app-squircle">🏆</div><span class="app-label">Porseni</span></button>
-            <button type="button" class="app-item" data-menu="jurnal" data-theme="indigo" data-keywords="jurnal mengajar agenda kelas kbm materi" onclick="navigatePage('jurnal')"><div class="app-squircle">📓</div><span class="app-label">Jurnal</span></button>
-            <button type="button" class="app-item" data-menu="pkg" data-theme="rose" data-keywords="pkg penilaian kinerja guru angka kredit pkb" onclick="navigatePage('pkg')"><div class="app-squircle">📊</div><span class="app-label">PKG Guru</span></button>
-            <button type="button" class="app-item" data-menu="mutasi" data-theme="teal" data-keywords="mutasi pindah masuk keluar siswa rombel" onclick="navigatePage('mutasi')"><div class="app-squircle">🔄</div><span class="app-label">Mutasi</span></button>
-            <button type="button" class="app-item" data-menu="ppdb" data-theme="emerald" data-keywords="ppdb penerimaan peserta didik baru pendaftaran" onclick="navigatePage('ppdb')"><div class="app-squircle">🎒</div><span class="app-label">PPDB</span></button>
-            <button type="button" class="app-item" data-menu="evaluasi" data-theme="blue" data-keywords="evaluasi semester ujian penilaian laporan" onclick="navigatePage('evaluasi')"><div class="app-squircle">📑</div><span class="app-label">Evaluasi</span></button>
-            <button type="button" class="app-item" data-menu="bank_soal" data-theme="indigo" data-keywords="bank soal gemini kisi kisi ujian pg essay member" onclick="navigatePage('bank_soal')"><div class="app-squircle">🧠</div><span class="app-label">Bank Soal</span></button>
-            <button type="button" class="app-item" data-menu="analisis_soal" data-theme="emerald" data-keywords="analisis butir soal psikometri p d kr20 kktp matriks 01" onclick="navigatePage('analisis_soal')"><div class="app-squircle">📐</div><span class="app-label">Analisis Soal</span></button>
-            <button type="button" class="app-item" data-menu="rpe" data-theme="emerald" data-keywords="rpe rincian pekan efektif perangkat ajar modul guru" onclick="navigatePage('rpe')"><div class="app-squircle">🗓️</div><span class="app-label">Modal Guru</span></button>
-            <button type="button" class="app-item" data-menu="proker_kamad" data-theme="sage" data-keywords="proker kamad program kerja kepala madrasah rencana tahunan" onclick="navigatePage('proker_kamad')"><div class="app-squircle">🗂️</div><span class="app-label">Proker Kamad</span></button>
-         <button type="button" class="app-item" data-menu="sop_madrasah" data-theme="sage" data-keywords="sop madrasah standar operasional prosedur dokumen mutu akreditasi pdf" onclick="navigatePage('sop_madrasah')"><div class="app-squircle">📘</div><span class="app-label">SOP Madrasah</span></button>
-     <button type="button" class="app-item" data-menu="pkkm" data-theme="indigo" data-keywords="pkkm penilaian kinerja kepala madrasah ceklis dokumen bukti fisik" onclick="navigatePage('pkkm')"><div class="app-squircle">🏛️</div><span class="app-label">PKKM</span></button>
-            <button type="button" class="app-item" data-menu="rkm" data-theme="emerald" data-keywords="rkm edm rencana kerja madrasah evaluasi diri anggaran rkam" onclick="navigatePage('rkm')"><div class="app-squircle">📈</div><span class="app-label">RKM &amp; EDM</span></button>
+        <div class="sec-title"><h2>Menu Layanan</h2><span id="menu-count-label">30 modul</span></div>
+        <section class="menu-card-box" id="menuGrid">
+
+          <!-- KELOMPOK 1: KESISWAAN & DATA INDUK -->
+          <div class="menu-group">
+            <div class="menu-group-header">
+              <span>🎓 Kesiswaan &amp; Data Induk</span>
+              <small class="group-count">8 menu</small>
+            </div>
+            <div class="menu-grid">
+              <button type="button" class="app-item" data-menu="input_data" data-theme="teal" data-keywords="input data siswa guru induk excel" onclick="navigatePage('input_data')"><div class="app-squircle">📝</div><span class="app-label">Input Data</span></button>
+              <button type="button" class="app-item" data-menu="absensi" data-theme="emerald" data-keywords="absensi kehadiran siswa rekap bulanan semester libur" onclick="navigatePage('absensi')"><div class="app-squircle">📋</div><span class="app-label">Absensi</span></button>
+              <button type="button" class="app-item" data-menu="ppdb" data-theme="emerald" data-keywords="ppdb penerimaan peserta didik baru pendaftaran" onclick="navigatePage('ppdb')"><div class="app-squircle">🎒</div><span class="app-label">PPDB</span></button>
+              <button type="button" class="app-item" data-menu="mutasi" data-theme="teal" data-keywords="mutasi pindah masuk keluar siswa rombel" onclick="navigatePage('mutasi')"><div class="app-squircle">🔄</div><span class="app-label">Mutasi</span></button>
+              <button type="button" class="app-item" data-menu="kartu_pelajar" data-theme="indigo" data-keywords="kartu pelajar id card cetak nisn" onclick="navigatePage('kartu_pelajar')"><div class="app-squircle">🪪</div><span class="app-label">Kartu Pelajar</span></button>
+              <button type="button" class="app-item" data-theme="blue" data-keywords="pasfoto pas foto ijazah siswa edit background merah biru rdm gemini" onclick="bukaPasfoto()"><div class="app-squircle">📸<span class="app-badge-ext">↗</span></div><span class="app-label">Pasfoto</span></button>
+              <button type="button" class="app-item" data-menu="prestasi_pelanggaran" data-theme="rose" data-keywords="prestasi pelanggaran poin catatan sikap siswa" onclick="navigatePage('prestasi_pelanggaran')"><div class="app-squircle">🏅</div><span class="app-label">Prestasi</span></button>
+              <button type="button" class="app-item" data-menu="porseni" data-theme="teal" data-keywords="porseni lomba olahraga seni juara skor 2027" onclick="navigatePage('porseni')"><div class="app-squircle">🏆</div><span class="app-label">Porseni</span></button>
+            </div>
           </div>
+
+          <!-- KELOMPOK 2: PEMBELAJARAN & KEAGAMAAN -->
+          <div class="menu-group">
+            <div class="menu-group-header">
+              <span>📚 Pembelajaran, Nilai &amp; Keagamaan</span>
+              <small class="group-count">8 menu</small>
+            </div>
+            <div class="menu-grid">
+              <button type="button" class="app-item" data-menu="kaldik" data-theme="emerald" data-keywords="kaldik kalender pendidikan agenda libur ujian semester" onclick="navigatePage('kaldik')"><div class="app-squircle">📅</div><span class="app-label">Kaldik</span></button>
+              <button type="button" class="app-item" data-menu="jurnal" data-theme="indigo" data-keywords="jurnal mengajar agenda kelas kbm materi" onclick="navigatePage('jurnal')"><div class="app-squircle">📓</div><span class="app-label">Jurnal</span></button>
+              <button type="button" class="app-item" data-menu="hafalan" data-theme="emerald" data-keywords="hafalan juz amma surah setoran tahfidz" onclick="navigatePage('hafalan')"><div class="app-squircle">📖</div><span class="app-label">Hafalan</span></button>
+              <button type="button" class="app-item" data-menu="raport" data-theme="blue" data-keywords="raport tpq ngaji nilai profil cetak semester" onclick="navigatePage('raport')"><div class="app-squircle">📄</div><span class="app-label">TPQ</span></button>
+              <button type="button" class="app-item" data-theme="indigo" data-keywords="rdm raport digital madrasah kemenag nilai" onclick="bukaRdmMadrasah()"><div class="app-squircle">🌐<span class="app-badge-ext">↗</span></div><span class="app-label">RDM Madrasah</span></button>
+              <button type="button" class="app-item" data-menu="evaluasi" data-theme="blue" data-keywords="evaluasi semester ujian penilaian laporan" onclick="navigatePage('evaluasi')"><div class="app-squircle">📑</div><span class="app-label">Evaluasi</span></button>
+              <button type="button" class="app-item" data-menu="bank_soal" data-theme="indigo" data-keywords="bank soal gemini kisi kisi ujian pg essay member" onclick="navigatePage('bank_soal')"><div class="app-squircle">🧠</div><span class="app-label">Bank Soal</span></button>
+              <button type="button" class="app-item" data-menu="analisis_soal" data-theme="emerald" data-keywords="analisis butir soal psikometri p d kr20 kktp matriks 01" onclick="navigatePage('analisis_soal')"><div class="app-squircle">📐</div><span class="app-label">Analisis Soal</span></button>
+            </div>
+          </div>
+
+          <!-- KELOMPOK 3: GURU & KEPEGAWAIAN -->
+          <div class="menu-group">
+            <div class="menu-group-header">
+              <span>👩‍🏫 Guru &amp; Kepegawaian</span>
+              <small class="group-count">6 menu</small>
+            </div>
+            <div class="menu-grid">
+              <button type="button" class="app-item" data-menu="absensi_guru" data-theme="emerald" data-keywords="absensi kehadiran guru datang pulang" onclick="navigatePage('absensi_guru')"><div class="app-squircle">🕒</div><span class="app-label">Absen Guru</span></button>
+              <button type="button" class="app-item" data-menu="sk-pembagian-tugas" data-theme="sage" data-keywords="sk pembagian tugas guru tendik mengajar tambahan piket surat keputusan" onclick="navigatePage('sk-pembagian-tugas')"><div class="app-squircle">📜</div><span class="app-label">SK Tugas</span></button>
+              <button type="button" class="app-item" data-menu="AdmGuru" data-theme="sage" data-keywords="adm guru administrasi rpe cp tp atp prota promes modul ajar kktp" onclick="navigatePage('AdmGuru')"><div class="app-squircle">📚</div><span class="app-label">Adm Guru</span></button>
+              <button type="button" class="app-item" data-menu="rpe" data-theme="emerald" data-keywords="rpe rincian pekan efektif perangkat ajar modul guru" onclick="navigatePage('rpe')"><div class="app-squircle">🗓️</div><span class="app-label">Modal Guru</span></button>
+              <button type="button" class="app-item" data-menu="supervisi" data-theme="blue" data-keywords="supervisi guru observasi kelas kbm nilai" onclick="navigatePage('supervisi')"><div class="app-squircle">🧑‍🏫</div><span class="app-label">Supervisi</span></button>
+              <button type="button" class="app-item" data-menu="pkg" data-theme="rose" data-keywords="pkg penilaian kinerja guru angka kredit pkb" onclick="navigatePage('pkg')"><div class="app-squircle">📊</div><span class="app-label">PKG Guru</span></button>
+            </div>
+          </div>
+
+          <!-- KELOMPOK 4: KEUANGAN & KEBERSAMAAN -->
+          <div class="menu-group">
+            <div class="menu-group-header">
+              <span>💰 Keuangan &amp; Kebersamaan</span>
+              <small class="group-count">4 menu</small>
+            </div>
+            <div class="menu-grid">
+              <button type="button" class="app-item" data-menu="tabungan" data-theme="amber" data-keywords="tabungan setor tarik saldo siswa" onclick="navigatePage('tabungan')"><div class="app-squircle">💰</div><span class="app-label">Tabungan</span></button>
+              <button type="button" class="app-item" data-menu="kas_kelas" data-theme="amber" data-keywords="kas kelas pemasukan pengeluaran saldo rombel" onclick="navigatePage('kas_kelas')"><div class="app-squircle">🧾</div><span class="app-label">Kas Kelas</span></button>
+              <button type="button" class="app-item" data-menu="kuitansi_bos" data-theme="amber" data-keywords="kuitansi kwitansi bos rkam bukti pembayaran" onclick="navigatePage('kuitansi_bos')"><div class="app-squircle">💵</div><span class="app-label">Kuitansi BOS</span></button>
+              <button type="button" class="app-item" data-menu="arisan" data-theme="teal" data-keywords="arisan undian siswa guru kocok" onclick="navigatePage('arisan')"><div class="app-squircle">🎲</div><span class="app-label">Arisan</span></button>
+            </div>
+          </div>
+
+          <!-- KELOMPOK 5: MANAJEMEN & MUTU MADRASAH -->
+          <div class="menu-group">
+            <div class="menu-group-header">
+              <span>🏛️ Manajemen &amp; Mutu Madrasah</span>
+              <small class="group-count">4 menu</small>
+            </div>
+            <div class="menu-grid">
+              <button type="button" class="app-item" data-menu="proker_kamad" data-theme="sage" data-keywords="proker kamad program kerja kepala madrasah rencana tahunan" onclick="navigatePage('proker_kamad')"><div class="app-squircle">🗂️</div><span class="app-label">Proker Kamad</span></button>
+              <button type="button" class="app-item" data-menu="sop_madrasah" data-theme="sage" data-keywords="sop madrasah standar operasional prosedur dokumen mutu akreditasi pdf" onclick="navigatePage('sop_madrasah')"><div class="app-squircle">📘</div><span class="app-label">SOP Madrasah</span></button>
+              <button type="button" class="app-item" data-menu="pkkm" data-theme="indigo" data-keywords="pkkm penilaian kinerja kepala madrasah ceklis dokumen bukti fisik" onclick="navigatePage('pkkm')"><div class="app-squircle">🏛️</div><span class="app-label">PKKM</span></button>
+              <button type="button" class="app-item" data-menu="rkm" data-theme="emerald" data-keywords="rkm edm rencana kerja madrasah evaluasi diri anggaran rkam" onclick="navigatePage('rkm')"><div class="app-squircle">📈</div><span class="app-label">RKM &amp; EDM</span></button>
+            </div>
+          </div>
+
         </section>
 
         <div class="sec-title"><h2>Rekap Cepat</h2><span id="recap-scope-note">Semua Kelas</span></div>
@@ -517,6 +625,7 @@ header('Pragma: no-cache');
   <script>
     const GAS_API_URL = "https://script.google.com/macros/s/AKfycbwCA4qn25IZDHRD-oIeFz7fZJiICa2W2PK4PF4tLSABCaL61aBv4c5QjMf2mdlTamIv/exec";
     const KKM_PORSENI_APP_URL = "https://script.google.com/macros/s/AKfycbzf1suhSjUS7LONI69XCSZCt7cFgOiU-CiPbyF8wQa7qigSnKgAoB5csJZWYp0y2ypvw/exec";
+    const PASFOTO_URL = "https://share.gemini.google/59CnMGgybeE8";
 
     const RDM_LINKS = {
       "mis nurul huda (ngawun)": "https://minuda.kkmiparengan.com/",
@@ -625,6 +734,10 @@ header('Pragma: no-cache');
       }
       if (!url) { alert('Link RDM untuk lembaga "' + (ACTIVE_NAMA || '-') + '" belum terdaftar.'); return; }
       window.open(url, '_blank', 'noopener,noreferrer');
+    }
+
+    function bukaPasfoto() {
+      window.open(PASFOTO_URL, '_blank', 'noopener,noreferrer');
     }
 
     let ACTIVE_GATED_MENUS = {};
@@ -783,25 +896,36 @@ header('Pragma: no-cache');
 
     function filterMenus() {
       const q = String((document.getElementById('menuSearch')?.value) || '').toLowerCase().trim();
-      const grid = document.getElementById('menuGrid');
-      const items = Array.from(grid.querySelectorAll('.app-item'));
-      let count = 0;
-      items.forEach(item => {
-        const lbl = (item.querySelector('.app-label')?.textContent || '').toLowerCase();
-        const kw = (item.getAttribute('data-keywords') || '').toLowerCase();
-        const match = !q || lbl.includes(q) || kw.includes(q);
-        item.style.display = match ? '' : 'none';
-        if (match) count++;
+      const container = document.getElementById('menuGrid');
+      const groups = Array.from(container.querySelectorAll('.menu-group'));
+      let totalCount = 0;
+      let totalAll = 0;
+
+      groups.forEach(group => {
+        const items = Array.from(group.querySelectorAll('.app-item'));
+        let groupVisible = 0;
+        items.forEach(item => {
+          totalAll++;
+          const lbl = (item.querySelector('.app-label')?.textContent || '').toLowerCase();
+          const kw = (item.getAttribute('data-keywords') || '').toLowerCase();
+          const match = !q || lbl.includes(q) || kw.includes(q);
+          item.style.display = match ? '' : 'none';
+          if (match) { groupVisible++; totalCount++; }
+        });
+        group.style.display = groupVisible > 0 ? '' : 'none';
+        const badge = group.querySelector('.group-count');
+        if (badge) badge.textContent = q ? `${groupVisible}/${items.length}` : `${items.length} menu`;
       });
-      const oldEmpty = grid.querySelector('.empty-state');
+
+      const oldEmpty = container.querySelector('.empty-state');
       if (oldEmpty) oldEmpty.remove();
-      if (count === 0) {
+      if (totalCount === 0) {
         const d = document.createElement('div');
         d.className = 'empty-state';
         d.textContent = `Menu "${q}" tidak ditemukan`;
-        grid.appendChild(d);
+        container.appendChild(d);
       }
-      document.getElementById('menu-count-label').textContent = q ? `${count}/${items.length}` : `${items.length} modul`;
+      document.getElementById('menu-count-label').textContent = q ? `${totalCount}/${totalAll}` : `${totalAll} modul`;
     }
 
     function populateKelasFilter(kelasList, currentVal) {

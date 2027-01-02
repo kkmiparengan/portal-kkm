@@ -360,6 +360,131 @@
     .ttd-space { height: 50px; }
     .ttd-name { font-weight: 800; text-decoration: underline; }
 
+    .section-card {
+      background: #f8fafc;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+
+    .section-title {
+      margin: 0 0 10px;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--primary-dark);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .meta-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .meta-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 11px;
+      border-radius: 999px;
+      background: #eef2f6;
+      border: 1px solid #cbd5e1;
+      color: #334155;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .meta-pill input {
+      width: auto;
+      height: auto;
+      padding: 0;
+      margin: 0;
+      border: none;
+      background: transparent;
+      color: #0f172a;
+      font-size: 12px;
+      font-weight: 800;
+      field-sizing: content;
+      min-width: 56px;
+    }
+
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .chip-btn {
+      height: 30px;
+      padding: 0 10px;
+      border-radius: 999px;
+      border: 1px solid #a7f3d0;
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .chip-btn:active { transform: scale(0.95); background: #d1fae5; }
+
+    .accordion-toggle {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: 13px;
+      border: 1px solid #fde68a;
+      background: #fffbeb;
+      color: #92400e;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      margin-bottom: 10px;
+    }
+
+    .textarea-tall {
+      min-height: 112px;
+      line-height: 1.5;
+    }
+
+    .textarea-med {
+      min-height: 92px;
+      line-height: 1.48;
+    }
+
+    .mobile-cards { display: none; }
+
+    .entry-card {
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 12px;
+      background: #fff;
+      margin-bottom: 10px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+
+    .entry-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .entry-card-actions {
+      display: flex;
+      gap: 6px;
+      margin-top: 10px;
+    }
+
     .toast {
       position: fixed;
       top: 16px;
@@ -382,6 +507,11 @@
     @media (max-width: 720px) {
       .rapor-header { flex-direction: column; text-align: center; gap: 6px; }
       .ttd-row { flex-direction: column; align-items: center; gap: 24px; }
+      .table-wrap { display: none; }
+      .mobile-cards { display: block; }
+      input, select, textarea, .btn { min-height: 44px; }
+      .textarea-tall { min-height: 132px; }
+      .textarea-med { min-height: 104px; }
     }
 
     @page {
@@ -394,7 +524,8 @@
       body { background: #fff !important; padding: 0 !important; margin: 0 !important; }
       .main { max-width: 100% !important; margin: 0 !important; padding: 0 !important; }
       .card { border: none !important; box-shadow: none !important; padding: 0 !important; margin: 0 !important; }
-      .table-wrap { border: none; overflow: visible; }
+      .table-wrap { display: block !important; border: none; overflow: visible; }
+      .mobile-cards { display: none !important; }
       table th, table td {
         border: 1px solid #475569 !important;
         background: #fff !important;
@@ -453,75 +584,105 @@
 
       <input type="hidden" id="inpIdJurnal" />
 
-      <div class="form-grid">
-        <div class="field">
-          <label for="inpTanggal">Tanggal Mengajar</label>
-          <input type="date" id="inpTanggal" />
+      <div class="meta-pills">
+        <span class="meta-pill">🔒 TP: <input type="text" id="inpTp" readonly aria-readonly="true" /></span>
+        <span class="meta-pill">🔒 Semester: <input type="text" id="inpSemester" readonly aria-readonly="true" /></span>
+      </div>
+
+      <div class="section-card">
+        <p class="section-title"><span>1. Identitas & Rombel</span></p>
+        <div class="form-grid">
+          <div class="field">
+            <label for="inpTanggal">Tanggal Mengajar</label>
+            <input type="date" id="inpTanggal" />
+          </div>
+          <div class="field">
+            <label for="inpKelas">Kelas / Rombel</label>
+            <select id="inpKelas" onchange="updateInputWaliInfo()"></select>
+          </div>
+          <div class="field">
+            <label for="inpGuru">Nama Guru</label>
+            <select id="inpGuru" onchange="onGuruSelectChange()"></select>
+            <input type="text" id="inpGuruManual" placeholder="Atau ketik nama guru jika belum ada" style="margin-top:6px;" />
+          </div>
+          <div class="field">
+            <label for="inpMapel">Mata Pelajaran</label>
+            <input type="text" id="inpMapel" placeholder="Contoh: Matematika / Qur'an Hadits" />
+          </div>
         </div>
-        <div class="field">
-          <label for="inpTp">Tahun Pelajaran (Profil Madrasah)</label>
-          <input type="text" id="inpTp" readonly aria-readonly="true" style="background:#eef2f6;color:#334155;cursor:not-allowed;" />
-        </div>
-        <div class="field">
-          <label for="inpSemester">Semester (Profil Madrasah)</label>
-          <input type="text" id="inpSemester" readonly aria-readonly="true" style="background:#eef2f6;color:#334155;cursor:not-allowed;" />
-        </div>
-        <div class="field">
-          <label for="inpKelas">Kelas / Rombel</label>
-          <select id="inpKelas" onchange="updateInputWaliInfo()"></select>
+
+        <div id="inputWaliKelasInfo" class="wali-bar" style="margin-bottom:0;">
+          <span>Wali Kelas (SK Pembagian Tugas): <span id="lblWaliKelasInput">-</span></span>
+          <span id="lblNomorSkInput" style="font-size:11px; opacity:0.85;"></span>
         </div>
       </div>
 
-      <div id="inputWaliKelasInfo" class="wali-bar">
-        <span>Wali Kelas (SK Pembagian Tugas): <span id="lblWaliKelasInput">-</span></span>
-        <span id="lblNomorSkInput" style="font-size:11px; opacity:0.85;"></span>
-      </div>
-
-      <div class="form-grid">
-        <div class="field">
-          <label for="inpGuru">Nama Guru</label>
-          <select id="inpGuru" onchange="onGuruSelectChange()"></select>
-          <input type="text" id="inpGuruManual" placeholder="Atau ketik nama guru jika belum ada" style="margin-top:6px;" />
-        </div>
-        <div class="field">
-          <label for="inpMapel">Mata Pelajaran</label>
-          <input type="text" id="inpMapel" placeholder="Contoh: Matematika / Qur'an Hadits" />
-        </div>
-        <div class="field">
-          <label for="inpJamKe">Jam Ke- / Alokasi</label>
-          <input type="text" id="inpJamKe" placeholder="Contoh: Jam ke-1 s.d. 2" />
-        </div>
-        <div class="field">
-          <label for="inpKehadiran">Catatan Kehadiran Siswa</label>
-          <input type="text" id="inpKehadiran" placeholder="Contoh: Hadir semua / 1 izin" />
-        </div>
-      </div>
-
-      <div class="form-grid-2">
-        <div class="field">
-          <label for="inpMateri">Materi Pokok / Topik Pembelajaran</label>
-          <textarea id="inpMateri" placeholder="Tuliskan materi atau KD/TP yang dibahas hari ini..."></textarea>
-        </div>
-        <div class="field">
-          <label for="inpKegiatan">Ringkasan Kegiatan KBM</label>
-          <textarea id="inpKegiatan" placeholder="Contoh: Penjelasan konsep, diskusi kelompok, latihan soal..."></textarea>
+      <div class="section-card">
+        <p class="section-title"><span>2. Waktu & Kehadiran</span></p>
+        <div class="form-grid-2">
+          <div class="field">
+            <label for="inpJamKe">Jam Ke- / Alokasi</label>
+            <input type="text" id="inpJamKe" placeholder="Contoh: Jam ke-1 s.d. 2" />
+            <div class="chip-row">
+              <button type="button" class="chip-btn" onclick="setChipValue('inpJamKe', 'Jam ke-1 s.d. 2')">Jam 1–2</button>
+              <button type="button" class="chip-btn" onclick="setChipValue('inpJamKe', 'Jam ke-3 s.d. 4')">Jam 3–4</button>
+              <button type="button" class="chip-btn" onclick="setChipValue('inpJamKe', 'Jam ke-5 s.d. 6')">Jam 5–6</button>
+              <button type="button" class="chip-btn" onclick="setChipValue('inpJamKe', 'Jam ke-7 s.d. 8')">Jam 7–8</button>
+            </div>
+          </div>
+          <div class="field">
+            <label for="inpKehadiran">Catatan Kehadiran Siswa</label>
+            <input type="text" id="inpKehadiran" placeholder="Contoh: Hadir semua / 1 izin" />
+            <div class="chip-row">
+              <button type="button" class="chip-btn" onclick="setChipValue('inpKehadiran', 'Hadir semua')">Hadir Semua</button>
+              <button type="button" class="chip-btn" onclick="setChipValue('inpKehadiran', '1 sakit')">1 Sakit</button>
+              <button type="button" class="chip-btn" onclick="setChipValue('inpKehadiran', '1 izin')">1 Izin</button>
+              <button type="button" class="chip-btn" onclick="setChipValue('inpKehadiran', 'Nihil alpa')">Nihil Alpa</button>
+            </div>
+          </div>
         </div>
       </div>
 
-      <div class="form-grid-2">
-        <div class="field">
-          <label for="inpKendala">Kendala KBM / Hambatan di Kelas</label>
-          <textarea id="inpKendala" placeholder="Kosongkan jika pembelajaran berjalan lancar..."></textarea>
-        </div>
-        <div class="field">
-          <label for="inpTugasPr">Tugas / PR & Tindak Lanjut</label>
-          <textarea id="inpTugasPr" placeholder="Contoh: Kerjakan LKS halaman 24 no. 1–10..."></textarea>
+      <div class="section-card">
+        <p class="section-title"><span>3. Materi & Ringkasan Kegiatan Pembelajaran</span></p>
+        <div class="form-grid-2" style="margin-bottom:0;">
+          <div class="field">
+            <label for="inpMateri">Materi Pokok / Topik Pembelajaran</label>
+            <textarea id="inpMateri" class="textarea-tall" placeholder="Tuliskan materi atau KD/TP yang dibahas hari ini..."></textarea>
+          </div>
+          <div class="field">
+            <label for="inpKegiatan">Ringkasan Kegiatan KBM</label>
+            <textarea id="inpKegiatan" class="textarea-tall" placeholder="Contoh: Penjelasan konsep, diskusi kelompok, latihan soal, umpan balik..."></textarea>
+          </div>
         </div>
       </div>
 
-      <div class="field" style="max-width:480px;">
-        <label for="inpTindakLanjut">Rencana Tindak Lanjut Guru</label>
-        <input type="text" id="inpTindakLanjut" placeholder="Contoh: Remedial kelompok kecil / pengayaan" />
+      <button type="button" class="accordion-toggle" onclick="toggleExtraSection()">
+        <span>⚠️ Kendala, PR & Tindak Lanjut (Opsional)</span>
+        <span id="extraToggleIcon">▾</span>
+      </button>
+
+      <div id="extraSectionBody" class="section-card hidden">
+        <div class="form-grid-2">
+          <div class="field">
+            <label for="inpKendala">Kendala KBM / Hambatan di Kelas</label>
+            <textarea id="inpKendala" class="textarea-med" placeholder="Kosongkan jika pembelajaran berjalan lancar..."></textarea>
+            <div class="chip-row">
+              <button type="button" class="chip-btn" onclick="setChipValue('inpKendala', 'Lancar / tidak ada kendala')">Lancar</button>
+              <button type="button" class="chip-btn" onclick="setChipValue('inpKendala', 'Waktu kurang')">Waktu Kurang</button>
+              <button type="button" class="chip-btn" onclick="setChipValue('inpKendala', 'Sebagian siswa belum paham')">Perlu Ulang</button>
+            </div>
+          </div>
+          <div class="field">
+            <label for="inpTugasPr">Tugas / PR & Tindak Lanjut</label>
+            <textarea id="inpTugasPr" class="textarea-med" placeholder="Contoh: Kerjakan LKS halaman 24 no. 1–10..."></textarea>
+          </div>
+        </div>
+
+        <div class="field" style="max-width:480px;margin-bottom:0;">
+          <label for="inpTindakLanjut">Rencana Tindak Lanjut Guru</label>
+          <input type="text" id="inpTindakLanjut" placeholder="Contoh: Remedial kelompok kecil / pengayaan" />
+        </div>
       </div>
     </section>
 
@@ -547,6 +708,7 @@
           <span id="lblNomorSkRekap" style="font-size:11px; opacity:0.85;"></span>
         </div>
         <div id="printHeaderArea"></div>
+        <div id="rekapMobileCards" class="mobile-cards no-print"></div>
         <div class="table-wrap">
           <table>
             <thead>
@@ -582,6 +744,7 @@
         </select>
       </div>
 
+      <div id="kendalaMobileCards" class="mobile-cards"></div>
       <div class="table-wrap">
         <table>
           <thead>
@@ -743,6 +906,22 @@
     function todayIso() {
       const now = new Date();
       return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+    }
+
+    function setChipValue(inputId, val) {
+      const el = document.getElementById(inputId);
+      if (!el) return;
+      el.value = val;
+      el.focus();
+    }
+
+    function toggleExtraSection(forceOpen) {
+      const body = document.getElementById('extraSectionBody');
+      const icon = document.getElementById('extraToggleIcon');
+      if (!body) return;
+      const willOpen = (typeof forceOpen === 'boolean') ? forceOpen : body.classList.contains('hidden');
+      body.classList.toggle('hidden', !willOpen);
+      if (icon) icon.textContent = willOpen ? '▴' : '▾';
     }
 
     function switchTab(tabName) {
@@ -995,6 +1174,9 @@
       document.getElementById('inpTugasPr').value = item.tugasPr || '';
       document.getElementById('inpTindakLanjut').value = item.tindakLanjut || '';
 
+      if (item.kendalaKbm || item.tugasPr || item.tindakLanjut) {
+        toggleExtraSection(true);
+      }
       document.getElementById('formTitle').textContent = 'Edit Agenda Kelas (' + item.idJurnal + ')';
       document.getElementById('badgeModeEdit').classList.remove('hidden');
       updateInputWaliInfo();
@@ -1058,6 +1240,7 @@
       const headerArea = document.getElementById('printHeaderArea');
       const footerArea = document.getElementById('printFooterArea');
       const tbody = document.getElementById('rekapTableBody');
+      const mobileCards = document.getElementById('rekapMobileCards');
 
       const fKelas = document.getElementById('fltKelas').value;
       const fGuru = document.getElementById('fltGuru').value;
@@ -1135,7 +1318,30 @@
 
       if (!filtered.length) {
         tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;color:var(--muted);">Tidak ada catatan jurnal yang sesuai filter.</td></tr>';
+        if (mobileCards) mobileCards.innerHTML = '<div class="entry-card" style="text-align:center;color:var(--muted);">Tidak ada catatan jurnal yang sesuai filter.</div>';
         return;
+      }
+
+      if (mobileCards) {
+        mobileCards.innerHTML = filtered.map(item => `
+          <article class="entry-card">
+            <div class="entry-card-top">
+              <div>
+                <b>${esc(item.kelas)}</b> · <span style="font-size:12px;color:var(--muted);">${esc(item.tanggal)} (${esc(item.semester)})</span>
+                <div style="font-size:12.5px;font-weight:700;margin-top:2px;">${esc(item.mataPelajaran || '-')} <span style="font-weight:600;color:var(--muted);">• ${esc(item.namaGuru)}</span></div>
+              </div>
+              ${item.kendalaKbm ? `<span class="badge badge-warn">Kendala</span>` : `<span class="badge badge-ok">Lancar</span>`}
+            </div>
+            <div style="font-size:12.5px;margin-top:6px;"><b>Materi:</b> ${esc(item.materiPokok)}</div>
+            ${item.kegiatanKbm ? `<div style="font-size:12px;color:#334155;margin-top:4px;"><b>Kegiatan:</b> ${esc(item.kegiatanKbm)}</div>` : ''}
+            ${item.kendalaKbm ? `<div style="font-size:12px;color:#92400e;margin-top:4px;"><b>Kendala:</b> ${esc(item.kendalaKbm)}</div>` : ''}
+            ${item.tugasPr ? `<div style="font-size:12px;color:#334155;margin-top:4px;"><b>PR/Tugas:</b> ${esc(item.tugasPr)}</div>` : ''}
+            <div class="entry-card-actions">
+              <button type="button" class="btn btn-outline" style="flex:1;" onclick="editJurnal('${esc(item.idJurnal)}')">Edit</button>
+              <button type="button" class="btn btn-danger" style="flex:1;" onclick="deleteJurnal('${esc(item.idJurnal)}')">Hapus</button>
+            </div>
+          </article>
+        `).join('');
       }
 
       tbody.innerHTML = filtered.map(item => `
@@ -1156,6 +1362,7 @@
 
     function renderKendalaDanPr() {
       const tbody = document.getElementById('kendalaTableBody');
+      const mobileCards = document.getElementById('kendalaMobileCards');
       const fKelas = document.getElementById('fltKendalaKelas').value;
 
       const list = journalItems.filter(item => {
@@ -1165,7 +1372,24 @@
 
       if (!list.length) {
         tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:var(--muted);">Belum ada kendala KBM atau tugas/PR tercatat.</td></tr>';
+        if (mobileCards) mobileCards.innerHTML = '<div class="entry-card" style="text-align:center;color:var(--muted);">Belum ada kendala KBM atau tugas/PR tercatat.</div>';
         return;
+      }
+
+      if (mobileCards) {
+        mobileCards.innerHTML = list.map(item => `
+          <article class="entry-card">
+            <div class="entry-card-top">
+              <div>
+                <b>${esc(item.kelas)}</b> · <span style="font-size:12px;color:var(--muted);">${esc(item.tanggal)}</span>
+                <div style="font-size:12.5px;font-weight:700;margin-top:2px;">${esc(item.mataPelajaran || '-')} <span style="font-weight:600;color:var(--muted);">• ${esc(item.namaGuru)}</span></div>
+              </div>
+            </div>
+            ${item.kendalaKbm ? `<div style="margin-top:6px;"><span class="badge badge-danger">${esc(item.kendalaKbm)}</span></div>` : ''}
+            ${item.tugasPr ? `<div style="font-size:12px;color:#334155;margin-top:6px;"><b>PR/Tugas:</b> ${esc(item.tugasPr)}</div>` : ''}
+            ${item.tindakLanjut ? `<div style="font-size:12px;color:var(--muted);margin-top:3px;"><b>Tindak Lanjut:</b> ${esc(item.tindakLanjut)}</div>` : ''}
+          </article>
+        `).join('');
       }
 
       tbody.innerHTML = list.map(item => `

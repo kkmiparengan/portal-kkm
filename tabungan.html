@@ -33,6 +33,10 @@
       -webkit-tap-highlight-color: transparent;
     }
 
+    html, body {
+      max-width: 100%;
+      overflow-x: hidden;
+    }
     body {
       margin: 0;
       background: var(--bg);
@@ -92,11 +96,11 @@
     .kpi-val { font-size: 19px; font-weight: 800; margin-top: 4px; color: var(--ink); }
     .kpi-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-    .split-grid { display: grid; grid-template-columns: 370px 1fr; gap: 16px; align-items: start; }
+    .split-grid { display: grid; grid-template-columns: 370px minmax(0, 1fr); gap: 16px; align-items: start; }
 
     .card {
       background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
-      padding: 16px 18px; box-shadow: var(--shadow); margin-bottom: 14px;
+      padding: 16px 18px; box-shadow: var(--shadow); margin-bottom: 14px; min-width: 0; max-width: 100%;
     }
     .card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
     .card-title { margin: 0; font-size: 15px; font-weight: 800; color: var(--ink); }
@@ -107,24 +111,26 @@
     .student-item {
       border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 10px 12px;
       background: var(--surface-2); cursor: pointer; transition: all 0.14s ease;
-      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; min-width: 0;
     }
     .student-item:hover { border-color: var(--primary); background: #fff; }
     .student-item.active {
       border-color: var(--primary); background: var(--primary-soft);
       box-shadow: 0 0 0 2px rgba(14, 122, 95, 0.14);
     }
-    .s-name { font-size: 13px; font-weight: 800; color: var(--ink); }
-    .s-meta { font-size: 11px; color: var(--muted); margin-top: 1px; }
+    .student-item > div:first-child { min-width: 0; flex: 1; }
+    .s-name { font-size: 13px; font-weight: 800; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .s-meta { font-size: 11px; color: var(--muted); margin-top: 1px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .s-saldo { font-size: 13px; font-weight: 800; color: var(--primary-dark); text-align: right; white-space: nowrap; }
 
     .student-hero {
       background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 100%);
       color: #fff; border-radius: 14px; padding: 15px 16px; margin-bottom: 14px;
-      display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+      display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; min-width: 0;
     }
-    .student-hero h2 { margin: 0; font-size: 17px; font-weight: 800; }
-    .student-hero p { margin: 3px 0 0; font-size: 12px; opacity: 0.88; }
+    .student-hero > div:first-child { min-width: 0; flex: 1; }
+    .student-hero h2 { margin: 0; font-size: 17px; font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .student-hero p { margin: 3px 0 0; font-size: 12px; opacity: 0.88; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .hero-saldo-box { text-align: right; }
     .hero-saldo-label { font-size: 11px; opacity: 0.85; }
     .hero-saldo-val { font-size: 22px; font-weight: 800; }
@@ -219,23 +225,28 @@
 
     @media (max-width: 768px) {
       body { padding-bottom: calc(74px + env(safe-area-inset-bottom, 0px)); }
-      .topbar-inner { padding: 8px 12px; gap: 8px; }
+      .topbar-inner { padding: 8px 12px; gap: 8px; flex-wrap: nowrap; }
+      .brand { flex: 1; min-width: 0; }
       .brand-badge { width: 32px; height: 32px; font-size: 15px; }
-      .brand h1 { font-size: 14.5px; }
-      .brand p { font-size: 10.5px; max-width: 180px; }
+      .brand h1 { font-size: 14.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .brand p { font-size: 10.5px; max-width: 165px; }
+      .nav-group { flex-wrap: nowrap; flex-shrink: 0; }
       .topbar .nav-group .nav-btn:not(.icon-only) { display: none; }
       .chip { font-size: 10px; padding: 4px 8px; }
 
-      .container { margin: 10px auto 0; padding: 0 12px; }
-      .kpi-row { grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 12px; }
-      .kpi { padding: 11px 12px; border-radius: 13px; }
+      .container { margin: 10px auto 0; padding: 0 12px; width: 100%; }
+      .kpi-row { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 12px; }
+      .kpi { padding: 11px 12px; border-radius: 13px; min-width: 0; }
       .kpi-val { font-size: 15.5px; }
       .kpi-sub { display: none; }
 
       .card { padding: 13px; border-radius: 14px; margin-bottom: 11px; }
-      .student-hero { padding: 13px 14px; border-radius: 13px; }
-      .student-hero h2 { font-size: 15.5px; }
-      .hero-saldo-val { font-size: 19px; }
+      .card-head select { max-width: 145px; }
+      .student-hero { padding: 13px 14px; border-radius: 13px; flex-wrap: nowrap; }
+      .student-hero h2 { font-size: 15px; white-space: normal; }
+      .student-hero p { white-space: normal; }
+      .hero-saldo-box { flex-shrink: 0; }
+      .hero-saldo-val { font-size: 18px; }
 
       .mobile-bottom-nav {
         position: fixed; left: 0; right: 0; bottom: 0; z-index: 45;

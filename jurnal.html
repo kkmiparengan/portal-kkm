@@ -755,18 +755,53 @@
       if (tabName === 'kendala') renderKendalaDanPr();
     }
 
-    function applySchoolConfig(appState) {
-      const cfg = (appState && appState.config) || {};
-      if (cfg.nama_sekolah) SCHOOL_INFO.nama = cfg.nama_sekolah;
-      if (cfg.nsm) SCHOOL_INFO.nsm = cfg.nsm;
-      if (cfg.npsn) SCHOOL_INFO.npsn = cfg.npsn;
-      if (cfg.alamat_sekolah) {
-        SCHOOL_INFO.alamat = cfg.alamat_sekolah;
-        SCHOOL_INFO.kota = extractKabupatenFromAlamat(cfg.alamat_sekolah);
+    function pickFirst(obj, keys) {
+      if (!obj || typeof obj !== 'object') return '';
+      for (const k of keys) {
+        const v = obj[k];
+        if (v !== undefined && v !== null && String(v).trim() !== '') return String(v).trim();
       }
-      if (cfg.kepala_sekolah) SCHOOL_INFO.kepsek = cfg.kepala_sekolah;
-      if (cfg.tahun_pelajaran) SCHOOL_INFO.tahunPelajaran = cfg.tahun_pelajaran;
-      if (cfg.semester) SCHOOL_INFO.semester = cfg.semester;
+      return '';
+    }
+
+    function applyProfilToSchoolInfo(sourceObj) {
+      const s = sourceObj || {};
+      const nama = pickFirst(s, ['nama_sekolah', 'namaMadrasah', 'nama_madrasah', 'nama']);
+      const nsm = pickFirst(s, ['nsm', 'NSM']);
+      const npsn = pickFirst(s, ['npsn', 'NPSN']);
+      const alamat = pickFirst(s, ['alamat_sekolah', 'alamat', 'alamat_madrasah']);
+      const kepsek = pickFirst(s, ['kepala_sekolah', 'kepalaMadrasah', 'nama_kepsek']);
+      const tp = pickFirst(s, ['tahun_pelajaran', 'tahunPelajaran', 'tahun_ajaran', 'tapel']);
+      const sem = pickFirst(s, ['semester', 'semester_aktif', 'smt']);
+
+      if (nama) SCHOOL_INFO.nama = nama;
+      if (nsm) SCHOOL_INFO.nsm = nsm;
+      if (npsn) SCHOOL_INFO.npsn = npsn;
+      if (alamat) {
+        SCHOOL_INFO.alamat = alamat;
+        SCHOOL_INFO.kota = extractKabupatenFromAlamat(alamat);
+      }
+      if (kepsek) SCHOOL_INFO.kepsek = kepsek;
+      if (tp) SCHOOL_INFO.tahunPelajaran = tp;
+      if (sem) SCHOOL_INFO.semester = sem;
+    }
+
+    function syncProfilInputs() {
+      const inpTp = document.getElementById('inpTp');
+      const inpSem = document.getElementById('inpSemester');
+      if (!document.getElementById('inpIdJurnal').value) {
+        if (inpTp) inpTp.value = SCHOOL_INFO.tahunPelajaran || '';
+        if (inpSem) inpSem.value = SCHOOL_INFO.semester || '';
+      }
+    }
+
+    function applySchoolConfig(appState) {
+      const state = appState || {};
+      const cfg = state.config || {};
+      applyProfilToSchoolInfo(state.profil);
+      applyProfilToSchoolInfo(cfg);
+      applyProfilToSchoolInfo(state);
+
       const resolvedLogo = resolveLogoUrlFromConfig(cfg);
       if (resolvedLogo) SCHOOL_INFO.logoUrl = resolvedLogo;
 
@@ -776,10 +811,7 @@
       }
       document.title = 'Jurnal Mengajar & Agenda Kelas - ' + SCHOOL_INFO.nama;
       document.getElementById('headerNamaSekolah').textContent = SCHOOL_INFO.nama;
-      const inpTp = document.getElementById('inpTp');
-      const inpSem = document.getElementById('inpSemester');
-      if (inpTp && !document.getElementById('inpIdJurnal').value) inpTp.value = SCHOOL_INFO.tahunPelajaran || '';
-      if (inpSem && !document.getElementById('inpIdJurnal').value) inpSem.value = SCHOOL_INFO.semester || '';
+      syncProfilInputs();
     }
 
     function updateInputWaliInfo() {
@@ -1121,18 +1153,9 @@
           tpList = d.tahunPelajaranList || [];
           waliKelasMap = d.waliKelasMap || {};
 
-          if (d.profil) {
-            if (d.profil.namaMadrasah) SCHOOL_INFO.nama = d.profil.namaMadrasah;
-            if (d.profil.nsm) SCHOOL_INFO.nsm = d.profil.nsm;
-            if (d.profil.npsn) SCHOOL_INFO.npsn = d.profil.npsn;
-            if (d.profil.alamat) {
-              SCHOOL_INFO.alamat = d.profil.alamat;
-              SCHOOL_INFO.kota = extractKabupatenFromAlamat(d.profil.alamat);
-            }
-            if (d.profil.kepalaMadrasah) SCHOOL_INFO.kepsek = d.profil.kepalaMadrasah;
-            if (d.profil.tahunPelajaran) SCHOOL_INFO.tahunPelajaran = d.profil.tahunPelajaran;
-            if (d.profil.semester) SCHOOL_INFO.semester = d.profil.semester;
-          }
+          applyProfilToSchoolInfo(d.config);
+          applyProfilToSchoolInfo(d.profil);
+          applyProfilToSchoolInfo(d);
 
           if (SCHOOL_INFO.logoUrl) {
             document.getElementById('headerLogoImg').src = SCHOOL_INFO.logoUrl;
@@ -1143,6 +1166,7 @@
 
           saveSkWaliCache(SCHOOL_INFO.tahunPelajaran, SCHOOL_INFO.semester, waliKelasMap);
           populateSelects(SCHOOL_INFO.tahunPelajaran, SCHOOL_INFO.semester);
+          syncProfilInputs();
           renderRekapTable();
           renderKendalaDanPr();
         })

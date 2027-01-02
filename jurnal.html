@@ -770,7 +770,8 @@
       if (cfg.kepala_sekolah) SCHOOL_INFO.kepsek = cfg.kepala_sekolah;
       if (cfg.tahun_pelajaran) SCHOOL_INFO.tahunPelajaran = cfg.tahun_pelajaran;
       if (cfg.semester) SCHOOL_INFO.semester = cfg.semester;
-      SCHOOL_INFO.logoUrl = resolveLogoUrlFromConfig(cfg);
+      const resolvedLogo = resolveLogoUrlFromConfig(cfg);
+      if (resolvedLogo) SCHOOL_INFO.logoUrl = resolvedLogo;
 
       if (SCHOOL_INFO.logoUrl) {
         document.getElementById('headerLogoImg').src = SCHOOL_INFO.logoUrl;
@@ -778,7 +779,6 @@
       }
       document.title = 'Jurnal Mengajar & Agenda Kelas - ' + SCHOOL_INFO.nama;
       document.getElementById('headerNamaSekolah').textContent = SCHOOL_INFO.nama;
-      renderRekapTable();
     }
 
     function updateInputWaliInfo() {
@@ -811,11 +811,22 @@
           if (map && Object.keys(map).length > 0) {
             waliKelasMap = map;
             saveSkWaliCache(tp, sem, waliKelasMap);
+          } else {
+            try {
+              waliKelasMap = JSON.parse(localStorage.getItem(getSkWaliCachePrefix(tp, sem)) || '{}');
+            } catch (e) {
+              waliKelasMap = {};
+            }
           }
           updateInputWaliInfo();
           renderRekapTable();
         })
         .catch(() => {
+          try {
+            waliKelasMap = JSON.parse(localStorage.getItem(getSkWaliCachePrefix(tp, sem)) || '{}');
+          } catch (e) {
+            waliKelasMap = {};
+          }
           updateInputWaliInfo();
           renderRekapTable();
         });
@@ -860,10 +871,14 @@
     }
 
     function resetForm(defaultTp, defaultSem) {
+      const tp = defaultTp || SCHOOL_INFO.tahunPelajaran;
+      const sem = defaultSem || SCHOOL_INFO.semester;
       document.getElementById('inpIdJurnal').value = '';
       document.getElementById('inpTanggal').value = todayIso();
-      if (defaultTp) document.getElementById('inpTp').value = defaultTp;
-      if (defaultSem) document.getElementById('inpSemester').value = defaultSem;
+      if (tp && Array.from(document.getElementById('inpTp').options).some(o => o.value === tp)) {
+        document.getElementById('inpTp').value = tp;
+      }
+      if (sem) document.getElementById('inpSemester').value = sem;
       ['inpMapel','inpJamKe','inpKehadiran','inpMateri','inpKegiatan','inpKendala','inpTugasPr','inpTindakLanjut','inpGuruManual'].forEach(id => {
         document.getElementById(id).value = '';
       });
@@ -1095,12 +1110,13 @@
         return;
       }
 
-      callBackend('getAppState', [])
-        .then(applySchoolConfig)
-        .catch(handleServerError);
+      Promise.all([
+        callBackend('getAppState', []).catch(() => null),
+        callBackend('getJurnalMengajarData', [])
+      ])
+        .then(([appState, data]) => {
+          if (appState) applySchoolConfig(appState);
 
-      callBackend('getJurnalMengajarData', [])
-        .then(data => {
           const d = data || {};
           journalItems = d.items || [];
           kelasList = d.kelasList || [];
@@ -1120,6 +1136,13 @@
             if (d.profil.tahunPelajaran) SCHOOL_INFO.tahunPelajaran = d.profil.tahunPelajaran;
             if (d.profil.semester) SCHOOL_INFO.semester = d.profil.semester;
           }
+
+          if (SCHOOL_INFO.logoUrl) {
+            document.getElementById('headerLogoImg').src = SCHOOL_INFO.logoUrl;
+            document.getElementById('headerLogoWrap').style.display = 'flex';
+          }
+          document.title = 'Jurnal Mengajar & Agenda Kelas - ' + SCHOOL_INFO.nama;
+          document.getElementById('headerNamaSekolah').textContent = SCHOOL_INFO.nama;
 
           saveSkWaliCache(SCHOOL_INFO.tahunPelajaran, SCHOOL_INFO.semester, waliKelasMap);
           populateSelects(SCHOOL_INFO.tahunPelajaran, SCHOOL_INFO.semester);

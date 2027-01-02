@@ -295,6 +295,14 @@
       background: #fffbeb; border: 1px solid #fcd34d; color: #92400e;
       padding: 10px 14px; border-radius: var(--radius-md); margin-bottom: 14px; font-size: 13px; font-weight: 500;
     }
+    .abs-sticky-save { display: none; }
+    .dirty-dot {
+      width: 8px; height: 8px; border-radius: 50%; background: #f59e0b;
+      display: none; flex-shrink: 0;
+    }
+    .dirty-dot.show { display: inline-block; }
+    .save-status-text { font-size: 11.5px; font-weight: 600; color: var(--ink-muted); }
+    .save-status-text.dirty { color: #b45309; }
     .toast {
       position: fixed;
       bottom: calc(20px + env(safe-area-inset-bottom, 0px));
@@ -363,6 +371,18 @@
       .kelas-modal-card { max-height: 88vh; display: flex; flex-direction: column; }
       .kelas-modal-body { overflow-y: auto; }
 
+      .toast { bottom: calc(78px + env(safe-area-inset-bottom, 0px)); }
+      #sec-absensi { padding-bottom: 82px; }
+      .abs-sticky-save {
+        position: fixed; left: 0; right: 0; bottom: 0; z-index: 25;
+        display: flex; align-items: center; gap: 8px;
+        padding: 10px 12px calc(10px + env(safe-area-inset-bottom, 0px));
+        background: rgba(255, 255, 255, 0.96); backdrop-filter: blur(6px);
+        border-top: 1px solid var(--line); box-shadow: 0 -6px 18px rgba(17, 24, 39, 0.08);
+      }
+      .abs-sticky-save.hidden-tab { display: none !important; }
+      .abs-sticky-save .btn { flex: 1; height: 40px; font-size: 13px; }
+      .abs-sticky-save .btn-outline { flex: 0 0 auto; padding: 0 11px; }
       #sec-absensi .table-box { border: none; overflow: visible; background: transparent; }
       #sec-absensi table, #sec-absensi thead, #sec-absensi tbody { display: block; width: 100%; }
       #sec-absensi thead { display: none; }
@@ -491,8 +511,9 @@
           <label>Tanggal
             <input type="date" id="absTanggal" onchange="loadAttendance()" />
           </label>
-          <button type="button" class="btn" onclick="saveAttendance()">Simpan Absensi</button>
+          <button type="button" class="btn" id="desktopSaveBtn" onclick="saveAttendance()"><span class="dirty-dot" id="desktopDirtyDot"></span><span>Simpan Absensi</span></button>
           <button type="button" class="btn btn-outline" onclick="setAllStatus('H')">Set Semua H</button>
+          <span class="save-status-text" id="desktopSaveStatus">Tersimpan</span>
         </div>
       </div>
 
@@ -748,6 +769,14 @@
     </section>
   </main>
 
+  <div id="absStickySave" class="abs-sticky-save no-print">
+    <button type="button" class="btn btn-outline" onclick="setAllStatus('H')">Semua H</button>
+    <button type="button" class="btn" id="mobileSaveBtn" onclick="saveAttendance()">
+      <span class="dirty-dot" id="mobileDirtyDot"></span>
+      <span id="mobileSaveBtnLabel">Simpan Absensi</span>
+    </button>
+  </div>
+
   <div id="toast" class="toast"></div>
 
   <script>
@@ -760,6 +789,8 @@
     let WALI_SHEET_MAP = {};
     let KELAS_LIST_CACHE = [];
     let KELAS_MODAL_SHOWN = false;
+    let IS_ABS_DIRTY = false;
+    let CURRENT_ABS_KEY = '';
 
     const WALI_KELAS_MAP = {
       1: { label: 'Wali Kelas 1', nama: 'UMI NAIMAH, S.Pd.I', nip: '' },
@@ -1008,6 +1039,7 @@
     }
 
     function navigatePage(pageKey) {
+      if (!confirmDiscardIfDirty('keluar halaman')) return;
       if (pageKey === 'beranda' || pageKey === 'index') window.location.href = 'index.html';
       else window.location.href = pageKey + '.html';
     }
@@ -1041,6 +1073,59 @@
       return `${Number(p[2])} ${BULAN_NAMES[Number(p[1])] || p[1]} ${p[0]}`;
     }
 
+
+    function getDraftKey(kelas, tgl, tp, sem) {
+      return `DRAFT_ABS_${ACTIVE_TENANT_ID || 'DEFAULT'}_${kelas || ''}_${tgl || ''}_${tp || ''}_${sem || ''}`;
+    }
+
+    function setAbsDirty(dirty, saveDraft) {
+      IS_ABS_DIRTY = !!dirty;
+      const dDot = document.getElementById('desktopDirtyDot');
+      const mDot = document.getElementById('mobileDirtyDot');
+      const dStatus = document.getElementById('desktopSaveStatus');
+      const mLabel = document.getElementById('mobileSaveBtnLabel');
+      const dBtn = document.getElementById('desktopSaveBtn');
+      const mBtn = document.getElementById('mobileSaveBtn');
+
+      if (dDot) dDot.classList.toggle('show', IS_ABS_DIRTY);
+      if (mDot) mDot.classList.toggle('show', IS_ABS_DIRTY);
+
+      if (dStatus) {
+        dStatus.textContent = IS_ABS_DIRTY ? 'Belum disimpan' : 'Tersimpan';
+        dStatus.classList.toggle('dirty', IS_ABS_DIRTY);
+      }
+      if (mLabel) {
+        mLabel.textContent = IS_ABS_DIRTY ? 'Simpan • Belum disimpan' : 'Simpan Absensi';
+      }
+      if (dBtn) dBtn.style.background = IS_ABS_DIRTY ? '#b45309' : '';
+      if (mBtn) mBtn.style.background = IS_ABS_DIRTY ? '#b45309' : '';
+
+      if (saveDraft && IS_ABS_DIRTY && CURRENT_ABS_KEY) {
+        try {
+          localStorage.setItem(CURRENT_ABS_KEY, JSON.stringify({
+            updatedAt: Date.now(),
+            items: CURRENT_ABS_ITEMS
+          }));
+        } catch (e) {}
+      }
+    }
+
+    function clearCurrentDraft() {
+      if (!CURRENT_ABS_KEY) return;
+      try { localStorage.removeItem(CURRENT_ABS_KEY); } catch (e) {}
+    }
+
+    function confirmDiscardIfDirty(actionLabel) {
+      if (!IS_ABS_DIRTY) return true;
+      return window.confirm(`Ada perubahan absensi yang belum disimpan. Lanjutkan ${actionLabel || 'pindah'} tanpa menyimpan?`);
+    }
+
+    function syncStickyBarVisibility(tabName) {
+      const bar = document.getElementById('absStickySave');
+      if (!bar) return;
+      bar.classList.toggle('hidden-tab', tabName !== 'absensi');
+    }
+
     function showTab(tabName, btn) {
       ['absensi', 'rekap', 'libur', 'pengaturan', 'grafik'].forEach(t => {
         const sec = document.getElementById('sec-' + t);
@@ -1048,6 +1133,18 @@
       });
       document.querySelectorAll('.nav-pill-btn').forEach(b => b.classList.remove('active'));
       if (btn) btn.classList.add('active');
+      if (tabName !== 'absensi' && !confirmDiscardIfDirty('pindah tab')) {
+        const absSec = document.getElementById('sec-absensi');
+        if (absSec) absSec.style.display = 'block';
+        ['rekap', 'libur', 'pengaturan', 'grafik'].forEach(t => {
+          const s = document.getElementById('sec-' + t);
+          if (s) s.style.display = 'none';
+        });
+        document.querySelectorAll('.nav-pill-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === 'absensi'));
+        syncStickyBarVisibility('absensi');
+        return;
+      }
+      syncStickyBarVisibility(tabName);
       if (tabName === 'rekap') loadRecap();
       if (tabName === 'grafik') loadChart();
     }
@@ -1175,6 +1272,7 @@
     }
 
     function selectAbsClass(kelas) {
+      if (kelas !== SELECTED_ABS_KELAS && !confirmDiscardIfDirty('ganti kelas')) return;
       SELECTED_ABS_KELAS = kelas;
       document.querySelectorAll('#absClassStrip .class-pill-btn').forEach(btn => btn.classList.toggle('active', btn.textContent === kelas));
       loadAttendance();
@@ -1194,6 +1292,23 @@
         .then(function (res) {
           setLoading(false);
           CURRENT_ABS_ITEMS = (res && res.items) || [];
+          CURRENT_ABS_KEY = getDraftKey(SELECTED_ABS_KELAS, tgl, tp, sem);
+          setAbsDirty(false, false);
+          try {
+            const rawDraft = localStorage.getItem(CURRENT_ABS_KEY);
+            if (rawDraft && CURRENT_ABS_ITEMS.length) {
+              const parsed = JSON.parse(rawDraft);
+              if (parsed && Array.isArray(parsed.items) && parsed.items.length === CURRENT_ABS_ITEMS.length) {
+                const diff = parsed.items.some((it, i) =>
+                  it.status !== CURRENT_ABS_ITEMS[i].status || (it.keterangan || '') !== (CURRENT_ABS_ITEMS[i].keterangan || '')
+                );
+                if (diff && window.confirm('Ditemukan draft absensi lokal yang belum tersimpan untuk kelas/tanggal ini. Pulihkan draft?')) {
+                  CURRENT_ABS_ITEMS = parsed.items;
+                  setAbsDirty(true, false);
+                }
+              }
+            }
+          } catch (e) {}
           const banner = document.getElementById('liburBanner');
           if (banner) {
             if (res && res.libur) { banner.style.display = 'block'; banner.textContent = 'Hari Libur Khusus: ' + res.libur.keterangan; }
@@ -1226,7 +1341,7 @@
             </div>
           </td>
           ${codes.map(c => `<td class="col-st"><button type="button" class="st-btn ${item.status === c ? 'active' : ''}" data-st="${c}" onclick="setRowStatus(${idx}, '${c}')">${c}</button></td>`).join('')}
-          <td><input type="text" class="ket-input" value="${esc(item.keterangan)}" placeholder="Keterangan..." onchange="CURRENT_ABS_ITEMS[${idx}].keterangan = this.value" /></td>
+          <td><input type="text" class="ket-input" value="${esc(item.keterangan)}" placeholder="Keterangan..." onchange="CURRENT_ABS_ITEMS[${idx}].keterangan = this.value; setAbsDirty(true, true);" /></td>
         </tr>
       `).join('');
       updateAbsCounters();
@@ -1246,6 +1361,7 @@
       CURRENT_ABS_ITEMS[idx].status = st;
       syncRowStatusDom(idx, st);
       updateAbsCounters();
+      setAbsDirty(true, true);
     }
 
     function setAllStatus(st) {
@@ -1254,6 +1370,7 @@
         syncRowStatusDom(idx, st);
       });
       updateAbsCounters();
+      setAbsDirty(true, true);
     }
 
     function updateAbsCounters() {
@@ -1269,7 +1386,12 @@
       if (!CURRENT_ABS_ITEMS.length) { showToast('Tidak ada data siswa untuk disimpan.'); return; }
       setLoading(true, 'Menyimpan Absensi...', 'Menulis data ke ' + SELECTED_ABS_KELAS);
       callBackend('saveAttendanceBatch', [{ kelas: SELECTED_ABS_KELAS, tanggal, tahunPelajaran, semester, records: CURRENT_ABS_ITEMS }])
-        .then(function (res) { setLoading(false); showToast((res && res.message) || 'Absensi tersimpan.'); })
+        .then(function (res) {
+          setLoading(false);
+          clearCurrentDraft();
+          setAbsDirty(false, false);
+          showToast((res && res.message) || 'Absensi tersimpan.');
+        })
         .catch(function (err) { setLoading(false); showToast('Error: ' + (err && err.message ? err.message : err)); });
     }
 
@@ -1476,7 +1598,15 @@
         .catch(function (err) { setLoading(false); showToast('Error: ' + (err && err.message ? err.message : err)); });
     }
 
-    window.addEventListener('DOMContentLoaded', initApp);
+    window.addEventListener('beforeunload', function (e) {
+      if (!IS_ABS_DIRTY) return;
+      e.preventDefault();
+      e.returnValue = '';
+    });
+    window.addEventListener('DOMContentLoaded', function () {
+      syncStickyBarVisibility('absensi');
+      initApp();
+    });
   </script>
 </body>
 </html>

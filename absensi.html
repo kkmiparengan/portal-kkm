@@ -120,7 +120,7 @@
       max-width: 1320px; margin: 0 auto; padding: 0 24px; min-height: 60px;
       display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
     }
-    .brand-area { display: flex; align-items: center; gap: 10px; padding: 8px 0; }
+    .brand-area { display: flex; align-items: center; gap: 10px; padding: 8px 0; min-width: 0; }
     .brand-logo-wrap {
       width: 34px; height: 34px; border-radius: 8px; background: #ffffff; padding: 3px;
       display: flex; align-items: center; justify-content: center; flex-shrink: 0;
@@ -129,10 +129,19 @@
     .brand-logo-img { width: 100%; height: 100%; object-fit: contain; display: block; }
     .brand-icon {
       width: 24px; height: 24px; border-radius: 6px; background: rgba(255, 255, 255, 0.18);
-      display: grid; place-items: center; font-size: 13px; font-weight: 700;
+      display: grid; place-items: center; font-size: 13px; font-weight: 700; flex-shrink: 0;
     }
     .brand-heading { font-size: 17px; font-weight: 700; letter-spacing: -0.015em; color: #ffffff; white-space: nowrap; }
-    .brand-school { font-size: 14px; font-weight: 500; color: rgba(255, 255, 255, 0.9); white-space: nowrap; }
+    .brand-school { font-size: 14px; font-weight: 500; color: rgba(255, 255, 255, 0.9); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .header-periode-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: rgba(255, 255, 255, 0.16); border: 1px solid rgba(255, 255, 255, 0.28);
+      color: #ffffff; border-radius: 999px; padding: 5px 11px;
+      font-size: 11.5px; font-weight: 600; white-space: nowrap; cursor: pointer;
+      transition: background 0.14s ease;
+    }
+    .header-periode-pill:hover { background: rgba(255, 255, 255, 0.26); }
 
     .nav-pill-group { display: flex; align-items: center; gap: 8px; padding: 8px 0; overflow-x: auto; scrollbar-width: none; }
     .nav-pill-group::-webkit-scrollbar { display: none; }
@@ -140,9 +149,16 @@
       background: rgba(255, 255, 255, 0.14); color: #ffffff; border: 1px solid rgba(255, 255, 255, 0.24);
       border-radius: 8px; height: 36px; padding: 0 14px; font-size: 13px; font-weight: 600;
       cursor: pointer; white-space: nowrap; transition: all 0.14s ease;
+      display: inline-flex; align-items: center; gap: 6px;
     }
     .nav-pill-btn:hover { background: rgba(255, 255, 255, 0.24); }
     .nav-pill-btn.active { background: #ffffff; color: var(--emerald-dark); border-color: #ffffff; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12); }
+
+    .periode-bar {
+      padding: 12px 18px;
+      margin-bottom: 14px;
+    }
+    .periode-bar.collapsed-mobile { display: none; }
 
     .main { max-width: 1320px; margin: 0 auto; padding: 20px 24px 36px; }
     .panel {
@@ -216,6 +232,7 @@
     .chart-grid { display: grid; grid-template-columns: 1.15fr 1fr; gap: 16px; margin-bottom: 18px; }
     .chart-card { border: 1px solid var(--grid); border-radius: var(--radius-md); padding: 16px; background: var(--surface-subtle); }
     .svg-wrap { width: 100%; overflow-x: auto; }
+    .svg-wrap svg { width: 100%; max-width: 420px; height: auto; display: block; }
 
     .student-bar-row {
       display: grid; grid-template-columns: 170px 1fr 56px; gap: 10px; align-items: center;
@@ -273,12 +290,17 @@
 
     .ket-input { width: 100%; height: 32px !important; font-size: 12.5px !important; background: var(--surface) !important; }
     .mobile-meta { display: none; font-size: 11.5px; color: var(--ink-muted); margin-top: 3px; }
+    .mobile-scroll-hint { display: none; font-size: 12px; color: var(--ink-muted); margin: 0 0 8px; }
     .alert-libur {
       background: #fffbeb; border: 1px solid #fcd34d; color: #92400e;
       padding: 10px 14px; border-radius: var(--radius-md); margin-bottom: 14px; font-size: 13px; font-weight: 500;
     }
     .toast {
-      position: fixed; bottom: 24px; right: 24px; background: var(--emerald-dark); color: #fff;
+      position: fixed;
+      bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+      right: calc(16px + env(safe-area-inset-right, 0px));
+      max-width: calc(100vw - 32px);
+      background: var(--emerald-dark); color: #fff;
       padding: 12px 18px; border-radius: 10px; font-size: 13.5px; font-weight: 500;
       box-shadow: 0 12px 24px rgba(9, 92, 71, 0.25); display: none; z-index: 99;
     }
@@ -286,18 +308,30 @@
 
     @media (max-width: 900px) { .chart-grid { grid-template-columns: 1fr; } }
     @media (max-width: 768px) {
-      .top-header-inner { padding: 6px 14px; gap: 8px; }
+      .top-header-inner { padding: 6px 12px; gap: 6px; flex-wrap: nowrap; }
+      .brand-area { gap: 8px; padding: 6px 0; }
       .brand-logo-wrap { width: 30px; height: 30px; }
       .brand-heading { font-size: 15px; }
-      .brand-school { font-size: 12px; }
+      .brand-school { display: none; }
+      .header-periode-pill { padding: 5px 9px; font-size: 11px; }
+      .nav-pill-group { width: 100%; padding: 0 12px 8px; gap: 6px; }
+      .nav-pill-btn { height: 34px; padding: 0 11px; font-size: 12px; }
+      .mobile-scroll-hint { display: block; }
       .main { padding: 12px; }
       .panel { padding: 14px; }
+      .toolbar-row > label { flex: 1 1 100%; min-width: 0 !important; }
+      .toolbar-row input[type="text"],
+      .toolbar-row input[type="date"],
+      .toolbar-row input[type="file"],
+      .toolbar-row select { width: 100%; }
       .stats-strip { grid-template-columns: repeat(2, 1fr); gap: 8px; }
       .stats-strip .stat-card:last-child { grid-column: span 2; }
       .report-kop { flex-direction: column; text-align: center; gap: 8px; }
       .signature-grid { grid-template-columns: 1fr; gap: 28px; }
       .student-bar-row { grid-template-columns: 115px 1fr 48px; }
       .kelas-modal-grid { grid-template-columns: repeat(2, 1fr); }
+      .kelas-modal-card { max-height: 88vh; display: flex; flex-direction: column; }
+      .kelas-modal-body { overflow-y: auto; }
 
       #sec-absensi .table-box { border: none; overflow: visible; background: transparent; }
       #sec-absensi table, #sec-absensi thead, #sec-absensi tbody { display: block; width: 100%; }
@@ -370,20 +404,25 @@
         <span class="brand-school" id="headerSchoolLabel"></span>
       </div>
 
+      <button type="button" class="header-periode-pill" onclick="togglePeriodeBar()" title="Ubah Tahun Pelajaran & Semester">
+        <span>🗓️</span>
+        <span id="headerPeriodeText">2026/2027 · Ganjil</span>
+      </button>
+
       <nav class="nav-pill-group" aria-label="Menu Utama">
-        <button type="button" class="nav-pill-btn" onclick="navigatePage('beranda')">🏠 Beranda</button>
-        <button type="button" class="nav-pill-btn active" onclick="showTab('absensi', this)">1. Input Absensi</button>
-        <button type="button" class="nav-pill-btn" onclick="showTab('rekap', this)">2. Rekap &amp; Tanggal</button>
-        <button type="button" class="nav-pill-btn" onclick="showTab('libur', this)">3. Hari Libur</button>
-        <button type="button" class="nav-pill-btn" onclick="showTab('grafik', this)">4. Grafik</button>
-        <button type="button" class="nav-pill-btn" onclick="showTab('pengaturan', this)">5. Pengaturan</button>
-        <button type="button" class="nav-pill-btn" onclick="navigatePage('hafalan')">📖 Hafalan</button>
+        <button type="button" class="nav-pill-btn" data-tab="beranda" onclick="navigatePage('beranda')" title="Beranda">🏠 <span>Beranda</span></button>
+        <button type="button" class="nav-pill-btn active" data-tab="absensi" onclick="showTab('absensi', this)" title="Input Absensi">✅ <span>Absen</span></button>
+        <button type="button" class="nav-pill-btn" data-tab="rekap" onclick="showTab('rekap', this)" title="Rekap & Tanggal">📋 <span>Rekap</span></button>
+        <button type="button" class="nav-pill-btn" data-tab="libur" onclick="showTab('libur', this)" title="Hari Libur">🗓️ <span>Libur</span></button>
+        <button type="button" class="nav-pill-btn" data-tab="grafik" onclick="showTab('grafik', this)" title="Grafik">📊 <span>Grafik</span></button>
+        <button type="button" class="nav-pill-btn" data-tab="pengaturan" onclick="showTab('pengaturan', this)" title="Pengaturan">⚙️ <span>Atur</span></button>
+        <button type="button" class="nav-pill-btn" data-tab="hafalan" onclick="navigatePage('hafalan')" title="Hafalan">📖 <span>Hafalan</span></button>
       </nav>
     </div>
   </header>
 
   <main class="main">
-    <div class="panel no-print" style="padding: 14px 20px;">
+    <div id="periodePanel" class="panel no-print periode-bar collapsed-mobile">
       <div class="toolbar-row" style="margin:0; justify-content:space-between; align-items:center;">
         <div style="display:flex; flex-wrap:wrap; gap:12px; align-items:flex-end;">
           <label>Tahun Pelajaran
@@ -509,6 +548,7 @@
         </div>
       </div>
 
+      <p class="mobile-scroll-hint no-print">Geser ke samping untuk melihat tanggal 1–31.</p>
       <div id="detailWrap" class="table-box">
         <table class="detail-table">
           <thead id="detailThead"></thead>
@@ -735,6 +775,18 @@
       if (lbl) lbl.innerHTML = '<b>' + esc(getLiburLabelText(mode)) + '</b>';
     }
 
+    function syncHeaderPeriodePill() {
+      const tp = (document.getElementById('globalTP') || {}).value || '2026/2027';
+      const sem = (document.getElementById('globalSem') || {}).value || 'Ganjil';
+      setText('headerPeriodeText', `${tp} · ${sem}`);
+    }
+
+    function togglePeriodeBar() {
+      const panel = document.getElementById('periodePanel');
+      if (!panel) return;
+      panel.classList.toggle('collapsed-mobile');
+    }
+
     // === MODAL PILIH KELAS ===
     function renderKelasModalGrid() {
       const grid = document.getElementById('modalKelasGrid');
@@ -767,12 +819,11 @@
     }
     function chooseClassFromModal(kelas) {
       closeKelasModal();
-      const absBtn = document.querySelector('.nav-pill-btn[onclick*="showTab(\'absensi\'"]');
+      const absBtn = document.querySelector('.nav-pill-btn[data-tab="absensi"]');
       showTab('absensi', absBtn);
       selectAbsClass(kelas);
     }
 
-    // Normalisasi kunci kelas mengikuti gs kkm_2.txt (normalizeKelasKey_)
     function normalizeKelasKey(kelas) {
       return String(kelas || '')
         .trim()
@@ -867,7 +918,6 @@
           }
         } catch (e) {}
 
-        // Refresh nama wali kelas di dalam modal jika modal sedang terbuka
         const modalEl = document.getElementById('modalPilihKelas');
         if (modalEl && modalEl.classList.contains('show')) renderKelasModalGrid();
 
@@ -1038,6 +1088,7 @@
 
         const semSel = document.getElementById('globalSem');
         if (semSel && !semSel.dataset.init) { semSel.value = cfg.semester || 'Ganjil'; semSel.dataset.init = '1'; }
+        syncHeaderPeriodePill();
 
         const todayIso = getLocalTodayIso();
         const absTgl = document.getElementById('absTanggal');
@@ -1072,7 +1123,6 @@
 
         renderLiburTable();
 
-        // Saat pertama dibuka, tampilkan pop-up pilih kelas dulu
         if (!KELAS_MODAL_SHOWN) {
           KELAS_MODAL_SHOWN = true;
           openKelasModal();
@@ -1085,6 +1135,7 @@
     }
 
     function onGlobalChange() {
+      syncHeaderPeriodePill();
       loadSkWaliFromGS();
       loadAttendance();
       const rekapSec = document.getElementById('sec-rekap');
@@ -1151,8 +1202,30 @@
       updateAbsCounters();
     }
 
-    function setRowStatus(idx, st) { if (CURRENT_ABS_ITEMS[idx]) { CURRENT_ABS_ITEMS[idx].status = st; renderAttendanceTable(); } }
-    function setAllStatus(st) { CURRENT_ABS_ITEMS.forEach(item => { item.status = st; }); renderAttendanceTable(); }
+    function syncRowStatusDom(idx, st) {
+      const tbody = document.getElementById('absTbody');
+      const tr = tbody && tbody.rows[idx];
+      if (!tr) return;
+      tr.querySelectorAll('.st-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.getAttribute('data-st') === st);
+      });
+    }
+
+    function setRowStatus(idx, st) {
+      if (!CURRENT_ABS_ITEMS[idx]) return;
+      CURRENT_ABS_ITEMS[idx].status = st;
+      syncRowStatusDom(idx, st);
+      updateAbsCounters();
+    }
+
+    function setAllStatus(st) {
+      CURRENT_ABS_ITEMS.forEach((item, idx) => {
+        item.status = st;
+        syncRowStatusDom(idx, st);
+      });
+      updateAbsCounters();
+    }
+
     function updateAbsCounters() {
       const cnt = { H: 0, I: 0, S: 0, A: 0, L: 0 };
       CURRENT_ABS_ITEMS.forEach(i => { if (i && Object.prototype.hasOwnProperty.call(cnt, i.status)) cnt[i.status]++; });

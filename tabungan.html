@@ -10,20 +10,21 @@
   <script src="js/api.js"></script>
   <style>
     :root {
-      --bg: #eef2f6;
+      --bg: #f1f5f9;
       --surface: #ffffff;
       --surface-2: #f8fafc;
       --ink: #0f172a;
       --muted: #64748b;
       --line: #e2e8f0;
-      --primary: #0d7a5f;
-      --primary-dark: #064e3b;
-      --primary-soft: #ecfdf5;
+      --primary: #0e7a5f;
+      --primary-dark: #095c47;
+      --primary-soft: #e6f4ef;
       --accent: #0284c7;
       --danger: #dc2626;
       --danger-soft: #fef2f2;
-      --radius: 18px;
-      --shadow: 0 10px 28px rgba(15, 23, 42, 0.06);
+      --radius: 16px;
+      --radius-sm: 12px;
+      --shadow: 0 6px 20px rgba(15, 23, 42, 0.05);
     }
 
     *, *::before, *::after {
@@ -34,46 +35,51 @@
 
     body {
       margin: 0;
-      background: radial-gradient(circle at top left, #dcfce7 0%, var(--bg) 38%), var(--bg);
+      background: var(--bg);
       color: var(--ink);
       min-height: 100vh;
-      padding-bottom: 48px;
+      padding-bottom: 56px;
+      -webkit-font-smoothing: antialiased;
     }
 
     .topbar {
       position: sticky; top: 0; z-index: 40;
-      backdrop-filter: blur(12px);
-      background: rgba(6, 78, 59, 0.94);
+      background: linear-gradient(90deg, #0b7258 0%, #0f8366 100%);
       color: #fff;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 2px 10px rgba(9, 92, 71, 0.18);
     }
     .topbar-inner {
-      max-width: 1240px; margin: 0 auto; padding: 12px 16px;
+      max-width: 1240px; margin: 0 auto; padding: 10px 18px;
       display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
     }
-    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
     .brand-badge {
-      width: 38px; height: 38px; border-radius: 12px;
-      background: rgba(255,255,255,0.16); display: grid; place-items: center; font-size: 18px;
+      width: 36px; height: 36px; border-radius: 10px;
+      background: rgba(255,255,255,0.16); display: grid; place-items: center; font-size: 17px; flex-shrink: 0;
     }
-    .brand h1 { margin: 0; font-size: 16px; font-weight: 800; letter-spacing: -0.02em; }
-    .brand p { margin: 1px 0 0; font-size: 11px; color: rgba(255,255,255,0.8); }
+    .brand h1 { margin: 0; font-size: 16px; font-weight: 800; letter-spacing: -0.015em; }
+    .brand p { margin: 1px 0 0; font-size: 11.5px; color: rgba(255,255,255,0.85); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
     .nav-group { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
     .nav-btn {
-      height: 36px; padding: 0 13px; border-radius: 999px;
-      border: 1px solid rgba(255,255,255,0.22); background: rgba(255,255,255,0.1);
+      height: 34px; padding: 0 12px; border-radius: 9px;
+      border: 1px solid rgba(255,255,255,0.24); background: rgba(255,255,255,0.12);
       color: #fff; font-size: 12px; font-weight: 700; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; transition: all 0.14s ease;
     }
+    .nav-btn:hover { background: rgba(255,255,255,0.22); }
     .nav-btn.active { background: #fff; color: var(--primary-dark); border-color: #fff; }
+    .nav-btn.icon-only { width: 34px; padding: 0; justify-content: center; }
 
     .chip {
       font-size: 11px; font-weight: 700; padding: 5px 10px; border-radius: 999px;
-      background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.22);
+      background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.25); white-space: nowrap;
     }
     .chip.paused { background: #fef3c7; color: #92400e; border-color: #fcd34d; }
 
-    .container { max-width: 1240px; margin: 16px auto 0; padding: 0 16px; }
+    .mobile-bottom-nav { display: none; }
+
+    .container { max-width: 1240px; margin: 16px auto 0; padding: 0 18px; }
 
     .kpi-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 16px; }
     .kpi {
@@ -82,51 +88,52 @@
     }
     .kpi::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--primary); }
     .kpi.alt::before { background: var(--accent); }
-    .kpi-label { font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; }
-    .kpi-val { font-size: 20px; font-weight: 800; margin-top: 4px; }
-    .kpi-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .kpi-label { font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.03em; }
+    .kpi-val { font-size: 19px; font-weight: 800; margin-top: 4px; color: var(--ink); }
+    .kpi-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-    .split-grid { display: grid; grid-template-columns: 380px 1fr; gap: 16px; align-items: start; }
+    .split-grid { display: grid; grid-template-columns: 370px 1fr; gap: 16px; align-items: start; }
 
     .card {
       background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
-      padding: 16px; box-shadow: var(--shadow); margin-bottom: 14px;
+      padding: 16px 18px; box-shadow: var(--shadow); margin-bottom: 14px;
     }
     .card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
-    .card-title { margin: 0; font-size: 15px; font-weight: 800; }
+    .card-title { margin: 0; font-size: 15px; font-weight: 800; color: var(--ink); }
 
     .student-list {
-      max-height: 460px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding-right: 2px;
+      max-height: 460px; overflow-y: auto; display: flex; flex-direction: column; gap: 7px; padding-right: 2px;
     }
     .student-item {
-      border: 1px solid var(--line); border-radius: 14px; padding: 11px 12px;
-      background: var(--surface-2); cursor: pointer; transition: all 0.15s ease;
+      border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 10px 12px;
+      background: var(--surface-2); cursor: pointer; transition: all 0.14s ease;
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
     }
     .student-item:hover { border-color: var(--primary); background: #fff; }
     .student-item.active {
       border-color: var(--primary); background: var(--primary-soft);
-      box-shadow: 0 0 0 2px rgba(13, 122, 95, 0.15);
+      box-shadow: 0 0 0 2px rgba(14, 122, 95, 0.14);
     }
-    .s-name { font-size: 13px; font-weight: 800; }
-    .s-meta { font-size: 11px; color: var(--muted); }
+    .s-name { font-size: 13px; font-weight: 800; color: var(--ink); }
+    .s-meta { font-size: 11px; color: var(--muted); margin-top: 1px; }
     .s-saldo { font-size: 13px; font-weight: 800; color: var(--primary-dark); text-align: right; white-space: nowrap; }
 
     .student-hero {
       background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 100%);
-      color: #fff; border-radius: 16px; padding: 16px; margin-bottom: 14px;
+      color: #fff; border-radius: 14px; padding: 15px 16px; margin-bottom: 14px;
       display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
     }
-    .student-hero h2 { margin: 0; font-size: 18px; font-weight: 800; }
-    .student-hero p { margin: 3px 0 0; font-size: 12px; opacity: 0.85; }
+    .student-hero h2 { margin: 0; font-size: 17px; font-weight: 800; }
+    .student-hero p { margin: 3px 0 0; font-size: 12px; opacity: 0.88; }
     .hero-saldo-box { text-align: right; }
-    .hero-saldo-label { font-size: 11px; opacity: 0.8; }
-    .hero-saldo-val { font-size: 24px; font-weight: 800; }
+    .hero-saldo-label { font-size: 11px; opacity: 0.85; }
+    .hero-saldo-val { font-size: 22px; font-weight: 800; }
 
     .seg-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
     .seg-btn {
-      height: 44px; border-radius: 12px; border: 1.5px solid var(--line);
-      background: var(--surface-2); font-size: 13px; font-weight: 800; cursor: pointer;
+      height: 42px; border-radius: var(--radius-sm); border: 1.5px solid var(--line);
+      background: var(--surface-2); font-size: 13px; font-weight: 800; cursor: pointer; color: var(--ink);
+      transition: all 0.14s ease;
     }
     .seg-btn.setor.active { background: #dcfce7; color: #14532d; border-color: #22c55e; }
     .seg-btn.tarik.active { background: #fee2e2; color: #991b1b; border-color: #ef4444; }
@@ -134,40 +141,42 @@
     .form-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 12px; }
     label { display: block; font-size: 11.5px; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
     input, select {
-      width: 100%; height: 42px; padding: 0 12px; border: 1px solid var(--line);
-      border-radius: 12px; background: var(--surface-2); font-size: 13px; font-weight: 600; outline: none;
+      width: 100%; height: 40px; padding: 0 12px; border: 1px solid var(--line);
+      border-radius: var(--radius-sm); background: var(--surface-2); font-size: 13px; font-weight: 600; color: var(--ink); outline: none;
     }
-    input:focus, select:focus { border-color: var(--primary); background: #fff; }
+    input:focus, select:focus { border-color: var(--primary); background: #fff; box-shadow: 0 0 0 3px rgba(14, 122, 95, 0.12); }
     input.error { border-color: var(--danger); background: var(--danger-soft); }
     .field-hint { font-size: 11px; color: var(--muted); margin-top: 4px; font-weight: 700; }
 
     .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
     .chip-btn {
       border: 1px solid #bbf7d0; background: var(--primary-soft); color: var(--primary-dark);
-      font-size: 12px; font-weight: 800; padding: 7px 12px; min-height: 36px; border-radius: 999px; cursor: pointer;
+      font-size: 12px; font-weight: 800; padding: 6px 12px; min-height: 34px; border-radius: 999px; cursor: pointer;
     }
     .chip-btn.clear { border-color: var(--line); background: #f1f5f9; color: var(--muted); }
 
     .sim-box {
-      border: 1px dashed #cbd5e1; border-radius: 14px; padding: 12px 14px;
+      border: 1px dashed #cbd5e1; border-radius: 12px; padding: 12px 14px;
       background: var(--surface-2); margin-bottom: 12px;
       display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
     }
     .sim-box.warn { border-color: #fca5a5; background: var(--danger-soft); color: #991b1b; }
 
     .btn {
-      height: 44px; padding: 0 16px; border: none; border-radius: 12px;
+      height: 42px; padding: 0 16px; border: none; border-radius: var(--radius-sm);
       font-weight: 800; font-size: 13px; cursor: pointer; display: inline-flex;
-      align-items: center; justify-content: center; gap: 6px;
+      align-items: center; justify-content: center; gap: 6px; transition: all 0.14s ease;
     }
     .btn-primary { background: var(--primary); color: #fff; }
-    .btn-outline { background: #f1f5f9; color: var(--ink); border: 1px solid var(--line); }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-outline { background: var(--surface); color: var(--ink); border: 1px solid var(--line); }
+    .btn-outline:hover { background: var(--surface-2); }
     .btn-danger { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
     .btn-sm { height: 32px; padding: 0 10px; font-size: 11.5px; border-radius: 8px; }
 
-    .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 14px; }
+    .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
     table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
-    th, td { padding: 9px 10px; border-bottom: 1px solid #f1f5f9; text-align: left; }
+    th, td { padding: 9px 10px; border-bottom: 1px solid #eef2f6; text-align: left; }
     th { background: #f8fafc; font-size: 11px; font-weight: 800; color: var(--muted); text-transform: uppercase; white-space: nowrap; }
     .right { text-align: right; }
     .center { text-align: center; }
@@ -179,7 +188,7 @@
     .hidden { display: none !important; }
 
     #loader {
-      position: fixed; inset: 0; background: rgba(255,255,255,0.92);
+      position: fixed; inset: 0; background: rgba(255,255,255,0.92); backdrop-filter: blur(3px);
       display: none; flex-direction: column; gap: 10px; justify-content: center; align-items: center;
       font-weight: 800; color: var(--primary-dark); z-index: 80;
     }
@@ -189,30 +198,69 @@
       position: fixed; top: 16px; left: 50%; transform: translateX(-50%);
       background: #0f172a; color: #fff; padding: 10px 18px; border-radius: 999px;
       font-size: 12.5px; font-weight: 700; display: none; z-index: 90;
+      box-shadow: 0 10px 24px rgba(15,23,42,0.22);
     }
 
     .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(15,23,42,0.52);
+      position: fixed; inset: 0; background: rgba(15,23,42,0.52); backdrop-filter: blur(2px);
       display: none; align-items: center; justify-content: center; padding: 16px; z-index: 100;
     }
     .modal-backdrop.show { display: flex; }
     .modal-card {
-      width: 100%; max-width: 440px; background: #fff; border-radius: 18px;
+      width: 100%; max-width: 440px; background: #fff; border-radius: 16px;
       padding: 18px; box-shadow: 0 20px 45px rgba(15,23,42,0.25);
     }
     .modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 14px; flex-wrap: wrap; }
 
     @media (max-width: 960px) {
       .split-grid { grid-template-columns: 1fr; }
-      .kpi-row { grid-template-columns: repeat(2, 1fr); }
-      .student-list { max-height: 240px; }
+      .student-list { max-height: 210px; }
     }
+
+    @media (max-width: 768px) {
+      body { padding-bottom: calc(74px + env(safe-area-inset-bottom, 0px)); }
+      .topbar-inner { padding: 8px 12px; gap: 8px; }
+      .brand-badge { width: 32px; height: 32px; font-size: 15px; }
+      .brand h1 { font-size: 14.5px; }
+      .brand p { font-size: 10.5px; max-width: 180px; }
+      .topbar .nav-group .nav-btn:not(.icon-only) { display: none; }
+      .chip { font-size: 10px; padding: 4px 8px; }
+
+      .container { margin: 10px auto 0; padding: 0 12px; }
+      .kpi-row { grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 12px; }
+      .kpi { padding: 11px 12px; border-radius: 13px; }
+      .kpi-val { font-size: 15.5px; }
+      .kpi-sub { display: none; }
+
+      .card { padding: 13px; border-radius: 14px; margin-bottom: 11px; }
+      .student-hero { padding: 13px 14px; border-radius: 13px; }
+      .student-hero h2 { font-size: 15.5px; }
+      .hero-saldo-val { font-size: 19px; }
+
+      .mobile-bottom-nav {
+        position: fixed; left: 0; right: 0; bottom: 0; z-index: 45;
+        display: grid; grid-template-columns: repeat(4, 1fr);
+        background: rgba(255,255,255,0.97); backdrop-filter: blur(8px);
+        border-top: 1px solid var(--line);
+        padding: 6px 6px calc(6px + env(safe-area-inset-bottom, 0px));
+        box-shadow: 0 -6px 18px rgba(15,23,42,0.08);
+      }
+      .m-nav-btn {
+        border: none; background: transparent; color: var(--muted);
+        border-radius: 10px; padding: 6px 4px; cursor: pointer;
+        display: flex; flex-direction: column; align-items: center; gap: 2px;
+        font-size: 10.5px; font-weight: 700;
+      }
+      .m-nav-btn span.ico { font-size: 15px; line-height: 1; }
+      .m-nav-btn.active { background: var(--primary-soft); color: var(--primary-dark); }
+    }
+
     @media (max-width: 600px) {
       .form-grid { grid-template-columns: 1fr; }
       .sim-box .btn { width: 100%; }
     }
     @media print {
-      .topbar, .kpi-row, .no-print, #loader, #toast, .modal-backdrop { display: none !important; }
+      .topbar, .mobile-bottom-nav, .kpi-row, .no-print, #loader, #toast, .modal-backdrop { display: none !important; }
       .card { box-shadow: none; border: none; padding: 0; }
     }
   </style>
@@ -270,7 +318,7 @@
   <header class="topbar no-print">
     <div class="topbar-inner">
       <div class="brand">
-        <button type="button" class="nav-btn" onclick="navigatePage('')">←</button>
+        <button type="button" class="nav-btn icon-only" onclick="navigatePage('')" title="Beranda">←</button>
         <div class="brand-badge">🏦</div>
         <div>
           <h1>Tabungan Siswa</h1>
@@ -283,10 +331,17 @@
         <button type="button" id="nav-riwayat" class="nav-btn" onclick="switchTab('riwayat')">🧾 Riwayat</button>
         <button type="button" id="nav-guru" class="nav-btn" onclick="switchTab('guru')">👩‍🏫 Rekap Guru</button>
         <span id="syncStatusChip" class="chip">Auto-sync aktif</span>
-        <button type="button" class="nav-btn" onclick="muatData(false)">🔄</button>
+        <button type="button" class="nav-btn icon-only" onclick="muatData(false)" title="Sinkronkan">🔄</button>
       </div>
     </div>
   </header>
+
+  <nav class="mobile-bottom-nav no-print" aria-label="Navigasi Tabungan">
+    <button type="button" id="mnav-kasir" class="m-nav-btn active" onclick="switchTab('kasir')"><span class="ico">⚡</span><span>Kasir</span></button>
+    <button type="button" id="mnav-rekap" class="m-nav-btn" onclick="switchTab('rekap')"><span class="ico">📊</span><span>Rekap</span></button>
+    <button type="button" id="mnav-riwayat" class="m-nav-btn" onclick="switchTab('riwayat')"><span class="ico">🧾</span><span>Riwayat</span></button>
+    <button type="button" id="mnav-guru" class="m-nav-btn" onclick="switchTab('guru')"><span class="ico">👩‍🏫</span><span>Guru</span></button>
+  </nav>
 
   <main class="container">
     <section class="kpi-row no-print">
@@ -442,32 +497,32 @@
         </table>
       </div>
     </section>
-    
+
     <section id="tab-guru" class="card hidden">
-  <div class="card-head no-print">
-    <h3 class="card-title">Rekap Transaksi Per Guru / Petugas</h3>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;width:100%;">
-      <input type="search" id="search-guru" placeholder="Cari nama guru..." oninput="renderRekapGuru()" style="flex:1;min-width:160px;" />
-      <button type="button" class="btn btn-outline" onclick="window.print()">🖨️ Cetak</button>
-    </div>
-  </div>
-  <div class="table-wrap">
-    <table>
-      <thead>
-        <tr>
-          <th class="center">No</th>
-          <th>Nama Guru / Petugas</th>
-          <th class="center">Jml Transaksi</th>
-          <th class="right">Total Setor</th>
-          <th class="right">Total Tarik</th>
-          <th class="right">Selisih (Setor - Tarik)</th>
-          <th class="right">Total Perputaran</th>
-        </tr>
-      </thead>
-      <tbody id="tbody-rekap-guru"></tbody>
-    </table>
-  </div>
-</section>
+      <div class="card-head no-print">
+        <h3 class="card-title">Rekap Transaksi Per Guru / Petugas</h3>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;width:100%;">
+          <input type="search" id="search-guru" placeholder="Cari nama guru..." oninput="renderRekapGuru()" style="flex:1;min-width:160px;" />
+          <button type="button" class="btn btn-outline" onclick="window.print()">🖨️ Cetak</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th class="center">No</th>
+              <th>Nama Guru / Petugas</th>
+              <th class="center">Jml Transaksi</th>
+              <th class="right">Total Setor</th>
+              <th class="right">Total Tarik</th>
+              <th class="right">Selisih (Setor - Tarik)</th>
+              <th class="right">Total Perputaran</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-rekap-guru"></tbody>
+        </table>
+      </div>
+    </section>
   </main>
 
   <script>
@@ -487,9 +542,10 @@
     }
 
     function switchTab(tab) {
-    ['kasir', 'rekap', 'riwayat', 'guru'].forEach(function (t) {
+      ['kasir', 'rekap', 'riwayat', 'guru'].forEach(function (t) {
         document.getElementById('tab-' + t)?.classList.toggle('hidden', t !== tab);
         document.getElementById('nav-' + t)?.classList.toggle('active', t === tab);
+        document.getElementById('mnav-' + t)?.classList.toggle('active', t === tab);
       });
     }
 
@@ -562,66 +618,34 @@
     }
     function getRekapList() { return (Array.isArray(STATE.rekapSiswa) && STATE.rekapSiswa.length) ? STATE.rekapSiswa : buildRekap(STATE.transaksi || []); }
     function buildRekapGuru(txList) {
-  const map = {};
-  (txList || []).forEach(function (t) {
-    const guru = String(t.penerima || '').trim() || '(Tanpa Nama Petugas)';
-    const key = guru.toLowerCase().replace(/\s+/g, ' ');
-    if (!map[key]) {
-      map[key] = {
-        guru: guru,
-        jumlahTransaksi: 0,
-        totalSetor: 0,
-        totalTarik: 0,
-        selisih: 0,
-        perputaran: 0
-      };
+      const map = {};
+      (txList || []).forEach(function (t) {
+        const guru = String(t.penerima || '').trim() || '(Tanpa Nama Petugas)';
+        const key = guru.toLowerCase().replace(/\s+/g, ' ');
+        if (!map[key]) {
+          map[key] = { guru: guru, jumlahTransaksi: 0, totalSetor: 0, totalTarik: 0, selisih: 0, perputaran: 0 };
+        }
+        const nom = Math.abs(Number(t.nominal) || 0);
+        const isTarik = String(t.jenis || '').toLowerCase() === 'tarik';
+        map[key].jumlahTransaksi += 1;
+        if (isTarik) { map[key].totalTarik += nom; map[key].selisih -= nom; }
+        else { map[key].totalSetor += nom; map[key].selisih += nom; }
+        map[key].perputaran += nom;
+      });
+      return Object.values(map).sort(function (a, b) { return b.perputaran - a.perputaran || a.guru.localeCompare(b.guru); });
     }
-    const nom = Math.abs(Number(t.nominal) || 0);
-    const isTarik = String(t.jenis || '').toLowerCase() === 'tarik';
-    map[key].jumlahTransaksi += 1;
-    if (isTarik) {
-      map[key].totalTarik += nom;
-      map[key].selisih -= nom;
-    } else {
-      map[key].totalSetor += nom;
-      map[key].selisih += nom;
+
+    function renderRekapGuru() {
+      const tbody = document.getElementById('tbody-rekap-guru');
+      if (!tbody) return;
+      const q = String(document.getElementById('search-guru')?.value || '').trim().toLowerCase();
+      const list = buildRekapGuru(STATE.transaksi || []).filter(function (r) { return !q || r.guru.toLowerCase().includes(q); });
+      if (!list.length) { tbody.innerHTML = '<tr><td colspan="7" class="center">Belum ada data transaksi guru</td></tr>'; return; }
+      tbody.innerHTML = list.map(function (r, i) {
+        return '<tr><td class="center">' + (i + 1) + '</td><td><strong>' + esc(r.guru) + '</strong></td><td class="center">' + r.jumlahTransaksi + '</td><td class="right">' + formatRp(r.totalSetor) + '</td><td class="right">' + formatRp(r.totalTarik) + '</td><td class="right"><strong>' + formatRp(r.selisih) + '</strong></td><td class="right">' + formatRp(r.perputaran) + '</td></tr>';
+      }).join('');
     }
-    map[key].perputaran += nom;
-  });
 
-  return Object.values(map).sort(function (a, b) {
-    return b.perputaran - a.perputaran || a.guru.localeCompare(b.guru);
-  });
-}
-
-function renderRekapGuru() {
-  const tbody = document.getElementById('tbody-rekap-guru');
-  if (!tbody) return;
-  const q = String(document.getElementById('search-guru')?.value || '').trim().toLowerCase();
-  const list = buildRekapGuru(STATE.transaksi || []).filter(function (r) {
-    return !q || r.guru.toLowerCase().includes(q);
-  });
-
-  if (!list.length) {
-    tbody.innerHTML = '<tr><td colspan="7" class="center">Belum ada data transaksi guru</td></tr>';
-    return;
-  }
-
-  tbody.innerHTML = list.map(function (r, i) {
-    return (
-      '<tr>' +
-        '<td class="center">' + (i + 1) + '</td>' +
-        '<td><strong>' + esc(r.guru) + '</strong></td>' +
-        '<td class="center">' + r.jumlahTransaksi + '</td>' +
-        '<td class="right">' + formatRp(r.totalSetor) + '</td>' +
-        '<td class="right">' + formatRp(r.totalTarik) + '</td>' +
-        '<td class="right"><strong>' + formatRp(r.selisih) + '</strong></td>' +
-        '<td class="right">' + formatRp(r.perputaran) + '</td>' +
-      '</tr>'
-    );
-  }).join('');
-}
-    
     function getSaldoSiswa(s) {
       if (!s) return 0;
       const k = getSiswaKey(s.nis, s.nama);
@@ -954,7 +978,7 @@ function renderRekapGuru() {
       STATE = data || { siswa: [], transaksi: [], saldoByKey: {}, rekapSiswa: [], profil: {}, guruList: [] };
       const namaSekolah = (STATE.profil && (STATE.profil.nama_sekolah || STATE.profil.namaUnit)) || 'Mode Kasir & Rekap';
       document.getElementById('lembagaHeader').textContent = namaSekolah;
-      populateGuruList(); renderStudentPicker(); renderHero(); renderMiniRiwayat(); updateKPI(); renderRekap(); renderRiwayat();
+      populateGuruList(); renderStudentPicker(); renderHero(); renderMiniRiwayat(); updateKPI(); renderRekap(); renderRiwayat(); renderRekapGuru();
     }
 
     function muatData(silent) {
@@ -1010,9 +1034,6 @@ function renderRekapGuru() {
         if (!document.hidden && !IS_SYNCING) muatData(true);
       }, 6000);
     });
-    
-    
-    
   </script>
 </body>
 </html>

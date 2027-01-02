@@ -426,7 +426,7 @@
           </div>
           <div class="brand-text">
             <h1>Jurnal Mengajar</h1>
-            <p id="headerNamaSekolah">MIS Loading...</p>
+            <p id="headerNamaSekolah">MIS Loading...</p><p id="headerProfilMeta" style="font-size:10px;opacity:0.85;margin-top:1px;">TP: - | Sem: -</p>
           </div>
         </div>
         <button type="button" class="btn-back" onclick="refreshSkAndReload()" aria-label="Segarkan & Sinkron SK">🔄</button>
@@ -759,9 +759,52 @@
       if (!obj || typeof obj !== 'object') return '';
       for (const k of keys) {
         const v = obj[k];
-        if (v !== undefined && v !== null && String(v).trim() !== '') return String(v).trim();
+        if (v !== undefined && v !== null && String(v).trim() !== '') {
+          if (typeof v === 'object') {
+            const nested = pickFirst(v, ['value', 'val', 'nama', 'label', 'semester', 'tahun_pelajaran']);
+            if (nested) return nested;
+          } else {
+            return String(v).trim();
+          }
+        }
       }
       return '';
+    }
+
+    function readStoredProfilFallback() {
+      const candidates = [];
+      const storages = [window.localStorage, window.sessionStorage];
+      storages.forEach(st => {
+        if (!st) return;
+        try {
+          for (let i = 0; i < st.length; i++) {
+            const key = st.key(i) || '';
+            if (!/profil|madrasah|sekolah|config|state|app|tenant|tapel|semester/i.test(key)) continue;
+            if (/SK_WALI_/i.test(key)) continue;
+            const raw = st.getItem(key);
+            if (!raw || raw.length > 200000) continue;
+            try {
+              const parsed = JSON.parse(raw);
+              if (parsed && typeof parsed === 'object') {
+                candidates.push(parsed);
+                if (parsed.profil) candidates.push(parsed.profil);
+                if (parsed.config) candidates.push(parsed.config);
+                if (parsed.data && parsed.data.profil) candidates.push(parsed.data.profil);
+                if (parsed.data && parsed.data.config) candidates.push(parsed.data.config);
+              }
+            } catch (e) {}
+          }
+        } catch (e) {}
+      });
+      return candidates;
+    }
+
+    function updateHeaderProfilMeta() {
+      const el = document.getElementById('headerProfilMeta');
+      if (!el) return;
+      const tp = SCHOOL_INFO.tahunPelajaran || '-';
+      const sem = SCHOOL_INFO.semester || '-';
+      el.textContent = `TP: ${tp} | Sem: ${sem}`;
     }
 
     function applyProfilToSchoolInfo(sourceObj) {
@@ -771,8 +814,14 @@
       const npsn = pickFirst(s, ['npsn', 'NPSN']);
       const alamat = pickFirst(s, ['alamat_sekolah', 'alamat', 'alamat_madrasah']);
       const kepsek = pickFirst(s, ['kepala_sekolah', 'kepalaMadrasah', 'nama_kepsek']);
-      const tp = pickFirst(s, ['tahun_pelajaran', 'tahunPelajaran', 'tahun_ajaran', 'tapel']);
-      const sem = pickFirst(s, ['semester', 'semester_aktif', 'smt']);
+      const tp = pickFirst(s, [
+        'tahun_pelajaran', 'tahunPelajaran', 'tahun_ajaran', 'tahunAjaran',
+        'tapel', 'tp', 'thn_pelajaran', 'thnPelajaran', 'tahun_akademik'
+      ]);
+      const sem = pickFirst(s, [
+        'semester', 'semester_aktif', 'semesterAktif', 'smt', 'sem',
+        'semester_berjalan', 'periode_semester'
+      ]);
 
       if (nama) SCHOOL_INFO.nama = nama;
       if (nsm) SCHOOL_INFO.nsm = nsm;
@@ -793,6 +842,7 @@
         if (inpTp) inpTp.value = SCHOOL_INFO.tahunPelajaran || '';
         if (inpSem) inpSem.value = SCHOOL_INFO.semester || '';
       }
+      updateHeaderProfilMeta();
     }
 
     function applySchoolConfig(appState) {
@@ -1141,9 +1191,11 @@
 
       Promise.all([
         callBackend('getAppState', []).catch(() => null),
-        callBackend('getJurnalMengajarData', [])
+        callBackend('getJurnalMengajarData', []),
+        callBackend('getProfilMadrasah', [ACTIVE_TENANT_ID]).catch(() => null)
       ])
-        .then(([appState, data]) => {
+        .then(([appState, data, profilDirect]) => {
+          readStoredProfilFallback().forEach(obj => applyProfilToSchoolInfo(obj));
           if (appState) applySchoolConfig(appState);
 
           const d = data || {};
@@ -1156,6 +1208,17 @@
           applyProfilToSchoolInfo(d.config);
           applyProfilToSchoolInfo(d.profil);
           applyProfilToSchoolInfo(d);
+          if (profilDirect) {
+            applyProfilToSchoolInfo(profilDirect.profil || profilDirect.config || profilDirect);
+          }
+
+          window.__JURNAL_DEBUG_PROFIL__ = {
+            appStateConfig: appState && appState.config,
+            appStateProfil: appState && appState.profil,
+            jurnalProfil: d.profil,
+            profilDirect: profilDirect,
+            resolved: { ...SCHOOL_INFO }
+          };
 
           if (SCHOOL_INFO.logoUrl) {
             document.getElementById('headerLogoImg').src = SCHOOL_INFO.logoUrl;

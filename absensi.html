@@ -357,7 +357,9 @@
       .report-kop { flex-direction: column; text-align: center; gap: 8px; }
       .signature-grid { grid-template-columns: 1fr; gap: 28px; }
       .student-bar-row { grid-template-columns: 115px 1fr 48px; }
-      .kelas-modal-grid { grid-template-columns: repeat(2, 1fr); }
+      /* Pop-up pilih kelas: 1 kolom deret ke bawah di HP */
+      .kelas-modal-grid { grid-template-columns: 1fr; max-height: 60vh; }
+      .kelas-choice-btn { padding: 12px 14px; }
       .kelas-modal-card { max-height: 88vh; display: flex; flex-direction: column; }
       .kelas-modal-body { overflow-y: auto; }
 
